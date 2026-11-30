@@ -1,3 +1,4 @@
+// src/lib/api/bookings.ts
 import apiClient from "@/lib/api-client";
 import type {
   Booking,
@@ -24,6 +25,11 @@ export interface GenerateInvoicePayload {
 export interface CancelBookingPayload {
   reason: CancellationReason;
   note?: string;
+}
+
+// ✅ NEW: Payload for activating a booking with an optional handover bypass
+export interface ActivateBookingPayload {
+  bypass_handover?: boolean;
 }
 
 export const bookingsApi = {
@@ -57,8 +63,9 @@ export const bookingsApi = {
   confirm: (id: number) =>
     apiClient.post<Booking>(`/bookings/${id}/confirm`).then((r) => r.data),
 
-  activate: (id: number) =>
-    apiClient.post<Booking>(`/bookings/${id}/activate`).then((r) => r.data),
+  // ✅ UPDATED: Accept optional payload to bypass handover checklist
+  activate: (id: number, payload?: ActivateBookingPayload) =>
+    apiClient.post<Booking>(`/bookings/${id}/activate`, payload || {}).then((r) => r.data),
 
   complete: (id: number) =>
     apiClient.post<Booking>(`/bookings/${id}/complete`).then((r) => r.data),

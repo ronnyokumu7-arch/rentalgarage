@@ -11,6 +11,9 @@ export function useBookingLifecycle(
   onRefresh?: () => void
 ) {
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
+  
+  // ✅ NEW: State to control the "Safe Passage" bypass modal
+  const [showBypassModal, setShowBypassModal] = useState(false);
 
   const executeLifecycleAction = async (
     actionName: string,
@@ -30,11 +33,51 @@ export function useBookingLifecycle(
     }
   };
 
+  // ✅ UPDATED: activateBooking now handles the specific handover error
+  const activateBooking = async () => {
+    if (!booking) return;
+    setLoadingAction("activate");
+    try {
+      await bookingsApi.activate(booking.id);
+      toast.success("Trip started & booking activated!");
+      if (onRefresh) onRefresh();
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.detail || "";
+      
+      // ✅ Check if the backend rejected due to unsigned handover
+      // We use .toLowerCase().includes("handover") because the backend's `detail` 
+      // field contains the message ("...vehicle handover checklist hasn't been signed..."),
+      // not the title ("Handover Checklist Not Signed").
+      if (errorMessage.toLowerCase().includes("handover")) {
+        setShowBypassModal(true); // Trigger the Safe Passage modal
+      } else {
+        toast.error(errorMessage || "Failed to activate booking");
+      }
+    } finally {
+      setLoadingAction(null);
+    }
+  };
+
+  // ✅ NEW: Function called when user confirms the bypass in the modal
+  const confirmBypassAndActivate = async () => {
+    if (!booking) return;
+    setLoadingAction("activate");
+    setShowBypassModal(false); // Close modal immediately
+    
+    try {
+      // ✅ Pass the bypass flag to the API
+      await bookingsApi.activate(booking.id, { bypass_handover: true });
+      toast.success("Trip started (Handover bypassed)!");
+      if (onRefresh) onRefresh();
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail || "Failed to activate booking");
+    } finally {
+      setLoadingAction(null);
+    }
+  };
+
   const confirmBooking = () =>
     executeLifecycleAction("confirm", bookingsApi.confirm, "Booking confirmed!");
-
-  const activateBooking = () =>
-    executeLifecycleAction("activate", bookingsApi.activate, "Trip started & booking activated!");
 
   const completeBooking = () =>
     executeLifecycleAction("complete", bookingsApi.complete, "Booking completed! Vehicle awaiting mileage update.");
@@ -53,6 +96,11 @@ export function useBookingLifecycle(
 
   return {
     loadingAction,
+    // ✅ NEW: Expose modal state and bypass function to the UI
+    showBypassModal,
+    setShowBypassModal,
+    confirmBypassAndActivate,
+    
     confirmBooking,
     activateBooking,
     completeBooking,

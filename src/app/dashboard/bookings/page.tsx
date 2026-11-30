@@ -1,3 +1,4 @@
+// src/app/dashboard/bookings/page.tsx
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
@@ -5,6 +6,7 @@ import { useEffect, useMemo } from "react";
 import { Rows as LayoutList, CalendarDots as CalendarDays } from "@phosphor-icons/react/ssr";
 import BookingsList from "@/components/bookings/BookingsList";
 import ExtendBookingModal from "@/components/bookings/ExtendBookingModal";
+import HandoverBypassModal from "@/components/bookings/HandoverBypassModal"; // ✅ NEW
 import FleetTimelineCalendar from "@/components/bookings/FleetTimelineCalendar";
 import { Booking } from "@/lib/types";
 import { useBookingsPage, TabMode } from "@/hooks/bookings/useBookingsPage";
@@ -37,6 +39,20 @@ export default function BookingsPage() {
     handleExtend,
     handleCreateBookingFromCalendar,
   } = useBookingsPage();
+
+  // ✅ NEW: Extract bypass modal state from the hook
+  const {
+    pendingBypassBookingId,
+    setPendingBypassBookingId,
+    handleConfirmBypassAndStart,
+    actionLoadingId,
+  } = bookingsData;
+
+  // ✅ NEW: Find the actual booking object for the modal
+  const bypassBooking = useMemo(() => {
+    if (!pendingBypassBookingId) return null;
+    return bookingsData.bookings.find((b) => b.id === pendingBypassBookingId) || null;
+  }, [pendingBypassBookingId, bookingsData.bookings]);
 
   useEffect(() => {
     const t = searchParams.get("tab") as TabMode | null;
@@ -73,7 +89,6 @@ export default function BookingsPage() {
   useSetPageHeader(currentTabInfo.mobileTitle, currentTabInfo.description);
 
   // ✅ MODEL A: Derive status counts from the SINGLE filtered list.
-  // This ensures dropdown counts instantly update when the user searches or filters.
   const statusOptions = useMemo(() => {
     const filtered = bookingsData.filteredBookings || [];
     return [
@@ -82,7 +97,6 @@ export default function BookingsPage() {
       { label: "Active", value: "active", count: filtered.filter((b) => b.status === "active").length },
       { label: "Completed", value: "completed", count: filtered.filter((b) => b.status === "completed").length },
       { label: "Cancelled", value: "cancelled", count: filtered.filter((b) => b.status === "cancelled").length },
-      // ✅ FIX: Cast to string to satisfy TypeScript for pseudo-statuses
       { label: "No Show", value: "no_show", count: filtered.filter((b) => (b.status as string) === "no_show").length },
       { label: "Awaiting Mileage", value: "awaiting_mileage", count: filtered.filter((b) => (b.status as string) === "awaiting_mileage").length },
     ];
@@ -158,12 +172,22 @@ export default function BookingsPage() {
         />
       )}
 
+      {/* Existing Extend Modal */}
       <ExtendBookingModal
         open={isExtendModalOpen}
         onClose={closeExtendModal}
         booking={selectedBooking}
         onExtend={handleExtend}
         isLoading={isExtending}
+      />
+
+      {/* ✅ NEW: Safe Passage Bypass Modal */}
+      <HandoverBypassModal
+        open={!!pendingBypassBookingId}
+        onClose={() => setPendingBypassBookingId(null)}
+        booking={bypassBooking}
+        onConfirmBypass={handleConfirmBypassAndStart}
+        isLoading={actionLoadingId === pendingBypassBookingId}
       />
     </div>
   );

@@ -1,3 +1,4 @@
+// src/components/bookings/BookingHeaderWidget.tsx
 "use client";
 
 import React from "react";
@@ -16,6 +17,7 @@ import {
   Hash
 } from "@phosphor-icons/react/ssr";
 import { useBookingLifecycle } from "@/hooks/bookings/useBookingLifecycle";
+import HandoverBypassModal from "@/components/bookings/HandoverBypassModal"; // ✅ NEW
 import type { Booking } from "@/lib/types";
 
 interface BookingHeaderWidgetProps {
@@ -33,6 +35,10 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
     noShowBooking,
     archiveBooking,
     restoreBooking,
+    // ✅ NEW: Destructure bypass modal state and handler
+    showBypassModal,
+    setShowBypassModal,
+    confirmBypassAndActivate,
   } = useBookingLifecycle(booking, onRefresh);
 
   // Status Badge Styling Helper
@@ -252,6 +258,15 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
           )}
         </div>
       </div>
+
+      {/* ✅ NEW: Safe Passage Bypass Modal */}
+      <HandoverBypassModal
+        open={showBypassModal}
+        onClose={() => setShowBypassModal(false)}
+        booking={booking}
+        onConfirmBypass={() => confirmBypassAndActivate()}
+        isLoading={loadingAction === "activate"}
+      />
     </div>
   );
 }

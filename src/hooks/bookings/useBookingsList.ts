@@ -1,3 +1,4 @@
+// src/hooks/bookings/useBookingsList.ts
 "use client";
 
 import { confirmAction } from "@/lib/utils/confirmAction";
@@ -29,6 +30,9 @@ export function useBookingsList() {
 
   const [actionLoadingId, setActionLoadingId] = useState<number | null>(null);
   const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
+
+  // ✅ NEW: State to control the "Safe Passage" bypass modal
+  const [pendingBypassBookingId, setPendingBypassBookingId] = useState<number | null>(null);
 
   // ✅ DOC AWARENESS: powers dropdown gating (Send Quotation / Send Contract)
   const [contractBookingIds, setContractBookingIds] = useState<Set<number>>(new Set());
@@ -217,6 +221,7 @@ export function useBookingsList() {
     }
   };
 
+  // ✅ UPDATED: handleStartTrip now catches the specific handover error
   const handleStartTrip = async (bookingId: number) => {
     setActionLoadingId(bookingId);
     try {
@@ -224,10 +229,34 @@ export function useBookingsList() {
       toast.success("Trip started! Vehicle marked as rented.");
       await fetchBookings();
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to start trip"));
+      const msg = getErrorMessage(error, "Failed to start trip");
+      
+      // ✅ Check if the backend rejected due to unsigned handover
+      if (msg.toLowerCase().includes("handover")) {
+        setPendingBypassBookingId(bookingId); // Trigger the Safe Passage modal
+      } else {
+        toast.error(msg);
+      }
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
+    }
+  };
+
+  // ✅ NEW: Function called when user confirms the bypass in the modal
+  const handleConfirmBypassAndStart = async (bookingId: number) => {
+    setActionLoadingId(bookingId);
+    setPendingBypassBookingId(null); // Close modal immediately
+    
+    try {
+      // ✅ Pass the bypass flag to the API
+      await bookingsApi.activate(bookingId, { bypass_handover: true });
+      toast.success("Trip started (Handover bypassed)!");
+      await fetchBookings();
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, "Failed to start trip"));
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
@@ -367,6 +396,12 @@ export function useBookingsList() {
     openDropdownId,
     setOpenDropdownId,
     invoiceByBooking, // Kept for quotation link generation
+    
+    // ✅ NEW: Expose modal state and bypass function to the UI
+    pendingBypassBookingId,
+    setPendingBypassBookingId,
+    handleConfirmBypassAndStart,
+    
     handleConfirm,
     handleStartTrip,
     handleCompleteTrip,
