@@ -1,9 +1,10 @@
 // src/hooks/users/useUserProfile.ts
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { usersApi, type UserUpdatePayload } from "@/lib/api/users";
 import type { User } from "@/lib/types";
 
@@ -25,7 +26,7 @@ export function useUserProfile() {
       const userData = await usersApi.get(userId);
       setUser(userData);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to load user profile");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToLoadUserProfile);
     } finally {
       setLoading(false);
     }
@@ -42,7 +43,7 @@ export function useUserProfile() {
     try {
       const updated = await usersApi.update(userId, data);
       setUser(updated);
-      toast.success("User details updated successfully");
+      toast.success(APP_MESSAGES.toastUserDetailsUpdatedSuccessfully);
     } catch (error: any) {
       const detail = error.response?.data?.detail;
       const errorMsg = Array.isArray(detail) 
@@ -61,14 +62,14 @@ export function useUserProfile() {
       let updated: User;
       if (action === "suspend") {
         updated = await usersApi.suspend(user.id, reason);
-        toast.success("User suspended successfully", { icon: "⏸️" });
+        toast.success(APP_MESSAGES.userSuspended, { icon: "⏸️" });
       } else {
         updated = await usersApi.reactivate(user.id);
-        toast.success("User reactivated successfully!", { icon: "✅" });
+        toast.success(APP_MESSAGES.toastUserReactivatedSuccessfully2, { icon: "✅" });
       }
       setUser(updated);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || `Failed to ${action} user`);
+      toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.userActionFailed(action));
     } finally {
       setActionLoading(false);
     }

@@ -370,7 +370,7 @@ export function TenantsTable({
       {/* ✅ EXTEND TRIAL MODAL (per-tenant) */}
       {extendModalOpen && extendTenant && (
         <OverlayPortal onClose={() => setExtendModalOpen(false)}>
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm lg:backdrop-blur-none animate-in fade-in duration-200">
           <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-lg)] rounded-2xl max-w-md w-full animate-in slide-in-from-bottom-4 duration-300">
             <div className="flex items-center justify-between p-5 border-b border-[var(--color-surface-border)]">
               <div>
@@ -426,7 +426,7 @@ export function TenantsTable({
       {/* ✅ BULK EXTEND MODAL (all trials) */}
       {bulkExtendOpen && (
         <OverlayPortal onClose={() => setBulkExtendOpen(false)}>
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm lg:backdrop-blur-none animate-in fade-in duration-200">
           <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-lg)] rounded-2xl max-w-md w-full animate-in slide-in-from-bottom-4 duration-300">
             <div className="flex items-center justify-between p-5 border-b border-[var(--color-surface-border)]">
               <div>

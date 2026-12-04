@@ -1,7 +1,8 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { X, CircleNotch as Loader2, Wrench, Shield } from "@phosphor-icons/react/ssr";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle } from "@/lib/types";
@@ -138,7 +139,7 @@ export default function VehicleDetailsModal({
         });
       }
 
-      toast.success("Vehicle details updated");
+      toast.success(APP_MESSAGES.toastVehicleDetailsUpdated);
       onSuccess();
       onClose();
     } catch (error: unknown) {
@@ -146,7 +147,7 @@ export default function VehicleDetailsModal({
       toast.error(
         err.response?.data?.message ||
           err.response?.data?.detail ||
-          "Failed to update vehicle"
+          APP_MESSAGES.toastFailedToUpdateVehicle
       );
     } finally {
       setLoading(false);

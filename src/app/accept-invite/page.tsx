@@ -1,12 +1,13 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import apiClient from "@/lib/api-client";
 import NewUserForm, { UserInvitePreview } from "@/components/users/NewUserForm";
 import { CircleNotch as Loader2, WarningCircle as AlertCircle } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 // Separate component that uses useSearchParams
 function AcceptInviteContent() {
@@ -97,7 +98,7 @@ function AcceptInviteContent() {
     e.preventDefault();
     
     if (formData.password !== formData.confirmPassword) {
-      toast.error("Passwords do not match");
+      toast.error(APP_MESSAGES.toastPasswordsDoNotMatch);
       return;
     }
 
@@ -107,7 +108,7 @@ function AcceptInviteContent() {
     // Validate investor-specific fields
     if (isInvestor) {
       if (!formData.mpesa_phone && !formData.bank_name) {
-        toast.error("Please provide at least one payout method (M-Pesa or Bank details)");
+        toast.error(APP_MESSAGES.toastPleaseProvideAtLeastOnePayoutMethodMPesaOrBankDetai);
         return;
       }
     }
@@ -139,7 +140,7 @@ function AcceptInviteContent() {
 
       await apiClient.post("/users/accept-invite", payload);
       
-      toast.success("Account activated successfully! Please log in.");
+      toast.success(APP_MESSAGES.toastAccountActivatedSuccessfullyPleaseLogIn);
       router.push("/login");
     } catch (err: any) {
       const errorMsg = err.response?.data?.detail || "Failed to activate account";

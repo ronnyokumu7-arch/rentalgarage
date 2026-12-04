@@ -1,7 +1,8 @@
 // src/components/tenants/ChangeAdminEmailModal.tsx
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from 'react';
 import { Shield, Envelope as Mail, Phone, UserCheck, CircleNotch as Loader2, Warning as AlertTriangle, Eye, EyeSlash as EyeOff } from "@phosphor-icons/react/ssr";
-import toast from 'react-hot-toast';
+import toast from "@/lib/notifications";
 import { tenantsApi } from '@/lib/api/tenants';
 import type { ChangeAdminEmailPayload } from '@/lib/api/tenants';
 import { getApiErrorMessage } from '@/lib/api-error';
@@ -52,11 +53,11 @@ export function ChangeAdminEmailModal({
       };
 
       await tenantsApi.changeAdminEmail(tenantId, payload);
-      toast.success('Admin email updated successfully');
+      toast.success(APP_MESSAGES.toastAdminEmailUpdatedSuccessfully);
       onSuccess();
       onClose();
     } catch (error: unknown) {
-      toast.error(getApiErrorMessage(error, 'Failed to update admin email'));
+      toast.error(getApiErrorMessage(error, APP_MESSAGES.toastFailedToUpdateAdminEmail));
     } finally {
       setIsLoading(false);
     }

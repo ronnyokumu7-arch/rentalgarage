@@ -1,8 +1,9 @@
 // src/hooks/dashboard/features/useBookingsTab.ts
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { bookingsApi } from "@/lib/api/bookings";
 import type { Booking } from "@/lib/types";
 
@@ -70,7 +71,7 @@ export function useBookingsTab() {
       toast.success(successMessages[action]);
       await fetchBookings();
     } catch (e: any) {
-      toast.error(e?.response?.data?.detail || "Action failed. Try again.");
+      toast.error(e?.response?.data?.detail || APP_MESSAGES.toastActionFailedTryAgain);
     } finally {
       setActingBookingId(null);
     }

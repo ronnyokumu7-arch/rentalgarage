@@ -13,7 +13,7 @@ interface OverlayBackdropProps {
 export default function OverlayBackdrop({
   onDismiss,
   zIndexClassName = "z-40",
-  className = "bg-black/10 backdrop-blur-sm",
+  className = "bg-black/10 backdrop-blur-sm lg:backdrop-blur-none",
   style,
   hiddenFromAssistiveTech = false,
 }: OverlayBackdropProps) {

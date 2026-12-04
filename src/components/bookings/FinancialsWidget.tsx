@@ -1,12 +1,13 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import React, { useState } from "react";
 import { 
   ShareNetwork as Share2, Copy, Check, CurrencyDollar as DollarSign,
   Receipt, ArrowUpRight, ShieldCheck, CircleNotch as Loader2,
   Sparkle as Sparkles
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { invoicesApi } from "@/lib/api/invoices";
 import type { Booking, Invoice } from "@/lib/types";
 
@@ -102,7 +103,7 @@ export function FinancialsWidget({
       }
 
       // 2. Generate share link token via backend API
-      const shareData = await invoicesApi.generateShareLink(invoiceId);
+      const shareData = await invoicesApi.generateShareLink(invoiceId, { skipToast: true });
       const rawShare = (shareData as any).data || shareData;
 
       // Construct robust URL
@@ -121,7 +122,7 @@ export function FinancialsWidget({
         await navigator.clipboard.writeText(finalShareUrl);
         setCopied(true);
         setTimeout(() => setCopied(false), 3000);
-        toast.success("Official invoice link created & copied to clipboard!");
+        toast.success(APP_MESSAGES.toastOfficialInvoiceLinkCreatedCopiedToClipboard);
       }
 
       if (onInvoiceGenerated) onInvoiceGenerated(rawInvoice);
@@ -140,10 +141,10 @@ export function FinancialsWidget({
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
-      toast.success("Link copied to clipboard!");
+      toast.success(APP_MESSAGES.linkCopied);
       setTimeout(() => setCopied(false), 3000);
     } catch {
-      toast.error("Failed to copy link.");
+      toast.error(APP_MESSAGES.toastFailedToCopyLink);
     }
   };
 

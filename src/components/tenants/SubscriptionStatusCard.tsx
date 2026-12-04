@@ -1,10 +1,11 @@
 // src/components/tenants/SubscriptionStatusCard.tsx
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from 'react';
 import { 
   CreditCard, Calendar, Warning as AlertTriangle, CheckCircle as CheckCircle2, XCircle,
   Clock, CircleNotch as Loader2, Lightning as Zap, Shield, Plus, Prohibit as Ban
 } from "@phosphor-icons/react/ssr";
-import toast from 'react-hot-toast';
+import toast from "@/lib/notifications";
 import { tenantsApi } from '@/lib/api/tenants';
 import type { Tenant } from '@/lib/types';
 
@@ -73,10 +74,10 @@ export function SubscriptionStatusCard({ tenant, onUpdated }: SubscriptionStatus
     try {
       // TODO: Implement extend trial API endpoint
       await new Promise(resolve => setTimeout(resolve, 800)); // Simulate delay
-      toast.success('Trial extended by 14 days');
+      toast.success(APP_MESSAGES.toastTrialExtendedBy14Days);
       onUpdated();
     } catch (error: any) {
-      toast.error(error?.response?.data?.detail || 'Failed to extend trial');
+      toast.error(error?.response?.data?.detail || APP_MESSAGES.toastFailedToExtendTrial);
     } finally {
       setIsExtending(false);
     }
@@ -87,14 +88,14 @@ export function SubscriptionStatusCard({ tenant, onUpdated }: SubscriptionStatus
     try {
       if (tenant.is_active) {
         await tenantsApi.suspend(tenant.id, { reason: 'Suspended by Super Admin' });
-        toast.success('Tenant suspended');
+        toast.success(APP_MESSAGES.toastTenantSuspended);
       } else {
         await tenantsApi.activate(tenant.id);
-        toast.success('Tenant activated');
+        toast.success(APP_MESSAGES.toastTenantActivated);
       }
       onUpdated();
     } catch (error: any) {
-      toast.error(error?.response?.data?.detail || 'Action failed');
+      toast.error(error?.response?.data?.detail || APP_MESSAGES.toastActionFailed);
     } finally {
       setIsTogglingStatus(false);
     }

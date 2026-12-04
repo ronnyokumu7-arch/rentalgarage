@@ -1,12 +1,13 @@
 // src/components/contracts/public/PublicContractSignTab.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useRef } from "react";
 import { CheckCircle as CheckCircle2, FileText, CircleNotch as Loader2, Eraser } from "@phosphor-icons/react/ssr";
 import { brand } from "@/lib/brand";
 import SignaturePad, { SignaturePadRef } from "@/components/public-docs/SignaturePad";
 import type { PublicContractView } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 interface Props {
   contract: PublicContractView;
@@ -26,13 +27,13 @@ export default function PublicContractSignTab({ contract, onSign, isSigned }: Pr
 
   const handleSign = async () => {
     if (!termsAccepted) {
-      toast.error("Please accept the terms and conditions to proceed.");
+      toast.error(APP_MESSAGES.toastPleaseAcceptTheTermsAndConditionsToProceed);
       return;
     }
 
     const signature = signatureRef.current?.getSignature();
     if (!signature) {
-      toast.error("Please draw your signature in the box above.");
+      toast.error(APP_MESSAGES.signatureRequired);
       return;
     }
 
@@ -43,11 +44,9 @@ export default function PublicContractSignTab({ contract, onSign, isSigned }: Pr
       
       if (success) {
         setSigned(true);
-      } else {
-        toast.error("Failed to sign contract. Please try again.");
       }
     } catch {
-      toast.error("An unexpected error occurred. Please try again.");
+      toast.error(APP_MESSAGES.unexpectedError);
     } finally {
       setSigning(false);
     }

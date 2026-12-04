@@ -1,9 +1,10 @@
 // src/components/public-docs/PublicInvoicePaymentForm.tsx
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState } from "react";
 import { CreditCard, CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import type { PublicInvoiceView } from "@/lib/types";
 
 interface PublicInvoicePaymentFormProps {
@@ -30,15 +31,15 @@ export default function PublicInvoicePaymentForm({ invoice, isPaying, onRecordPa
     e.preventDefault();
     const parsed = parseFloat(amount);
     if (!amount || parsed <= 0) {
-      toast.error("Enter a valid amount");
+      toast.error(APP_MESSAGES.validAmountRequired);
       return;
     }
     if (parsed > unreported) {
-      toast.error(`You can report at most ${invoice.currency_code} ${unreported.toLocaleString()}`);
+      toast.error(APP_MESSAGE_TEMPLATES.publicPaymentLimit(invoice.currency_code, unreported.toLocaleString()));
       return;
     }
     if (!reference && method === "mpesa") {
-      toast.error("M-Pesa reference is required");
+      toast.error(APP_MESSAGES.toastMPesaReferenceIsRequired);
       return;
     }
     onRecordPayment(parsed, method, reference);

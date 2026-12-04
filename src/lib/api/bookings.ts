@@ -1,5 +1,6 @@
 // src/lib/api/bookings.ts
 import apiClient from "@/lib/api-client";
+import type { AxiosRequestConfig } from "axios";
 import type {
   Booking,
   BookingCreate,
@@ -33,8 +34,8 @@ export interface ActivateBookingPayload {
 }
 
 export const bookingsApi = {
-  get: (id: number) =>
-    apiClient.get<Booking>(`/bookings/${id}`).then((r) => r.data),
+  get: (id: number, config?: AxiosRequestConfig) =>
+    apiClient.get<Booking>(`/bookings/${id}`, config).then((r) => r.data),
 
   list: (params?: { vehicle_id?: number; client_id?: number; page?: number; page_size?: number }) =>
     apiClient.get<PaginatedResponse<Booking>>("/bookings/", { params }).then((r) => r.data.items),

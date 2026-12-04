@@ -1,10 +1,11 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { Car, CircleNotch as Loader2, Hash, Calendar, Gauge, CurrencyDollar as DollarSign, Info } from "@phosphor-icons/react/ssr";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import { getApiErrorMessage } from "@/lib/api-error";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import Modal from "@/components/ui/Modal";
 
 interface AddVehicleModalProps {
@@ -52,7 +53,7 @@ export default function AddVehicleModal({ isOpen, onClose, onSuccess }: AddVehic
         next_service_km: formData.next_service_km ? parseInt(formData.next_service_km) : null,
       });
 
-      toast.success("Vehicle submitted for agency approval!");
+      toast.success(APP_MESSAGES.toastVehicleSubmittedForAgencyApproval);
       onSuccess();
       onClose();
     } catch (error: unknown) {

@@ -1,6 +1,7 @@
 // src/components/dashboard/features/UpcomingRentalsTabContent.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useRouter } from "next/navigation";
 import {
   Calendar, Car, MapPin,
@@ -9,7 +10,7 @@ import {
 import { useUpcomingRentalsTab } from "@/hooks/dashboard/features/useUpcomingRentalsTab";
 import BookingActionsSheet, { SheetAction } from "./BookingActionsSheet";
 import { useState } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { bookingsApi } from "@/lib/api/bookings";
 
 const BOOKING_STATUS_META: Record<string, { label: string; dot: string; bg: string; text: string }> = {
@@ -57,7 +58,7 @@ export default function UpcomingRentalsTabContent() {
   const handleActivate = async (bookingId: number) => {
     try {
       await bookingsApi.activate(bookingId);
-      toast.success("Trip started — vehicle is now active");
+      toast.success(APP_MESSAGES.tripStarted);
       await refetch();
     } catch (e: unknown) {
       const message = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
@@ -68,7 +69,7 @@ export default function UpcomingRentalsTabContent() {
   const handleCancel = async (bookingId: number) => {
     try {
       await bookingsApi.cancel(bookingId, { reason: "agency_cancelled" });
-      toast.success("Booking cancelled");
+      toast.success(APP_MESSAGES.bookingCancelled);
       await refetch();
     } catch (e: unknown) {
       const message = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
@@ -248,7 +249,7 @@ function UpcomingRentalMenu({ bookingId, isConfirmed, isPending, onAction, onVie
   const handleActivate = async () => {
     try {
       await bookingsApi.activate(bookingId);
-      toast.success("Trip started — vehicle is now active");
+      toast.success(APP_MESSAGES.tripStarted);
       await onAction();
     } catch (e: unknown) {
       const message = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
@@ -260,7 +261,7 @@ function UpcomingRentalMenu({ bookingId, isConfirmed, isPending, onAction, onVie
   const handleCancel = async () => {
     try {
       await bookingsApi.cancel(bookingId, { reason: "agency_cancelled" });
-      toast.success("Booking cancelled");
+      toast.success(APP_MESSAGES.bookingCancelled);
       await onAction();
     } catch (e: unknown) {
       const message = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";

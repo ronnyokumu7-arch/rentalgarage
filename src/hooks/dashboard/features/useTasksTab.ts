@@ -1,8 +1,9 @@
 // src/hooks/dashboard/features/useTasksTab.ts
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { useActionCenterTasks } from "@/hooks/dashboard/useActionCenterTasks";
 
 export function useTasksTab() {
@@ -12,7 +13,7 @@ export function useTasksTab() {
 
   const handleClaimTask = async (rawId: any) => {
     const taskId = Number(rawId);
-    if (!taskId || isNaN(taskId)) { toast.error("Invalid task ID"); return; }
+    if (!taskId || isNaN(taskId)) { toast.error(APP_MESSAGES.invalidTaskId); return; }
     setUpdatingId(taskId);
     await handleClaim(taskId);
     setUpdatingId(null);
@@ -20,7 +21,7 @@ export function useTasksTab() {
 
   const handleCompleteTask = async (rawId: any) => {
     const taskId = Number(rawId);
-    if (!taskId || isNaN(taskId)) { toast.error("Invalid task ID"); return; }
+    if (!taskId || isNaN(taskId)) { toast.error(APP_MESSAGES.invalidTaskId); return; }
     setUpdatingId(taskId);
     await handleComplete(taskId);
     setUpdatingId(null);

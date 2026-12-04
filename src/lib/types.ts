@@ -608,6 +608,8 @@ export interface BookingCreate {
   currency_code?: string;
 
   service_type?: ServiceType;
+  is_historical?: boolean;
+  actual_return_at?: string | null;
   pickup_at?: string;
   scheduled_return_at?: string;
 
@@ -648,6 +650,8 @@ export interface BookingUpdate {
 export interface BookingQuote {
   vehicle_id: number;
   service_type: ServiceType;
+  is_historical?: boolean;
+  actual_return_at?: string | null;
   pickup_at: string;
   return_at: string;
   driver_id?: number | null;
@@ -739,6 +743,10 @@ export interface PublicContractView {
   end_date: string;
   total_amount: string;
   currency_code: string;
+  invoice_token?: string | null;
+  invoice_status?: string | null;
+  invoice_amount_due?: string | null;
+  invoice_amount_paid?: string | null;
   status: ContractStatus;
   signed_by_client: boolean;
   created_at: string;
@@ -884,6 +892,7 @@ export interface PublicInvoiceView {
 
   // Booking reference
   booking_number?: string | null;
+  booking_status?: BookingStatus | null;
   booking_start_date?: string | null;
   booking_end_date?: string | null;
 

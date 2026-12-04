@@ -1,12 +1,13 @@
 // src/components/settings/TeamRolesSettings.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useEffect, useState } from "react";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import {
   ShieldCheck, CircleNotch as Loader2, FloppyDisk as Save, CheckCircle as CheckCircle2, Plus, Sparkle as Sparkles,
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { roleTemplatesApi, type RoleTemplate, type PermissionMatrix } from "@/lib/api/role-templates";
 
 export default function TeamRolesSettings() {
@@ -36,7 +37,7 @@ export default function TeamRolesSettings() {
           setActivePermissions(new Set(templatesData[0].permissions));
         }
       } catch {
-        toast.error("Failed to load role settings");
+        toast.error(APP_MESSAGES.toastFailedToLoadRoleSettings);
       } finally {
         setLoading(false);
       }
@@ -92,9 +93,9 @@ export default function TeamRolesSettings() {
         prev.map((t) => (t.id === selectedRoleId ? { ...t, permissions: Array.from(activePermissions) } : t))
       );
       setHasChanges(false);
-      toast.success("Role permissions updated successfully");
+      toast.success(APP_MESSAGES.toastRolePermissionsUpdatedSuccessfully);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to save permissions");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToSavePermissions);
     } finally {
       setSaving(false);
     }

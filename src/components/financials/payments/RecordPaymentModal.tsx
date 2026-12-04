@@ -1,12 +1,13 @@
 // src/components/financials/invoices/RecordPaymentModal.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { CircleNotch as Loader2, Money as Banknote, WarningCircle as AlertCircle } from "@phosphor-icons/react/ssr";
 import Modal from "@/components/ui/Modal";
 import { invoicesApi } from "@/lib/api/invoices";
 import type { Invoice, PaymentMethod } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 interface RecordPaymentModalProps {
   open: boolean;
@@ -44,13 +45,13 @@ export default function RecordPaymentModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!invoice) return toast.error("No invoice selected");
+    if (!invoice) return toast.error(APP_MESSAGES.invoiceNotSelected);
 
     const paymentAmount = parseFloat(amount);
     if (!paymentAmount || paymentAmount <= 0)
-      return toast.error("Enter a valid amount");
+      return toast.error(APP_MESSAGES.validAmountRequired);
     if (paymentAmount > remainingBalance)
-      return toast.error("Amount exceeds remaining balance");
+      return toast.error(APP_MESSAGES.amountExceedsBalance);
 
     setLoading(true);
     try {
@@ -61,11 +62,11 @@ export default function RecordPaymentModal({
         reference,
       });
 
-      toast.success("Payment recorded successfully!");
+      toast.success(APP_MESSAGES.paymentRecorded);
       onPaymentRecorded();
       onClose();
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to record payment");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToRecordPayment);
     } finally {
       setLoading(false);
     }

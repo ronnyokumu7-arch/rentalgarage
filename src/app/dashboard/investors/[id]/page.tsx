@@ -1,6 +1,7 @@
 // src/app/dashboard/investors/[id]/page.tsx
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import {
@@ -20,7 +21,7 @@ import {
   ArrowUpRight,
   SquaresFour as LayoutGrid,
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 import ProfileLayout, { ProfileField } from "@/components/profile/ProfileLayout";
 import SectionCard from "@/components/ui/SectionCard";
@@ -84,7 +85,7 @@ export default function InvestorDetailPage() {
         setContracts(allContracts.filter((c) => vehicleIds.has(c.vehicle_id)));
       } catch (error: any) {
         if (error?.response?.status === 404) setNotFound(true);
-        else toast.error("Failed to load investor details");
+        else toast.error(APP_MESSAGES.toastFailedToLoadInvestorDetails);
       } finally {
         setLoading(false);
       }
@@ -104,9 +105,9 @@ export default function InvestorDetailPage() {
       
       const updated = await usersApi.get(investorId);
       setInvestor(updated);
-      toast.success(`Investor ${isSuspending ? "suspended" : "reactivated"}`);
+      toast.success(APP_MESSAGE_TEMPLATES.investorStatusChanged(isSuspending));
     } catch {
-      toast.error("Action failed");
+      toast.error(APP_MESSAGES.toastActionFailed);
     } finally {
       setActionLoading(false);
     }

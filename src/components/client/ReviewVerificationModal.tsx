@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import {
   User,
@@ -20,7 +21,7 @@ import SecureImage from "@/components/ui/SecureImage";
 import SecureLightbox from "@/components/ui/SecureLightbox";
 import { clientsApi } from "@/lib/api/clients";
 import { driversApi } from "@/lib/api/drivers";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 interface ReviewVerificationModalProps {
   isOpen: boolean;
@@ -58,7 +59,7 @@ export default function ReviewVerificationModal({
       setPerson(data);
     } catch (error) {
       console.error("Failed to load verification details:", error);
-      toast.error("Failed to load verification details");
+      toast.error(APP_MESSAGES.toastFailedToLoadVerificationDetails);
     } finally {
       setLoading(false);
     }
@@ -81,8 +82,6 @@ export default function ReviewVerificationModal({
           rejection_notes: rejectionNotes,
         });
       }
-
-      toast.success(`Verification ${decision}d successfully`);
 
       // ✅ CRITICAL: Small delay to let backend process and parent component refresh data
       setTimeout(() => {

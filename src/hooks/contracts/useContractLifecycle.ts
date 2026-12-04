@@ -1,8 +1,9 @@
 // src/hooks/contracts/useContractLifecycle.ts
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { contractsApi } from "@/lib/api/contracts";
 import type { Contract } from "@/lib/types";
 
@@ -32,7 +33,7 @@ export function useContractLifecycle(bookingId: number) {
   // Generate and copy the public share link
   const handleCopyLink = async () => {
     if (!contract) {
-      toast.error("No contract found");
+      toast.error(APP_MESSAGES.contractNotFound);
       return; // ✅ FIXED: Explicit return so all paths return undefined
     }
     
@@ -40,23 +41,23 @@ export function useContractLifecycle(bookingId: number) {
       let shareToken = contract.share_token;
       if (!shareToken) {
         toast.loading("Generating share link...", { duration: 1000 });
-        const res = await contractsApi.generateShareLink(contract.id);
+        const res = await contractsApi.generateShareLink(contract.id, { skipToast: true });
         shareToken = res.share_token;
         setContract({ ...contract, share_token: shareToken });
       }
       // ✅ FIXED: Updated to match actual route /contracts/view/[token]
       const shareUrl = `${window.location.origin}/contracts/view/${shareToken}`;
       await navigator.clipboard.writeText(shareUrl);
-      toast.success("Contract link copied!");
+      toast.success(APP_MESSAGES.toastContractLinkCopied);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to generate link");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToGenerateLink);
     }
   };
 
   // Open the share drawer
   const handleOpenShareDrawer = () => {
     if (!contract) {
-      toast.error("No contract found");
+      toast.error(APP_MESSAGES.contractNotFound);
       return; // ✅ FIXED: Explicit return so all paths return undefined
     }
     setShowShareDrawer(true);
@@ -69,10 +70,10 @@ export function useContractLifecycle(bookingId: number) {
       toast.loading(`Sending via ${method}...`, { duration: 1000 });
       // Calls the backend endpoint to trigger the email
       await contractsApi.sendToClient(contract.id);
-      toast.success(`Contract sent via ${method}!`);
+      toast.success(APP_MESSAGE_TEMPLATES.contractSentVia(method));
       setShowShareDrawer(false);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to send contract");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToSendContract);
     }
   };
 

@@ -1,11 +1,12 @@
 // src/components/client/ClientInvitesPanel.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useCallback, useEffect, useState } from "react";
 import {
   UserPlus, LinkSimple as Link2, Copy, Check, Envelope as Mail, X, CircleNotch as Loader2, Clock, Prohibit as Ban, ChatCircle as MessageCircle, User, Phone,
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { clientInvitesApi, ClientInvite } from "@/lib/api/clientInvites";
 import { normalizePersonName } from "@/lib/client-name";
 import OverlayPortal from "@/components/ui/OverlayPortal";
@@ -54,9 +55,9 @@ export default function ClientInvitesPanel() {
       setExpectedName("");
       setExpectedPhone("");
       await load();
-      toast.success("Invite link generated!");
+      toast.success(APP_MESSAGES.inviteGenerated);
     } catch {
-      toast.error("Failed to generate invite link");
+      toast.error(APP_MESSAGES.inviteGenerationFailed);
     } finally {
       setCreating(false);
     }
@@ -65,7 +66,7 @@ export default function ClientInvitesPanel() {
   const handleCopy = async (inv: ClientInvite) => {
     await navigator.clipboard.writeText(linkFor(inv));
     setCopied(true);
-    toast.success("Link copied to clipboard");
+    toast.success(APP_MESSAGES.linkCopiedShort);
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -88,10 +89,9 @@ export default function ClientInvitesPanel() {
     setRevokingId(id);
     try {
       await clientInvitesApi.revoke(id);
-      toast.success("Invite revoked");
       await load();
     } catch {
-      toast.error("Failed to revoke invite");
+      toast.error(APP_MESSAGES.toastFailedToRevokeInvite);
     } finally {
       setRevokingId(null);
       setConfirmRevokeId(null);

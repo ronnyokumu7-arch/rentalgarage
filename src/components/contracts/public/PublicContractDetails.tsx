@@ -1,7 +1,7 @@
 // src/components/contracts/public/PublicContractDetails.tsx
 "use client";
 
-import { Calendar, Car, User, Money as Banknote, UserCircle } from "@phosphor-icons/react/ssr";
+import { Calendar, Car, User, Money as Banknote, UserCircle, ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { brand } from "@/lib/brand";
 import type { PublicContractView } from "@/lib/types";
 
@@ -67,6 +67,42 @@ export default function PublicContractDetails({ contract }: Props) {
           primary={`${contract.currency_code} ${Number(contract.total_amount).toLocaleString()}`}
           secondary="Total contract value"
         />
+      </div>
+
+      <div
+        className="mt-6 rounded-xl p-4 sm:p-5"
+        style={{ backgroundColor: brand.colors.light.surfaceHover, border: `1px solid ${brand.colors.light.surfaceBorder}` }}
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: brand.colors.ink.subtle }}>
+              Payment status
+            </h3>
+            {contract.invoice_status ? (
+              <>
+                <p className="mt-1 text-sm font-semibold capitalize" style={{ color: brand.colors.ink.primary }}>
+                  {contract.invoice_status.replaceAll("_", " ")}
+                </p>
+                <p className="mt-1 text-xs" style={{ color: brand.colors.ink.muted }}>
+                  {contract.currency_code} {Number(contract.invoice_amount_paid || 0).toLocaleString()} paid of {contract.currency_code} {Number(contract.invoice_amount_due || 0).toLocaleString()}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-xs" style={{ color: brand.colors.ink.muted }}>
+                The agency has not issued an invoice yet. You can return to this contract link later.
+              </p>
+            )}
+          </div>
+          {contract.invoice_token && (
+            <a
+              href={`/invoice/${contract.invoice_token}`}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold text-white"
+              style={{ backgroundColor: brand.colors.primary }}
+            >
+              View invoice and payment options <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          )}
+        </div>
       </div>
     </div>
   );

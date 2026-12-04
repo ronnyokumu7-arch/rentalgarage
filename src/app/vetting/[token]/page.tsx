@@ -1,8 +1,10 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Camera, CircleNotch as Loader2, ShieldCheck, Upload } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import apiClient from "@/lib/api-client";
 import { getApiErrorMessage } from "@/lib/api-error";
 
@@ -46,6 +48,8 @@ const SUPPORTED_IMAGE_TYPES = [
 
 export default function VettingPage() {
   const token = typeof window === "undefined" ? "" : window.location.pathname.split("/").pop() || "";
+  const searchParams = useSearchParams();
+  const portalToken = searchParams.get("portal");
   const [preview, setPreview] = useState<VettingPreview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -137,7 +141,7 @@ export default function VettingPage() {
   const selectDocument = (slot: DocumentSlot, file: File | undefined) => {
     if (!file) return;
     if (!SUPPORTED_IMAGE_TYPES.includes(file.type)) {
-      toast.error("Choose a supported image format.");
+      toast.error(APP_MESSAGES.toastChooseASupportedImageFormat);
       return;
     }
     setDocuments((current) => ({ ...current, [slot]: file }));
@@ -146,7 +150,7 @@ export default function VettingPage() {
   const saveVerificationDetails = async () => {
     const missing = requiredSlots.find((slot) => !uploadedSlots.has(slot) && !documents[slot]);
     if (missing) {
-      toast.error("Upload every required document before continuing.");
+      toast.error(APP_MESSAGES.toastUploadEveryRequiredDocumentBeforeContinuing);
       return;
     }
 
@@ -180,7 +184,7 @@ export default function VettingPage() {
       }
       setStep("selfie");
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "We could not save your details or upload a document. Please try again."));
+      toast.error(getApiErrorMessage(error, APP_MESSAGES.toastWeCouldNotSaveYourDetailsOrUploadADocumentPleaseTry));
     } finally {
       setSaving(false);
     }
@@ -188,7 +192,7 @@ export default function VettingPage() {
 
   const selectSelfie = (file: File | undefined) => {
     if (!file || !SUPPORTED_IMAGE_TYPES.includes(file.type)) {
-      toast.error("Take or choose a supported image format.");
+      toast.error(APP_MESSAGES.toastTakeOrChooseASupportedImageFormat);
       return;
     }
     if (selfiePreview) URL.revokeObjectURL(selfiePreview);
@@ -198,7 +202,7 @@ export default function VettingPage() {
 
   const submitVerification = async () => {
     if (!selfie && !preview?.selfie_uploaded) {
-      toast.error("Take a selfie holding your ID to continue.");
+      toast.error(APP_MESSAGES.toastTakeASelfieHoldingYourIdToContinue);
       return;
     }
     setSaving(true);
@@ -211,7 +215,7 @@ export default function VettingPage() {
       await apiClient.post(`/vetting/${token}/submit`, { selfie_with_id: "uploaded" });
       setStep("success");
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Your verification could not be submitted. Please try again."));
+      toast.error(getApiErrorMessage(error, APP_MESSAGES.toastYourVerificationCouldNotBeSubmittedPleaseTryAgain));
     } finally {
       setSaving(false);
     }
@@ -219,7 +223,7 @@ export default function VettingPage() {
 
   if (loading) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin" aria-hidden="true" /></div>;
   if (error || !preview) return <div className="min-h-screen flex items-center justify-center p-4 text-center"><p>{error || "Verification is unavailable."}</p></div>;
-  if (step === "success") return <div className="min-h-screen flex items-center justify-center p-4"><div className="max-w-md rounded-2xl bg-[var(--color-surface)] p-8 text-center shadow-xl"><ShieldCheck className="mx-auto mb-4 text-emerald-500" size={40} aria-hidden="true" /><h1 className="text-xl font-bold">Verification submitted</h1><p className="mt-2 text-sm text-[var(--color-ink-muted)]">{preview.tenant_name} will review your documents and notify you of the outcome.</p></div></div>;
+  if (step === "success") return <div className="min-h-screen flex items-center justify-center p-4"><div className="max-w-md rounded-2xl bg-[var(--color-surface)] p-8 text-center shadow-xl"><ShieldCheck className="mx-auto mb-4 text-emerald-500" size={40} aria-hidden="true" /><h1 className="text-xl font-bold">Verification submitted</h1><p className="mt-2 text-sm text-[var(--color-ink-muted)]">{preview.tenant_name} will review your documents and update your client portal.</p>{portalToken && <a href={`/portal/${portalToken}`} className="mt-5 inline-flex rounded-xl bg-[var(--color-primary)] px-4 py-3 text-sm font-bold text-white">Return to your client portal</a>}</div></div>;
 
   const DocumentCard = ({ slot, label }: { slot: DocumentSlot; label: string }) => (
     <div className="rounded-xl border border-[var(--color-surface-border)] p-3">

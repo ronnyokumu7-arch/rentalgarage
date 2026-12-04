@@ -1,8 +1,9 @@
 // src/hooks/bookings/useBookingLifecycle.ts
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { bookingsApi } from "@/lib/api/bookings";
 import type { Booking } from "@/lib/types";
 
@@ -27,7 +28,7 @@ export function useBookingLifecycle(
       toast.success(successMessage);
       if (onRefresh) onRefresh();
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || `Failed to ${actionName} booking`);
+      toast.error(err.response?.data?.detail || APP_MESSAGE_TEMPLATES.bookingActionFailed(actionName));
     } finally {
       setLoadingAction(null);
     }
@@ -39,7 +40,7 @@ export function useBookingLifecycle(
     setLoadingAction("activate");
     try {
       await bookingsApi.activate(booking.id);
-      toast.success("Trip started & booking activated!");
+      toast.success(APP_MESSAGES.toastTripStartedBookingActivated);
       if (onRefresh) onRefresh();
     } catch (err: any) {
       const errorMessage = err.response?.data?.detail || "";
@@ -51,7 +52,7 @@ export function useBookingLifecycle(
       if (errorMessage.toLowerCase().includes("handover")) {
         setShowBypassModal(true); // Trigger the Safe Passage modal
       } else {
-        toast.error(errorMessage || "Failed to activate booking");
+        toast.error(errorMessage || APP_MESSAGES.toastFailedToActivateBooking);
       }
     } finally {
       setLoadingAction(null);
@@ -67,10 +68,10 @@ export function useBookingLifecycle(
     try {
       // ✅ Pass the bypass flag to the API
       await bookingsApi.activate(booking.id, { bypass_handover: true });
-      toast.success("Trip started (Handover bypassed)!");
+      toast.success(APP_MESSAGES.tripStartedWithHandoverBypass);
       if (onRefresh) onRefresh();
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Failed to activate booking");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToActivateBooking);
     } finally {
       setLoadingAction(null);
     }

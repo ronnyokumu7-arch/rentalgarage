@@ -1,9 +1,10 @@
 // src/hooks/bookings/useClientProfile.ts
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 import { clientsApi } from "@/lib/api/clients";
 import { invoicesApi } from "@/lib/api/invoices";
@@ -83,7 +84,7 @@ export function useClientProfile() {
           .slice(0, 3)
       );
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to load client profile");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToLoadClientProfile);
     } finally {
       setLoading(false);
     }
@@ -105,9 +106,9 @@ export function useClientProfile() {
 
       const updated = await clientsApi.update(clientId, cleanData);
       setClient(updated);
-      toast.success("Details updated successfully");
+      toast.success(APP_MESSAGES.detailsUpdated);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to update details");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateDetails);
     } finally {
       setActionLoading(false);
     }
@@ -132,9 +133,9 @@ export function useClientProfile() {
       }
 
       setClient(updated);
-      toast.success(`${type.replace("_", " ")} uploaded successfully!`);
+      toast.success(APP_MESSAGE_TEMPLATES.clientDocumentUploaded(type));
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Upload failed");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastUploadFailed);
     } finally {
       setActionLoading(false);
     }
@@ -147,18 +148,18 @@ export function useClientProfile() {
       let updated: Client;
       if (action === "suspend") {
         updated = await clientsApi.suspend(client.id);
-        toast.success("Client suspended successfully.", { icon: "⏸️" });
+        toast.success(APP_MESSAGES.clientSuspended, { icon: "⏸️" });
       } else {
         updated = await clientsApi.reactivate(client.id);
         const wasPending = client.status === "pending";
         toast.success(
-          wasPending ? "Client verified successfully!" : "Client reactivated successfully!",
+          wasPending ? APP_MESSAGES.toastClientVerifiedSuccessfully : APP_MESSAGES.toastClientReactivatedSuccessfully2,
           { icon: "✅" }
         );
       }
       setClient(updated);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || `Failed to ${action} client`);
+      toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.clientActionFailed(action));
     } finally {
       setActionLoading(false);
     }

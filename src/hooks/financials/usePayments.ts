@@ -1,5 +1,6 @@
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { paymentsApi } from "@/lib/api/payments";
 import type { Payment, PaymentMethod, PaymentStatus } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
@@ -33,7 +34,7 @@ export function usePayments() {
       setPayments(data || []);
     } catch (error) {
       console.error("Failed to load payments", error);
-      toast.error("Failed to load payments");
+      toast.error(APP_MESSAGES.toastFailedToLoadPayments);
     } finally {
       setLoading(false);
     }

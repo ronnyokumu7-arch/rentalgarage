@@ -1,7 +1,8 @@
 // src/components/tenants/BusinessIdentitySection.tsx
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from 'react';
 import { Buildings as Building2, Envelope as Mail, Phone, Hash, MapPin, NotePencil as Edit3, FloppyDisk as Save, X, CircleNotch as Loader2, Globe } from "@phosphor-icons/react/ssr";
-import toast from 'react-hot-toast';
+import toast from "@/lib/notifications";
 import { tenantProfileApi } from '@/lib/api/tenant-profile';
 import type { Tenant } from '@/lib/types';
 
@@ -44,7 +45,7 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
         kra_pin: formData.kra_pin || undefined,
       });
       
-      toast.success('Business profile updated successfully');
+      toast.success(APP_MESSAGES.toastBusinessProfileUpdatedSuccessfully);
       setIsEditing(false);
       onUpdated(); // Refresh parent data
     } catch (error: any) {

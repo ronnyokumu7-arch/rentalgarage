@@ -1,7 +1,8 @@
 // src/hooks/public-docs/usePublicInvoice.ts
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from 'react';
 import { invoicesApi } from '@/lib/api/invoices';
-import toast from 'react-hot-toast';
+import toast from "@/lib/notifications";
 import type { PublicInvoiceView } from '@/lib/types';
 import { confirmAction } from "@/lib/utils/confirmAction";
 
@@ -13,6 +14,7 @@ export function usePublicInvoice(token: string) {
 
   // ✅ LIFECYCLE: states for public quotation actions
   const [isAccepting, setIsAccepting] = useState(false);
+  const [isConfirmingBooking, setIsConfirmingBooking] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [isRescheduling, setIsRescheduling] = useState(false);
 
@@ -20,7 +22,7 @@ export function usePublicInvoice(token: string) {
     try {
       setLoading(true);
       setError(null);
-      const data = await invoicesApi.getByToken(token);
+      const data = await invoicesApi.getByToken(token, { skipToast: true });
       setInvoice(data as PublicInvoiceView);
     } catch (err: any) {
       const msg = err.response?.data?.detail || 'This link is invalid or has expired.';
@@ -36,9 +38,9 @@ export function usePublicInvoice(token: string) {
     try {
       const updatedInvoice = await invoicesApi.recordPaymentByToken(token, { amount, method, reference });
       setInvoice(updatedInvoice);
-      toast.success('Payment reported. It will update after the agency confirms receipt.');
+      toast.success(APP_MESSAGES.toastPaymentReportedItWillUpdateAfterTheAgencyConfirmsRe);
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || 'Failed to record payment.');
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToRecordPayment2);
     } finally {
       setIsPaying(false);
     }
@@ -58,11 +60,26 @@ export function usePublicInvoice(token: string) {
     try {
       const updatedInvoice = await invoicesApi.acceptPublic(token);
       setInvoice(updatedInvoice);
-      toast.success('Booking confirmed! Invoice & contract generated.');
+      toast.success(APP_MESSAGES.toastBookingConfirmedInvoiceContractGenerated);
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || 'Failed to accept quotation');
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToAcceptQuotation);
     } finally {
       setIsAccepting(false);
+    }
+  };
+
+  const handleConfirmBooking = async () => {
+    if (!token || !invoice || invoice.doc_type !== "invoice") return;
+    if (!confirmAction("Confirm this booking? This will notify the rental agency that you are ready to proceed.")) return;
+    setIsConfirmingBooking(true);
+    try {
+      const updatedInvoice = await invoicesApi.confirmBookingPublic(token);
+      setInvoice(updatedInvoice);
+      toast.success(APP_MESSAGES.toastBookingConfirmRequestedSuccessfully);
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToConfirmBookingPublic);
+    } finally {
+      setIsConfirmingBooking(false);
     }
   };
 
@@ -75,10 +92,10 @@ export function usePublicInvoice(token: string) {
     setIsCancelling(true);
     try {
       await invoicesApi.cancelPublic(token);
-      toast.success('Booking cancelled');
+      toast.success(APP_MESSAGES.bookingCancelled);
       await fetchInvoice();  // re-fetch to get voided state
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || 'Failed to cancel booking');
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToCancelBooking);
     } finally {
       setIsCancelling(false);
     }
@@ -95,10 +112,10 @@ export function usePublicInvoice(token: string) {
         pickup_at: pickupAt,
         scheduled_return_at: returnAt,
       });
-      toast.success('Schedule updated. Please review and confirm the new quotation.');
+      toast.success(APP_MESSAGES.toastScheduleUpdatedPleaseReviewAndConfirmTheNewQuotatio);
       await fetchInvoice();  // re-fetch to get re-priced quotation
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || 'Failed to reschedule');
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToReschedule);
     } finally {
       setIsRescheduling(false);
     }
@@ -117,9 +134,11 @@ export function usePublicInvoice(token: string) {
 
     // ✅ LIFECYCLE: public quotation actions
     isAccepting,
+    isConfirmingBooking,
     isCancelling,
     isRescheduling,
     handleAccept,
+    handleConfirmBooking,
     handleCancel,
     handleReschedule,
 

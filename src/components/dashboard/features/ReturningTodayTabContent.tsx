@@ -1,9 +1,10 @@
 // src/components/dashboard/features/ReturningTodayTabContent.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import {
   Car, Clock, CircleNotch as Loader2, DotsThreeVertical as MoreVertical,
   CheckCircle as CheckCircle2, XCircle, Eye, User
@@ -56,7 +57,7 @@ export default function ReturningTodayTabContent() {
   const handleComplete = async (bookingId: number) => {
     try {
       await bookingsApi.complete(bookingId);
-      toast.success("Vehicle returned — trip completed");
+      toast.success(APP_MESSAGES.vehicleReturned);
       await refetch();
     } catch (e: unknown) {
       const message = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
@@ -67,7 +68,7 @@ export default function ReturningTodayTabContent() {
   const handleCancel = async (bookingId: number) => {
     try {
       await bookingsApi.cancel(bookingId, { reason: "agency_cancelled" });
-      toast.success("Booking cancelled");
+      toast.success(APP_MESSAGES.bookingCancelled);
       await refetch();
     } catch (e: unknown) {
       const message = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
@@ -216,7 +217,7 @@ function ReturningRentalMenu({ bookingId, isOverdue, onAction, onView }: Returni
   const handleComplete = async () => {
     try {
       await bookingsApi.complete(bookingId);
-      toast.success("Vehicle returned — trip completed");
+      toast.success(APP_MESSAGES.vehicleReturned);
       await onAction();
     } catch (e: unknown) {
       const message = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
@@ -228,7 +229,7 @@ function ReturningRentalMenu({ bookingId, isOverdue, onAction, onView }: Returni
   const handleCancel = async () => {
     try {
       await bookingsApi.cancel(bookingId, { reason: "agency_cancelled" });
-      toast.success("Booking cancelled");
+      toast.success(APP_MESSAGES.bookingCancelled);
       await onAction();
     } catch (e: unknown) {
       const message = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";

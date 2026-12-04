@@ -1,7 +1,8 @@
 // src/hooks/useTenantOnboarding.ts
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { tenantsApi } from "@/lib/api/tenants";
 import type { CreateTenantPayload } from "@/lib/types";
 
@@ -50,35 +51,35 @@ export const useTenantOnboarding = () => {
     switch (step) {
       case 1:
         if (!formData.name.trim()) {
-          toast.error("Please provide the legal tenant/business name");
+          toast.error(APP_MESSAGES.toastPleaseProvideTheLegalTenantBusinessName);
           return false;
         }
         if (!formData.company_email.trim()) {
-          toast.error("Please provide an official company email address");
+          toast.error(APP_MESSAGES.toastPleaseProvideAnOfficialCompanyEmailAddress);
           return false;
         }
         if (!formData.phone_number.trim()) {
-          toast.error("Please provide a primary contact phone number");
+          toast.error(APP_MESSAGES.toastPleaseProvideAPrimaryContactPhoneNumber);
           return false;
         }
         return true;
       case 2:
         if (formData.is_corporate && !formData.kra_pin.trim()) {
-          toast.error("KRA PIN is required for corporate tenant registration");
+          toast.error(APP_MESSAGES.toastKraPinIsRequiredForCorporateTenantRegistration);
           return false;
         }
         return true;
       case 3:
         if (!formData.admin_name.trim() || !formData.admin_email.trim()) {
-          toast.error("Please fill in the primary administrator details");
+          toast.error(APP_MESSAGES.toastPleaseFillInThePrimaryAdministratorDetails);
           return false;
         }
         if (!formData.admin_email.includes("@")) {
-          toast.error("Please provide a valid administrator email address");
+          toast.error(APP_MESSAGES.toastPleaseProvideAValidAdministratorEmailAddress);
           return false;
         }
         if (!formData.admin_password.trim() || formData.admin_password.trim().length < 8) {
-          toast.error("Please set a temporary admin password (min. 8 characters)");
+          toast.error(APP_MESSAGES.toastPleaseSetATemporaryAdminPasswordMin8Characters);
           return false;
         }
         return true;
@@ -125,7 +126,7 @@ export const useTenantOnboarding = () => {
       };
 
       await tenantsApi.create(payload);
-      toast.success("Tenant environment provisioned successfully!");
+      toast.success(APP_MESSAGES.toastTenantEnvironmentProvisionedSuccessfully);
       router.push("/super-admin/agencies");
     } catch (error: any) {
       const detail = error.response?.data?.detail;

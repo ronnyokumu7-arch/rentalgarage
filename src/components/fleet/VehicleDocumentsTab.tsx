@@ -1,7 +1,8 @@
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useRef } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { ShieldCheck, WarningCircle as AlertCircle, Upload, Eye } from "@phosphor-icons/react/ssr";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle } from "@/lib/types";
@@ -25,11 +26,11 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
       if (kind === "insurance") await vehiclesApi.uploadInsuranceDoc(vehicle.id, file);
       if (kind === "registration") await vehiclesApi.uploadRegistrationDoc(vehicle.id, file);
       if (kind === "inspection") await vehiclesApi.uploadInspectionDoc(vehicle.id, file);
-      toast.success(`${kind} uploaded`);
+      toast.success(APP_MESSAGE_TEMPLATES.vehicleDocumentUploaded(kind));
       onUploaded();
     } catch (e: unknown) {
       const err = e as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || "Upload failed");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastUploadFailed);
     }
   };
 

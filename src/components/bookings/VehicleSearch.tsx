@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Car, Hash, Gauge } from "@phosphor-icons/react/ssr";
 import type { Vehicle } from "@/lib/types";
-import OverlayBackdrop from "@/components/ui/OverlayBackdrop";
+import AnchoredDropdown from "@/components/ui/AnchoredDropdown";
 
 interface VehicleSearchProps {
   selectedVehicleId: string;
@@ -23,6 +23,7 @@ export default function VehicleSearch({
   onSelect,
 }: VehicleSearchProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // ✅ Resolve display from FULL list when available; fall back to filtered.
   // Prevents silent selection failure when the selected vehicle isn't in the
@@ -40,6 +41,7 @@ export default function VehicleSearch({
       <div className="relative">
         <Car size={12} className="absolute left-2.5 top-2.5 text-[var(--color-ink-subtle)]" aria-hidden="true" />
         <input
+          ref={inputRef}
           type="text"
           value={
             isOpen
@@ -53,6 +55,12 @@ export default function VehicleSearch({
             setIsOpen(true);
           }}
           onFocus={() => setIsOpen(true)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && isOpen) {
+              event.stopPropagation();
+              setIsOpen(false);
+            }
+          }}
           placeholder="Search by make, model, or plate..."
           className="w-full px-3 py-2 pl-8 pr-10 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
         />
@@ -71,8 +79,11 @@ export default function VehicleSearch({
       </div>
 
       {/* Dropdown Results */}
-      {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-xl max-h-80 overflow-y-auto">
+      <AnchoredDropdown
+        open={isOpen}
+        anchorRef={inputRef}
+        onClose={() => setIsOpen(false)}
+      >
           {vehicles.length === 0 ? (
             <div className="p-3 text-xs text-[var(--color-ink-muted)] text-center">
               No vehicles found
@@ -125,13 +136,7 @@ export default function VehicleSearch({
               ))}
             </div>
           )}
-        </div>
-      )}
-
-      {/* Click outside handler */}
-      {isOpen && (
-        <OverlayBackdrop onDismiss={() => setIsOpen(false)} />
-      )}
+      </AnchoredDropdown>
     </div>
   );
 }

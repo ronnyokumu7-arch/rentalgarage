@@ -1,6 +1,7 @@
 // src/lib/app-toast.tsx
 import toast from "react-hot-toast";
 import { AppToast, AppToastResponse, ToastAction } from "@/components/ui/AppToast";
+import { claimToastMessage } from "@/lib/toast-dedupe";
 
 // ✅ Re-export types so api-client.ts can use them without circular dependencies
 export type { AppToastResponse, ToastAction } from "@/components/ui/AppToast";
@@ -42,6 +43,10 @@ export function showAppToast(
   options: ShowToastOptions = {},
 ): ShowToastResult {
   const duration = options.duration ?? (response.type === "success" ? 4000 : 6000);
+
+  if (!claimToastMessage(response.message, response.type)) {
+    return { field_errors: response.field_errors, toastId: "" };
+  }
 
   const onAction = async (action: ToastAction) => {
     if (action.action === "retry" && options.onRetry) {

@@ -1,6 +1,7 @@
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle, VehicleStatus } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
@@ -36,7 +37,7 @@ export function useFleetList() {
       const data = await vehiclesApi.list();
       setVehicles(data);
     } catch {
-      toast.error("Failed to load fleet data");
+      toast.error(APP_MESSAGES.toastFailedToLoadFleetData);
     } finally {
       setLoading(false);
     }
@@ -109,22 +110,22 @@ export function useFleetList() {
     try {
       if (action === "activate") {
         await vehiclesApi.activate(id);
-        toast.success("Vehicle activated successfully");
+        toast.success(APP_MESSAGES.toastVehicleActivatedSuccessfully);
       } else if (action === "maintenance") {
         await vehiclesApi.sendToMaintenance(id);
-        toast.success("Vehicle sent to maintenance");
+        toast.success(APP_MESSAGES.vehicleSentToMaintenance);
       } else if (action === "reactivate") {
         await vehiclesApi.reactivate(id);
-        toast.success("Vehicle reactivated successfully");
+        toast.success(APP_MESSAGES.toastVehicleReactivatedSuccessfully);
       } else if (action === "restore") {
         await vehiclesApi.restore(id);
-        toast.success("Vehicle restored to active fleet");
+        toast.success(APP_MESSAGES.vehicleRestored);
       } else if (action === "retire") {
         await vehiclesApi.retire(id);
-        toast.success("Vehicle retired successfully");
+        toast.success(APP_MESSAGES.toastVehicleRetiredSuccessfully);
       } else {
         console.warn(`Unhandled fleet action: ${action}`);
-        toast.error("Action not supported");
+        toast.error(APP_MESSAGES.toastActionNotSupported);
         return;
       }
       await fetchVehicles();
@@ -143,11 +144,11 @@ export function useFleetList() {
     setActionLoadingId(id);
     try {
       await vehiclesApi.archive(id);
-      toast.success("Vehicle archived");
+      toast.success(APP_MESSAGES.vehicleArchived);
       await fetchVehicles();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || "Failed to archive vehicle");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToArchiveVehicle);
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -159,11 +160,11 @@ export function useFleetList() {
     setActionLoadingId(id);
     try {
       await vehiclesApi.retire(id);
-      toast.success("Vehicle retired");
+      toast.success(APP_MESSAGES.toastVehicleRetired);
       await fetchVehicles();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
-      toast.error(err.response?.data?.detail || "Failed to retire vehicle");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToRetireVehicle);
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -176,17 +177,17 @@ export function useFleetList() {
     try {
       if (garageVehicle.mileage_due) {
         await vehiclesApi.updateMileage(garageVehicle.id, payload);
-        toast.success("Mileage updated and vehicle is now available!");
+        toast.success(APP_MESSAGES.mileageUpdatedAvailable);
       } else {
         await vehiclesApi.update(garageVehicle.id, payload);
-        toast.success("Vehicle mileage updated!");
+        toast.success(APP_MESSAGES.vehicleMileageUpdated);
       }
       setGarageModalOpen(false);
       setGarageVehicle(null);
       await fetchVehicles();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string; message?: string } } };
-      toast.error(err.response?.data?.message || err.response?.data?.detail || "Failed to update mileage");
+      toast.error(err.response?.data?.message || err.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateMileage);
       throw error;
     } finally {
       setActionLoadingId(null);

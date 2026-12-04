@@ -1,6 +1,7 @@
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "react-hot-toast";
+import { appNotifications as toast } from "@/lib/notifications";
 import apiClient from "@/lib/api-client";
 import { tenantProfileApi, TenantProfilePayload } from "@/lib/api/tenant-profile";
 import { tenantsApi } from "@/lib/api/tenants";
@@ -160,7 +161,7 @@ export function useBusinessSettings() {
       setHasLoaded(true);
     } catch (error) {
       console.error("Failed to load business settings:", error);
-      toast.error("Failed to load business settings");
+      toast.error(APP_MESSAGES.toastFailedToLoadBusinessSettings);
     } finally {
       setIsLoading(false);
     }
@@ -174,7 +175,7 @@ export function useBusinessSettings() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      toast.error("Logo must be under 2MB");
+      toast.error(APP_MESSAGES.toastLogoMustBeUnder2mb);
       return;
     }
     try {
@@ -183,7 +184,7 @@ export function useBusinessSettings() {
       setIsLogoDirty(true);
     } catch (error) {
       console.error("Failed to process logo:", error);
-      toast.error("Could not process that image");
+      toast.error(APP_MESSAGES.toastCouldNotProcessThatImage);
     }
   };
 
@@ -223,11 +224,11 @@ export function useBusinessSettings() {
 
       await refreshTenant();
 
-      toast.success("Company profile updated successfully");
+      toast.success(APP_MESSAGES.toastCompanyProfileUpdatedSuccessfully);
     } catch (error: any) {
       console.error("Failed to update company settings:", error);
       const detail = error?.response?.data?.detail;
-      toast.error(typeof detail === "string" ? detail : "Failed to update company settings");
+      toast.error(typeof detail === APP_MESSAGES.toastString ? detail : APP_MESSAGES.toastFailedToUpdateCompanySettings);
     } finally {
       setIsSaving(false);
     }
@@ -235,7 +236,7 @@ export function useBusinessSettings() {
 
   const onSubmitAdmin = async (data: AdminFormValues) => {
     if (!activeTenant?.owner_id) {
-      toast.error("Unable to identify administrator account");
+      toast.error(APP_MESSAGES.toastUnableToIdentifyAdministratorAccount);
       return;
     }
 
@@ -254,11 +255,11 @@ export function useBusinessSettings() {
       });
 
       await refresh();
-      toast.success("Administrator details updated successfully");
+      toast.success(APP_MESSAGES.toastAdministratorDetailsUpdatedSuccessfully);
     } catch (error: any) {
       console.error("Failed to update admin account:", error);
       const detail = error?.response?.data?.detail;
-      toast.error(typeof detail === "string" ? detail : "Failed to update admin account");
+      toast.error(typeof detail === APP_MESSAGES.toastString ? detail : APP_MESSAGES.toastFailedToUpdateAdminAccount);
     } finally {
       setIsSavingAdmin(false);
     }

@@ -1,4 +1,5 @@
 import apiClient from "@/lib/api-client";
+import type { AxiosRequestConfig } from "axios";
 
 export interface ActivityLog {
   id: number;
@@ -35,7 +36,7 @@ export interface ActivityLogsQueryParams {
 }
 
 export const activityLogsApi = {
-  list: (params: ActivityLogsQueryParams = {}) => {
+  list: (params: ActivityLogsQueryParams = {}, config?: AxiosRequestConfig) => {
     const queryParams: Record<string, any> = {};
     
     // ✅ Include all new filter parameters (backward compatible)
@@ -49,6 +50,6 @@ export const activityLogsApi = {
     if (params.page) queryParams.page = params.page;
     if (params.page_size) queryParams.page_size = params.page_size;
     
-    return apiClient.get<PaginatedActivityLogs>("/activity-logs/", { params: queryParams }).then((r) => r.data);
+    return apiClient.get<PaginatedActivityLogs>("/activity-logs/", { ...config, params: queryParams }).then((r) => r.data);
   },
 };

@@ -210,7 +210,7 @@ export function GatewayConfigModal({
   return (
     // ✅ MOBILE: Bottom sheet (items-end) with internal scrolling. Desktop: centered modal.
     <OverlayPortal onClose={onClose}>
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm lg:backdrop-blur-none z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="bg-[var(--color-surface)] rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-3xl border border-[var(--color-surface-border)] flex flex-col max-h-[92dvh] sm:max-h-[85dvh]">
         
         {/* Hero Section - Pinned at top */}

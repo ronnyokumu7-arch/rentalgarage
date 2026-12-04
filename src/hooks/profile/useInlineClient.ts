@@ -1,9 +1,10 @@
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { confirmAction } from "@/lib/utils/confirmAction";
 // src/hooks/profile/useInlineClient.ts
 import { useState, useEffect, useRef } from "react";
 import { clientsApi } from "@/lib/api/clients";
 import type { Client } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export function useInlineClient(client: Client, _taskId: number) {
   const [isEditing, setIsEditing] = useState(false);
@@ -51,13 +52,13 @@ export function useInlineClient(client: Client, _taskId: number) {
         dl_number: formData.dl_number,
         dl_expiry: formData.dl_expiry ? new Date(formData.dl_expiry).toISOString() : null,
       });
-      toast.success("Client details updated successfully!");
+      toast.success(APP_MESSAGES.toastClientDetailsUpdatedSuccessfully);
       setIsEditing(false);
       
       // ✅ AUTO-REFRESH: notify clients list to refetch (cross-context update)
       window.dispatchEvent(new CustomEvent('client:updated', { detail: { clientId: client.id } }));
     } catch {
-      toast.error("Failed to update client details.");
+      toast.error(APP_MESSAGES.toastFailedToUpdateClientDetails);
     } finally {
       setIsSaving(false);
     }
@@ -70,12 +71,12 @@ export function useInlineClient(client: Client, _taskId: number) {
       if (action === "activate") await clientsApi.activate(client.id);
       else if (action === "suspend") await clientsApi.suspend(client.id, "Suspended via Operations Center");
       else if (action === "reactivate") await clientsApi.reactivate(client.id);
-      toast.success(`Client ${action}d successfully!`);
+      toast.success(APP_MESSAGE_TEMPLATES.clientActionSucceeded(action));
       
       // ✅ AUTO-REFRESH: notify clients list to refetch (cross-context status change)
       window.dispatchEvent(new CustomEvent('client:created'));
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || `Failed to ${action} client.`);
+      toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.clientActionFailed(action, true));
     } finally {
       setIsActionLoading(false);
     }
@@ -86,9 +87,9 @@ export function useInlineClient(client: Client, _taskId: number) {
     try {
       if (docType === "id_front") await clientsApi.uploadIdFront(client.id, file);
       else if (docType === "dl_front") await clientsApi.uploadDlFront(client.id, file);
-      toast.success(`${docType.replace("_", " ").toUpperCase()} uploaded successfully!`);
+      toast.success(APP_MESSAGE_TEMPLATES.clientDocumentUploadSucceeded(docType));
     } catch {
-      toast.error(`Failed to upload ${docType.replace("_", " ")}.`);
+      toast.error(APP_MESSAGE_TEMPLATES.clientDocumentUploadFailed(docType));
     } finally {
       setUploadingDoc(null);
     }

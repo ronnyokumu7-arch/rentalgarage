@@ -1,9 +1,10 @@
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { confirmAction } from "@/lib/utils/confirmAction";
 // src/hooks/profile/useInlineVehicle.ts
 import { useState, useEffect, useRef } from "react";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export function useInlineVehicle(vehicle: Vehicle) {
   const [isEditing, setIsEditing] = useState(false);
@@ -67,13 +68,13 @@ export function useInlineVehicle(vehicle: Vehicle) {
         insurance_expiry: formData.insurance_expiry ? new Date(formData.insurance_expiry).toISOString() : null,
         notes: formData.notes || null,
       });
-      toast.success("Vehicle details updated successfully!");
+      toast.success(APP_MESSAGES.toastVehicleDetailsUpdatedSuccessfully);
       setIsEditing(false);
       
       // ✅ AUTO-REFRESH: notify fleet list to refetch (cross-context update)
       window.dispatchEvent(new CustomEvent('vehicle:updated', { detail: { vehicleId: vehicle.id } }));
     } catch {
-      toast.error("Failed to update vehicle details.");
+      toast.error(APP_MESSAGES.toastFailedToUpdateVehicleDetails);
     } finally {
       setIsSaving(false);
     }
@@ -88,12 +89,12 @@ export function useInlineVehicle(vehicle: Vehicle) {
       else if (action === "reactivate") await vehiclesApi.reactivate(vehicle.id);
       else if (action === "retire") await vehiclesApi.retire(vehicle.id);
       
-      toast.success(`Vehicle ${action.replace(/_/g, " ")} successfully!`);
+      toast.success(APP_MESSAGE_TEMPLATES.vehicleActionSucceeded(action));
       
       // ✅ AUTO-REFRESH: notify fleet list to refetch (cross-context status change)
       window.dispatchEvent(new CustomEvent('vehicle:updated', { detail: { vehicleId: vehicle.id } }));
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || `Failed to ${action.replace(/_/g, " ")} vehicle.`);
+      toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.vehicleActionFailedFormatted(action, true));
     } finally {
       setIsActionLoading(false);
     }
@@ -104,9 +105,9 @@ export function useInlineVehicle(vehicle: Vehicle) {
     try {
       // Note: Backend endpoints for document uploads may need to be added
       // For now, this is a placeholder structure
-      toast.success(`${docType.toUpperCase()} uploaded successfully!`);
+      toast.success(APP_MESSAGE_TEMPLATES.vehicleDocumentUploadSucceeded(docType));
     } catch {
-      toast.error(`Failed to upload ${docType}.`);
+      toast.error(APP_MESSAGE_TEMPLATES.vehicleDocumentUploadFailed(docType));
     } finally {
       setUploadingDoc(null);
     }

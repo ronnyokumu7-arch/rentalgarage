@@ -1,8 +1,9 @@
 // src/hooks/drivers/useDrivers.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import toast from 'react-hot-toast';
+import toast from "@/lib/notifications";
 import { driversApi } from '@/lib/api/drivers';
 import type { Driver, DriverCreate, DriverListItem, DriverStatus, DriverUpdate } from '@/lib/types';
 import { useLiveRefresh } from '@/hooks/useLiveRefresh';
@@ -33,7 +34,7 @@ export function useDrivers() {
       setDrivers(data);
     } catch (error: any) {
       console.error('Failed to load drivers:', error);
-      toast.error('Failed to load drivers');
+      toast.error(APP_MESSAGES.toastFailedToLoadDrivers);
     } finally {
       setLoading(false);
     }
@@ -78,7 +79,7 @@ export function useDrivers() {
       setSelectedDriver(driver);
     } catch (error: any) {
       console.error('Failed to load driver:', error);
-      toast.error('Failed to load driver details');
+      toast.error(APP_MESSAGES.toastFailedToLoadDriverDetails);
     } finally {
       setDetailLoading(false);
     }
@@ -88,7 +89,7 @@ export function useDrivers() {
   const createDriver = async (payload: DriverCreate) => {
     try {
       await driversApi.create(payload);
-      toast.success('Driver created successfully!');
+      toast.success(APP_MESSAGES.toastDriverCreatedSuccessfully);
       
       // ✅ AUTO-REFRESH: notify drivers list to refetch (new driver appears instantly)
       window.dispatchEvent(new CustomEvent('driver:created'));
@@ -96,7 +97,7 @@ export function useDrivers() {
       await fetchDrivers();
       return true;
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || 'Failed to create driver');
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToCreateDriver);
       return false;
     }
   };
@@ -104,7 +105,7 @@ export function useDrivers() {
   const updateDriver = async (id: number, payload: DriverUpdate) => {
     try {
       await driversApi.update(id, payload);
-      toast.success('Driver updated successfully!');
+      toast.success(APP_MESSAGES.toastDriverUpdatedSuccessfully);
       
       // ✅ AUTO-REFRESH: notify drivers list to refetch (cross-context update)
       window.dispatchEvent(new CustomEvent('driver:updated', { detail: { driverId: id } }));
@@ -113,7 +114,7 @@ export function useDrivers() {
       setSelectedDriver(null);
       return true;
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || 'Failed to update driver');
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateDriver);
       return false;
     }
   };
@@ -121,7 +122,7 @@ export function useDrivers() {
   const archiveDriver = async (id: number) => {
     try {
       await driversApi.archive(id);
-      toast.success('Driver archived');
+      toast.success(APP_MESSAGES.toastDriverArchived);
       
       // ✅ AUTO-REFRESH: notify drivers list to refetch
       window.dispatchEvent(new CustomEvent('driver:updated', { detail: { driverId: id } }));
@@ -130,7 +131,7 @@ export function useDrivers() {
       setSelectedDriver(null);
       return true;
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || 'Failed to archive driver');
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToArchiveDriver);
       return false;
     }
   };
@@ -138,7 +139,7 @@ export function useDrivers() {
   const restoreDriver = async (id: number) => {
     try {
       await driversApi.restore(id);
-      toast.success('Driver restored');
+      toast.success(APP_MESSAGES.toastDriverRestored);
       
       // ✅ AUTO-REFRESH: notify drivers list to refetch
       window.dispatchEvent(new CustomEvent('driver:updated', { detail: { driverId: id } }));
@@ -146,7 +147,7 @@ export function useDrivers() {
       await fetchDrivers();
       return true;
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || 'Failed to restore driver');
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToRestoreDriver);
       return false;
     }
   };
@@ -158,7 +159,7 @@ export function useDrivers() {
       toast.success(
         (t) => (
           <div className="flex flex-col gap-2">
-            <span className="font-semibold text-sm">Driver verification link generated!</span>
+            <span className="font-semibold text-sm">{APP_MESSAGES.toastDriverVerificationLinkGenerated}</span>
             <code className="text-[10px] bg-black/5 dark:bg-white/10 p-1.5 rounded break-all font-mono">
               {res.verification_link}
             </code>
@@ -166,11 +167,11 @@ export function useDrivers() {
               onClick={() => {
                 navigator.clipboard.writeText(res.verification_link);
                 toast.dismiss(t.id);
-                toast.success("Link copied to clipboard!");
+                toast.success(APP_MESSAGES.linkCopied);
               }}
               className="text-xs font-bold text-[var(--color-primary)] hover:underline text-left w-fit"
             >
-              Click to copy link
+              {APP_MESSAGES.toastClickToCopyLink}
             </button>
           </div>
         ),
@@ -178,7 +179,7 @@ export function useDrivers() {
       );
       return true;
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to start verification");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToStartVerification);
       return false;
     }
   };
@@ -186,7 +187,6 @@ export function useDrivers() {
   const reviewDriver = async (id: number, data: { decision: "approve" | "reject"; rejection_notes?: string }) => {
     try {
       await driversApi.reviewDriver(id, data);
-      toast.success(`Driver ${data.decision}d successfully`);
       
       // ✅ AUTO-REFRESH: notify drivers list to refetch after review
       window.dispatchEvent(new CustomEvent('driver:updated', { detail: { driverId: id } }));
@@ -194,7 +194,7 @@ export function useDrivers() {
       
       return true;
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to review driver");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToReviewDriver);
       return false;
     }
   };

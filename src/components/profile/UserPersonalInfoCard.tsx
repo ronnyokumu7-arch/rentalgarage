@@ -1,12 +1,13 @@
 // src/components/profile/UserPersonalInfoCard.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { 
   User, Envelope as Mail, Phone, Buildings as Building2, Briefcase,
   PencilSimple as Pencil, FloppyDisk as Save, X, ShieldWarning as ShieldAlert, Camera, CircleNotch as Loader2
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import SectionCard from "@/components/ui/SectionCard";
 import SecureImage from "@/components/ui/SecureImage";
 import { filesApi } from "@/lib/api/files";
@@ -99,11 +100,11 @@ export default function UserPersonalInfoCard({
 
   const handleAvatarUpload = async (file: File) => {
     if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
+      toast.error(APP_MESSAGES.imageFileRequired);
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image must be under 5MB");
+      toast.error(APP_MESSAGES.imageTooLarge);
       return;
     }
 
@@ -114,11 +115,11 @@ export default function UserPersonalInfoCard({
 
     try {
       const updatedUser = await filesApi.uploadMyAvatar(file);
-      toast.success("Avatar updated");
+      toast.success(APP_MESSAGES.avatarUpdated);
       onAvatarUpdated?.(updatedUser);
       setAvatarPreview(null);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to upload avatar");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToUploadAvatar);
       setAvatarPreview(null);
     } finally {
       setIsUploadingAvatar(false);

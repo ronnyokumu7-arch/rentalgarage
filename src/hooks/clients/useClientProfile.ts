@@ -1,9 +1,10 @@
 // src/hooks/clients/useClientProfile.ts
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { clientsApi } from "@/lib/api/clients";
 import type { Client, DrivingArrangement } from "@/lib/types";
 
@@ -144,7 +145,7 @@ export function useClientProfile(clientId: number) {
       setClientData(data);
       setFormData(buildFormDataFromClient(data));
     } catch {
-      toast.error("Failed to load client data");
+      toast.error(APP_MESSAGES.toastFailedToLoadClientData);
       router.push("/dashboard/clients");
     } finally {
       setIsFetching(false);
@@ -269,11 +270,11 @@ export function useClientProfile(clientId: number) {
       }
 
       await loadClient();
-      toast.success("Saved successfully!");
+      toast.success(APP_MESSAGES.toastSavedSuccessfully);
       setEditModal(null);
       clearAllFiles();
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to save");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToSave);
     } finally {
       setLoading(false);
     }
@@ -291,12 +292,12 @@ export function useClientProfile(clientId: number) {
       if (dlFrontFile) uploads.push(clientsApi.uploadDlFront(clientId, dlFrontFile));
 
       await Promise.all(uploads);
-      toast.success("Documents uploaded!");
+      toast.success(APP_MESSAGES.toastDocumentsUploaded);
 
       await loadClient();
       clearDocFiles();
     } catch {
-      toast.error("Failed to upload documents");
+      toast.error(APP_MESSAGES.toastFailedToUploadDocuments);
     } finally {
       setLoading(false);
     }
@@ -318,9 +319,9 @@ export function useClientProfile(clientId: number) {
         await clientsApi.reactivate(clientId);
       }
       await loadClient();
-      toast.success(`Client ${action}d`);
+      toast.success(APP_MESSAGE_TEMPLATES.clientStatusSaved(action));
     } catch {
-      toast.error(`Failed to ${action} client`);
+      toast.error(APP_MESSAGE_TEMPLATES.clientStatusFailed(action));
     } finally {
       setActionLoading(false);
     }
@@ -333,10 +334,10 @@ export function useClientProfile(clientId: number) {
     setActionLoading(true);
     try {
       await clientsApi.archive(clientId);
-      toast.success("Client archived");
+      toast.success(APP_MESSAGES.toastClientArchived);
       router.push("/dashboard/clients");
     } catch {
-      toast.error("Failed to archive client");
+      toast.error(APP_MESSAGES.toastFailedToArchiveClient);
     } finally {
       setActionLoading(false);
     }

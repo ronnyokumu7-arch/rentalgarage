@@ -1,6 +1,7 @@
 // src/hooks/usePaymentGateways.ts
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { tenantsApi } from "@/lib/api/tenants";
 import type { 
   PaymentGatewayPayload, 
@@ -61,10 +62,10 @@ export function usePaymentGateways(tenantId: number | string) {
       tenantsApi.createPaymentGateway(tenantId, gatewayType, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
-      toast.success("Gateway configured successfully!");
+      toast.success(APP_MESSAGES.toastGatewayConfiguredSuccessfully);
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.detail || "Failed to save configuration.");
+      toast.error(error?.response?.data?.detail || APP_MESSAGES.toastFailedToSaveConfiguration);
     },
   });
 
@@ -74,10 +75,10 @@ export function usePaymentGateways(tenantId: number | string) {
       tenantsApi.updatePaymentGateway(tenantId, gatewayType, configId, sanitizePayload(payload)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
-      toast.success("Gateway updated successfully!");
+      toast.success(APP_MESSAGES.toastGatewayUpdatedSuccessfully);
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.detail || "Failed to update configuration.");
+      toast.error(error?.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateConfiguration);
     },
   });
 
@@ -86,10 +87,10 @@ export function usePaymentGateways(tenantId: number | string) {
       tenantsApi.deletePaymentGateway(tenantId, gatewayType, configId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });
-      toast.success("Gateway deleted successfully.");
+      toast.success(APP_MESSAGES.toastGatewayDeletedSuccessfully);
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.detail || "Failed to delete gateway.");
+      toast.error(error?.response?.data?.detail || APP_MESSAGES.toastFailedToDeleteGateway);
     },
   });
 
@@ -97,10 +98,10 @@ export function usePaymentGateways(tenantId: number | string) {
     mutationFn: ({ gatewayType, payload }: { gatewayType: GatewayType | string; payload: PaymentGatewayPayload }) =>
       tenantsApi.testPaymentGateway(tenantId, gatewayType, payload),
     onSuccess: () => {
-      toast.success("Connection test successful! Credentials are valid.");
+      toast.success(APP_MESSAGES.toastConnectionTestSuccessfulCredentialsAreValid);
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.detail || "Connection failed. Please check your credentials.");
+      toast.error(error?.response?.data?.detail || APP_MESSAGES.toastConnectionFailedPleaseCheckYourCredentials);
     },
   });
 

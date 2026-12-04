@@ -1,9 +1,10 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
 import { contractsApi } from "@/lib/api/contracts";
 import type { PublicContractView } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export interface UsePublicContractReturn {
   contract: PublicContractView | null;
@@ -31,7 +32,7 @@ export function usePublicContract(token: string): UsePublicContractReturn {
     try {
       setLoading(true);
       setError(null);
-      const data = await contractsApi.publicView(token);
+      const data = await contractsApi.publicView(token, { skipToast: true });
       setContract(data);
     } catch (err: unknown) {
       const apiErr = err as { response?: { status?: number; data?: { detail?: string } } };
@@ -45,25 +46,25 @@ export function usePublicContract(token: string): UsePublicContractReturn {
   const signContract = async (signatureData: string): Promise<boolean> => {
     if (!contract) {
       setSigningError("No contract found");
-      toast.error("No contract found");
+      toast.error(APP_MESSAGES.contractNotFound);
       return false;
     }
     
     if (contract.signed_by_client) {
       setSigningError("Contract already signed");
-      toast.error("This contract has already been signed");
+      toast.error(APP_MESSAGES.toastThisContractHasAlreadyBeenSigned);
       return false;
     }
     
     if (!signatureData || signatureData.trim() === "") {
       setSigningError("Please provide a valid signature");
-      toast.error("Signature is required");
+      toast.error(APP_MESSAGES.toastSignatureIsRequired);
       return false;
     }
     
     if (signatureData === "data:image/png;base64," || signatureData.length < 100) {
       setSigningError("Please draw your signature before submitting");
-      toast.error("Signature cannot be empty");
+      toast.error(APP_MESSAGES.toastSignatureCannotBeEmpty);
       return false;
     }
     
@@ -79,7 +80,6 @@ export function usePublicContract(token: string): UsePublicContractReturn {
         status: "signed" as const
       } : null);
       
-      toast.success("Contract signed successfully!");
       return true;
     } catch (err: unknown) {
       const apiErr = err as { 
@@ -125,15 +125,15 @@ export function usePublicContract(token: string): UsePublicContractReturn {
     signature: string
   ): Promise<boolean> => {
     if (!contract) {
-      toast.error("No contract found");
+      toast.error(APP_MESSAGES.contractNotFound);
       return false;
     }
     if (contract.handover_signed_at) {
-      toast.error("Handover already signed");
+      toast.error(APP_MESSAGES.handoverAlreadySigned);
       return false;
     }
     if (!signature || signature.trim() === "" || signature.length < 100) {
-      toast.error("Please draw your signature before submitting");
+      toast.error(APP_MESSAGES.handoverSignatureRequired);
       return false;
     }
 
@@ -153,7 +153,6 @@ export function usePublicContract(token: string): UsePublicContractReturn {
           : null
       );
       
-      toast.success("Handover checklist confirmed and signed!");
       return true;
     } catch (err: unknown) {
       const apiErr = err as {
@@ -203,10 +202,10 @@ export function usePublicContract(token: string): UsePublicContractReturn {
         window.URL.revokeObjectURL(url);
       }, 100);
       
-      toast.success("PDF downloaded successfully");
+      toast.success(APP_MESSAGES.toastPdfDownloadedSuccessfully);
     } catch (error) {
       console.error("PDF download error:", error);
-      toast.error("Failed to download PDF. Please try again.");
+      toast.error(APP_MESSAGES.toastFailedToDownloadPdfPleaseTryAgain);
     } finally {
       setIsDownloadingPdf(false);
     }

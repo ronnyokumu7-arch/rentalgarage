@@ -1,13 +1,14 @@
 // src/components/profile/ProfileLayout.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { ReactNode, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CircleNotch as Loader2, User as UserIcon, Camera } from "@phosphor-icons/react/ssr";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import MobileFloatingSegment from "@/components/ui/MobileFloatingSegment";
 import SecureImage from "@/components/ui/SecureImage";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export interface ProfileTab {
   id: string;
@@ -95,11 +96,11 @@ export default function ProfileLayout({
     if (!file || !onAvatarChange) return;
 
     if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
+      toast.error(APP_MESSAGES.imageFileRequired);
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image must be under 5MB");
+      toast.error(APP_MESSAGES.imageTooLarge);
       return;
     }
 

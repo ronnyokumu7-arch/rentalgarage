@@ -1,9 +1,10 @@
 // src/components/settings/AppearanceSettings.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useEffect, useState } from "react";
 import { Monitor, Sun, Moon, SquaresFour as LayoutGrid, TextAlignJustify as AlignJustify, Check, CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { userPreferencesApi, type UserPreferences } from "@/lib/api/user-preferences";
 
 export default function AppearanceSettings() {
@@ -22,7 +23,7 @@ export default function AppearanceSettings() {
         applyTheme(data.theme);
         applyDensity(data.density);
       } catch (error: any) {
-        toast.error(error.response?.data?.detail || "Failed to load preferences");
+        toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToLoadPreferences);
       } finally {
         setIsLoading(false);
       }
@@ -60,9 +61,9 @@ export default function AppearanceSettings() {
       await userPreferencesApi.update({ theme });
       setPreferences((prev) => ({ ...prev, theme }));
       applyTheme(theme);
-      toast.success("Theme updated");
+      toast.success(APP_MESSAGES.toastThemeUpdated);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to update theme");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateTheme);
     } finally {
       setIsSaving(false);
     }
@@ -75,9 +76,9 @@ export default function AppearanceSettings() {
       await userPreferencesApi.update({ density });
       setPreferences((prev) => ({ ...prev, density }));
       applyDensity(density);
-      toast.success("Density updated");
+      toast.success(APP_MESSAGES.toastDensityUpdated);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to update density");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateDensity);
     } finally {
       setIsSaving(false);
     }

@@ -10,6 +10,8 @@ const PUBLIC_ROUTES = [
   "/reset-password",
   "/verify",              // Email verification
   "/invite/",             // Tenant onboarding invites (matches /invite/[token])
+  "/portal/",             // Public quotation and client portal (matches /portal/[token])
+  "/vetting/",            // Public client identity verification (matches /vetting/[token])
   "/contracts/view/",     // Public contract viewing (matches /contracts/view/[token])
   "/invoice/",            // Public invoice viewing (matches /invoice/[token])
   "/commission/pay",      // Commission payment page

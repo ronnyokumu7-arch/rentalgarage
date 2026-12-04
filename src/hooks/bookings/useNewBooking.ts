@@ -1,18 +1,22 @@
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import toast from 'react-hot-toast';
+import toast from "@/lib/notifications";
 import { bookingsApi } from '@/lib/api/bookings';
 import { clientsApi } from '@/lib/api/clients';
 import { vehiclesApi } from '@/lib/api/vehicles';
 import { servicesApi } from '@/lib/api/services';
 import { driversApi } from '@/lib/api/drivers';
 import { getApiErrorMessage } from '@/lib/api-error';
+import { useAuth } from '@/context/auth-context';
+import { useSessionDraft } from '@/hooks/useSessionDraft';
 import type { Client, Vehicle, ServiceType, PricingResult, ServiceDefinition, DriverListItem } from '@/lib/types';
 
 export function useNewBooking() {
   const router = useRouter();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [clients, setClients] = useState<Client[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -27,8 +31,11 @@ export function useNewBooking() {
     vehicle_id: '',
     driver_id: '',
     service_type: 'selfdrive' as ServiceType,
+    is_past_booking: false,
+    historical_is_returned: false,
     pickup_at: '',
     scheduled_return_at: '',
+    actual_return_at: '',
     pickup_location: '',
     return_location: '',
     destination: '',
@@ -37,6 +44,22 @@ export function useNewBooking() {
     parking_fees: 0,
     delivery_fee: 0, // ✅ NEW: Delivery fee state
   });
+  const bookingDraftKey = user?.id && user.tenant_id
+    ? `rg:draft:booking:${user.tenant_id}:${user.id}`
+    : null;
+  const bookingDraft = useSessionDraft(bookingDraftKey, formData, (saved) => {
+    setFormData((current) => ({ ...current, ...saved }));
+  });
+  const clearDraft = () => {
+    bookingDraft.clear();
+    setFormData({
+      client_id: "", vehicle_id: "", driver_id: "", service_type: "selfdrive",
+      is_past_booking: false,
+      historical_is_returned: false,
+      pickup_at: "", scheduled_return_at: "", actual_return_at: "", pickup_location: "", return_location: "",
+      destination: "", service_details: {}, toll_fees: 0, parking_fees: 0, delivery_fee: 0,
+    });
+  };
 
   const [quote, setQuote] = useState<PricingResult | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
@@ -48,7 +71,7 @@ export function useNewBooking() {
       try {
         const [c, v, s, d] = await Promise.all([
           clientsApi.list(),
-          vehiclesApi.list({ status: 'available' }),
+          vehiclesApi.list({ page_size: 200, include_archived: true }),
           servicesApi.list(),
           driversApi.list({ include_archived: false }),
         ]);
@@ -57,7 +80,7 @@ export function useNewBooking() {
         setServices(s.services);
         setDrivers(d);
       } catch {
-        toast.error('Failed to load initial data');
+        toast.error(APP_MESSAGES.toastFailedToLoadInitialData);
       }
     };
     fetchData();
@@ -77,7 +100,11 @@ export function useNewBooking() {
 
   // ─── Vehicle filtering ──────────────────────────────────────────────────
   const filteredVehicles = useMemo(() => {
-    const bookable = vehicles.filter(v => v.status === 'available');
+    const bookable = vehicles.filter((vehicle) => {
+      if (!formData.is_past_booking) return vehicle.status === 'available' && !vehicle.is_archived;
+      if (formData.historical_is_returned) return true;
+      return !vehicle.is_archived && (vehicle.status === 'available' || vehicle.status === 'rented');
+    });
     if (!vehicleSearch.trim()) return bookable;
     const search = vehicleSearch.toLowerCase();
     return bookable.filter(vehicle =>
@@ -85,7 +112,7 @@ export function useNewBooking() {
       vehicle.model.toLowerCase().includes(search) ||
       vehicle.plate_number.toLowerCase().includes(search)
     );
-  }, [vehicles, vehicleSearch]);
+  }, [vehicles, vehicleSearch, formData.is_past_booking, formData.historical_is_returned]);
 
   // ─── Driver filtering ────────────────────────────────────────────────────
   const filteredDrivers = useMemo(() => {
@@ -143,6 +170,10 @@ export function useNewBooking() {
       const payload = {
         vehicle_id: parseInt(formData.vehicle_id),
         service_type: formData.service_type,
+        is_historical: formData.is_past_booking,
+        actual_return_at: formData.is_past_booking && formData.historical_is_returned
+          ? toISO(formData.actual_return_at)
+          : undefined,
         pickup_at: pickupISO,
         return_at: returnISO,
         driver_id: formData.driver_id ? parseInt(formData.driver_id) : undefined,
@@ -195,6 +226,9 @@ export function useNewBooking() {
   }, [
     formData.vehicle_id,
     formData.service_type,
+    formData.is_past_booking,
+    formData.historical_is_returned,
+    formData.actual_return_at,
     formData.pickup_at,
     formData.scheduled_return_at,
     formData.driver_id,
@@ -204,7 +238,7 @@ export function useNewBooking() {
     formData.service_details,
   ]);
 
-  const updateField = (field: string, value: string | number | Record<string, any>) => {
+  const updateField = (field: string, value: string | number | boolean | Record<string, any>) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -216,15 +250,19 @@ export function useNewBooking() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.client_id || !formData.vehicle_id) {
-      toast.error('Please select a client and a vehicle.');
+      toast.error(APP_MESSAGES.toastPleaseSelectAClientAndAVehicle);
       return;
     }
     if (!formData.pickup_at || !formData.scheduled_return_at) {
-      toast.error('Please select pickup and return times.');
+      toast.error(APP_MESSAGES.toastPleaseSelectPickupAndReturnTimes);
+      return;
+    }
+    if (formData.is_past_booking && formData.historical_is_returned && !formData.actual_return_at) {
+      toast.error(APP_MESSAGES.toastChooseActualReturnTimeForCompletedRental);
       return;
     }
     if (quoteError) {
-      toast.error(`Cannot create booking: ${quoteError}`);
+      toast.error(APP_MESSAGE_TEMPLATES.cannotCreateBooking(quoteError));
       return;
     }
 
@@ -234,6 +272,10 @@ export function useNewBooking() {
         client_id: Number(formData.client_id),
         vehicle_id: Number(formData.vehicle_id),
         service_type: formData.service_type,
+        is_historical: formData.is_past_booking,
+        actual_return_at: formData.is_past_booking && formData.historical_is_returned
+          ? toISO(formData.actual_return_at)
+          : undefined,
         pickup_at: toISO(formData.pickup_at),
         scheduled_return_at: toISO(formData.scheduled_return_at),
         pickup_location: formData.pickup_location || undefined,
@@ -250,7 +292,15 @@ export function useNewBooking() {
       }
 
       await bookingsApi.create(payload);
-      toast.success('Booking created successfully!');
+      bookingDraft.clear();
+      setFormData({
+        client_id: "", vehicle_id: "", driver_id: "", service_type: "selfdrive",
+        is_past_booking: false,
+        historical_is_returned: false,
+        pickup_at: "", scheduled_return_at: "", actual_return_at: "", pickup_location: "", return_location: "",
+        destination: "", service_details: {}, toll_fees: 0, parking_fees: 0, delivery_fee: 0,
+      });
+      toast.success(APP_MESSAGES.toastBookingCreatedSuccessfully);
 
       // ✅ AUTO-REFRESH: notify bookings list to refetch
       window.dispatchEvent(new CustomEvent('booking:created'));
@@ -258,7 +308,7 @@ export function useNewBooking() {
       router.push('/dashboard/bookings');
     } catch (error: any) {
       if (!error.response?.data?.message) {
-        toast.error(getApiErrorMessage(error, 'Unable to reach the server. Please try again.'));
+        toast.error(getApiErrorMessage(error, APP_MESSAGES.toastUnableToReachTheServerPleaseTryAgain));
       }
     } finally {
       setLoading(false);
@@ -290,5 +340,8 @@ export function useNewBooking() {
     quote,
     quoteLoading,
     quoteError,
+    draftReady: bookingDraft.ready,
+    draftStorageAvailable: bookingDraft.storageAvailable,
+    clearDraft,
   };
 }

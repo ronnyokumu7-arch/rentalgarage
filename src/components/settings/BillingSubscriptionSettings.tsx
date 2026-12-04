@@ -1,12 +1,13 @@
 // src/components/settings/BillingSubscriptionSettings.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import React, { useState } from "react";
 import {
   CreditCard, CheckCircle as CheckCircle2, ArrowLeft, ShieldCheck, Buildings as Building2, DeviceMobile as Smartphone,
   Receipt, PaperPlaneTilt as Send, Info, Warning as AlertTriangle, CaretDown as ChevronDown, CalendarDots as CalendarClock, Lightning as Zap,
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 import { useBillingSubscription } from "@/hooks/settings/useBillingSubscription";
 import { PricingGrid, PlanId, BillingCycle } from "@/components/billing/PricingGrid";
@@ -104,7 +105,7 @@ export default function BillingSubscriptionSettings() {
   const handleSubmitVerification = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!referenceCode.trim() || !selectedPlan) {
-      toast.error("Please enter your payment reference transaction code.");
+      toast.error(APP_MESSAGES.toastPleaseEnterYourPaymentReferenceTransactionCode);
       return;
     }
 

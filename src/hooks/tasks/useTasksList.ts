@@ -1,9 +1,10 @@
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { tasksApi } from "@/lib/api/tasks";
 import { usersApi } from "@/lib/api/users";
 import type { Task, User } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export type TaskTab = "tasks" | "assigned-to" | "completed";
 export type TimeFilter = "" | "today" | "week" | "month";
@@ -52,7 +53,7 @@ export function useTasksList() {
       setTasks(fetchedTasks);
     } catch (error) {
       console.error("Failed to fetch tasks:", error);
-      toast.error("Failed to load tasks");
+      toast.error(APP_MESSAGES.tasksLoadFailed);
     } finally {
       setLoading(false);
     }
@@ -178,46 +179,46 @@ export function useTasksList() {
   const handleAssign = async (taskId: number, userId: number) => {
     try {
       await tasksApi.assign(taskId, userId);
-      toast.success("Task assigned successfully!");
+      toast.success(APP_MESSAGES.taskAssigned);
       setOpenDropdownId(null); setDropdownPos(null);
       await fetchData();
-    } catch (error: any) { toast.error(error.response?.data?.detail || "Failed to assign task"); }
+    } catch (error: any) { toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToAssignTask); }
   };
 
   const handleClaim = async (taskId: number) => {
     try {
       await tasksApi.claim(taskId);
-      toast.success("Task claimed successfully!");
+      toast.success(APP_MESSAGES.taskClaimed);
       await fetchData();
-    } catch (error: any) { toast.error(error.response?.data?.detail || "Failed to claim task"); }
+    } catch (error: any) { toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToClaimTask); }
   };
 
   const handleStatusChange = async (taskId: number, newStatus: Task["status"]) => {
     try {
       await tasksApi.update(taskId, { status: newStatus });
-      toast.success(`Task marked as ${newStatus.replace("_", " ")}`);
+      toast.success(APP_MESSAGE_TEMPLATES.taskStatusMarked(newStatus));
       setOpenDropdownId(null); setDropdownPos(null);
       await fetchData();
-    } catch (error: any) { toast.error(error.response?.data?.detail || "Failed to update task"); }
+    } catch (error: any) { toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateTask); }
   };
 
   const handleReopen = async (taskId: number) => {
     try {
       await tasksApi.update(taskId, { status: "pending" });
-      toast.success("Task reopened");
+      toast.success(APP_MESSAGES.toastTaskReopened);
       setOpenDropdownId(null); setDropdownPos(null);
       await fetchData();
-    } catch (error: any) { toast.error(error.response?.data?.detail || "Failed to reopen task"); }
+    } catch (error: any) { toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToReopenTask); }
   };
 
   const handleArchive = async (taskId: number) => {
     if (!confirmAction("Are you sure you want to archive this task?")) return;
     try {
       await tasksApi.update(taskId, { status: "completed" });
-      toast.success("Task archived successfully!");
+      toast.success(APP_MESSAGES.toastTaskArchivedSuccessfully);
       setOpenDropdownId(null); setDropdownPos(null);
       await fetchData();
-    } catch (error: any) { toast.error(error.response?.data?.detail || "Failed to archive task"); }
+    } catch (error: any) { toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToArchiveTask); }
   };
 
   useEffect(() => { setCurrentPage(1); }, [search, priorityFilter, categoryFilter, selectedUserId, timeFilter, activeTab]);

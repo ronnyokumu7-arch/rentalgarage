@@ -1,6 +1,7 @@
 // src/hooks/settings/useBillingSubscription.ts
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback, useRef } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { subscriptionClient, PaymentVerificationPayload } from "@/lib/api/subscriptionClient";
 import { SubscriptionOut } from "@/lib/types";
 
@@ -77,7 +78,7 @@ export function useBillingSubscription() {
     setIsActionMutating(true);
     try {
       await subscriptionClient.verifyPayment(payload);
-      toast.success("Payment submitted for review. Your plan will be activated upon verification.");
+      toast.success(APP_MESSAGES.toastPaymentSubmittedForReviewYourPlanWillBeActivatedUpo);
       
       // ✅ Immediately refresh to show pending status (foreground fetch)
       await fetchSubscriptions(false);
@@ -102,9 +103,9 @@ export function useBillingSubscription() {
         !activeSubscription.auto_renew
       );
       setActiveSubscription(updated);
-      toast.success("Auto-renew setting updated.");
+      toast.success(APP_MESSAGES.toastAutoRenewSettingUpdated);
     } catch (err: any) {
-      toast.error(err.response?.data?.message || "Failed to update settings.");
+      toast.error(err.response?.data?.message || APP_MESSAGES.toastFailedToUpdateSettings);
     } finally {
       setIsActionMutating(false);
     }

@@ -1,11 +1,12 @@
 // src/components/client/InviteLinksModal.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useEffect, useState } from "react";
 import {
   Copy, Check, Trash as Trash2, ArrowSquareOut as ExternalLink, LinkSimple as Link2, CircleNotch as Loader2, WarningCircle as AlertCircle, Clock,
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { clientInvitesApi, ClientInvite } from "@/lib/api/clientInvites";
 import { getApiErrorMessage } from "@/lib/api-error";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
@@ -69,10 +70,10 @@ export default function InviteLinksModal({ isOpen, onClose }: InviteLinksModalPr
     try {
       await navigator.clipboard.writeText(linkFor(invite));
       setCopiedId(invite.id);
-      toast.success("Link copied");
+      toast.success(APP_MESSAGES.toastLinkCopied);
       setTimeout(() => setCopiedId(null), 2000);
     } catch {
-      toast.error("Failed to copy link");
+      toast.error(APP_MESSAGES.toastFailedToCopyLink2);
     }
   };
 
@@ -81,9 +82,8 @@ export default function InviteLinksModal({ isOpen, onClose }: InviteLinksModalPr
     try {
       await clientInvitesApi.revoke(invite.id);
       setInvites((prev) => prev.filter((i) => i.id !== invite.id));
-      toast.success("Invite revoked");
     } catch (error: unknown) {
-      toast.error(getApiErrorMessage(error, "Failed to revoke invite"));
+      toast.error(getApiErrorMessage(error, APP_MESSAGES.toastFailedToRevokeInvite));
     } finally {
       setRevokingId(null);
     }

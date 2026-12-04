@@ -1,13 +1,13 @@
 // src/hooks/bookings/useBookingsList.ts
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { bookingsApi } from "@/lib/api/bookings";
 import { contractsApi } from "@/lib/api/contracts";
-import { invoicesApi } from "@/lib/api/invoices";
 import type { Booking } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export type ViewMode = "active" | "vault";
@@ -34,11 +34,8 @@ export function useBookingsList() {
   // ✅ NEW: State to control the "Safe Passage" bypass modal
   const [pendingBypassBookingId, setPendingBypassBookingId] = useState<number | null>(null);
 
-  // ✅ DOC AWARENESS: powers dropdown gating (Send Quotation / Send Contract)
+  // Document awareness controls contract sharing.
   const [contractBookingIds, setContractBookingIds] = useState<Set<number>>(new Set());
-  const [invoiceByBooking, setInvoiceByBooking] = useState<
-    Map<number, { id: number; share_token: string | null }>
-  >(new Map());
 
   const fetchBookings = useCallback(async () => {
     setLoading(true);
@@ -49,41 +46,19 @@ export function useBookingsList() {
 
       setBookings(data);
 
-      // ✅ DOC AWARENESS: fetch contracts + invoices for link generation
+      // Fetch contracts for link generation.
       try {
-        const [contracts, invoices] = await Promise.all([
-          contractsApi.list(),
-          invoicesApi.list({ page: 1, page_size: 200 }),
-        ]);
+        const contracts = await contractsApi.list();
 
         setContractBookingIds(
           new Set((contracts ?? []).map((c: any) => c.booking_id).filter((id: any): id is number => id !== null)),
         );
-
-        const invMap = new Map<number, { id: number; share_token: string | null }>();
-
-        const invoiceList = Array.isArray(invoices)
-          ? invoices
-          : (invoices as any)?.items || (invoices as any)?.data || [];
-
-        invoiceList.forEach((inv: any) => {
-          if (!inv.booking_id) return;
-
-          if (!invMap.has(inv.booking_id)) {
-            invMap.set(inv.booking_id, {
-              id: inv.id,
-              share_token: inv.share_token ?? null,
-            });
-          }
-        });
-
-        setInvoiceByBooking(invMap);
       } catch {
-        // Non-fatal: dropdown degrades gracefully (toasts instead of links)
+        // Non-fatal: contract actions degrade gracefully until refreshed.
       }
     } catch (error: unknown) {
       console.error("Failed to fetch bookings", error);
-      toast.error("Failed to load bookings");
+      toast.error(APP_MESSAGES.bookingsLoadFailed);
     } finally {
       setLoading(false);
     }
@@ -211,10 +186,10 @@ export function useBookingsList() {
     setActionLoadingId(bookingId);
     try {
       await bookingsApi.confirm(bookingId);
-      toast.success("Booking confirmed! Contract & Invoice generated.");
+      toast.success(APP_MESSAGES.toastBookingConfirmedSuccessfully);
       await fetchBookings();
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to confirm booking"));
+      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToConfirmBooking));
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -226,7 +201,7 @@ export function useBookingsList() {
     setActionLoadingId(bookingId);
     try {
       await bookingsApi.activate(bookingId);
-      toast.success("Trip started! Vehicle marked as rented.");
+      toast.success(APP_MESSAGES.toastTripStartedVehicleMarkedAsRented);
       await fetchBookings();
     } catch (error: unknown) {
       const msg = getErrorMessage(error, "Failed to start trip");
@@ -251,10 +226,10 @@ export function useBookingsList() {
     try {
       // ✅ Pass the bypass flag to the API
       await bookingsApi.activate(bookingId, { bypass_handover: true });
-      toast.success("Trip started (Handover bypassed)!");
+      toast.success(APP_MESSAGES.tripStartedWithHandoverBypass);
       await fetchBookings();
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to start trip"));
+      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToStartTrip));
     } finally {
       setActionLoadingId(null);
     }
@@ -264,10 +239,10 @@ export function useBookingsList() {
     setActionLoadingId(bookingId);
     try {
       await bookingsApi.complete(bookingId);
-      toast.success("Trip completed & booking finalized!");
+      toast.success(APP_MESSAGES.toastTripCompletedBookingFinalized);
       await fetchBookings();
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to complete trip"));
+      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCompleteTrip));
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -280,10 +255,10 @@ export function useBookingsList() {
     setActionLoadingId(bookingId);
     try {
       await bookingsApi.cancel(bookingId, { reason: "agency_cancelled" });
-      toast.success("Booking cancelled");
+      toast.success(APP_MESSAGES.bookingCancelled);
       await fetchBookings();
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to cancel booking"));
+      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCancelBooking));
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -296,10 +271,10 @@ export function useBookingsList() {
     setActionLoadingId(bookingId);
     try {
       await bookingsApi.cancel(bookingId, { reason: "no_show" });
-      toast.success("Booking marked as No-Show");
+      toast.success(APP_MESSAGES.toastBookingMarkedAsNoShow);
       await fetchBookings();
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to mark as No-Show"));
+      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToMarkAsNoShow));
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -313,7 +288,7 @@ export function useBookingsList() {
       const contractsData = await contractsApi.list({ booking_id: bookingId });
 
       if (!contractsData || contractsData.length === 0) {
-        toast.error("No contract found for this booking.");
+        toast.error(APP_MESSAGES.contractForBookingNotFound);
         setOpenDropdownId(null);
         return;
       }
@@ -326,38 +301,14 @@ export function useBookingsList() {
         shareUrl = `${window.location.origin}/contracts/view/${contract.share_token}`;
       } else {
         toast.loading("Generating share link...", { duration: 1000 });
-        const res = await contractsApi.generateShareLink(contract.id);
+        const res = await contractsApi.generateShareLink(contract.id, { skipToast: true });
         shareUrl = `${window.location.origin}/contracts/view/${res.share_token}`;
       }
 
       await navigator.clipboard.writeText(shareUrl);
-      toast.success("Contract link copied to clipboard!");
+      toast.success(APP_MESSAGES.contractLinkCopied);
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to copy contract link"));
-    } finally {
-      setOpenDropdownId(null);
-    }
-  };
-
-  const handleCopyQuotationLink = async (bookingId: number) => {
-    try {
-      const entry = invoiceByBooking.get(bookingId);
-      if (!entry) {
-        toast.error("No quotation generated for this booking yet.");
-        return;
-      }
-
-      let token = entry.share_token;
-      if (!token) {
-        toast.loading("Generating share link...", { duration: 800 });
-        const res = await invoicesApi.generateShareLink(entry.id);
-        token = res.share_token;
-      }
-
-      await navigator.clipboard.writeText(`${window.location.origin}/invoice/${token}`);
-      toast.success("Quotation link copied to clipboard!");
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to copy quotation link"));
+      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCopyContractLink));
     } finally {
       setOpenDropdownId(null);
     }
@@ -366,10 +317,6 @@ export function useBookingsList() {
   const hasContract = useCallback(
     (bookingId: number) => contractBookingIds.has(bookingId),
     [contractBookingIds],
-  );
-  const hasQuotation = useCallback(
-    (bookingId: number) => invoiceByBooking.has(bookingId),
-    [invoiceByBooking],
   );
 
   return {
@@ -395,7 +342,6 @@ export function useBookingsList() {
     actionLoadingId,
     openDropdownId,
     setOpenDropdownId,
-    invoiceByBooking, // Kept for quotation link generation
     
     // ✅ NEW: Expose modal state and bypass function to the UI
     pendingBypassBookingId,
@@ -408,9 +354,7 @@ export function useBookingsList() {
     handleCancel,
     handleNoShow,
     handleCopyContractLink,
-    handleCopyQuotationLink,
     hasContract,
-    hasQuotation,
     refetch: fetchBookings,
   };
 }

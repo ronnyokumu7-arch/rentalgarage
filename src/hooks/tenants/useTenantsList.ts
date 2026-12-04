@@ -1,6 +1,7 @@
 // src/hooks/tenants/useTenantsList.ts
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { tenantsApi } from "@/lib/api/tenants";
 import type { Tenant } from "@/lib/types";
 
@@ -37,7 +38,7 @@ export const useTenantsList = () => {
       });
       setTenants(data);
     } catch (error: any) {
-      toast.error(error?.response?.data?.detail || error?.message || "Failed to load tenant directory");
+      toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastFailedToLoadTenantDirectory);
     } finally {
       setLoading(false);
     }
@@ -67,14 +68,14 @@ export const useTenantsList = () => {
       const isCurrentlyActive = tenant.subscription_status === "active";
       if (isCurrentlyActive) {
         await tenantsApi.update(tenant.id, { subscription_status: "past_due" });
-        toast.success("Subscription deactivated");
+        toast.success(APP_MESSAGES.toastSubscriptionDeactivated);
       } else {
         await tenantsApi.update(tenant.id, { subscription_status: "active" });
-        toast.success("Subscription activated");
+        toast.success(APP_MESSAGES.toastSubscriptionActivated);
       }
       await fetchTenants();
     } catch (error: any) {
-      toast.error(error?.response?.data?.detail || error?.message || "Subscription toggle failed");
+      toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastSubscriptionToggleFailed);
     } finally {
       setActionLoadingId(null);
     }
@@ -122,16 +123,16 @@ export const useTenantsList = () => {
       // Fetch the subscription for this tenant
       const subscription = await tenantsApi.getSubscriptionsForTenant(tenantId);
       if (!subscription) {
-        toast.error("No subscription found for this tenant");
+        toast.error(APP_MESSAGES.noTenantSubscription);
         return;
       }
 
       // Extend the trial
       await tenantsApi.extendTrial(subscription.id, { days });
-      toast.success(`Trial extended by ${days} days for ${tenants.find(t => t.id === tenantId)?.name || "tenant"}`);
+      toast.success(APP_MESSAGE_TEMPLATES.trialExtended(days, tenants.find(t => t.id === tenantId)?.name || APP_MESSAGES.toastTenant2));
       await fetchTenants();
     } catch (error: any) {
-      toast.error(error?.response?.data?.detail || error?.message || "Failed to extend trial");
+      toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastFailedToExtendTrial);
     } finally {
       setActionLoadingId(null);
     }
@@ -142,11 +143,11 @@ export const useTenantsList = () => {
     setActionLoadingId("bulk");
     try {
       const result = await tenantsApi.bulkExtendTrials({ days });
-      toast.success(`Extended ${result.updated} active trial${result.updated !== 1 ? "s" : ""} by ${days} days`);
+      toast.success(APP_MESSAGE_TEMPLATES.activeTrialsExtended(result.updated, days));
       await fetchTenants();
       return result;
     } catch (error: any) {
-      toast.error(error?.response?.data?.detail || error?.message || "Failed to extend trials");
+      toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastFailedToExtendTrials);
       throw error;
     } finally {
       setActionLoadingId(null);
@@ -161,32 +162,32 @@ export const useTenantsList = () => {
     try {
       if (type === "suspend") {
         await tenantsApi.suspend(tenant.id, { reason: "Suspended by super-admin" });
-        toast.success(`${tenant.name} has been suspended. They can no longer access their dashboard.`);
+        toast.success(APP_MESSAGE_TEMPLATES.tenantSuspended(tenant.name));
       } else if (type === "archive") {
         await tenantsApi.archive(tenant.id, { reason: "Archived by super-admin" });
-        toast.success(`${tenant.name} has been moved to the Vault.`);
+        toast.success(APP_MESSAGE_TEMPLATES.tenantMovedToVault(tenant.name));
       } else if (type === "unsuspend") {
         await tenantsApi.activate(tenant.id, { note: "Unsuspended by super-admin" });
-        toast.success(`${tenant.name} has been unsuspended.`);
+        toast.success(APP_MESSAGE_TEMPLATES.tenantUnsuspended(tenant.name));
       } else if (type === "restore") {
         await tenantsApi.restore(tenant.id, { note: "Restored from vault by super-admin" });
-        toast.success(`${tenant.name} has been restored.`);
+        toast.success(APP_MESSAGE_TEMPLATES.tenantRestored(tenant.name));
       } else if (type === "cancel_subscription") {
         // Fetch the subscription for this tenant
         const subscription = await tenantsApi.getSubscriptionsForTenant(tenant.id);
         if (!subscription) {
-          toast.error("No subscription found for this tenant");
+          toast.error(APP_MESSAGES.noTenantSubscription);
           setPending(null);
           return;
         }
         // Cancel the subscription
         await tenantsApi.cancelSubscription(subscription.id);
-        toast.success(`${tenant.name}'s subscription has been cancelled.`);
+        toast.success(APP_MESSAGE_TEMPLATES.tenantSubscriptionCancelled(tenant.name));
       }
       setPending(null);
       await fetchTenants();
     } catch (error: any) {
-      toast.error(error?.response?.data?.detail || error?.message || "Action failed");
+      toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastActionFailed);
     } finally {
       setActionLoadingId(null);
     }

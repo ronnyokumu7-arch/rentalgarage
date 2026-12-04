@@ -1,13 +1,14 @@
 // src/app/dashboard/users/new/page.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft, ArrowRight, User, Shield, Phone, CheckCircle,
   Envelope as Mail, CreditCard, Briefcase, Lock, CircleNotch as Loader2
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { usersApi, type UserCreatePayload } from "@/lib/api/users";
 
 // ── Design System Constants ─────────────────────────────────────────────────
@@ -72,19 +73,19 @@ export default function NewUserPage() {
 
   const validateStep = (): boolean => {
     if (currentStep === 1) {
-      if (!roleType) { toast.error("Please select a role type."); return false; }
-      if (!jobTitle) { toast.error("Please select a job title."); return false; }
-      if (roleType === "staff" && !department) { toast.error("Please select a department."); return false; }
+      if (!roleType) { toast.error(APP_MESSAGES.toastPleaseSelectARoleType); return false; }
+      if (!jobTitle) { toast.error(APP_MESSAGES.toastPleaseSelectAJobTitle); return false; }
+      if (roleType === "staff" && !department) { toast.error(APP_MESSAGES.toastPleaseSelectADepartment); return false; }
     }
     if (currentStep === 2) {
       if (!formData.full_name || !formData.email || !formData.password) {
-        toast.error("Please fill in all required identity fields."); return false;
+        toast.error(APP_MESSAGES.toastPleaseFillInAllRequiredIdentityFields); return false;
       }
     }
     if (currentStep === 3) {
-      if (roleType === "staff" && !formData.id_number) { toast.error("ID Number is required for staff."); return false; }
-      if (jobTitle === "Driver" && !formData.dl_number) { toast.error("Driver's License is required for Drivers."); return false; }
-      if (jobTitle === "Driver" && !formData.dl_expiry) { toast.error("DL Expiry Date is required for Drivers."); return false; }
+      if (roleType === "staff" && !formData.id_number) { toast.error(APP_MESSAGES.toastIdNumberIsRequiredForStaff); return false; }
+      if (jobTitle === "Driver" && !formData.dl_number) { toast.error(APP_MESSAGES.toastDriverSLicenseIsRequiredForDrivers); return false; }
+      if (jobTitle === "Driver" && !formData.dl_expiry) { toast.error(APP_MESSAGES.toastDlExpiryDateIsRequiredForDrivers); return false; }
     }
     return true;
   };
@@ -113,10 +114,10 @@ export default function NewUserPage() {
       };
       
       await usersApi.create(payload);
-      toast.success("Team member added successfully!");
+      toast.success(APP_MESSAGES.toastTeamMemberAddedSuccessfully);
       router.push("/dashboard/users");
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to create user");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToCreateUser);
     } finally {
       setLoading(false);
     }

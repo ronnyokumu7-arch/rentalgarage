@@ -1,19 +1,23 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { CheckCircle as CheckCircle2, WarningCircle as AlertCircle, CircleNotch as Loader2, Clock, ShieldCheck } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import NewClientForm from "@/components/client/NewClientForm";
 import { env } from "@/lib/env";
 import { getApiErrorMessageFromBody } from "@/lib/api-error";
 import { normalizePersonName } from "@/lib/client-name";
+import { useSessionDraft } from "@/hooks/useSessionDraft";
 import "@/app/public.css";
 
 type PageStatus = "loading" | "ready" | "invalid" | "expired" | "submitting" | "success";
 
 export default function PublicInvitePage() {
   const params = useParams();
+  const searchParams = useSearchParams();
+  const fromPortal = searchParams.get("from") === "portal";
   const token = params.token as string;
 
   const [status, setStatus] = useState<PageStatus>("loading");
@@ -36,6 +40,12 @@ export default function PublicInvitePage() {
     next_of_kin_name: "",
     next_of_kin_phone: "",
   });
+  const intakeDraft = useSessionDraft(token && status !== "success" ? `rg:draft:public-intake:${token}` : null, formData, setFormData);
+  const clearIntakeDraft = intakeDraft.clear;
+
+  useEffect(() => {
+    if (status === "expired" || status === "invalid") clearIntakeDraft();
+  }, [status, clearIntakeDraft]);
 
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [idFrontFile, setIdFrontFile] = useState<File | null>(null);
@@ -109,7 +119,7 @@ export default function PublicInvitePage() {
         if (!uploadResponse.ok) {
           const errorData = await uploadResponse.json();
           toast.error(
-            getApiErrorMessageFromBody(errorData, "We could not upload your ID image. Please try again.")
+            getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastWeCouldNotUploadYourIdImagePleaseTryAgain)
           );
           setStatus("ready");
           return;
@@ -123,6 +133,7 @@ export default function PublicInvitePage() {
       });
 
       if (res.status === 201) {
+        intakeDraft.clear();
         setStatus("success");
         return;
       }
@@ -131,7 +142,7 @@ export default function PublicInvitePage() {
         setStatus("expired");
         const errorData = await res.json();
         toast.error(
-          getApiErrorMessageFromBody(errorData, "This invite link is no longer valid.")
+          getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastThisInviteLinkIsNoLongerValid)
         );
         return;
       }
@@ -139,7 +150,7 @@ export default function PublicInvitePage() {
       if (res.status === 409) {
         const errorData = await res.json();
         toast.error(
-          getApiErrorMessageFromBody(errorData, "These details are already registered.")
+          getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastTheseDetailsAreAlreadyRegistered)
         );
         setStatus("ready");
         return;
@@ -149,7 +160,7 @@ export default function PublicInvitePage() {
         const errorData = await res.json();
         console.error("422 Validation Error:", errorData);
         toast.error(
-          getApiErrorMessageFromBody(errorData, "Please check your input and try again.")
+          getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastPleaseCheckYourInputAndTryAgain)
         );
         setStatus("ready");
         return;
@@ -158,7 +169,7 @@ export default function PublicInvitePage() {
       throw new Error("Submission failed");
     } catch (err: any) {
       console.error("Submission error:", err);
-      toast.error(err.message || "Failed to submit application");
+      toast.error(err.message || APP_MESSAGES.toastFailedToSubmitApplication);
       setStatus("ready");
     }
   };
@@ -258,6 +269,7 @@ export default function PublicInvitePage() {
               </>
             )}
           </p>
+          {fromPortal && <a href={`/portal/${token}`} className="mt-5 inline-flex rounded-xl px-4 py-3 text-sm font-bold text-white" style={{ background: "#6D28D9" }}>Return to your client portal</a>}
         </div>
       </div>
     );
@@ -267,6 +279,7 @@ export default function PublicInvitePage() {
   return (
     <div className="public-root min-h-screen bg-[var(--public-bg-elevated)]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {intakeDraft.ready && <p className="mb-4 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-stone-600">{intakeDraft.storageAvailable ? "Your form progress is saved on this device for 24 hours. If you leave, select your ID image again before submitting." : "Your browser could not save this form. Keep this page open and select your ID image again if needed."}</p>}
         <NewClientForm
           loading={status === "submitting"}
           formData={formData}

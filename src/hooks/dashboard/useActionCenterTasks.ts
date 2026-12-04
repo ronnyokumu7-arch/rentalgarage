@@ -1,8 +1,9 @@
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { tasksApi } from "@/lib/api/tasks";
 import { usersApi } from "@/lib/api/users";
 import type { Task, User } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export function useActionCenterTasks() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -67,21 +68,21 @@ export function useActionCenterTasks() {
   const handleComplete = async (taskId: number) => {
     try {
       await tasksApi.update(taskId, { status: "completed" });
-      toast.success("Task completed!");
+      toast.success(APP_MESSAGES.taskCompleted);
       await fetchTasks();
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to complete task");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToCompleteTask);
     }
   };
 
   const handleClaim = async (taskId: number) => {
     try {
       await tasksApi.claim(taskId);
-      toast.success("Task claimed successfully!");
+      toast.success(APP_MESSAGES.taskClaimed);
       await fetchTasks();
       return true;
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to claim task");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToClaimTask);
       return false;
     }
   };
@@ -89,11 +90,11 @@ export function useActionCenterTasks() {
   const handleAssign = async (taskId: number, userId: number) => {
     try {
       await tasksApi.assign(taskId, userId);
-      toast.success("Task assigned successfully!");
+      toast.success(APP_MESSAGES.taskAssigned);
       await fetchTasks();
       return true;
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to assign task");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToAssignTask);
       return false;
     }
   };

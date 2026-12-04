@@ -6,8 +6,6 @@ import { useParams } from "next/navigation";
 import { 
   ArrowLeft, CircleNotch as Loader2, WarningCircle as AlertCircle, ArrowsClockwise as RefreshCw, ShieldCheck
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
-
 import { bookingsApi } from "@/lib/api/bookings";
 import type { Booking } from "@/lib/types";
 
@@ -37,12 +35,11 @@ export default function BookingDetailPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await bookingsApi.get(bookingId);
+      const data = await bookingsApi.get(bookingId, { skipToast: true });
       setBooking(data);
     } catch (err: any) {
       const msg = err.response?.data?.detail || "Failed to load booking details";
       setError(msg);
-      toast.error(msg);
     } finally {
       setLoading(false);
     }

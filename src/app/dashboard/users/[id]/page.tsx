@@ -1,6 +1,7 @@
 // src/app/dashboard/users/[id]/page.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useRef } from "react";
 import {
   User as UserIcon,
@@ -15,7 +16,7 @@ import {
   CheckCircle as CheckCircle2,
   Envelope as Mail,
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 import ProfileLayout, { ProfileField } from "@/components/profile/ProfileLayout";
 import UserPersonalInfoCard from "@/components/profile/UserPersonalInfoCard";
@@ -124,11 +125,11 @@ export default function UserProfilePage() {
   const handleAvatarChange = async (file: File) => {
     try {
       await usersApi.uploadMyAvatar(file);
-      toast.success("Avatar updated");
+      toast.success(APP_MESSAGES.avatarUpdated);
       // Refresh so the hero + card reflect the new avatar
       await refetch();
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to upload avatar");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToUploadAvatar);
       throw error; // re-throw so ProfileLayout can reset the loading spinner
     }
   };
@@ -162,9 +163,9 @@ export default function UserProfilePage() {
       onClick: async () => {
         try {
           await usersApi.sendResetLink(user.id, { send_to_email: true, send_to_phone: false });
-          toast.success("Reset link sent to user's email");
+          toast.success(APP_MESSAGES.toastResetLinkSentToUserSEmail);
         } catch (error: any) {
-          toast.error(error.response?.data?.detail || "Failed to send reset link");
+          toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToSendResetLink);
         }
       },
     },
@@ -175,15 +176,15 @@ export default function UserProfilePage() {
         try {
           const res = await usersApi.sendVerification(user.id, { channel: "email" });
           if (res?.verification_link) {
-            toast.success("Verification link generated");
+            toast.success(APP_MESSAGES.toastVerificationLinkGenerated);
             if (typeof navigator !== "undefined" && navigator.clipboard) {
               await navigator.clipboard.writeText(res.verification_link);
             }
           } else {
-            toast.success("Verification email sent");
+            toast.success(APP_MESSAGES.toastVerificationEmailSent);
           }
         } catch (error: any) {
-          toast.error(error.response?.data?.detail || "Failed to send verification");
+          toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToSendVerification);
         }
       },
     },

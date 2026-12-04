@@ -1,6 +1,5 @@
 // src/hooks/financials/useFinancialOverview.ts
 import { useState, useEffect, useCallback } from "react";
-import toast from "react-hot-toast";
 import apiClient from "@/lib/api-client"; 
 import { activityLogsApi, type ActivityLog } from "@/lib/api/activityLogs"; 
 
@@ -64,7 +63,7 @@ export function useFinancialOverview() {
     setError(null);
     try {
       // ✅ 1. Fetch main financial overview
-      const response = await apiClient.get<FinancialOverviewData>("/financials/overview");
+      const response = await apiClient.get<FinancialOverviewData>("/financials/overview", { skipToast: true });
       const overviewData = response.data;
 
       // ✅ 2. Fetch recent activity from our new activityLogsApi
@@ -73,7 +72,7 @@ export function useFinancialOverview() {
         page: 1,
         page_size: 10,
         sort_by_priority: false,
-      });
+      }, { skipToast: true });
 
       // ✅ 3. Set RAW ActivityLog objects (ActivityFeed will map them)
       setData({
@@ -83,7 +82,6 @@ export function useFinancialOverview() {
     } catch (err: any) {
       console.error("Failed to fetch financial overview:", err);
       setError(err.response?.data?.detail || "Failed to load dashboard data");
-      toast.error("Failed to load financial overview");
     } finally {
       setLoading(false);
     }

@@ -1,7 +1,7 @@
 "use client";
 
 import { Toaster as HotToaster, ToastBar, toast } from "react-hot-toast";
-import { X, Info } from "@phosphor-icons/react/ssr";
+import { X } from "@phosphor-icons/react/ssr";
 
 /**
  * Brand-configured Toaster — drop this into your root layout once.
@@ -10,11 +10,7 @@ import { X, Info } from "@phosphor-icons/react/ssr";
  *   import { Toaster } from "@/components/ui/Toast";
  *   <Toaster />
  *
- * Usage anywhere:
- *   import toast from "react-hot-toast";
- *   toast.success("Booking created!");
- *   toast.error("Something went wrong.");
- *   toast.loading("Saving...");
+ * For app notifications, use `appNotifications` from `@/lib/notifications`.
  */
 export function Toaster() {
   return (
@@ -87,24 +83,3 @@ export function Toaster() {
     </HotToaster>
   );
 }
-
-/**
- * Helper toasts — use these for consistent messaging patterns.
- */
-export const brandToast = {
-  success: (msg: string) => toast.success(msg),
-  error: (msg: string) => toast.error(msg),
-  loading: (msg: string) => toast.loading(msg),
-  info: (msg: string) =>
-    toast(msg, {
-      icon: <Info size={18} className="text-accent-dark" aria-hidden="true" />,
-    }),
-
-  /** Promise-aware toast — auto handles loading/success/error */
-  promise: <T,>(
-    promise: Promise<T>,
-    messages: { loading: string; success: string; error: string }
-  ) => toast.promise(promise, messages),
-};
-
-export default toast;

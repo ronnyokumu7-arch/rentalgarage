@@ -52,18 +52,7 @@ function isStandardResponse(data: unknown): data is AppToastResponse {
   );
 }
 
-// ✅ De-dupe: parallel requests (React Query fan-out) must not stack
-// identical toasts. Same envelope within 2s → shown once.
-let lastToastKey = "";
-let lastToastAt = 0;
-const DEDUPE_WINDOW_MS = 2000;
-
-function showOnce(response: AppToastResponse) {
-  const key = `${response.type}:${response.title}:${response.message}`;
-  const now = Date.now();
-  if (key === lastToastKey && now - lastToastAt < DEDUPE_WINDOW_MS) return;
-  lastToastKey = key;
-  lastToastAt = now;
+function showBackendResponse(response: AppToastResponse) {
   showAppToast(response);
 }
 
@@ -129,7 +118,7 @@ apiClient.interceptors.response.use(
     // ✅ Success/warning/info envelopes → toast (plain data models have no
     // `type` field, so they pass through untouched)
     if (!response.config.skipToast && isStandardResponse(response.data)) {
-      showOnce(response.data);
+      showBackendResponse(response.data);
     }
     return response;
   },
@@ -208,7 +197,7 @@ apiClient.interceptors.response.use(
       !originalRequest.skipToast &&
       isStandardResponse(responseData)
     ) {
-      showOnce(responseData);
+      showBackendResponse(responseData);
     }
 
     // 3. Handle Network Timeouts

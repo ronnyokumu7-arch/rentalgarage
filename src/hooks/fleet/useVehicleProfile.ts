@@ -1,9 +1,10 @@
 // src/hooks/fleet/useVehicleProfile.ts
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle, VehicleUpdate } from "@/lib/types";
 
@@ -20,7 +21,7 @@ export function useVehicleProfile(vehicleId: number) {
       const data = await vehiclesApi.get(vehicleId);
       setVehicle(data);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to load vehicle");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToLoadVehicle);
       router.push("/dashboard/fleet");
     } finally {
       setLoading(false);
@@ -37,9 +38,9 @@ export function useVehicleProfile(vehicleId: number) {
       const updated = await vehiclesApi.update(vehicleId, updates);
       setVehicle(updated);
       setIsEditing(false);
-      toast.success("Vehicle telemetry updated successfully");
+      toast.success(APP_MESSAGES.toastVehicleTelemetryUpdatedSuccessfully);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to update vehicle");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateVehicle);
     } finally {
       setActionLoading(null);
     }
@@ -52,33 +53,33 @@ export function useVehicleProfile(vehicleId: number) {
       switch (action) {
         case "activate":
           updated = await vehiclesApi.activate(vehicleId);
-          toast.success("Vehicle activated and added to available fleet");
+          toast.success(APP_MESSAGES.toastVehicleActivatedAndAddedToAvailableFleet);
           break;
         case "maintenance":
           updated = await vehiclesApi.sendToMaintenance(vehicleId);
-          toast.success("Vehicle sent to maintenance");
+          toast.success(APP_MESSAGES.vehicleSentToMaintenance);
           break;
         case "reactivate":
           updated = await vehiclesApi.reactivate(vehicleId);
-          toast.success("Vehicle reactivated and available");
+          toast.success(APP_MESSAGES.toastVehicleReactivatedAndAvailable);
           break;
         case "retire":
           updated = await vehiclesApi.retire(vehicleId);
-          toast.success("Vehicle retired from active fleet");
+          toast.success(APP_MESSAGES.toastVehicleRetiredFromActiveFleet);
           break;
         case "archive":
           updated = await vehiclesApi.archive(vehicleId);
-          toast.success("Vehicle archived");
+          toast.success(APP_MESSAGES.vehicleArchived);
           router.push("/dashboard/fleet");
           return;
         case "restore":
           updated = await vehiclesApi.restore(vehicleId);
-          toast.success("Vehicle restored to active fleet");
+          toast.success(APP_MESSAGES.vehicleRestored);
           break;
       }
       setVehicle(updated);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || `Failed to ${action} vehicle`);
+      toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.vehicleActionFailed(action));
     } finally {
       setActionLoading(null);
     }

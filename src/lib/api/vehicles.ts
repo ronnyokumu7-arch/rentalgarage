@@ -1,4 +1,5 @@
 import apiClient from "@/lib/api-client";
+import type { AxiosRequestConfig } from "axios";
 import type { Vehicle, VehicleCreate, VehicleUpdate, Booking, PaginatedResponse } from "@/lib/types";
 
 export interface MileageUpdatePayload {
@@ -47,8 +48,8 @@ export const vehiclesApi = {
   listArchived: (params?: { status?: string; page?: number; page_size?: number }) =>
     apiClient.get<PaginatedResponse<Vehicle>>("/vehicles/archived", { params }).then((r) => r.data.items),
 
-  get: (id: number) =>
-    apiClient.get<Vehicle>(`/vehicles/${id}`).then((r) => r.data),
+  get: (id: number, config?: AxiosRequestConfig) =>
+    apiClient.get<Vehicle>(`/vehicles/${id}`, config).then((r) => r.data),
 
   create: (data: VehicleCreate) =>
     apiClient.post<Vehicle>("/vehicles", data).then((r) => r.data),
@@ -85,8 +86,8 @@ export const vehiclesApi = {
   restore: (id: number) =>
     apiClient.post<Vehicle>(`/vehicles/${id}/restore`).then((r) => r.data),
 
-  getBookings: (vehicleId: number) =>
-    apiClient.get<PaginatedResponse<Booking>>("/bookings", { params: { vehicle_id: vehicleId } }).then((r) => r.data.items),
+  getBookings: (vehicleId: number, config?: AxiosRequestConfig) =>
+    apiClient.get<PaginatedResponse<Booking>>("/bookings", { ...config, params: { vehicle_id: vehicleId } }).then((r) => r.data.items),
 
   updateMileage: (id: number, data: MileageUpdatePayload) =>
     apiClient.patch<Vehicle>(`/vehicles/${id}/update-mileage`, data).then((r) => r.data),

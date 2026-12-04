@@ -1,6 +1,7 @@
 // src/components/financials/contracts/GenerateContractModal.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { CircleNotch as Loader2, FileText, WarningCircle as AlertCircle, LinkSimple as Link2, CheckCircle as CheckCircle2, ArrowCounterClockwise as RotateCcw, CalendarDots as CalendarDays, Signature as FileSignature, User, Car } from "@phosphor-icons/react/ssr";
 import Modal from "@/components/ui/Modal";
@@ -8,7 +9,7 @@ import PremiumEntitySelector from "@/components/financials/shared/PremiumEntityS
 import { bookingsApi } from "@/lib/api/bookings";
 import { contractsApi } from "@/lib/api/contracts";
 import type { Booking, Contract } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 interface GenerateContractModalProps {
   open: boolean;
@@ -24,7 +25,7 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
   // ✅ Fetch contracts when modal opens (for lookup)
   useEffect(() => {
     if (open) {
-      contractsApi.list().then(setContracts).catch(() => toast.error("Failed to load contracts"));
+      contractsApi.list().then(setContracts).catch(() => toast.error(APP_MESSAGES.contractsLoadFailed));
     }
   }, [open]);
 
@@ -43,7 +44,7 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
         // ✅ Allow void contracts to be regenerated (excludes only signed)
         return contract.status !== "signed";
       }
-      return b.status === "pending" || b.status === "confirmed";
+      return b.status === "pending" || b.status === "confirmed" || b.status === "active" || b.status === "completed";
     });
   };
 
@@ -55,31 +56,34 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
   const handleGenerateOrCopy = async () => {
     if (!selectedBooking) return;
     setLoading(true);
+    let loadingToastId: string | undefined;
     
     try {
       if (existingContract) {
         if (isVoidContract) {
           // ✅ Regenerate void contract (deletes old, creates new draft)
-          toast.loading("Regenerating contract...", { duration: 1000 });
+          loadingToastId = toast.loading("Regenerating contract...", { duration: 1000 });
           await contractsApi.regenerate(selectedBooking.id);
-          toast.dismiss();
-          toast.success("Contract regenerated successfully!");
+          toast.dismiss(loadingToastId);
+          loadingToastId = undefined;
+          toast.success(APP_MESSAGES.toastContractRegeneratedSuccessfully);
           
           // ✅ AUTO-REFRESH: notify contracts + bookings list to refetch
           window.dispatchEvent(new CustomEvent('contract:updated'));
           window.dispatchEvent(new CustomEvent('booking:updated'));
         } else {
           // Copy share link for active contracts
-          toast.loading("Generating share link...", { duration: 1000 });
-          const res = await contractsApi.generateShareLink(existingContract.id);
+          loadingToastId = toast.loading("Generating share link...", { duration: 1000 });
+          const res = await contractsApi.generateShareLink(existingContract.id, { skipToast: true });
           
           const fullUrl = res.share_url && res.share_url.startsWith("http")
             ? res.share_url
             : `${window.location.origin}/contracts/view/${res.share_token}`;
 
           await navigator.clipboard.writeText(fullUrl);
-          toast.dismiss();
-          toast.success("Contract link copied to clipboard!");
+          toast.dismiss(loadingToastId);
+          loadingToastId = undefined;
+          toast.success(APP_MESSAGES.contractLinkCopied);
           
           // ✅ AUTO-REFRESH: notify contracts list to refetch (share_token changed)
           window.dispatchEvent(new CustomEvent('contract:updated'));
@@ -88,10 +92,10 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
         handleClose();
       } else {
         // Generate new contract for orphan bookings
-        toast.loading("Generating contract...", { duration: 1000 });
+        loadingToastId = toast.loading("Generating contract...", { duration: 1000 });
         await contractsApi.generateForBooking(selectedBooking.id);
-        toast.dismiss();
-        toast.success("Contract generated successfully!");
+        toast.dismiss(loadingToastId);
+        loadingToastId = undefined;
         
         // ✅ AUTO-REFRESH: notify contracts + bookings list to refetch
         window.dispatchEvent(new CustomEvent('contract:created'));
@@ -101,8 +105,8 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
         handleClose();
       }
     } catch (error: any) {
-      toast.dismiss();
-      toast.error(error.response?.data?.detail || "Failed to process contract");
+      if (loadingToastId) toast.dismiss(loadingToastId);
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToProcessContract);
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { Car, CircleNotch as Loader2, CurrencyDollar as DollarSign, Note as StickyNote, Clock, FileText, Copy, Check, PencilLine as PenLine } from "@phosphor-icons/react/ssr";
 import apiClient from "@/lib/api-client";
@@ -7,7 +8,7 @@ import { getApiErrorMessage } from "@/lib/api-error";
 import { investorContractsApi } from "@/lib/api/investorContracts";
 import InvestorContractSignModal from "@/components/investor/InvestorContractSignModal";
 import type { Vehicle, InvestorContract } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import Modal from "@/components/ui/Modal";
 
 interface InvestorVehiclePricingModalProps {
@@ -57,7 +58,7 @@ export default function InvestorVehiclePricingModal({
       const link = `${window.location.origin}/public/contract/${generatedContract.share_token}`;
       navigator.clipboard.writeText(link);
       setCopied(true);
-      toast.success("Contract link copied to clipboard!");
+      toast.success(APP_MESSAGES.contractLinkCopied);
       setTimeout(() => setCopied(false), 2000);
     }
   };
@@ -66,11 +67,11 @@ export default function InvestorVehiclePricingModal({
     e.preventDefault();
     
     if (!formData.client_daily_rate || parseFloat(formData.client_daily_rate) <= 0) {
-      toast.error("Please enter a valid Client Daily Rate greater than 0.");
+      toast.error(APP_MESSAGES.toastPleaseEnterAValidClientDailyRateGreaterThan0);
       return;
     }
     if (!formData.investor_lease_rate || parseFloat(formData.investor_lease_rate) <= 0) {
-      toast.error("Please enter a valid Investor Lease Rate greater than 0.");
+      toast.error(APP_MESSAGES.toastPleaseEnterAValidInvestorLeaseRateGreaterThan0);
       return;
     }
 
@@ -84,11 +85,11 @@ export default function InvestorVehiclePricingModal({
         notes: formData.notes || null,
       });
 
-      toast.success(vehicle.lease_rate_locked ? "Lease rate updated successfully!" : "Vehicle activated and lease rate locked!");
+      toast.success(vehicle.lease_rate_locked ? APP_MESSAGES.toastLeaseRateUpdatedSuccessfully : APP_MESSAGES.toastVehicleActivatedAndLeaseRateLocked);
       setStep('contract'); // Move to contract generation step
     } catch (error: unknown) {
       console.error("❌ PRICING ERROR:", error);
-      toast.error(getApiErrorMessage(error, "Failed to update vehicle"));
+      toast.error(getApiErrorMessage(error, APP_MESSAGES.toastFailedToUpdateVehicle));
     } finally {
       setLoading(false);
     }
@@ -102,10 +103,10 @@ export default function InvestorVehiclePricingModal({
         duration_months: contractDuration,
       });
       setGeneratedContract(contract);
-      toast.success("Contract generated successfully!");
+      toast.success(APP_MESSAGES.contractGenerated);
     } catch (error: unknown) {
       console.error("❌ CONTRACT GENERATION ERROR:", error);
-      toast.error(getApiErrorMessage(error, "Failed to generate contract"));
+      toast.error(getApiErrorMessage(error, APP_MESSAGES.toastFailedToGenerateContract));
     } finally {
       setLoading(false);
     }
@@ -340,7 +341,7 @@ onChange={e => setFormData({...formData, lease_rate_type: e.target.value as "dai
               onClose={() => setIsSignModalOpen(false)}
               defaultRole="agency"
               onSuccess={() => {
-                toast.success("Agency signature applied!");
+                toast.success(APP_MESSAGES.toastAgencySignatureApplied);
               }}
             />
           </div>

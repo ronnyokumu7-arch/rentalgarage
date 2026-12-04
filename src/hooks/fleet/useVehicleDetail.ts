@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import toast from "react-hot-toast";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Booking, Vehicle } from "@/lib/types";
 
@@ -26,15 +25,14 @@ export function useVehicleDetail(id: number) {
     setError(null);
     try {
       const [v, b] = await Promise.all([
-        vehiclesApi.get(id),
-        vehiclesApi.getBookings(id).catch(() => [] as Booking[]),
+        vehiclesApi.get(id, { skipToast: true }),
+        vehiclesApi.getBookings(id, { skipToast: true }).catch(() => [] as Booking[]),
       ]);
       setVehicle(v);
       setBookings(b);
     } catch (e: unknown) {
       const err = e as { response?: { data?: { detail?: string } } };
       setError(err.response?.data?.detail || "Failed to load vehicle");
-      toast.error("Failed to load vehicle");
     } finally {
       setLoading(false);
     }

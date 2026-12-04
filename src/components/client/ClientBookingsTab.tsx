@@ -1,10 +1,11 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
 import { Calendar, CaretRight as ChevronRight, Money as Banknote } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { bookingsApi } from "@/lib/api/bookings";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Booking, Vehicle } from "@/lib/types";
@@ -40,7 +41,7 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
         setBookings(bookingsData);
         setVehicles(vehiclesData);
       } catch {
-        toast.error("Failed to load bookings");
+        toast.error(APP_MESSAGES.bookingsLoadFailed);
       } finally {
         setLoading(false);
       }

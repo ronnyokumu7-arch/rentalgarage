@@ -1,5 +1,6 @@
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import { useAuth } from "@/context/auth-context";
 import type { Vehicle, VehicleStatus } from "@/lib/types";
@@ -24,7 +25,7 @@ export function useInvestorFleetList() {
       const investorVehicles = data.filter((v: Vehicle) => v.owner_id === user.id);
       setVehicles(investorVehicles);
     } catch {
-      toast.error("Failed to load your fleet data");
+      toast.error(APP_MESSAGES.toastFailedToLoadYourFleetData);
     } finally {
       setLoading(false);
     }

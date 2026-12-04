@@ -1,6 +1,7 @@
 // src/hooks/bookings/useExtendBooking.ts
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { bookingsApi, ExtendBookingPayload } from "@/lib/api/bookings";
 import type { Booking } from "@/lib/types";
 
@@ -27,14 +28,14 @@ export function useExtendBooking(onSuccess: () => void) {
     setIsLoading(true);
     try {
       await bookingsApi.extend(selectedBooking.id, payload);
-      toast.success("Booking extended successfully!");
+      toast.success(APP_MESSAGES.toastBookingExtendedSuccessfully);
       
       // ✅ This now correctly calls the renamed function
       closeExtendModal();
       
       onSuccess(); // Trigger parent refetch
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to extend booking");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToExtendBooking);
     } finally {
       setIsLoading(false);
     }

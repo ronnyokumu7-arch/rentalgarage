@@ -3,10 +3,11 @@
 
 export const dynamic = 'force-dynamic';
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { WarningCircle as AlertCircle, CheckCircle, CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { usersApi } from "@/lib/api/users";
 import apiClient from "@/lib/api-client";
 import NewUserForm, { type UserInvitePreview } from "@/components/users/NewUserForm";
@@ -102,15 +103,15 @@ function InviteContent() {
 
     // ✅ Client-side validation
     if (formData.password.length < 8) {
-      toast.error("Password must be at least 8 characters long.");
+      toast.error(APP_MESSAGES.toastPasswordMustBeAtLeast8CharactersLong);
       return;
     }
     if (formData.password !== formData.confirmPassword) {
-      toast.error("Passwords do not match.");
+      toast.error(APP_MESSAGES.toastPasswordsDoNotMatch2);
       return;
     }
     if (preview.is_driver && (!formData.dl_number || !dlFrontFile)) {
-      toast.error("Driving License number and DL image are required for Drivers.");
+      toast.error(APP_MESSAGES.toastDrivingLicenseNumberAndDlImageAreRequiredForDrivers);
       return;
     }
 
@@ -141,7 +142,7 @@ function InviteContent() {
       });
 
       setSuccess(true);
-      toast.success("Account activated successfully! Redirecting to login...");
+      toast.success(APP_MESSAGES.toastAccountActivatedSuccessfullyRedirectingToLogin);
       setTimeout(() => router.push("/login"), 2500);
     } catch (error: unknown) {
       const errorMsg = getErrorMessage(error, "Failed to activate account. The link may be expired or invalid.");

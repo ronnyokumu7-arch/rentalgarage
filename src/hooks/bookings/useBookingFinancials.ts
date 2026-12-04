@@ -1,8 +1,9 @@
 // src/hooks/bookings/useBookingFinancials.ts
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useMemo } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { bookingsApi } from "@/lib/api/bookings";
 import { formatCurrency, DEFAULT_CURRENCY, type CurrencyCode } from "@/lib/utils/currency";
 import type { Booking } from "@/lib/types";
@@ -55,10 +56,10 @@ export function useBookingFinancials(
     setIsGeneratingInvoice(true);
     try {
       await bookingsApi.generateInvoice(booking.id);
-      toast.success("Invoice generated successfully!");
+      toast.success(APP_MESSAGES.toastInvoiceGeneratedSuccessfully);
       if (onRefresh) onRefresh();
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Failed to generate invoice");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToGenerateInvoice);
     } finally {
       setIsGeneratingInvoice(false);
     }
@@ -73,10 +74,10 @@ export function useBookingFinancials(
       const newEndDate = currentEnd.toISOString();
 
       await bookingsApi.extend(booking.id, { new_end_date: newEndDate });
-      toast.success(`Booking extended by ${additionalDays} day(s)!`);
+      toast.success(APP_MESSAGE_TEMPLATES.bookingExtended(additionalDays));
       if (onRefresh) onRefresh();
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Failed to extend booking");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToExtendBooking);
     } finally {
       setIsExtending(false);
     }
@@ -86,7 +87,7 @@ export function useBookingFinancials(
     if (!primaryInvoice) return;
     const link = `${window.location.origin}/invoices/${primaryInvoice.id}`;
     navigator.clipboard.writeText(link);
-    toast.success("Invoice share link copied to clipboard!");
+    toast.success(APP_MESSAGES.invoiceLinkCopied);
   };
 
   return {

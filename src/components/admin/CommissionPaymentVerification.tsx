@@ -1,6 +1,7 @@
 // src/components/admin/CommissionPaymentVerification.tsx
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import React, { useState, useEffect } from "react";
 import {
   CheckCircle,
@@ -10,7 +11,7 @@ import {
   CircleNotch as Loader2,
   ArrowsClockwise as RefreshCw,
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { commissionAdminApi, CommissionPayment } from "@/lib/api/commission";
 import { tenantsApi } from "@/lib/api/tenants";
 import CardGrid from "@/components/ui/CardGrid";
@@ -56,7 +57,7 @@ export default function CommissionPaymentVerification() {
       const res = await commissionAdminApi.listPayments(statusFilter);
       setPayments(Array.isArray(res.data) ? res.data : []);
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Failed to load commission payments.");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToLoadCommissionPayments);
     } finally {
       setLoading(false);
     }
@@ -67,11 +68,11 @@ export default function CommissionPaymentVerification() {
     try {
       const res = await commissionAdminApi.verify(p.id);
       toast.success(
-        `Payment verified — ${res.data.events_marked_paid} trip(s) marked paid. Tenant unlocked.`
+        APP_MESSAGE_TEMPLATES.paymentVerifiedTrips(res.data.events_marked_paid)
       );
       fetchPayments();
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Verification failed.");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastVerificationFailed2);
     } finally {
       setProcessingId(null);
     }
@@ -79,18 +80,18 @@ export default function CommissionPaymentVerification() {
 
   const handleReject = async (id: number) => {
     if (!rejectionReason.trim()) {
-      toast.error("Please provide a reason for rejection.");
+      toast.error(APP_MESSAGES.rejectionReasonRequired);
       return;
     }
     setProcessingId(id);
     try {
       await commissionAdminApi.reject(id, rejectionReason.trim());
-      toast.success("Payment rejected.");
+      toast.success(APP_MESSAGES.toastPaymentRejected);
       setRejectingId(null);
       setRejectionReason("");
       fetchPayments();
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Rejection failed.");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastRejectionFailed);
     } finally {
       setProcessingId(null);
     }

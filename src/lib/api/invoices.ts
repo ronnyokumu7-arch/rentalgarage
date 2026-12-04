@@ -1,6 +1,90 @@
 // src/lib/api/invoices.ts
 import apiClient from "@/lib/api-client";
+import type { AxiosRequestConfig } from "axios";
 import type { Invoice, InvoiceCreate, InvoiceUpdate, InvoiceStatus, PaymentMethod, PaginatedResponse, PublicInvoiceView } from "@/lib/types";
+
+export interface Quotation {
+  id: number;
+  tenant_id: number;
+  vehicle_id: number;
+  booking_id: number | null;
+  quotation_number: string;
+  status: "draft" | "sent" | "accepted" | "declined" | "expired" | "cancelled";
+  client_name: string;
+  client_email: string | null;
+  client_phone: string;
+  service_type: string;
+  pickup_at: string;
+  scheduled_return_at: string;
+  amount_due: number;
+  discount_amount: number;
+  daily_rate: number;
+  currency_code: string;
+  notes: string | null;
+  share_token: string;
+  share_token_expires_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface QuotationCreate {
+  client_name: string;
+  client_email?: string;
+  client_phone: string;
+  vehicle_id: number;
+  pickup_at: string;
+  scheduled_return_at: string;
+  service_type?: string;
+  pickup_location?: string;
+  return_location?: string;
+  destination?: string;
+  notes?: string;
+}
+
+export interface PublicQuotation {
+  quotation_number: string;
+  status: Quotation["status"];
+  client_name: string;
+  tenant_name: string;
+  tenant_logo_url?: string | null;
+  tenant_phone?: string | null;
+  tenant_email?: string | null;
+  vehicle_name: string;
+  vehicle_plate: string;
+  pickup_at: string;
+  scheduled_return_at: string;
+  pickup_location?: string | null;
+  return_location?: string | null;
+  destination?: string | null;
+  amount_due: number | string;
+  discount_amount: number | string;
+  daily_rate: number | string;
+  currency_code: string;
+  notes?: string | null;
+  accepted_at?: string | null;
+  share_token_expires_at: string;
+  client_id?: number | null;
+  booking_id?: number | null;
+  client_status?: string | null;
+  client_verification_status?: string | null;
+  client_verification_token?: string | null;
+  invoice_token?: string | null;
+  invoice_status?: string | null;
+  invoice_amount_due?: number | string | null;
+  invoice_amount_paid?: number | string | null;
+  contract_token?: string | null;
+  contract_status?: string | null;
+  contract_signed?: boolean;
+  handover_signed?: boolean;
+}
+
+export const quotationsApi = {
+  list: () => apiClient.get<Quotation[]>("/quotations/").then((r) => r.data),
+  create: (payload: QuotationCreate) => apiClient.post<Quotation>("/quotations/", payload).then((r) => r.data),
+  publicView: (token: string) => apiClient.get<PublicQuotation>(`/quotations/public/${token}`).then((r) => r.data),
+  acceptPublic: (token: string) => apiClient.post<PublicQuotation>(`/quotations/public/${token}/accept`).then((r) => r.data),
+  continuePublic: (token: string) => apiClient.post<PublicQuotation>(`/quotations/public/${token}/continue`).then((r) => r.data),
+};
 
 export interface RecordPaymentPayload {
   amount: number;
@@ -39,14 +123,16 @@ export const invoicesApi = {
     apiClient.get(`/invoices/${id}/pdf`, { responseType: "blob" }),
 
   // ✅ FIXED: Added share_url to the return type to match the backend response
-  generateShareLink: (id: number) =>
+  generateShareLink: (id: number, config?: AxiosRequestConfig) =>
     apiClient.post<{ share_token: string; share_url: string; expires_at: string }>(
-      `/invoices/${id}/share-link`
+      `/invoices/${id}/share-link`,
+      {},
+      config
     ).then((r) => r.data),
 
   // ✅ UPDATED: Explicitly type the return as PublicInvoiceView
-  getByToken: (token: string) =>
-    apiClient.get<PublicInvoiceView>(`/invoices/public/${token}`).then((r) => r.data),
+  getByToken: (token: string, config?: AxiosRequestConfig) =>
+    apiClient.get<PublicInvoiceView>(`/invoices/public/${token}`, config).then((r) => r.data),
 
   recordPayment: (invoiceId: number, payload: RecordPaymentPayload) =>
     apiClient.post(`/invoices/${invoiceId}/record-payment`, payload).then((r) => r.data),
@@ -68,6 +154,9 @@ export const invoicesApi = {
    */
   acceptPublic: (token: string) =>
     apiClient.post<PublicInvoiceView>(`/invoices/public/${token}/accept`).then((r) => r.data),
+
+  confirmBookingPublic: (token: string) =>
+    apiClient.post<PublicInvoiceView>(`/invoices/public/${token}/confirm`).then((r) => r.data),
 
   /**
    * ✅ Client cancels: booking→cancelled (reason=client_cancelled) + invoice void.

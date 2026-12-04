@@ -1,8 +1,9 @@
 // src/hooks/bookings/useBookingsPage.ts
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { useBookingsList } from "@/hooks/bookings/useBookingsList";
 import { useBookingsReferenceData } from "@/hooks/bookings/useBookingsReferenceData";
 import { useExtendBooking } from "@/hooks/bookings/useExtendBooking";
@@ -57,7 +58,7 @@ export function useBookingsPage() {
       };
 
       await bookingsApi.create(bookingPayload);
-      toast.success("Booking created successfully from calendar!");
+      toast.success(APP_MESSAGES.toastBookingCreatedSuccessfullyFromCalendar);
 
       // Refresh the list to update the Gantt chart immediately
       if (bookingsData.refetch) {

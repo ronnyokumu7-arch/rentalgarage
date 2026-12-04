@@ -1,8 +1,9 @@
 // src/hooks/settings/useTenantPolicies.ts
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import {
   policiesApi,
   PolicyCategory,
@@ -47,7 +48,7 @@ export function useTenantPolicies() {
       setDefaults(defsResp.document);
       setTenantRows(rows);
     } catch {
-      toast.error("Failed to load business policies.");
+      toast.error(APP_MESSAGES.toastFailedToLoadBusinessPolicies);
     } finally {
       setLoading(false);
     }
@@ -132,11 +133,11 @@ export function useTenantPolicies() {
       } else {
         await policiesApi.create({ category, clause_key: clauseKey, title, content });
       }
-      toast.success("Clause saved — new contracts will use your version.");
+      toast.success(APP_MESSAGES.toastClauseSavedNewContractsWillUseYourVersion);
       await load();
       return true;
     } catch (e: any) {
-      toast.error(e?.response?.data?.detail || "Failed to save clause.");
+      toast.error(e?.response?.data?.detail || APP_MESSAGES.toastFailedToSaveClause);
       return false;
     } finally {
       setSaving(false);
@@ -147,10 +148,10 @@ export function useTenantPolicies() {
     setSaving(true);
     try {
       await policiesApi.remove(policyId);
-      toast.success("Clause reset to platform default.");
+      toast.success(APP_MESSAGES.toastClauseResetToPlatformDefault);
       await load();
     } catch {
-      toast.error("Failed to reset clause.");
+      toast.error(APP_MESSAGES.toastFailedToResetClause);
     } finally {
       setSaving(false);
     }
@@ -162,7 +163,7 @@ export function useTenantPolicies() {
       await policiesApi.toggle(policyId);
       await load();
     } catch {
-      toast.error("Failed to toggle clause.");
+      toast.error(APP_MESSAGES.toastFailedToToggleClause);
     } finally {
       setSaving(false);
     }
@@ -183,11 +184,11 @@ export function useTenantPolicies() {
         content,
         display_order: 999,
       });
-      toast.success("Custom clause added.");
+      toast.success(APP_MESSAGES.toastCustomClauseAdded);
       await load();
       return true;
     } catch (e: any) {
-      toast.error(e?.response?.data?.detail || "Failed to add clause.");
+      toast.error(e?.response?.data?.detail || APP_MESSAGES.toastFailedToAddClause);
       return false;
     } finally {
       setSaving(false);
@@ -198,10 +199,10 @@ export function useTenantPolicies() {
     setSaving(true);
     try {
       await policiesApi.update(id, { title, content });
-      toast.success("Clause updated.");
+      toast.success(APP_MESSAGES.toastClauseUpdated);
       await load();
     } catch {
-      toast.error("Failed to update clause.");
+      toast.error(APP_MESSAGES.toastFailedToUpdateClause);
     } finally {
       setSaving(false);
     }
@@ -211,10 +212,10 @@ export function useTenantPolicies() {
     setSaving(true);
     try {
       await policiesApi.remove(id);
-      toast.success("Clause removed.");
+      toast.success(APP_MESSAGES.toastClauseRemoved);
       await load();
     } catch {
-      toast.error("Failed to delete clause.");
+      toast.error(APP_MESSAGES.toastFailedToDeleteClause);
     } finally {
       setSaving(false);
     }

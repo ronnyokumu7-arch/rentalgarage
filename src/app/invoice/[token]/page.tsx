@@ -1,10 +1,11 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { invoicesApi } from "@/lib/api/invoices";
 import { CircleNotch as Loader2, WarningCircle as AlertCircle, FileText, CheckCircle as CheckCircle2, Download, XCircle, PaperPlaneTilt as Send } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { usePublicInvoice } from "@/hooks/public-docs/usePublicInvoice";
 import { brand } from "@/lib/brand";
 import "@/app/public.css";
@@ -13,16 +14,20 @@ import PublicInvoiceHeader from "@/components/public-docs/PublicInvoiceHeader";
 import PublicInvoiceDetails from "@/components/public-docs/PublicInvoiceDetails";
 import PublicInvoicePaymentChannels from "@/components/public-docs/PublicInvoicePaymentChannels";
 import PublicInvoicePaymentForm from "@/components/public-docs/PublicInvoicePaymentForm";
+import PublicBookingConfirmation from "@/components/public-docs/PublicBookingConfirmation";
 import PublicQuotationActions from "@/components/public-docs/PublicQuotationActions";
 import PublicRescheduleModal from "@/components/public-docs/PublicRescheduleModal";
 
 export default function PublicInvoicePage() {
   const params = useParams();
+  const searchParams = useSearchParams();
+  const portalToken = searchParams.get("portal");
   const token = params.token as string;
   const {
     invoice, loading, error, isPaying, handleRecordPayment,
     isAccepting, isCancelling, isRescheduling,
-    handleAccept, handleCancel, handleReschedule,
+    isConfirmingBooking,
+    handleAccept, handleConfirmBooking, handleCancel, handleReschedule,
   } = usePublicInvoice(token);
 
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
@@ -42,9 +47,9 @@ export default function PublicInvoicePage() {
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-      toast.success("PDF downloaded");
+      toast.success(APP_MESSAGES.pdfDownloaded);
     } catch {
-      toast.error("Failed to download PDF");
+      toast.error(APP_MESSAGES.pdfDownloadFailed);
     } finally {
       setIsDownloadingPdf(false);
     }
@@ -179,6 +184,8 @@ export default function PublicInvoicePage() {
       style={{ backgroundColor: brand.colors.light.bg }}
     >
       <div className="max-w-4xl mx-auto">
+
+        {portalToken && <a href={`/portal/${portalToken}`} className="mb-4 inline-flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-sm hover:bg-stone-50">← Back to your client portal</a>}
         
         {/* ✅ Main document card */}
         <div
@@ -267,17 +274,26 @@ export default function PublicInvoicePage() {
                 onOpenReschedule={() => setRescheduleOpen(true)}
                 onCancel={handleCancel}
               />
-            ) : !isPaid && !isVoid && unreportedAmount > 0 ? (
-              // ✅ Form always available while there's an unreported balance.
+            ) : (
               <>
-                <PublicInvoicePaymentChannels invoice={invoice} />
-                <PublicInvoicePaymentForm
+                <PublicBookingConfirmation
                   invoice={invoice}
-                  isPaying={isPaying}
-                  onRecordPayment={handleRecordPayment}
+                  isConfirming={isConfirmingBooking}
+                  onConfirm={handleConfirmBooking}
                 />
+                {!isPaid && !isVoid && unreportedAmount > 0 && (
+              // ✅ Form always available while there's an unreported balance.
+                  <>
+                    <PublicInvoicePaymentChannels invoice={invoice} />
+                    <PublicInvoicePaymentForm
+                      invoice={invoice}
+                      isPaying={isPaying}
+                      onRecordPayment={handleRecordPayment}
+                    />
+                  </>
+                )}
               </>
-            ) : null}
+            )}
           </div>
         </div>
 

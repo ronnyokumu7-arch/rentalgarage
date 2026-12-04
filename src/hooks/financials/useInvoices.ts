@@ -1,5 +1,6 @@
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { invoicesApi } from "@/lib/api/invoices";
 import type { Invoice, InvoiceStatus } from "@/lib/types";
 import { confirmAction } from "@/lib/utils/confirmAction";
@@ -26,7 +27,7 @@ export function useInvoices() {
       setInvoices(data || []);
     } catch (error) {
       console.error("Failed to load invoices", error);
-      toast.error("Failed to load invoices");
+      toast.error(APP_MESSAGES.toastFailedToLoadInvoices);
     } finally {
       setLoading(false);
     }
@@ -72,8 +73,9 @@ export function useInvoices() {
 
   // Actions
   const handleDownload = async (id: number) => {
+    let loadingToastId: string | undefined;
     try {
-      toast.loading("Generating PDF...");
+      loadingToastId = toast.loading("Generating PDF...");
       const res = await invoicesApi.downloadPdf(id);
       const blob = res.data instanceof Blob ? res.data : new Blob([res.data]);
       const url = window.URL.createObjectURL(blob);
@@ -84,17 +86,17 @@ export function useInvoices() {
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-      toast.dismiss();
-      toast.success("PDF downloaded");
+      toast.dismiss(loadingToastId);
+      toast.success(APP_MESSAGES.pdfDownloaded);
     } catch {
-      toast.dismiss();
-      toast.error("Failed to download PDF");
+      if (loadingToastId) toast.dismiss(loadingToastId);
+      toast.error(APP_MESSAGES.pdfDownloadFailed);
     }
   };
 
   const handleCopyLink = async (id: number) => {
     try {
-      const res = await invoicesApi.generateShareLink(id);
+      const res = await invoicesApi.generateShareLink(id, { skipToast: true });
       const fullUrl = `${window.location.origin}/invoice/${res.share_token}`;
 
       await navigator.clipboard.writeText(fullUrl); 
@@ -103,9 +105,9 @@ export function useInvoices() {
         i.id === id ? { ...i, share_token: res.share_token } : i
       ));
       
-      toast.success("Invoice share link copied to clipboard!");
+      toast.success(APP_MESSAGES.invoiceLinkCopied);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to generate link");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToGenerateLink);
     }
   };
 
@@ -114,9 +116,9 @@ export function useInvoices() {
     try {
       const updated = await invoicesApi.void(id);
       setInvoices(prev => prev.map(i => i.id === id ? updated : i));
-      toast.success("Invoice voided successfully");
+      toast.success(APP_MESSAGES.toastInvoiceVoidedSuccessfully);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to void invoice");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToVoidInvoice);
     }
   };
 

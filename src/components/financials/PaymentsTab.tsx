@@ -1,11 +1,12 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
 import {
   MagnifyingGlass as Search, FileText, Funnel as Filter, Upload, Calendar, X, SlidersHorizontal,
 } from "@phosphor-icons/react/ssr";
 import axios from "axios";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import FilterDropdown from "@/components/ui/FilterDropdown";
 import { usePayments } from "@/hooks/financials/usePayments";
 import PaymentsTable from "./payments/PaymentsTable";
@@ -96,16 +97,16 @@ export default function PaymentsTab() {
     setConfirmingPaymentId(id);
     try {
       await paymentsApi.confirm(id);
-      toast.success("Payment confirmed and invoice balance updated.");
+      toast.success(APP_MESSAGES.toastPaymentConfirmedAndInvoiceBalanceUpdated);
       window.dispatchEvent(new Event("payment:updated"));
       window.dispatchEvent(new Event("invoice:updated"));
     } catch (error) {
       if (axios.isAxiosError<{ detail?: { message?: string } | string; message?: string }>(error)) {
         const detail = error.response?.data?.detail;
         const message = typeof detail === "object" ? detail?.message : detail;
-        toast.error(message || error.response?.data?.message || "Failed to confirm payment.");
+        toast.error(message || error.response?.data?.message || APP_MESSAGES.toastFailedToConfirmPayment);
       } else {
-        toast.error(error instanceof Error ? error.message : "Failed to confirm payment.");
+        toast.error(error instanceof Error ? error.message : APP_MESSAGES.toastFailedToConfirmPayment);
       }
     } finally {
       setConfirmingPaymentId(null);

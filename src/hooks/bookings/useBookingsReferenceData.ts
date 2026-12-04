@@ -1,6 +1,7 @@
 // src/hooks/bookings/useBookingsReferenceData.ts
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { clientsApi } from "@/lib/api/clients";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Client, Vehicle } from "@/lib/types";
@@ -20,7 +21,7 @@ export function useBookingsReferenceData() {
         setClients(clientsData);
         setVehicles(vehiclesData);
       } catch {
-        toast.error("Failed to load reference data");
+        toast.error(APP_MESSAGES.toastFailedToLoadReferenceData);
       } finally {
         setIsLoading(false);
       }

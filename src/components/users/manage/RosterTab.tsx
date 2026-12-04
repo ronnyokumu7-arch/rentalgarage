@@ -1,9 +1,10 @@
 // src/components/users/manage/RosterTab.tsx
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import dynamic from "next/dynamic";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { Briefcase, Funnel as Filter, Shield } from "@phosphor-icons/react/ssr";
 import { usersApi } from "@/lib/api/users";
 import type { User } from "@/lib/types";
@@ -146,7 +147,7 @@ export default function RosterTab() {
 
       window.dispatchEvent(new CustomEvent("user:created"));
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to create account"));
+      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCreateAccount));
     } finally {
       setAddManuallyLoading(false);
     }
@@ -178,7 +179,7 @@ export default function RosterTab() {
 
       window.dispatchEvent(new CustomEvent("user:created"));
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to generate invite link"));
+      toast.error(getErrorMessage(error, APP_MESSAGES.inviteGenerationFailed));
     } finally {
       setInviteLoading(false);
     }
@@ -195,10 +196,10 @@ export default function RosterTab() {
     try {
       if (userToSuspend.is_suspended) {
         await usersApi.reactivate(userToSuspend.id);
-        toast.success("User reactivated successfully");
+        toast.success(APP_MESSAGES.toastUserReactivatedSuccessfully);
       } else {
         await usersApi.suspend(userToSuspend.id, "Suspended via Team Management");
-        toast.success("User suspended successfully");
+        toast.success(APP_MESSAGES.userSuspended);
       }
       updateUserLocally({
         ...userToSuspend,
@@ -208,7 +209,7 @@ export default function RosterTab() {
 
       window.dispatchEvent(new CustomEvent("user:updated", { detail: { userId: userToSuspend.id } }));
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Action failed"));
+      toast.error(getErrorMessage(error, APP_MESSAGES.toastActionFailed));
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -219,13 +220,13 @@ export default function RosterTab() {
     setActionLoadingId(userId);
     try {
       await usersApi.update(userId, { is_onboarded: true });
-      toast.success("User verified successfully");
+      toast.success(APP_MESSAGES.toastUserVerifiedSuccessfully);
       const updatedUser = users.find((u) => u.id === userId);
       if (updatedUser) updateUserLocally({ ...updatedUser, is_onboarded: true });
 
       window.dispatchEvent(new CustomEvent("user:updated", { detail: { userId } }));
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to verify user"));
+      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToVerifyUser));
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -236,9 +237,9 @@ export default function RosterTab() {
     setActionLoadingId(userId);
     try {
       await usersApi.sendResetLink(userId, { send_to_email: true, send_to_phone: false });
-      toast.success("Reset link sent to User&apos;s email");
+      toast.success(APP_MESSAGES.toastResetLinkSentToUserAposSEmail);
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to send reset link"));
+      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToSendResetLink));
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -251,12 +252,12 @@ export default function RosterTab() {
       const response = await usersApi.sendVerification(userId, { channel });
       if (channel === "phone" && response.shareable_message) {
         await navigator.clipboard.writeText(response.shareable_message);
-        toast.success("Verification message copied to clipboard!");
+        toast.success(APP_MESSAGES.toastVerificationMessageCopiedToClipboard);
       } else {
-        toast.success(`${channel} verification sent successfully!`);
+        toast.success(APP_MESSAGE_TEMPLATES.verificationSent(channel));
       }
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, `Failed to send ${channel} verification`));
+      toast.error(getErrorMessage(error, APP_MESSAGE_TEMPLATES.verificationSendFailed(channel)));
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -270,12 +271,12 @@ export default function RosterTab() {
     setActionLoadingId(userId);
     try {
       await usersApi.delete(userId);
-      toast.success("User deleted successfully");
+      toast.success(APP_MESSAGES.toastUserDeletedSuccessfully);
       removeUserLocally(userId);
 
       window.dispatchEvent(new CustomEvent("user:updated", { detail: { userId } }));
     } catch (error: unknown) {
-      toast.error(getErrorMessage(error, "Failed to delete user"));
+      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToDeleteUser));
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);

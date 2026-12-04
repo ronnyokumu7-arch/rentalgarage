@@ -1,10 +1,11 @@
 // src/components/admin/ManualProvisioningModal.tsx
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import React, { useState } from "react";
 import apiClient from "@/lib/api-client";
 import { getApiErrorMessage } from "@/lib/api-error";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { Hash, CurrencyDollar as DollarSign, ShieldCheck, CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
 import Modal from "@/components/ui/Modal";
 
@@ -36,7 +37,7 @@ export function ManualProvisioningModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!referenceCode.trim()) {
-      toast.error("Payment Reference / Receipt Code is required for manual provisioning.");
+      toast.error(APP_MESSAGES.toastPaymentReferenceReceiptCodeIsRequiredForManualProvi);
       return;
     }
 
@@ -52,11 +53,11 @@ export function ManualProvisioningModal({
         notes: notes.trim() || undefined,
       });
 
-      toast.success(`Plan successfully provisioned for ${tenantName}!`);
+      toast.success(APP_MESSAGE_TEMPLATES.planProvisioned(tenantName));
       if (onSuccess) onSuccess();
       onClose();
     } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, "Failed to provision subscription."));
+      toast.error(getApiErrorMessage(err, APP_MESSAGES.toastFailedToProvisionSubscription));
     } finally {
       setIsSubmitting(false);
     }

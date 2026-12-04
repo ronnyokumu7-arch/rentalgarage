@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CalendarDots as CalendarDays, MapPin, User, Info, Car, Users, CircleNotch as Loader2, CheckCircle, CurrencyDollar as DollarSign } from "@phosphor-icons/react/ssr";
 import { useNewBooking } from '@/hooks/bookings/useNewBooking';
 import ClientSearch from '../ClientSearch';
@@ -33,29 +33,28 @@ export default function BookingForm({ formId, onClose }: BookingFormProps) {
     handleSubmit, quote, quoteLoading,
     allClients, allVehicles, allDrivers,
     quoteError,
+    draftReady,
+    draftStorageAvailable,
+    clearDraft,
   } = useNewBooking();
 
   const selectedClient = getSelectedClient();
   const selectedVehicle = getSelectedVehicle();
   const selectedDriver = getSelectedDriver();
+  const hasBookingProgress = !!(
+    formData.client_id || formData.vehicle_id || formData.driver_id || formData.pickup_at
+    || formData.is_past_booking || formData.historical_is_returned || formData.scheduled_return_at
+    || formData.actual_return_at || formData.pickup_location || formData.return_location
+    || formData.destination || formData.toll_fees || formData.parking_fees || formData.delivery_fee
+    || Object.keys(formData.service_details).length
+  );
 
   // ✅ Local state to control fee input visibility
   const [showDeliveryInput, setShowDeliveryInput] = useState(false);
   const [showTollInput, setShowTollInput] = useState(false);
   const [showParkingInput, setShowParkingInput] = useState(false);
 
-  const [bookingMode, setBookingMode] = useState<'selfdrive' | 'chauffeur'>(
-    formData.service_type === 'pro_driver' ? 'chauffeur' : 'selfdrive'
-  );
-
-  useEffect(() => {
-    if (bookingMode === 'chauffeur' && formData.service_type !== 'pro_driver') {
-      updateField('service_type', 'pro_driver');
-    } else if (bookingMode === 'selfdrive' && formData.service_type !== 'selfdrive') {
-      updateField('service_type', 'selfdrive');
-      updateField('driver_id', '');
-    }
-  }, [bookingMode]);
+  const bookingMode = formData.service_type === 'pro_driver' ? 'chauffeur' : 'selfdrive';
 
   const handle24HToggle = (checked: boolean) => {
     const currentDetails = (formData.service_details as Record<string, any>) || {};
@@ -84,6 +83,13 @@ export default function BookingForm({ formId, onClose }: BookingFormProps) {
   return (
     <form id={formId} onSubmit={onSubmit} className="w-full space-y-6">
 
+      {draftReady && hasBookingProgress && (
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-[var(--color-surface-hover)] px-3 py-2 text-[11px] text-[var(--color-ink-muted)]">
+          <span>{draftStorageAvailable ? "Your booking progress is saved in this browser tab for 24 hours." : "Your browser could not save this booking draft. Keep this page open until you finish."}</span>
+          <button type="button" onClick={clearDraft} className="shrink-0 font-semibold text-[var(--color-danger)] hover:underline">Discard draft</button>
+        </div>
+      )}
+
       {/* ── Mode Switcher — tab underline pattern (matches Add Client modal) ── */}
       <div className="flex border-b border-[var(--color-surface-border)]">
         {bookingTabs.map((tab) => {
@@ -93,7 +99,10 @@ export default function BookingForm({ formId, onClose }: BookingFormProps) {
             <button
               key={tab.id}
               type="button"
-              onClick={() => setBookingMode(tab.id as 'selfdrive' | 'chauffeur')}
+              onClick={() => {
+                updateField('service_type', tab.id === 'chauffeur' ? 'pro_driver' : 'selfdrive');
+                if (tab.id === 'selfdrive') updateField('driver_id', '');
+              }}
               className={`flex-1 py-3 text-sm font-bold flex items-center justify-center gap-2 transition-all border-b-2 ${
                 isActive
                   ? 'text-[var(--color-primary)] border-[var(--color-primary)] bg-[var(--color-primary)]/5 rounded-t-lg'
@@ -192,12 +201,69 @@ export default function BookingForm({ formId, onClose }: BookingFormProps) {
 
         <input type="hidden" name="service_type" value={formData.service_type} />
 
+        <label className="flex items-start gap-3 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 p-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={formData.is_past_booking}
+            onChange={(event) => {
+              const enabled = event.target.checked;
+              updateField('is_past_booking', enabled);
+              if (!enabled) {
+                updateField('historical_is_returned', false);
+                updateField('actual_return_at', '');
+              }
+            }}
+            className="mt-0.5 h-4 w-4 rounded border-[var(--color-surface-border)] text-[var(--color-primary)] focus:ring-[var(--color-primary)]"
+          />
+          <span>
+            <span className="block text-sm font-semibold text-[var(--color-ink)]">Record a rental that already started</span>
+            <span className="block text-xs text-[var(--color-ink-muted)]">Use this when a rental was handed over before it was entered here. Choose a past pickup and the expected return time.</span>
+          </span>
+        </label>
+
+        {formData.is_past_booking && (
+          <div className="mt-3 space-y-3">
+            <label className="flex items-start gap-3 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 p-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formData.historical_is_returned}
+                onChange={(event) => {
+                  updateField('historical_is_returned', event.target.checked);
+                  if (!event.target.checked) updateField('actual_return_at', '');
+                }}
+                className="mt-0.5 h-4 w-4 rounded border-[var(--color-surface-border)] text-[var(--color-primary)] focus:ring-[var(--color-primary)]"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-[var(--color-ink)]">The rental has already ended</span>
+                <span className="block text-xs text-[var(--color-ink-muted)]">Leave unchecked if the client still has the vehicle.</span>
+              </span>
+            </label>
+            {formData.historical_is_returned && (
+              <PremiumDateAndTimePicker
+                label="Actual Return Date & Time"
+                value={formData.actual_return_at}
+                onChange={(datetime) => updateField('actual_return_at', datetime)}
+                floor={formData.pickup_at ? new Date(formData.pickup_at).toISOString() : undefined}
+                exclusiveFloor
+                allowPast
+                mustBePast
+                required
+              />
+            )}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <PremiumDateAndTimePicker
             label="Pickup Date & Time"
             value={formData.pickup_at}
+            allowPast={formData.is_past_booking}
+            mustBePast={formData.is_past_booking}
             onChange={(datetime) => {
               updateField('pickup_at', datetime);
+              if (formData.actual_return_at && new Date(formData.actual_return_at) <= new Date(datetime)) {
+                updateField('actual_return_at', '');
+              }
               if (!formData.scheduled_return_at || new Date(formData.scheduled_return_at) <= new Date(datetime)) {
                 const d = new Date(datetime);
                 d.setDate(d.getDate() + 1);
@@ -208,11 +274,12 @@ export default function BookingForm({ formId, onClose }: BookingFormProps) {
             required
           />
           <PremiumDateAndTimePicker
-            label="Return Date & Time"
+            label={formData.is_past_booking ? "Expected Return Date & Time" : "Return Date & Time"}
             value={formData.scheduled_return_at}
             onChange={(datetime) => updateField('scheduled_return_at', datetime)}
             floor={formData.pickup_at ? new Date(formData.pickup_at).toISOString() : undefined}
             exclusiveFloor
+            allowPast={formData.is_past_booking}
             required
           />
         </div>

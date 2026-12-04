@@ -1,6 +1,7 @@
 // src/components/admin/TenantSubscriptionVerification.tsx
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import React, { useState, useEffect } from "react";
 import { 
   CheckCircle, 
@@ -11,7 +12,7 @@ import {
   ArrowsClockwise as RefreshCw,
   ShieldCheck
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 // ✅ Import the official type directly from the API client
 import { subscriptionsApi, SubscriptionRequest } from "@/lib/api/subscriptions";
@@ -38,7 +39,7 @@ export default function TenantSubscriptionVerification() {
       // ✅ FIXED: Added safe fallback to guarantee 'requests' state is always an array
       setRequests(data || []);
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Failed to load subscription requests.");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToLoadSubscriptionRequests);
     } finally {
       setLoading(false);
     }
@@ -49,10 +50,10 @@ export default function TenantSubscriptionVerification() {
     try {
       // ✅ Calls the real backend endpoint which automatically activates the tenant & subscription
       await subscriptionsApi.approveRequest(req.id);
-      toast.success(`Payment verified. ${req.tenant_name || 'Tenant'} workspace activated successfully.`);
+      toast.success(APP_MESSAGE_TEMPLATES.paymentVerified(req.tenant_name || APP_MESSAGES.toastTenant));
       fetchRequests(); // Refresh the list
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Approval failed. Check server logs.");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastApprovalFailedCheckServerLogs);
     } finally {
       setProcessingId(null);
     }
@@ -60,19 +61,19 @@ export default function TenantSubscriptionVerification() {
 
   const handleReject = async (id: number) => {
     if (!rejectionReason.trim()) {
-      toast.error("Please provide a reason for rejection.");
+      toast.error(APP_MESSAGES.rejectionReasonRequired);
       return;
     }
     
     setProcessingId(id);
     try {
       await subscriptionsApi.rejectRequest(id, rejectionReason.trim());
-      toast.success("Payment request rejected.");
+      toast.success(APP_MESSAGES.paymentRequestRejected);
       setRejectingId(null);
       setRejectionReason("");
       fetchRequests();
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Rejection failed.");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastRejectionFailed);
     } finally {
       setProcessingId(null);
     }

@@ -1,5 +1,6 @@
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import apiClient from "@/lib/api-client";
 import type { User } from "@/lib/types";
 
@@ -15,7 +16,7 @@ export function useInvestorsList() {
       setInvestors(res.data);
     } catch (error) {
       console.error("Failed to fetch investors:", error);
-      toast.error("Failed to load investors list");
+      toast.error(APP_MESSAGES.toastFailedToLoadInvestorsList);
     } finally {
       setLoading(false);
     }

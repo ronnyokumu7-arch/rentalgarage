@@ -1,11 +1,12 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useRef, useEffect } from "react";
 import { useParams } from "next/navigation";
 import SignatureCanvas from "react-signature-canvas";
 import { FileText, CheckCircle, WarningCircle as AlertCircle, CircleNotch as Loader2, PencilLine as PenLine, ArrowCounterClockwise as RotateCcw, Download } from "@phosphor-icons/react/ssr";
 import { investorContractsApi } from "@/lib/api/investorContracts";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export default function PublicContractSigningPage() {
   const params = useParams();
@@ -36,7 +37,7 @@ export default function PublicContractSigningPage() {
         const data = await investorContractsApi.getPublic(token);
         setContract(data);
       } catch (error: any) {
-        toast.error(error.response?.data?.detail || "Invalid or expired contract link.");
+        toast.error(error.response?.data?.detail || APP_MESSAGES.toastInvalidOrExpiredContractLink);
       } finally {
         setLoading(false);
       }
@@ -51,7 +52,7 @@ export default function PublicContractSigningPage() {
 
   const handleSign = async () => {
     if (isEmpty || !agreed) {
-      toast.error("Please draw your signature and agree to the terms.");
+      toast.error(APP_MESSAGES.toastPleaseDrawYourSignatureAndAgreeToTheTerms);
       return;
     }
     setSigning(true);
@@ -60,14 +61,14 @@ export default function PublicContractSigningPage() {
       if (!signatureDataUrl) throw new Error("Failed to capture signature");
 
       await investorContractsApi.signByToken(token, { signature: signatureDataUrl, signer_role: "investor" });
-      toast.success("Contract signed successfully!");
+      toast.success(APP_MESSAGES.contractSigned);
       
       const updated = await investorContractsApi.getPublic(token);
       setContract(updated);
       handleClear();
       setAgreed(false);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to sign contract.");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToSignContract);
     } finally {
       setSigning(false);
     }

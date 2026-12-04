@@ -1,9 +1,12 @@
 // src/hooks/fleet/useNewVehicleForm.ts
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { VehicleCreate } from "@/lib/types";
+import { useAuth } from "@/context/auth-context";
+import { useSessionDraft } from "@/hooks/useSessionDraft";
 
 export const CAR_DATA: Record<string, string[]> = {
   Toyota: ["Vitz", "Filder", "Axio", "RAV4", "Vanguard", "Prado", "Hilux", "Corolla", "Harrier", "Land Cruiser V8", "Noah", "Voxy", "Alphard", "Vellfire"],
@@ -27,20 +30,45 @@ export const CAR_DATA: Record<string, string[]> = {
 export const currentYear = new Date().getFullYear();
 export const YEARS = Array.from({ length: currentYear - 2013 + 1 }, (_, i) => currentYear - i);
 
+const EMPTY_VEHICLE_FORM = {
+  make: "", model: "", year: "", plate_number: "", vin: "",
+  daily_rate: "", current_mileage: "", next_service_km: "",
+  insurance_number: "", insurance_expiry: "", notes: "", features: "",
+};
+
 export function useNewVehicleForm() {
   const router = useRouter();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   
   const [insuranceFile, setInsuranceFile] = useState<File | null>(null);
   const [registrationFile, setRegistrationFile] = useState<File | null>(null);
   const [inspectionFile, setInspectionFile] = useState<File | null>(null);
 
-  const [formData, setFormData] = useState({
-    make: "", model: "", year: "", plate_number: "", vin: "",
-    daily_rate: "", current_mileage: "", next_service_km: "",
-    insurance_number: "", insurance_expiry: "", notes: "",
-    features: "", // ✅ NEW: Comma-separated list of vehicle features/equipment
+  const [formData, setFormData] = useState({ ...EMPTY_VEHICLE_FORM });
+  const [pendingVehicleId, setPendingVehicleId] = useState<number | null>(null);
+  const [uploadedSlots, setUploadedSlots] = useState<string[]>([]);
+  const vehicleDraftKey = user?.id && user.tenant_id ? `rg:draft:vehicle:${user.tenant_id}:${user.id}` : null;
+  const vehicleDraftData = { formData, pendingVehicleId, uploadedSlots };
+  const vehicleDraft = useSessionDraft(vehicleDraftKey, vehicleDraftData, (saved) => {
+    setFormData({ ...EMPTY_VEHICLE_FORM, ...saved.formData });
+    setPendingVehicleId(saved.pendingVehicleId);
+    setUploadedSlots(saved.uploadedSlots || []);
   });
+
+  const replaceDocument = (slot: string, setter: (file: File | null) => void) => (file: File | null) => {
+    setter(file);
+    setUploadedSlots((current) => current.filter((completed) => completed !== slot));
+  };
+  const clearDraft = () => {
+    if (pendingVehicleId) return;
+    vehicleDraft.clear();
+    setFormData({ ...EMPTY_VEHICLE_FORM });
+    setInsuranceFile(null);
+    setRegistrationFile(null);
+    setInspectionFile(null);
+    setUploadedSlots([]);
+  };
 
   const updateField = (field: string, value: string) => {
     setFormData((prev) => {
@@ -53,12 +81,13 @@ export function useNewVehicleForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.make || !formData.model || !formData.year || !formData.plate_number || !formData.daily_rate) {
-      toast.error("Please fill in all required fields.");
+    if (!pendingVehicleId && (!formData.make || !formData.model || !formData.year || !formData.plate_number || !formData.daily_rate)) {
+      toast.error(APP_MESSAGES.toastPleaseFillInAllRequiredFields);
       return;
     }
 
     setLoading(true);
+    let savedVehicleId = pendingVehicleId;
     try {
       // ✅ Parse features: split by comma, trim each, drop empties, or null if blank.
       const featuresList = formData.features
@@ -80,25 +109,46 @@ export function useNewVehicleForm() {
         features: featuresList, // ✅ NEW: Send as string[] | null
       };
 
-      const newVehicle = await vehiclesApi.create(payload);
-      toast.success("Vehicle added to fleet successfully!");
-      
-      // ✅ AUTO-REFRESH: notify fleet list to refetch (new vehicle appears instantly)
-      window.dispatchEvent(new CustomEvent('vehicle:created'));
-
-      const uploadPromises = [];
-      if (insuranceFile) uploadPromises.push(vehiclesApi.uploadInsuranceDoc(newVehicle.id, insuranceFile));
-      if (registrationFile) uploadPromises.push(vehiclesApi.uploadRegistrationDoc(newVehicle.id, registrationFile));
-      if (inspectionFile) uploadPromises.push(vehiclesApi.uploadInspectionDoc(newVehicle.id, inspectionFile));
-
-      if (uploadPromises.length > 0) {
-        await Promise.all(uploadPromises);
-        toast.success("Documents uploaded successfully!");
+      let vehicleId = pendingVehicleId;
+      if (!vehicleId) {
+        const newVehicle = await vehiclesApi.create(payload);
+        vehicleId = newVehicle.id;
+        savedVehicleId = vehicleId;
+        setPendingVehicleId(vehicleId);
+        vehicleDraft.saveNow({ ...vehicleDraftData, pendingVehicleId: vehicleId });
+        toast.success(APP_MESSAGES.toastVehicleAddedToFleetSuccessfully);
+        window.dispatchEvent(new CustomEvent('vehicle:created'));
       }
+
+      const uploads = [
+        { slot: "insurance", file: insuranceFile, upload: vehiclesApi.uploadInsuranceDoc },
+        { slot: "registration", file: registrationFile, upload: vehiclesApi.uploadRegistrationDoc },
+        { slot: "inspection", file: inspectionFile, upload: vehiclesApi.uploadInspectionDoc },
+      ];
+      let completedSlots = [...uploadedSlots];
+      for (const item of uploads) {
+        if (!item.file || completedSlots.includes(item.slot)) continue;
+        await item.upload(vehicleId, item.file);
+        completedSlots = [...completedSlots, item.slot];
+        setUploadedSlots(completedSlots);
+        vehicleDraft.saveNow({ ...vehicleDraftData, pendingVehicleId: vehicleId, uploadedSlots: completedSlots });
+      }
+
+      vehicleDraft.clear();
+      setFormData({ ...EMPTY_VEHICLE_FORM });
+      setPendingVehicleId(null);
+      setUploadedSlots([]);
+      setInsuranceFile(null);
+      setRegistrationFile(null);
+      setInspectionFile(null);
+      toast.success(APP_MESSAGES.toastVehicleSetupComplete);
 
       router.push("/dashboard/fleet");
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to add vehicle");
+      const detail = error.response?.data?.detail;
+      toast.error(savedVehicleId
+        ? APP_MESSAGE_TEMPLATES.vehicleAlreadySaved(savedVehicleId, detail)
+        : detail || APP_MESSAGES.toastFailedToAddVehicle);
     } finally {
       setLoading(false);
     }
@@ -106,9 +156,11 @@ export function useNewVehicleForm() {
 
   return {
     loading, formData,
-    insuranceFile, setInsuranceFile,
-    registrationFile, setRegistrationFile,
-    inspectionFile, setInspectionFile,
-    updateField, handleSubmit,
+    insuranceFile, setInsuranceFile: replaceDocument("insurance", setInsuranceFile),
+    registrationFile, setRegistrationFile: replaceDocument("registration", setRegistrationFile),
+    inspectionFile, setInspectionFile: replaceDocument("inspection", setInspectionFile),
+    pendingVehicleId, draftReady: vehicleDraft.ready,
+    draftStorageAvailable: vehicleDraft.storageAvailable,
+    clearDraft, updateField, handleSubmit,
   };
 }

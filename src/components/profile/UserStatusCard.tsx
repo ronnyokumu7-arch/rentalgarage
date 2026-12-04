@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
 import { 
   Shield, Key, Clock, CircleNotch as Loader2, Warning as AlertTriangle, CheckCircle as CheckCircle2, Prohibit as Ban
@@ -7,7 +8,7 @@ import {
 import SectionCard from "@/components/ui/SectionCard";
 import Modal from "@/components/ui/Modal";
 import type { User } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 interface UserStatusCardProps {
   user: User;
@@ -41,7 +42,7 @@ export default function UserStatusCard({
   const handle2FAToggle = async () => {
     setIs2FALoading(true);
     setTimeout(() => {
-      toast.success(user.two_factor_enabled ? "2FA Disabled" : "2FA Enabled (Mock)");
+      toast.success(user.two_factor_enabled ? APP_MESSAGES.toast2faDisabled : APP_MESSAGES.toast2faEnabledMock);
       setIs2FALoading(false);
       setShow2FAModal(false);
     }, 1000);

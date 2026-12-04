@@ -30,6 +30,10 @@ interface NewVehicleFormProps {
   setInspectionFile: (f: File | null) => void;
   updateField: (field: string, value: string) => void;
   handleSubmit: (e: React.FormEvent) => Promise<void>;
+  pendingVehicleId?: number | null;
+  draftReady?: boolean;
+  draftStorageAvailable?: boolean;
+  clearDraft?: () => void;
 }
 
 const inputClass =
@@ -52,6 +56,10 @@ export default function NewVehicleForm({
   setInspectionFile,
   updateField,
   handleSubmit,
+  pendingVehicleId,
+  draftReady,
+  draftStorageAvailable,
+  clearDraft,
 }: NewVehicleFormProps) {
   const docCount = [insuranceFile, registrationFile, inspectionFile].filter(Boolean).length;
   const hasInsurance = !!formData.insurance_number && !!formData.insurance_expiry;
@@ -101,6 +109,12 @@ export default function NewVehicleForm({
       onSubmit={handleSubmit}
       className="max-w-6xl mx-auto p-3.5 sm:p-6 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4 items-start pb-12 sm:pb-6"
     >
+      {draftReady && (pendingVehicleId || formData.make || formData.plate_number || formData.daily_rate) && (
+        <div className="lg:col-span-2 flex items-center justify-between gap-3 rounded-lg bg-[var(--color-surface-hover)] px-3 py-2 text-[11px] text-[var(--color-ink-muted)]">
+          <span>{pendingVehicleId ? `Vehicle #${pendingVehicleId} is saved. Re-select any documents that still need uploading, then submit to continue without creating a duplicate.` : draftStorageAvailable ? "Your vehicle form is saved in this browser tab for 24 hours. Selected files need to be chosen again if you return." : "Your browser could not save this draft. Keep this page open until you finish."}</span>
+          {!pendingVehicleId && clearDraft && <button type="button" onClick={clearDraft} className="shrink-0 font-semibold text-[var(--color-danger)] hover:underline">Discard draft</button>}
+        </div>
+      )}
       {/* LEFT COLUMN: Identity + Compliance */}
       <div className="space-y-3 sm:space-y-4">
         {/* Section 1: Identity */}

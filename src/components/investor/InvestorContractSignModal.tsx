@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useRef } from "react";
 import { 
   CheckCircle, 
@@ -12,7 +13,7 @@ import {
 import { investorContractsApi } from "@/lib/api/investorContracts";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { InvestorContract } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import Modal from "@/components/ui/Modal";
 import SignaturePad, { SignaturePadRef } from "@/components/public-docs/SignaturePad";
 
@@ -47,12 +48,12 @@ export default function InvestorContractSignModal({
     const signatureDataUrl = signatureRef.current?.getSignature();
     
     if (!signatureDataUrl || signatureDataUrl.length < 100) {
-      toast.error("Please draw your signature in the box above.");
+      toast.error(APP_MESSAGES.signatureRequired);
       return;
     }
 
     if (!isAgreed) {
-      toast.error("Please agree to the terms before signing.");
+      toast.error(APP_MESSAGES.toastPleaseAgreeToTheTermsBeforeSigning);
       return;
     }
 
@@ -63,11 +64,11 @@ export default function InvestorContractSignModal({
         signer_role: signerRole,
       });
 
-      toast.success("Contract signed successfully!");
+      toast.success(APP_MESSAGES.contractSigned);
       onSuccess();
       onClose();
     } catch (error: unknown) {
-      toast.error(getApiErrorMessage(error, "Failed to sign contract."));
+      toast.error(getApiErrorMessage(error, APP_MESSAGES.toastFailedToSignContract));
     } finally {
       setIsSigning(false);
     }

@@ -1,12 +1,13 @@
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { FileText, Upload, CheckCircle, WarningCircle as AlertCircle, CircleNotch as Loader2, CaretRight as ChevronRight } from "@phosphor-icons/react/ssr";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import { investorContractsApi } from "@/lib/api/investorContracts";
 import InvestorContractSignModal from "@/components/investor/InvestorContractSignModal";
 import type { Vehicle, InvestorContract } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 interface DocumentUploadCardProps {
   title: string;
@@ -42,7 +43,7 @@ export default function InvestorVehicleProfilePage({ params }: { params: { vehic
         setActiveContract(active || null);
       } catch (error) {
         console.error("Failed to fetch data:", error);
-        toast.error("Failed to load vehicle details");
+        toast.error(APP_MESSAGES.toastFailedToLoadVehicleDetails);
       } finally {
         setLoading(false);
       }
@@ -63,13 +64,13 @@ export default function InvestorVehicleProfilePage({ params }: { params: { vehic
       }
       
       const displayName = docType === 'service_tag' ? 'Service Tag' : docType;
-      toast.success(`${displayName} uploaded successfully`);
+      toast.success(APP_MESSAGE_TEMPLATES.investorDocumentUploaded(displayName));
       
       const updatedVehicle = await vehiclesApi.get(Number(params.vehicleId));
       setVehicle(updatedVehicle);
     } catch (error: any) {
       console.error(`Failed to upload ${docType}:`, error);
-      toast.error(error.response?.data?.detail || `Failed to upload`);
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToUpload);
     } finally {
       setUploading(null);
     }

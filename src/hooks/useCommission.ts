@@ -1,7 +1,8 @@
 // src/hooks/useCommission.ts
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { commissionApi, CommissionSummary } from "@/lib/api/commission";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export function useCommission() {
   const [summary, setSummary] = useState<CommissionSummary | null>(null);
@@ -19,7 +20,7 @@ export function useCommission() {
         return;
       }
       console.error("[useCommission] Failed to fetch summary:", err);
-      toast.error("Failed to load commission data");
+      toast.error(APP_MESSAGES.toastFailedToLoadCommissionData);
     } finally {
       setLoading(false);
     }

@@ -1,10 +1,11 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { User, Wallet, Shield, FloppyDisk as Save, CircleNotch as Loader2, DeviceMobile as Smartphone, Buildings as Building2, CreditCard, Lock } from "@phosphor-icons/react/ssr";
 import { useAuth } from "@/context/auth-context";
 import apiClient from "@/lib/api-client";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export default function InvestorSettingsPage() {
   const { user, refresh } = useAuth();
@@ -48,10 +49,10 @@ export default function InvestorSettingsPage() {
         phone_number: phoneNumber,
         id_number: idNumber,
       });
-      toast.success("Profile updated successfully");
+      toast.success(APP_MESSAGES.toastProfileUpdatedSuccessfully);
       await refresh(); // Refresh auth context to update UI
     } catch {
-      toast.error("Failed to update profile");
+      toast.error(APP_MESSAGES.toastFailedToUpdateProfile);
     } finally {
       setLoading(false);
     }
@@ -67,10 +68,10 @@ export default function InvestorSettingsPage() {
         bank_account_number: bankAccountNumber || null,
         bank_account_name: bankAccountName || null,
       });
-      toast.success("Payout details updated successfully");
+      toast.success(APP_MESSAGES.toastPayoutDetailsUpdatedSuccessfully);
       await refresh();
     } catch {
-      toast.error("Failed to update payout details");
+      toast.error(APP_MESSAGES.toastFailedToUpdatePayoutDetails);
     } finally {
       setLoading(false);
     }
@@ -79,7 +80,7 @@ export default function InvestorSettingsPage() {
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      toast.error("New passwords do not match");
+      toast.error(APP_MESSAGES.toastNewPasswordsDoNotMatch);
       return;
     }
     setLoading(true);
@@ -89,12 +90,12 @@ export default function InvestorSettingsPage() {
       await apiClient.patch("/users/me", {
         password: newPassword,
       });
-      toast.success("Password changed successfully");
+      toast.success(APP_MESSAGES.toastPasswordChangedSuccessfully);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch {
-      toast.error("Failed to change password. Please check your current password.");
+      toast.error(APP_MESSAGES.toastFailedToChangePasswordPleaseCheckYourCurrentPasswor);
     } finally {
       setLoading(false);
     }

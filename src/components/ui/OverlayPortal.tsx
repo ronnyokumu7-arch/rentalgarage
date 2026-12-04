@@ -49,7 +49,7 @@ export default function OverlayPortal({
   closeOnEscape = true,
   lockScroll = true,
   inertBackground = true,
-  blurClassName = "backdrop-blur-sm",
+  blurClassName = "backdrop-blur-sm lg:backdrop-blur-none",
 }: OverlayPortalProps) {
   const layerRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);

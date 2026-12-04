@@ -1,3 +1,4 @@
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo } from "react";
 import { tasksApi } from "@/lib/api/tasks";
 import { usersApi } from "@/lib/api/users";
@@ -5,7 +6,7 @@ import { clientsApi } from "@/lib/api/clients";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import { bookingsApi } from "@/lib/api/bookings";
 import type { Task, TaskCreate, TaskUpdate } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export type RelationType = "client" | "vehicle" | "booking" | "contract" | "invoice" | null;
 
@@ -146,7 +147,7 @@ export function useTaskForm(editingTask: Task | null = null) {
   // 8. Submit Handler
   const handleSubmit = async () => {
     if (!isValid) {
-      toast.error("Task title and category are required.");
+      toast.error(APP_MESSAGES.toastTaskTitleAndCategoryAreRequired);
       return false;
     }
 
@@ -167,10 +168,10 @@ export function useTaskForm(editingTask: Task | null = null) {
 
       if (editingTask) {
         await tasksApi.update(editingTask.id, payload as TaskUpdate);
-        toast.success("Task updated successfully!");
+        toast.success(APP_MESSAGES.toastTaskUpdatedSuccessfully);
       } else {
         await tasksApi.create(payload as TaskCreate);
-        toast.success("Task created successfully!");
+        toast.success(APP_MESSAGES.toastTaskCreatedSuccessfully);
       }
       return true;
     } catch (error: any) {

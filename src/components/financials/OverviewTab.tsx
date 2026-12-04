@@ -12,7 +12,7 @@ import ActivityFeed from "./overview/ActivityFeed";
 import QuickActions from "./overview/QuickActions";
 
 // ✅ NEW: Import the modals
-import CreateInvoiceModal from "./invoices/CreateInvoiceModal";
+import CreateQuotationModal from "./invoices/CreateQuotationModal";
 import RecordPaymentModal from "./invoices/RecordPaymentModal";
 import GenerateContractModal from "./contracts/GenerateContractModal";
 
@@ -24,7 +24,7 @@ export default function OverviewTab() {
   const { data, loading, error, refetch } = useFinancialOverview();
 
   // ✅ NEW: Modal State
-  const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
+  const [isQuotationModalOpen, setIsQuotationModalOpen] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
 
@@ -72,8 +72,8 @@ export default function OverviewTab() {
   const filteredActivities = filterActivitiesByTime(data.recent_activity);
 
   // ✅ Modal callbacks - These refetch the data after an action is completed
-  const handleInvoiceCreated = () => {
-    setIsInvoiceModalOpen(false);
+  const handleQuotationCreated = () => {
+    setIsQuotationModalOpen(false);
     refetch();
   };
 
@@ -165,7 +165,7 @@ export default function OverviewTab() {
           
           {/* ✅ NEW: Open modals instead of redirecting to tabs */}
           <QuickActions 
-            onOpenCreateInvoice={() => setIsInvoiceModalOpen(true)}
+            onOpenCreateQuotation={() => setIsQuotationModalOpen(true)}
             onOpenRecordPayment={() => setIsPaymentModalOpen(true)}
             onOpenGenerateContract={() => setIsContractModalOpen(true)}
           />
@@ -173,10 +173,10 @@ export default function OverviewTab() {
       </div>
 
       {/* ✅ NEW: Render Modals at the bottom */}
-      <CreateInvoiceModal
-        open={isInvoiceModalOpen}
-        onClose={() => setIsInvoiceModalOpen(false)}
-        onCreated={handleInvoiceCreated}
+      <CreateQuotationModal
+        open={isQuotationModalOpen}
+        onClose={() => setIsQuotationModalOpen(false)}
+        onCreated={handleQuotationCreated}
       />
 
       <RecordPaymentModal

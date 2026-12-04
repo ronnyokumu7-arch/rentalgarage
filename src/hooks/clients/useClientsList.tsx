@@ -1,11 +1,12 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { clientsApi } from "@/lib/api/clients";
 import type { Client } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 type ViewMode = "active" | "vault";
@@ -30,7 +31,7 @@ export function useClientsList() {
       const data = view === "active" ? await clientsApi.list() : await clientsApi.listArchived();
       setClients(data);
     } catch {
-      toast.error("Failed to load clients");
+      toast.error(APP_MESSAGES.toastFailedToLoadClients);
     } finally {
       setLoading(false);
     }
@@ -109,7 +110,7 @@ export function useClientsList() {
       toast.success(
         (t) => (
           <div className="flex flex-col gap-2">
-            <span className="font-semibold text-sm">Verification link generated!</span>
+            <span className="font-semibold text-sm">{APP_MESSAGES.toastVerificationLinkGeneratedWithExclamation}</span>
             <code className="text-[10px] bg-black/5 dark:bg-white/10 p-1.5 rounded break-all font-mono">
               {result.verification_link}
             </code>
@@ -117,11 +118,11 @@ export function useClientsList() {
               onClick={() => {
                 navigator.clipboard.writeText(result.verification_link);
                 toast.dismiss(t.id);
-                toast.success("Link copied to clipboard!");
+                toast.success(APP_MESSAGES.linkCopied);
               }}
               className="text-xs font-bold text-[var(--color-primary)] hover:underline text-left w-fit"
             >
-              Click to copy link
+              {APP_MESSAGES.toastClickToCopyLink}
             </button>
           </div>
         ),
@@ -129,7 +130,7 @@ export function useClientsList() {
       );
       await fetchClients();
     } catch (error: any) {
-      toast.error(error.response?.data?.message || error.response?.data?.detail || "Failed to start verification");
+      toast.error(error.response?.data?.message || error.response?.data?.detail || APP_MESSAGES.toastFailedToStartVerification);
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -140,10 +141,10 @@ export function useClientsList() {
     setActionLoadingId(clientId);
     try {
       await clientsApi.suspend(clientId);
-      toast.success("Client suspended successfully");
+      toast.success(APP_MESSAGES.toastClientSuspendedSuccessfully);
       await fetchClients();
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to suspend client");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToSuspendClient);
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -155,17 +156,17 @@ export function useClientsList() {
     if (client) {
       const isDlExpired = client.dl_expiry ? new Date(client.dl_expiry) < new Date() : false;
       if (isDlExpired || !client.id_image_front || !client.dl_image_front) {
-        toast.error("Action blocked: Expired or missing compliance documents. Please renew DL and upload documents first.");
+        toast.error(APP_MESSAGES.toastActionBlockedExpiredOrMissingComplianceDocumentsPle);
         return;
       }
     }
     setActionLoadingId(clientId);
     try {
       await clientsApi.reactivate(clientId);
-      toast.success("Client reactivated successfully");
+      toast.success(APP_MESSAGES.toastClientReactivatedSuccessfully);
       await fetchClients();
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to reactivate client");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToReactivateClient);
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);
@@ -177,10 +178,10 @@ export function useClientsList() {
     setActionLoadingId(clientId);
     try {
       await clientsApi.archive(clientId);
-      toast.success("Client archived successfully");
+      toast.success(APP_MESSAGES.toastClientArchivedSuccessfully);
       await fetchClients();
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to archive client");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToArchiveClient);
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);

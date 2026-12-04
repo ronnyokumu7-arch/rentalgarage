@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useRef } from "react";
 import {
   CheckCircle as CheckCircle2,
@@ -9,7 +10,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { brand } from "@/lib/brand";
 import SignaturePad, { SignaturePadRef } from "@/components/public-docs/SignaturePad";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 interface HandoverItem {
   name: string;
@@ -52,13 +53,13 @@ export default function PublicContractHandoverTab({
 
   const handleSubmit = async () => {
     if (!confirmed) {
-      toast.error("Please confirm the vehicle matches the checklist.");
+      toast.error(APP_MESSAGES.toastPleaseConfirmTheVehicleMatchesTheChecklist);
       return;
     }
 
     const signature = signatureRef.current?.getSignature();
     if (!signature) {
-      toast.error("Please draw your signature in the box above.");
+      toast.error(APP_MESSAGES.signatureRequired);
       return;
     }
 
@@ -71,7 +72,7 @@ export default function PublicContractHandoverTab({
       const success = await onSubmitHandover(payload, signature);
       if (success) setDone(true);
     } catch {
-      toast.error("An unexpected error occurred. Please try again.");
+      toast.error(APP_MESSAGES.unexpectedError);
     } finally {
       setSubmitting(false);
     }

@@ -32,14 +32,14 @@ export default function BookingsList({
     upcomingCount, activeTripsCount, completedCount,
     handleConfirm, handleStartTrip, handleCompleteTrip,
     handleCancel, handleNoShow, handleCopyContractLink,
-    handleCopyQuotationLink, hasContract, hasQuotation,
+    hasContract,
   } = bookingsData;
 
   const actionsCtx = {
     onExtendBooking,
     handleConfirm, handleStartTrip, handleCompleteTrip,
     handleCancel, handleNoShow, handleCopyContractLink,
-    handleCopyQuotationLink, hasContract, hasQuotation,
+    hasContract,
   };
 
   const loading = bookingsLoading || isReferenceDataLoading;

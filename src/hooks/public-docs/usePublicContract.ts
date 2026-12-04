@@ -1,9 +1,10 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
 import { contractsApi } from "@/lib/api/contracts";
 import type { PublicContractView } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export interface UsePublicContractReturn {
   contract: PublicContractView | null;
@@ -96,15 +97,15 @@ export function usePublicContract(token: string): UsePublicContractReturn {
     signature: string
   ): Promise<boolean> => {
     if (!contract) {
-      toast.error("No contract found");
+      toast.error(APP_MESSAGES.contractNotFound);
       return false;
     }
     if (contract.handover_signed_at) {
-      toast.error("Handover already signed");
+      toast.error(APP_MESSAGES.handoverAlreadySigned);
       return false;
     }
     if (!signature || signature.trim() === "" || signature.length < 100) {
-      toast.error("Please draw your signature before submitting");
+      toast.error(APP_MESSAGES.handoverSignatureRequired);
       return false;
     }
 
@@ -122,7 +123,7 @@ export function usePublicContract(token: string): UsePublicContractReturn {
             }
           : null
       );
-      toast.success("Handover checklist confirmed and signed!");
+      toast.success(APP_MESSAGES.handoverConfirmed);
       return true;
     } catch (err: unknown) {
       const apiErr = err as {
@@ -150,11 +151,12 @@ export function usePublicContract(token: string): UsePublicContractReturn {
 
   const downloadPdf = async () => {
     if (!contract) {
-      toast.error("No contract available to download");
+      toast.error(APP_MESSAGES.toastNoContractAvailableToDownload);
       return;
     }
+    let loadingToastId: string | undefined;
     try {
-      const loadingToast = toast.loading("Generating PDF...");
+      loadingToastId = toast.loading("Generating PDF...");
       const res = await contractsApi.publicDownloadPdf(token);
       const blob = res.data instanceof Blob ? res.data : new Blob([res.data]);
       const url = window.URL.createObjectURL(blob);
@@ -165,11 +167,11 @@ export function usePublicContract(token: string): UsePublicContractReturn {
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-      toast.dismiss(loadingToast);
-      toast.success("PDF downloaded");
+      toast.dismiss(loadingToastId);
+      toast.success(APP_MESSAGES.pdfDownloaded);
     } catch {
-      toast.dismiss();
-      toast.error("Failed to download PDF");
+      if (loadingToastId) toast.dismiss(loadingToastId);
+      toast.error(APP_MESSAGES.pdfDownloadFailed);
     }
   };
 

@@ -1,9 +1,10 @@
 // src/components/dashboard/features/BookingsTabContent.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import {
   Calendar, CalendarDots as CalendarDays, Clock, Car, MapPin, CaretRight as ChevronRight,
   CircleNotch as Loader2, DotsThreeVertical as MoreVertical, Play, XCircle, Eye, CheckCircle as CheckCircle2
@@ -11,6 +12,7 @@ import {
 import { useBookingsTab } from "@/hooks/dashboard/features/useBookingsTab";
 import { bookingsApi } from "@/lib/api/bookings";
 import BookingActionsSheet, { SheetAction } from "./BookingActionsSheet";
+import HandoverBypassModal from "@/components/bookings/HandoverBypassModal"; // ✅ NEW
 
 const BOOKING_STATUS_META: Record<string, { label: string; dot: string }> = {
   pending:   { label: "Pending",   dot: "bg-amber-500" },
@@ -53,6 +55,27 @@ const isOverdue = (dateStr: string) => !!dateStr && new Date(dateStr) < new Date
 export default function BookingsTabContent() {
   const router = useRouter();
   const { bookings, loading, refetch } = useBookingsTab();
+
+  // ✅ NEW: Safe Passage Bypass State
+  const [pendingBypassId, setPendingBypassId] = useState<number | null>(null);
+  const [bypassLoading, setBypassLoading] = useState(false);
+
+  const bypassBooking = bookings.find((b) => b.id === pendingBypassId) || null;
+
+  const handleConfirmBypass = async () => {
+    if (!pendingBypassId) return;
+    setBypassLoading(true);
+    try {
+      await bookingsApi.activate(pendingBypassId, { bypass_handover: true });
+      toast.success(APP_MESSAGES.toastTripStartedHandoverBypassed);
+      await refetch();
+      setPendingBypassId(null);
+    } catch (e: any) {
+      toast.error(e.response?.data?.detail ?? APP_MESSAGES.toastActionFailed2);
+    } finally {
+      setBypassLoading(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -154,6 +177,7 @@ export default function BookingsTabContent() {
                     }
                     onAction={refetch}
                     onView={() => router.push(`/dashboard/bookings/${booking.id}`)}
+                    onHandoverBlocked={setPendingBypassId} // ✅ NEW
                   />
                 </div>
               </div>
@@ -212,6 +236,15 @@ export default function BookingsTabContent() {
           </div>
         );
       })}
+
+      {/* ✅ NEW: Safe Passage Bypass Modal */}
+      <HandoverBypassModal
+        open={!!pendingBypassId}
+        onClose={() => setPendingBypassId(null)}
+        booking={bypassBooking}
+        onConfirmBypass={handleConfirmBypass}
+        isLoading={bypassLoading}
+      />
     </div>
   );
 }
@@ -225,18 +258,25 @@ interface BookingMenuProps {
   statusTone: "success" | "warning" | "danger" | "info";
   onAction: () => void | Promise<void>;
   onView: () => void;
+  onHandoverBlocked: (id: number) => void; // ✅ NEW
 }
 
-function BookingMenu({ bookingId, isActive, isConfirmed, isPending, statusLabel, statusTone, onAction, onView }: BookingMenuProps) {
+function BookingMenu({ bookingId, isActive, isConfirmed, isPending, statusLabel, statusTone, onAction, onView, onHandoverBlocked }: BookingMenuProps) {
   const [open, setOpen] = useState(false);
 
   const handleActivate = async () => {
     try {
       await bookingsApi.activate(bookingId);
-      toast.success("Trip started");
+      toast.success(APP_MESSAGES.toastTripStarted);
       await onAction();
     } catch (e: any) {
-      toast.error(e.response?.data?.detail ?? "Action failed.");
+      const msg = e.response?.data?.detail ?? "";
+      // ✅ Catch specific handover error and trigger modal
+      if (msg.toLowerCase().includes("handover")) {
+        onHandoverBlocked(bookingId);
+      } else {
+        toast.error(msg || APP_MESSAGES.toastActionFailed2);
+      }
       throw e;
     }
   };
@@ -244,10 +284,10 @@ function BookingMenu({ bookingId, isActive, isConfirmed, isPending, statusLabel,
   const handleComplete = async () => {
     try {
       await bookingsApi.complete(bookingId);
-      toast.success("Trip completed");
+      toast.success(APP_MESSAGES.toastTripCompleted);
       await onAction();
     } catch (e: any) {
-      toast.error(e.response?.data?.detail ?? "Action failed.");
+      toast.error(e.response?.data?.detail ?? APP_MESSAGES.toastActionFailed2);
       throw e;
     }
   };
@@ -255,10 +295,10 @@ function BookingMenu({ bookingId, isActive, isConfirmed, isPending, statusLabel,
   const handleCancel = async () => {
     try {
       await bookingsApi.cancel(bookingId, { reason: "agency_cancelled" });
-      toast.success("Booking cancelled");
+      toast.success(APP_MESSAGES.bookingCancelled);
       await onAction();
     } catch (e: any) {
-      toast.error(e.response?.data?.detail ?? "Action failed.");
+      toast.error(e.response?.data?.detail ?? APP_MESSAGES.toastActionFailed2);
       throw e;
     }
   };

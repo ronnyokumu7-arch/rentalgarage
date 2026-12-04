@@ -1,9 +1,10 @@
 // src/components/admin/PlatformCommissionSettings.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import React, { useEffect, useState } from "react";
 import { Wallet, Bank as Landmark, Phone, CircleNotch as Loader2, FloppyDisk as Save, Info } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 
 const inputCls =
@@ -41,11 +42,11 @@ export default function PlatformCommissionSettings() {
     const grace = parseInt(graceDays, 10);
 
     if (!amt || amt <= 0) {
-      toast.error("Commission amount must be greater than 0");
+      toast.error(APP_MESSAGES.toastCommissionAmountMustBeGreaterThan0);
       return;
     }
     if (isNaN(grace) || grace < 0 || grace > 30) {
-      toast.error("Grace period must be between 0 and 30 days");
+      toast.error(APP_MESSAGES.toastGracePeriodMustBeBetween0And30Days);
       return;
     }
 
@@ -59,9 +60,9 @@ export default function PlatformCommissionSettings() {
         platform_phone: phone.trim() || null,
         platform_email: email.trim() || null,
       });
-      toast.success("Platform settings saved — live for all tenants.");
+      toast.success(APP_MESSAGES.toastPlatformSettingsSavedLiveForAllTenants);
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Failed to save settings.");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToSaveSettings);
     }
   };
 

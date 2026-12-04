@@ -1,10 +1,11 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { LinkSimple as Link2, CircleNotch as Loader2, Check, Copy, Chat as MessageSquare, Phone, UserPlus } from "@phosphor-icons/react/ssr";
 import apiClient from "@/lib/api-client";
 import { getApiErrorMessage } from "@/lib/api-error";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import Modal from "@/components/ui/Modal";
 
 interface InviteInvestorModalProps {
@@ -42,9 +43,9 @@ export default function InviteInvestorModal({ isOpen, onClose }: InviteInvestorM
       });
 
       setInviteLink(res.data.invite_link);
-      toast.success("Investor invite created successfully!");
+      toast.success(APP_MESSAGES.toastInvestorInviteCreatedSuccessfully);
     } catch (error: unknown) {
-      toast.error(getApiErrorMessage(error, "Failed to send invite"));
+      toast.error(getApiErrorMessage(error, APP_MESSAGES.toastFailedToSendInvite));
     } finally {
       setLoading(false);
     }

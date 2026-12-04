@@ -1,13 +1,14 @@
 // src/app/commission/pay/page.tsx
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useEffect, useState } from "react";
 import {
   Wallet, Bank as Landmark, CircleNotch as Loader2, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, Clock,
   DeviceMobile as Smartphone, Copy, ClockCounterClockwise as History, ArrowLeft, SealCheck as BadgeCheck, ArrowsClockwise as RefreshCw,
 } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { useCommissionPayment } from "@/hooks/useCommissionPayment";
 
 const STATUS_STYLES: Record<string, string> = {
@@ -35,9 +36,9 @@ export default function CommissionPayPage() {
   const copy = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      toast.success(`${label} copied`);
+      toast.success(APP_MESSAGE_TEMPLATES.commissionLabelCopied(label));
     } catch {
-      toast.error("Copy failed");
+      toast.error(APP_MESSAGES.toastCopyFailed);
     }
   };
 
@@ -45,20 +46,20 @@ export default function CommissionPayPage() {
     e.preventDefault();
     const amt = parseFloat(amount);
     if (!amt || amt <= 0) {
-      toast.error("Enter a valid amount");
+      toast.error(APP_MESSAGES.validAmountRequired);
       return;
     }
     if (reference.trim().length < 4) {
-      toast.error("Enter the M-Pesa confirmation code");
+      toast.error(APP_MESSAGES.toastEnterTheMPesaConfirmationCode);
       return;
     }
     try {
       await submit({ amount: amt, reference: reference.trim(), notes: notes.trim() || undefined });
-      toast.success("Payment submitted! We'll verify it shortly.");
+      toast.success(APP_MESSAGES.toastPaymentSubmittedWeLlVerifyItShortly);
       setReference("");
       setNotes("");
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || "Failed to submit payment");
+      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToSubmitPayment);
     }
   };
 

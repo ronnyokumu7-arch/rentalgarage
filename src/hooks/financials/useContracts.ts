@@ -1,5 +1,6 @@
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { contractsApi } from "@/lib/api/contracts";
 import type { Contract, ContractStatus } from "@/lib/types";
 import { confirmAction } from "@/lib/utils/confirmAction";
@@ -34,7 +35,7 @@ export function useContracts() {
       
       setContracts(normalizedData);
     } catch {
-      toast.error("Failed to load contracts");
+      toast.error(APP_MESSAGES.contractsLoadFailed);
     } finally {
       setLoading(false);
     }
@@ -80,8 +81,9 @@ export function useContracts() {
 
   // Actions
   const handleDownload = async (id: number) => {
+    let loadingToastId: string | undefined;
     try {
-      toast.loading("Generating PDF...");
+      loadingToastId = toast.loading("Generating PDF...");
       const res = await contractsApi.downloadPdf(id);
       
       if (res.data.type === "application/json") {
@@ -99,10 +101,10 @@ export function useContracts() {
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-      toast.dismiss();
-      toast.success("PDF downloaded");
+      toast.dismiss(loadingToastId);
+      toast.success(APP_MESSAGES.pdfDownloaded);
     } catch (error: any) {
-      toast.dismiss();
+      if (loadingToastId) toast.dismiss(loadingToastId);
       let message = "Failed to download PDF";
       const blob = error?.response?.data;
       if (blob instanceof Blob) {
@@ -119,7 +121,7 @@ export function useContracts() {
 
   const handleCopyLink = async (id: number) => {
     try {
-      const res = await contractsApi.generateShareLink(id);
+      const res = await contractsApi.generateShareLink(id, { skipToast: true });
       const fullUrl = `${window.location.origin}/contracts/view/${res.share_token}`;
       await navigator.clipboard.writeText(fullUrl); 
       
@@ -131,26 +133,27 @@ export function useContracts() {
         return c;
       }));
       
-      toast.success("Contract share link copied to clipboard!");
+      toast.success(APP_MESSAGES.toastContractShareLinkCopiedToClipboard);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to generate link");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToGenerateLink);
     }
   };
 
   const handleSend = async (id: number) => {
+    let loadingToastId: string | undefined;
     try {
-      toast.loading("Sending to client...");
+      loadingToastId = toast.loading("Sending to client...");
       await contractsApi.sendToClient(id);
       
       setContracts(prev => prev.map(c => 
         c.id === id ? { ...c, status: "sent" as ContractStatus } : c
       ));
       
-      toast.dismiss();
-      toast.success("Contract sent to client email successfully!");
+      toast.dismiss(loadingToastId);
+      toast.success(APP_MESSAGES.toastContractSentToClientEmailSuccessfully);
     } catch (error: any) {
-      toast.dismiss();
-      toast.error(error.response?.data?.detail || "Failed to send contract");
+      if (loadingToastId) toast.dismiss(loadingToastId);
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToSendContract);
     }
   };
 
@@ -159,15 +162,16 @@ export function useContracts() {
     try {
       const updated = await contractsApi.void(id);
       setContracts(prev => prev.map(c => c.id === id ? updated : c));
-      toast.success("Contract voided successfully");
+      toast.success(APP_MESSAGES.toastContractVoidedSuccessfully);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to void contract");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToVoidContract);
     }
   };
 
   const handleGenerate = async (bookingId: number) => {
+    let loadingToastId: string | undefined;
     try {
-      toast.loading("Generating contract...");
+      loadingToastId = toast.loading("Generating contract...");
       const newContract = await contractsApi.regenerate(bookingId);
       
       setContracts(prev => {
@@ -175,13 +179,13 @@ export function useContracts() {
         return [newContract, ...filtered];
       });
       
-      toast.dismiss();
-      toast.success("Contract generated successfully!");
+      toast.dismiss(loadingToastId);
+      toast.success(APP_MESSAGES.contractGenerated);
       await fetchContracts();
       return true;
     } catch (error: any) {
-      toast.dismiss();
-      toast.error(error.response?.data?.detail || "Failed to generate contract");
+      if (loadingToastId) toast.dismiss(loadingToastId);
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToGenerateContract);
       return false;
     }
   };

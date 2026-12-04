@@ -1,5 +1,6 @@
 // src/lib/api/contracts.ts
 import apiClient from "@/lib/api-client";
+import type { AxiosRequestConfig } from "axios";
 import type { Contract, PublicContractView, PaginatedResponse } from "@/lib/types";
 
 export const contractsApi = {
@@ -27,16 +28,18 @@ export const contractsApi = {
     apiClient.get(`/contracts/${id}/pdf`, { responseType: "blob", timeout: 60000 }),
 
   // ✅ share_url typed so the hook can build the full link
-  generateShareLink: (id: number) =>
+  generateShareLink: (id: number, config?: AxiosRequestConfig) =>
     apiClient.post<{ share_token: string; share_url: string; expires_at: string }>(
-      `/contracts/${id}/share-link`
+      `/contracts/${id}/share-link`,
+      {},
+      config
     ).then((r) => r.data),
 
   sendToClient: (id: number) =>
     apiClient.post<Contract>(`/contracts/${id}/send-to-client`).then((r) => r.data),
 
-  publicView: (token: string) =>
-    apiClient.get<PublicContractView>(`/contracts/public/${token}`).then((r) => r.data),
+  publicView: (token: string, config?: AxiosRequestConfig) =>
+    apiClient.get<PublicContractView>(`/contracts/public/${token}`, config).then((r) => r.data),
 
   publicSign: (token: string, signature?: string) =>
     apiClient.post<{ message: string }>(`/contracts/public/${token}/sign`, { signature }).then((r) => r.data),

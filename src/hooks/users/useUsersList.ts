@@ -1,5 +1,6 @@
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { usersApi } from "@/lib/api/users";
 import type { User } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
@@ -53,7 +54,7 @@ export function useUsersList() {
     } catch (err: any) {
       console.error("Failed to load team members:", err);
       setError(err.response?.data?.detail || "Failed to load team members");
-      toast.error("Failed to load team members");
+      toast.error(APP_MESSAGES.teamMembersLoadFailed);
     } finally {
       setLoading(false);
     }
@@ -150,12 +151,12 @@ export function useUsersList() {
   const handleSendVerification = useCallback(async (userId: number, channel: "email" | "phone") => {
     try {
       await usersApi.sendVerification(userId, { channel });
-      toast.success(`Verification ${channel} sent successfully!`);
+      toast.success(APP_MESSAGE_TEMPLATES.verificationSent(channel));
       
       // ✅ AUTO-REFRESH: notify users list to refetch
       window.dispatchEvent(new CustomEvent('user:updated', { detail: { userId } }));
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || `Failed to send verification ${channel}`);
+      toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.verificationSendFailed(channel));
     }
   }, []);
 
@@ -163,12 +164,12 @@ export function useUsersList() {
     try {
       const updatedUser = await usersApi.markVerified(userId, { channel });
       updateUserLocally(updatedUser);
-      toast.success(`User ${channel} marked as verified!`);
+      toast.success(APP_MESSAGE_TEMPLATES.verifiedUserChannel(channel));
       
       // ✅ AUTO-REFRESH: notify users list to refetch
       window.dispatchEvent(new CustomEvent('user:updated', { detail: { userId } }));
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || `Failed to mark ${channel} as verified`);
+      toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.verificationChannelMarkedFailed(channel));
     }
   }, [updateUserLocally]);
 

@@ -1,13 +1,16 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
-import { MagnifyingGlass as Search, FileText, Funnel as Filter, Signature as FileSignature } from "@phosphor-icons/react/ssr";
+import { MagnifyingGlass as Search, FileText, Funnel as Filter, Signature as FileSignature, Copy } from "@phosphor-icons/react/ssr";
 import FilterDropdown from "@/components/ui/FilterDropdown";
 import { useInvoices } from "@/hooks/financials/useInvoices";
 import InvoicesTable from "./invoices/InvoicesTable";
 import RecordPaymentModal from "./invoices/RecordPaymentModal";
-import CreateInvoiceModal from "./invoices/CreateInvoiceModal";
+import CreateQuotationModal from "./invoices/CreateQuotationModal";
+import { quotationsApi, type Quotation } from "@/lib/api/invoices";
 import type { Invoice, InvoiceStatus } from "@/lib/types";
+import toast from "@/lib/notifications";
 
 export default function InvoicesTab() {
   const {
@@ -31,6 +34,27 @@ export default function InvoicesTab() {
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [quotations, setQuotations] = useState<Quotation[]>([]);
+
+  const refetchQuotations = useCallback(async () => {
+    try { setQuotations(await quotationsApi.list()); }
+    catch { toast.error(APP_MESSAGES.toastFailedToLoadQuotations); }
+  }, []);
+
+  useEffect(() => { void refetchQuotations(); }, [refetchQuotations]);
+
+  // Keep the staff quotation list aligned with portal actions and other tabs.
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === "visible") void refetchQuotations(); };
+    const interval = window.setInterval(refresh, 30000);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("quotation:created", refresh);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("quotation:created", refresh);
+    };
+  }, [refetchQuotations]);
 
   // ✅ FRESHNESS: refetch on window focus (cross-tab changes)
   useEffect(() => {
@@ -129,7 +153,7 @@ export default function InvoicesTab() {
               className="h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
             >
               <FileSignature size={14} weight="bold" aria-hidden="true" />
-              Generate Invoice
+              Create quotation
             </button>
           </div>
         </div>
@@ -149,7 +173,7 @@ export default function InvoicesTab() {
             <p className="text-sm text-[var(--color-ink-muted)] mb-4">
               {search || statusFilter !== "all"
                 ? "Try adjusting your search query or status filter."
-                : "Invoices are now created manually. Click 'Generate Invoice' to create one for an orphaned booking."}
+                : "No invoices yet. Create a quotation to start a client booking."}
             </p>
           </div>
         ) : (
@@ -197,10 +221,37 @@ export default function InvoicesTab() {
         )}
       </div>
 
-      <CreateInvoiceModal
+      {quotations.length > 0 && (
+        <div className="mt-5 bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[var(--color-surface-border)]">
+            <h2 className="text-sm font-bold text-[var(--color-ink)]">Quotations</h2>
+            <p className="text-[11px] text-[var(--color-ink-muted)] mt-0.5">Share one client portal link for each quotation.</p>
+          </div>
+          <div className="divide-y divide-[var(--color-surface-border)]">
+            {quotations.map((quotation) => (
+              <div key={quotation.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[var(--color-ink)] truncate">{quotation.client_name} <span className="text-[var(--color-ink-muted)] font-normal">· {quotation.quotation_number}</span></p>
+                  <p className="text-[11px] text-[var(--color-ink-muted)] mt-0.5">{quotation.status.replaceAll("_", " ")} · {quotation.currency_code} {Number(quotation.amount_due).toLocaleString()} · {new Date(quotation.pickup_at).toLocaleDateString()} – {new Date(quotation.scheduled_return_at).toLocaleDateString()}</p>
+                </div>
+                <button type="button" onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(`${window.location.origin}/portal/${quotation.share_token}`);
+                    toast.success(APP_MESSAGES.toastClientPortalLinkCopied);
+                  } catch { toast.error(APP_MESSAGES.toastCouldNotCopyTheLink); }
+                }} disabled={["expired", "declined", "cancelled"].includes(quotation.status)} title={["expired", "declined", "cancelled"].includes(quotation.status) ? "This quotation link is no longer active" : undefined} className="shrink-0 px-3 py-2 rounded-lg border border-[var(--color-surface-border)] text-xs font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+                  <Copy size={14} aria-hidden="true" /> {quotation.status === "expired" ? "Expired link" : "Copy portal link"}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <CreateQuotationModal
         open={createModalOpen}
         onClose={() => setCreateModalOpen(false)}
-        onCreated={refetch}
+        onCreated={async () => { await Promise.all([refetch(), refetchQuotations()]); }}
       />
 
       <RecordPaymentModal

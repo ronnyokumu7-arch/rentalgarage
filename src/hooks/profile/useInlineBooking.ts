@@ -1,3 +1,4 @@
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { confirmAction } from "@/lib/utils/confirmAction";
 // src/hooks/profile/useInlineBooking.ts
 import { useState, useEffect } from "react";
@@ -7,7 +8,7 @@ import { vehiclesApi } from "@/lib/api/vehicles";
 import { contractsApi } from "@/lib/api/contracts";
 import { invoicesApi } from "@/lib/api/invoices";
 import type { Booking, Client, Vehicle, Contract } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export function useInlineBooking(booking: Booking) {
   const [isEditing, setIsEditing] = useState(false);
@@ -93,13 +94,13 @@ export function useInlineBooking(booking: Booking) {
         total_amount: formData.total_amount,
         vehicle_id: formData.vehicle_id,
       });
-      toast.success("Booking updated successfully!");
+      toast.success(APP_MESSAGES.toastBookingUpdatedSuccessfully);
       setIsEditing(false);
       
       // ✅ AUTO-REFRESH: notify bookings list to refetch (cross-context update)
       window.dispatchEvent(new CustomEvent('booking:updated'));
     } catch {
-      toast.error("Failed to update booking.");
+      toast.error(APP_MESSAGES.toastFailedToUpdateBooking);
     } finally {
       setIsSaving(false);
     }
@@ -114,12 +115,12 @@ export function useInlineBooking(booking: Booking) {
       else if (action === "complete") await bookingsApi.complete(booking.id);
       else if (action === "cancel") await bookingsApi.cancel(booking.id);
       else if (action === "no_show") await bookingsApi.noShow(booking.id);
-      toast.success(`Booking ${action.replace("_", " ")} successfully!`);
+      toast.success(APP_MESSAGE_TEMPLATES.bookingActionSucceeded(action));
       
       // ✅ AUTO-REFRESH: notify bookings list to refetch (cross-context status change)
       window.dispatchEvent(new CustomEvent('booking:updated'));
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || `Failed to ${action.replace("_", " ")} booking.`);
+      toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.bookingActionFailed(action, true));
     } finally {
       setIsActionLoading(false);
     }
@@ -127,37 +128,37 @@ export function useInlineBooking(booking: Booking) {
 
   const handleSendContract = async (): Promise<string | null> => {
     if (!contract) {
-      toast.error("No contract found for this booking.");
+      toast.error(APP_MESSAGES.contractForBookingNotFound);
       return null;
     }
     try {
-      const res = await contractsApi.generateShareLink(contract.id);
+      const res = await contractsApi.generateShareLink(contract.id, { skipToast: true });
       setContract(prev => prev ? { ...prev, status: 'sent' as any, share_token: res.share_token } : null);
-      toast.success("Contract link copied to clipboard!");
+      toast.success(APP_MESSAGES.contractLinkCopied);
       
       // ✅ AUTO-REFRESH: notify contracts list (status flipped to 'sent')
       window.dispatchEvent(new CustomEvent('contract:updated'));
       return res.share_token;
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to generate contract link.");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToGenerateContractLink);
       return null;
     }
   };
 
   const handleSendInvoice = async (): Promise<string | null> => {
     if (!booking.invoices?.[0]) {
-      toast.error("No invoice generated yet.");
+      toast.error(APP_MESSAGES.toastNoInvoiceGeneratedYet);
       return null;
     }
     try {
-      const res = await invoicesApi.generateShareLink(booking.invoices[0].id);
-      toast.success("Invoice link copied to clipboard!");
+      const res = await invoicesApi.generateShareLink(booking.invoices[0].id, { skipToast: true });
+      toast.success(APP_MESSAGES.toastInvoiceLinkCopiedToClipboard);
       
       // ✅ AUTO-REFRESH: notify invoices list
       window.dispatchEvent(new CustomEvent('invoice:updated'));
       return res.share_token;
     } catch {
-      toast.error("Failed to copy invoice link.");
+      toast.error(APP_MESSAGES.toastFailedToCopyInvoiceLink);
       return null;
     }
   };

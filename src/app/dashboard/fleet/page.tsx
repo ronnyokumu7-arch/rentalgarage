@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Car, ChartBar as BarChart3, Wrench, CarProfile as CarFront, ChartLine as LineChart, Wrench as WrenchIcon,
@@ -18,7 +19,7 @@ import type { Booking, Vehicle } from "@/lib/types";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import MobileFleetList from "@/components/fleet/MobileFleetList";
 import DesktopFleetList from "@/components/fleet/DesktopFleetList";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 type TabMode = "fleet" | "performance" | "garage";
 
@@ -111,10 +112,10 @@ export default function FleetPage() {
       try {
         if (fleet.garageVehicle.mileage_due) {
           await vehiclesApi.updateMileage(fleet.garageVehicle.id, payload);
-          toast.success("Mileage updated and vehicle is now available!");
+          toast.success(APP_MESSAGES.mileageUpdatedAvailable);
         } else {
           await vehiclesApi.update(fleet.garageVehicle.id, payload);
-          toast.success("Vehicle mileage updated!");
+          toast.success(APP_MESSAGES.vehicleMileageUpdated);
         }
         fleet.setGarageModalOpen(false);
         fleet.setGarageVehicle(null);
@@ -124,7 +125,7 @@ export default function FleetPage() {
         toast.error(
           err.response?.data?.message ||
             err.response?.data?.detail ||
-            "Failed to update mileage"
+            APP_MESSAGES.toastFailedToUpdateMileage
         );
         throw error;
       }

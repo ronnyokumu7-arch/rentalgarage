@@ -71,7 +71,7 @@ export default function Modal({
     <OverlayPortal onClose={onClose}>
       <div className={`fixed inset-0 z-[9999] flex justify-center ${placement}`}>
         <div
-          className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
+          className="absolute inset-0 bg-black/50 backdrop-blur-sm lg:backdrop-blur-none animate-in fade-in duration-200"
           onClick={onClose}
           aria-hidden="true"
         />

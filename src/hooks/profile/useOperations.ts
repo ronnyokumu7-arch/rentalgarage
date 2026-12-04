@@ -1,9 +1,10 @@
 // src/hooks/profile/useOperations.ts
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
 import { tasksApi } from "@/lib/api/tasks";
 import { usersApi } from "@/lib/api/users";
 import type { Task, User } from "@/lib/types";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 export function useOperations(userId: number, currentUserRole: string, isSelfView: boolean) {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -67,7 +68,7 @@ export function useOperations(userId: number, currentUserRole: string, isSelfVie
         }
       } catch (error) { // ✅ FIXED: catch now declares error
         console.error("Failed to fetch operations data", error);
-        toast.error("Failed to load tasks");
+        toast.error(APP_MESSAGES.tasksLoadFailed);
       } finally {
         setLoading(false);
       }
@@ -86,7 +87,7 @@ export function useOperations(userId: number, currentUserRole: string, isSelfVie
         status: "completed",
         completed_at: new Date().toISOString(),
       });
-      toast.success("Task completed!");
+      toast.success(APP_MESSAGES.taskCompleted);
 
       // Refresh list using the correct context-aware endpoint
       const updatedTasks = await fetchTasksForContext();
@@ -99,7 +100,7 @@ export function useOperations(userId: number, currentUserRole: string, isSelfVie
       }
     } catch (error) { // ✅ FIXED: catch now declares error
       console.error("Failed to complete task", error);
-      toast.error("Failed to update task");
+      toast.error(APP_MESSAGES.toastFailedToUpdateTask);
     } finally {
       setUpdatingId(null);
     }
@@ -109,7 +110,7 @@ export function useOperations(userId: number, currentUserRole: string, isSelfVie
     setUpdatingId(taskId);
     try {
       await tasksApi.assign(taskId, targetUserId);
-      toast.success("Task assigned successfully!");
+      toast.success(APP_MESSAGES.taskAssigned);
 
       // Refresh unassigned pool
       if (isAdmin) {
@@ -123,7 +124,7 @@ export function useOperations(userId: number, currentUserRole: string, isSelfVie
       }
     } catch (error) { // ✅ FIXED: catch now declares error
       console.error("Failed to assign task", error);
-      toast.error("Failed to assign task");
+      toast.error(APP_MESSAGES.toastFailedToAssignTask);
     } finally {
       setUpdatingId(null);
     }

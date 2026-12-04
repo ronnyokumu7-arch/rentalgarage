@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { FileText, CheckCircle as CheckCircle2, Download, CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
 import { brand } from "@/lib/brand";
 
@@ -22,6 +22,8 @@ const formatDate = (dateStr: string) => {
 
 export default function PublicContractViewPage() {
   const params = useParams();
+  const searchParams = useSearchParams();
+  const portalToken = searchParams.get("portal");
   const token = params.token as string;
   
   const { 
@@ -60,6 +62,8 @@ export default function PublicContractViewPage() {
       style={{ backgroundColor: brand.colors.light.bg }}
     >
       <div className="max-w-4xl mx-auto">
+
+        {portalToken && <a href={`/portal/${portalToken}`} className="mb-4 inline-flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-sm hover:bg-stone-50">← Back to your client portal</a>}
         
         {/* ✅ Main document card */}
         <div 

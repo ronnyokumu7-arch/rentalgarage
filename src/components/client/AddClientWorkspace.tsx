@@ -1,6 +1,7 @@
 // src/components/client/AddClientWorkspace.tsx
 "use client";
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect, useRef } from "react";
 import {
   LinkSimple as Link2, CircleNotch as Loader2, Check, Copy, ChatCircle as MessageCircle, Chat as MessageSquare,
@@ -10,11 +11,23 @@ import { QRCodeSVG } from "qrcode.react";
 import { clientInvitesApi, ClientInvite } from "@/lib/api/clientInvites";
 import { clientsApi } from "@/lib/api/clients";
 import { normalizePersonName } from "@/lib/client-name";
+import { useAuth } from "@/context/auth-context";
+import { useSessionDraft } from "@/hooks/useSessionDraft";
 import NewClientForm from "@/components/client/NewClientForm";
 import InviteLinksModal from "@/components/client/InviteLinksModal";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 
 type Tab = "invite" | "manual";
+
+const EMPTY_CLIENT_FORM: Record<string, string> = {
+  first_name: "", last_name: "", email: "", phone: "",
+  id_type: "national_id", id_number: "", dl_number: "",
+  dl_expiry: "", dl_issued_date: "", residential_address: "",
+  work_address: "", next_of_kin_name: "", next_of_kin_phone: "",
+  driving_arrangement: "pending",
+  driver_full_name: "", driver_phone: "", driver_id_number: "",
+  driver_dl_number: "", driver_dl_expiry: "", driver_dl_issued_date: "",
+};
 
 interface AddClientWorkspaceProps {
   onSuccess?: () => void;
@@ -22,6 +35,7 @@ interface AddClientWorkspaceProps {
 }
 
 export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWorkspaceProps) {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<Tab>("invite");
 
   // ── Invite State ──
@@ -35,15 +49,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
   const [invitesModalOpen, setInvitesModalOpen] = useState(false);
 
   // ── Manual State ──
-  const [formData, setFormData] = useState<Record<string, string>>({
-    first_name: "", last_name: "", email: "", phone: "",
-    id_type: "national_id", id_number: "", dl_number: "",
-    dl_expiry: "", dl_issued_date: "", residential_address: "",
-    work_address: "", next_of_kin_name: "", next_of_kin_phone: "",
-    driving_arrangement: "pending",
-    driver_full_name: "", driver_phone: "", driver_id_number: "",
-    driver_dl_number: "", driver_dl_expiry: "", driver_dl_issued_date: "",
-  });
+  const [formData, setFormData] = useState<Record<string, string>>({ ...EMPTY_CLIENT_FORM });
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [idFrontFile, setIdFrontFile] = useState<File | null>(null);
   const [dlFrontFile, setDlFrontFile] = useState<File | null>(null);
@@ -53,7 +59,27 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
   const [manualLoading, setManualLoading] = useState(false);
   const [pendingClientId, setPendingClientId] = useState<number | null>(null);
   const [pendingArrangement, setPendingArrangement] = useState<string | null>(null);
+  const [uploadedManualSlots, setUploadedManualSlots] = useState<string[]>([]);
   const uploadedManualFiles = useRef<Record<string, File>>({});
+
+  const clientDraftKey = user?.id && user.tenant_id
+    ? `rg:draft:client:${user.tenant_id}:${user.id}`
+    : null;
+  const clientDraftData = {
+    activeTab, ttl, expectedName, expectedPhone, invite, formData,
+    pendingClientId, pendingArrangement, uploadedManualSlots,
+  };
+  const clientDraft = useSessionDraft(clientDraftKey, clientDraftData, (saved) => {
+    setActiveTab(saved.activeTab);
+    setTtl(saved.ttl);
+    setExpectedName(saved.expectedName);
+    setExpectedPhone(saved.expectedPhone);
+    setInvite(saved.invite);
+    setFormData(saved.formData);
+    setPendingClientId(saved.pendingClientId);
+    setPendingArrangement(saved.pendingArrangement);
+    setUploadedManualSlots(saved.uploadedManualSlots || []);
+  });
 
   // ── Live count fetch ──
   const refreshLiveCount = () => {
@@ -80,11 +106,11 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
         expectedPhone
       );
       setInvite(res.data);
-      toast.success("Invite link generated!");
+      toast.success(APP_MESSAGES.inviteGenerated);
       window.dispatchEvent(new CustomEvent("client:invite:created"));
       refreshLiveCount();
     } catch {
-      toast.error("Failed to generate invite link");
+      toast.error(APP_MESSAGES.inviteGenerationFailed);
     } finally {
       setInviteLoading(false);
     }
@@ -94,7 +120,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
     if (!invite) return;
     await navigator.clipboard.writeText(linkFor(invite));
     setCopied(true);
-    toast.success("Link copied to clipboard");
+    toast.success(APP_MESSAGES.linkCopiedShort);
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -135,6 +161,19 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
     }
   };
 
+  const discardManualDraft = () => {
+    if (pendingClientId) return;
+    clientDraft.clear();
+    setFormData({ ...EMPTY_CLIENT_FORM });
+    setAvatarFile(null);
+    setIdFrontFile(null);
+    setDlFrontFile(null);
+    setDriverIdFrontFile(null);
+    setDriverDlFrontFile(null);
+    setUploadedManualSlots([]);
+    uploadedManualFiles.current = {};
+  };
+
   const handleManualSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFieldErrors({});
@@ -167,6 +206,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
         clientId = client.id;
         setPendingClientId(clientId);
         setPendingArrangement(arrangement);
+        clientDraft.saveNow({ ...clientDraftData, pendingClientId: clientId, pendingArrangement: arrangement });
       }
 
       const uploads: {
@@ -190,10 +230,13 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
 
       const failedUploads: string[] = [];
       for (const item of uploads) {
-        if (!item.file || uploadedManualFiles.current[item.slot] === item.file) continue;
+        if (!item.file || uploadedManualSlots.includes(item.slot) || uploadedManualFiles.current[item.slot] === item.file) continue;
         try {
           await item.upload(clientId, item.file);
           uploadedManualFiles.current[item.slot] = item.file;
+          const completedSlots = uploadedManualSlots.includes(item.slot) ? uploadedManualSlots : [...uploadedManualSlots, item.slot];
+          setUploadedManualSlots(completedSlots);
+          clientDraft.saveNow({ ...clientDraftData, pendingClientId: clientId, pendingArrangement: arrangement, uploadedManualSlots: completedSlots });
         } catch (uploadError: any) {
           const message =
             uploadError.response?.data?.message ||
@@ -205,7 +248,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
 
       if (failedUploads.length > 0) {
         toast.error(
-          `Client #${clientId} was created, but some documents were not saved. Submit again to retry: ${failedUploads.join("; ")}`
+          APP_MESSAGE_TEMPLATES.partialClientDocumentSave(clientId, failedUploads)
         );
         return;
       }
@@ -213,7 +256,18 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
       setPendingClientId(null);
       setPendingArrangement(null);
       uploadedManualFiles.current = {};
-      toast.success("Client created successfully!");
+      setUploadedManualSlots([]);
+      clientDraft.clear();
+      setFormData({ ...EMPTY_CLIENT_FORM });
+      setExpectedName("");
+      setExpectedPhone("");
+      setInvite(null);
+      setAvatarFile(null);
+      setIdFrontFile(null);
+      setDlFrontFile(null);
+      setDriverIdFrontFile(null);
+      setDriverDlFrontFile(null);
+      toast.success(APP_MESSAGES.toastClientCreatedSuccessfully);
       window.dispatchEvent(new CustomEvent("client:created"));
       onSuccess?.();
     } catch (error: any) {
@@ -221,7 +275,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
       toast.error(
         error.response?.data?.message ||
           error.message ||
-          "Failed to create client"
+          APP_MESSAGES.toastFailedToCreateClient
       );
     } finally {
       setManualLoading(false);
@@ -230,6 +284,12 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
 
   return (
     <div className="space-y-6">
+      {clientDraft.ready && activeTab === "manual" && (formData.first_name || formData.last_name || formData.phone || formData.id_number || pendingClientId) && (
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-[var(--color-surface-hover)] px-3 py-2 text-[11px] text-[var(--color-ink-muted)]">
+          <span>{pendingClientId ? `Client #${pendingClientId} is saved; continue uploading any remaining documents.` : clientDraft.storageAvailable ? "Your progress is saved in this browser tab for 24 hours. Select files again if needed." : "Your browser could not save this draft. Keep this page open until you finish."}</span>
+          {!pendingClientId && <button type="button" onClick={discardManualDraft} className="shrink-0 font-semibold text-[var(--color-danger)] hover:underline">Discard draft</button>}
+        </div>
+      )}
       {/* Tab Switcher */}
       <div className="flex border-b border-[var(--color-surface-border)]">
         <button
@@ -479,15 +539,15 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
               loading={manualLoading}
               formData={formData}
               avatarFile={avatarFile}
-              setAvatarFile={setAvatarFile}
+              setAvatarFile={(file) => { setAvatarFile(file); setUploadedManualSlots((slots) => slots.filter((slot) => slot !== "avatar")); }}
               idFrontFile={idFrontFile}
-              setIdFrontFile={setIdFrontFile}
+              setIdFrontFile={(file) => { setIdFrontFile(file); setUploadedManualSlots((slots) => slots.filter((slot) => slot !== "idFront")); }}
               dlFrontFile={dlFrontFile}
-              setDlFrontFile={setDlFrontFile}
+              setDlFrontFile={(file) => { setDlFrontFile(file); setUploadedManualSlots((slots) => slots.filter((slot) => slot !== "dlFront")); }}
               driverIdFrontFile={driverIdFrontFile}
-              setDriverIdFrontFile={setDriverIdFrontFile}
+              setDriverIdFrontFile={(file) => { setDriverIdFrontFile(file); setUploadedManualSlots((slots) => slots.filter((slot) => slot !== "driverIdFront")); }}
               driverDlFrontFile={driverDlFrontFile}
-              setDriverDlFrontFile={setDriverDlFrontFile}
+              setDriverDlFrontFile={(file) => { setDriverDlFrontFile(file); setUploadedManualSlots((slots) => slots.filter((slot) => slot !== "driverDlFront")); }}
               updateField={updateField}
               handleSubmit={handleManualSubmit}
               fieldErrors={fieldErrors}

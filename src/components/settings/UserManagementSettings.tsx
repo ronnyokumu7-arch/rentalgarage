@@ -1,12 +1,13 @@
 // src/components/settings/UserManagementSettings.tsx
 "use client";
 
+import { APP_MESSAGES } from "@/lib/app-messages";
 import { useEffect, useState } from "react";
 import {
   Plus, Envelope as Mail, Copy, Check, CircleNotch as Loader2, DotsThreeVertical as MoreVertical,
   ShieldWarning as ShieldAlert, UserCheck, Users as UsersIcon,
 } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { usersApi, type UserCreatePayload } from "@/lib/api/users";
 import OverlayPortal from "@/components/ui/OverlayPortal";
 
@@ -59,7 +60,7 @@ export default function UserManagementSettings() {
       const data = await usersApi.list();
       setUsers(data);
     } catch {
-      toast.error("Failed to load team members");
+      toast.error(APP_MESSAGES.teamMembersLoadFailed);
     } finally {
       setLoading(false);
     }
@@ -78,9 +79,9 @@ export default function UserManagementSettings() {
 
       const link = `${window.location.origin}/invite?token=${newUser.invite_token}`;
       setInviteLink(link);
-      toast.success("Invite created successfully!");
+      toast.success(APP_MESSAGES.toastInviteCreatedSuccessfully);
     } catch (error: any) {
-      toast.error(error.response?.data?.detail || "Failed to create user");
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToCreateUser);
     }
   };
 
@@ -88,7 +89,7 @@ export default function UserManagementSettings() {
     if (inviteLink) {
       navigator.clipboard.writeText(inviteLink);
       setCopied(true);
-      toast.success("Link copied! Ready to share via SMS or WhatsApp.");
+      toast.success(APP_MESSAGES.toastLinkCopiedReadyToShareViaSmsOrWhatsapp);
       setTimeout(() => setCopied(false), 2000);
     }
   };
@@ -96,20 +97,20 @@ export default function UserManagementSettings() {
   const handleSuspend = async (userId: number) => {
     try {
       await usersApi.suspend(userId, "Suspended via Settings");
-      toast.success("User suspended");
+      toast.success(APP_MESSAGES.toastUserSuspended);
       fetchUsers();
     } catch {
-      toast.error("Failed to suspend user");
+      toast.error(APP_MESSAGES.toastFailedToSuspendUser);
     }
   };
 
   const handleReactivate = async (userId: number) => {
     try {
       await usersApi.reactivate(userId);
-      toast.success("User reactivated");
+      toast.success(APP_MESSAGES.toastUserReactivated);
       fetchUsers();
     } catch {
-      toast.error("Failed to reactivate user");
+      toast.error(APP_MESSAGES.toastFailedToReactivateUser);
     }
   };
 
@@ -299,7 +300,7 @@ export default function UserManagementSettings() {
       {/* ─── Invite Modal ───────────────────────────────────────── */}
       {showInviteModal && (
         <OverlayPortal onClose={() => setShowInviteModal(false)}>
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4">
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm lg:backdrop-blur-none p-0 sm:p-4">
           <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
             {!inviteLink ? (
               <form onSubmit={handleInvite} className="p-5 sm:p-6 space-y-4">

@@ -3,10 +3,11 @@
 
 export const dynamic = 'force-dynamic';         //added for emergencyy deploy
 
+import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle, WarningCircle as AlertCircle, CircleNotch as Loader2, ArrowRight } from "@phosphor-icons/react/ssr";
-import toast from "react-hot-toast";
+import toast from "@/lib/notifications";
 import { usersApi } from "@/lib/api/users";
 
 export default function VerifyPage() {
@@ -29,7 +30,7 @@ export default function VerifyPage() {
       try {
         await usersApi.verifyToken({ token, channel });
         setStatus("success");
-        toast.success(`Your ${channel} has been successfully verified!`);
+        toast.success(APP_MESSAGE_TEMPLATES.verificationCompleted(channel));
       } catch (error: any) {
         setStatus("error");
         const detail = error.response?.data?.detail;
@@ -38,7 +39,7 @@ export default function VerifyPage() {
             ? detail 
             : "Failed to verify account. The link may be expired or invalid."
         );
-        toast.error("Verification failed");
+        toast.error(APP_MESSAGES.toastVerificationFailed);
       }
     };
 
