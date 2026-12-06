@@ -25,7 +25,9 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
   const [selectedBookingObj, setSelectedBookingObj] = useState<Booking | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
 
-  const [discountPercent, setDiscountPercent] = useState("0");
+  const [priceEditMode, setPriceEditMode] = useState<"daily_rate" | "total">("total");
+  const [adjustedDailyRate, setAdjustedDailyRate] = useState("");
+  const [adjustedTotal, setAdjustedTotal] = useState("");
   const [discountReason, setDiscountReason] = useState("");
   const [dueDate, setDueDate] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
@@ -82,20 +84,12 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
     if (!selectedBookingObj) return 0;
     return Number(selectedBookingObj.daily_rate) || 0;
   }, [selectedBookingObj]);
+  const canEditDailyRate =
+    selectedBookingObj?.service_type === "selfdrive" && effectiveDailyRate > 0;
 
   const grossAmount = selectedBookingObj
     ? Number(selectedBookingObj.total_amount) || 0
     : 0;
-  const parsedDiscountPercent = discountPercent.trim() ? Number(discountPercent) : NaN;
-  const validDiscountPercent =
-    Number.isFinite(parsedDiscountPercent) &&
-    parsedDiscountPercent >= 0 &&
-    parsedDiscountPercent <= 100 &&
-    !/\.\d{3,}$/.test(discountPercent.trim());
-  const discountAmount = validDiscountPercent
-    ? Math.round((grossAmount * parsedDiscountPercent / 100 + Number.EPSILON) * 100) / 100
-    : 0;
-  const amountDue = Math.max(0, grossAmount - discountAmount);
   const additionalFees = selectedBookingObj
     ? [
         { label: "Delivery fee", amount: Number(selectedBookingObj.delivery_fee) || 0 },
@@ -108,38 +102,122 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
     ? effectiveDailyRate * billableDays
     : grossAmount - additionalFeesTotal;
   const otherCharges = grossAmount - rentalOrServiceSubtotal - additionalFeesTotal;
+  const dailyRateInput = adjustedDailyRate.trim() ? Number(adjustedDailyRate) : NaN;
+  const totalInput = adjustedTotal.trim() ? Number(adjustedTotal) : NaN;
+  const activePriceInput = priceEditMode === "daily_rate" ? adjustedDailyRate : adjustedTotal;
+  const parsedActivePrice = priceEditMode === "daily_rate" ? dailyRateInput : totalInput;
+  const validAdjustedPrice =
+    activePriceInput.trim() !== "" &&
+    Number.isFinite(parsedActivePrice) &&
+    parsedActivePrice >= 0 &&
+    !/\.\d{3,}$/.test(activePriceInput.trim());
+  const unroundedTargetTotal = priceEditMode === "daily_rate"
+    ? dailyRateInput * billableDays + (grossAmount - effectiveDailyRate * billableDays)
+    : totalInput;
+  const hasValidTargetTotal =
+    validAdjustedPrice && Number.isFinite(unroundedTargetTotal) && unroundedTargetTotal >= 0;
+  const roundMoney = (amount: number) =>
+    Math.round((amount + Number.EPSILON) * 100) / 100;
+  const amountDue = hasValidTargetTotal ? roundMoney(unroundedTargetTotal) : 0;
+  const discountAmount = hasValidTargetTotal
+    ? roundMoney(Math.max(0, grossAmount - amountDue))
+    : 0;
+  const discountPercent = grossAmount > 0
+    ? Number((discountAmount / grossAmount * 100).toFixed(6))
+    : 0;
+  const priceIncrease = hasValidTargetTotal
+    ? roundMoney(Math.max(0, amountDue - grossAmount))
+    : 0;
+  const amountPaid = Number(existingInvoice?.amount_paid) || 0;
+  const balanceDue = Math.max(0, amountDue - amountPaid);
+  const discountBelowPaidAmount = Boolean(existingInvoice) && amountPaid > amountDue;
+  const discountPercentDisplay = discountPercent.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 6,
+  });
   const formatMoney = (amount: number) =>
     `${selectedBookingObj?.currency_code || "KES"} ${amount.toLocaleString("en-US", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;
 
+  const handleDailyRateChange = (value: string) => {
+    setAdjustedDailyRate(value);
+    const rate = value.trim() ? Number(value) : NaN;
+    if (!Number.isFinite(rate) || rate < 0 || !billableDays) {
+      setAdjustedTotal("");
+      return;
+    }
+
+    const total = rate * billableDays + (grossAmount - effectiveDailyRate * billableDays);
+    setAdjustedTotal(total >= 0 ? roundMoney(total).toFixed(2) : "");
+  };
+
+  const handleTotalChange = (value: string) => {
+    setAdjustedTotal(value);
+    const total = value.trim() ? Number(value) : NaN;
+    if (!Number.isFinite(total) || total < 0 || !billableDays) {
+      setAdjustedDailyRate("");
+      return;
+    }
+
+    const rate = (total - (grossAmount - effectiveDailyRate * billableDays)) / billableDays;
+    setAdjustedDailyRate(rate >= 0 ? rate.toFixed(2) : "");
+  };
+
+  const handlePriceEditModeChange = (mode: "daily_rate" | "total") => {
+    if (mode === priceEditMode) return;
+
+    if (mode === "daily_rate" && Number.isFinite(totalInput)) {
+      const rate = (totalInput - (grossAmount - effectiveDailyRate * billableDays)) / billableDays;
+      setAdjustedDailyRate(rate >= 0 ? rate.toFixed(2) : "");
+    } else if (mode === "total" && Number.isFinite(dailyRateInput)) {
+      const total = dailyRateInput * billableDays +
+        (grossAmount - effectiveDailyRate * billableDays);
+      setAdjustedTotal(total >= 0 ? roundMoney(total).toFixed(2) : "");
+    }
+
+    setPriceEditMode(mode);
+  };
+
   // ✅ Pre-fill form when booking changes
   useEffect(() => {
     if (selectedBookingObj) {
-      setDiscountPercent(String(existingInvoice?.discount_percent ?? 0));
+      const currentTotal = existingInvoice
+        ? Number(existingInvoice.amount_due)
+        : Number(selectedBookingObj.total_amount);
+      setPriceEditMode(canEditDailyRate && !existingInvoice ? "daily_rate" : "total");
+      setAdjustedDailyRate(effectiveDailyRate > 0 ? effectiveDailyRate.toFixed(2) : "");
+      setAdjustedTotal(Number.isFinite(currentTotal) ? currentTotal.toFixed(2) : "");
       setDiscountReason(existingInvoice?.discount_reason || "");
       setDueDate((existingInvoice?.due_date || selectedBookingObj.end_date).split('T')[0]);
       setNotes(existingInvoice?.notes || `Auto-generated for Booking #${selectedBookingObj.booking_number}`);
     } else {
-      setDiscountPercent("0");
+      setPriceEditMode("total");
+      setAdjustedDailyRate("");
+      setAdjustedTotal("");
       setDiscountReason("");
       setDueDate("");
       setNotes("");
     }
-  }, [selectedBookingObj, existingInvoice]);
+  }, [selectedBookingObj, existingInvoice, canEditDailyRate, effectiveDailyRate]);
 
   const handleSubmit = async () => {
-    if (!selectedBookingId || !dueDate || !validDiscountPercent) {
-      toast.error("Enter a discount percentage between 0 and 100");
+    if (discountBelowPaidAmount) {
+      toast.error("The invoice total cannot be lower than the amount already paid.");
+      return;
+    }
+
+    if (!selectedBookingId || !dueDate || !hasValidTargetTotal) {
+      toast.error("Enter a valid daily rate or invoice total");
       return;
     }
 
     setLoading(true);
     try {
       const payload: GenerateInvoicePayload = {
-        discount_percent: parsedDiscountPercent,
-        discount_reason: discountReason.trim() || undefined,
+        adjusted_total: amountDue,
+        discount_reason: discountAmount > 0 ? discountReason.trim() || undefined : "",
         due_date: new Date(dueDate).toISOString(),
         notes: notes,
       };
@@ -229,7 +307,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
   };
 
   return (
-    <Modal open={open} onClose={handleClose} title="Generate Invoice" subtitle="Apply a discount without changing the booking rate or add-ons" size="wide">
+    <Modal open={open} onClose={handleClose} title="Generate Invoice" subtitle="Adjust the rental rate or invoice total; reductions are shown as discounts" size="wide">
       <div className="space-y-6">
 
         {/* ✅ Premium Entity Selector */}
@@ -299,7 +377,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
               <div className="flex items-center justify-between gap-3 text-xs">
                 <span className="text-[var(--color-ink-muted)]">
                   {selectedBookingObj.service_type === "selfdrive"
-                    ? `Vehicle rental · ${formatMoney(effectiveDailyRate)} × ${billableDays} day${billableDays === 1 ? "" : "s"}`
+                    ? `Original vehicle rental · ${formatMoney(effectiveDailyRate)} × ${billableDays} day${billableDays === 1 ? "" : "s"}`
                     : "Base service charge"}
                 </span>
                 <span className="font-semibold text-[var(--color-ink)]">{formatMoney(rentalOrServiceSubtotal)}</span>
@@ -321,45 +399,123 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                 </div>
               )}
               <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--color-surface-border)] text-xs">
-                <span className="font-bold text-[var(--color-ink)]">Subtotal before discount</span>
+                <span className="font-bold text-[var(--color-ink)]">Original total</span>
                 <span className="font-bold text-[var(--color-ink)]">{formatMoney(grossAmount)}</span>
               </div>
-              {validDiscountPercent && parsedDiscountPercent > 0 && (
+              {discountAmount > 0 && (
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[var(--color-success-text)]">Discount ({parsedDiscountPercent}%)</span>
+                  <span className="text-[var(--color-success-text)]">Discount ({discountPercentDisplay}%)</span>
                   <span className="font-semibold text-[var(--color-success-text)]">− {formatMoney(discountAmount)}</span>
                 </div>
               )}
+              {priceIncrease > 0 && (
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <span className="text-[var(--color-ink-muted)]">Price increase</span>
+                  <span className="font-semibold text-[var(--color-ink)]">+ {formatMoney(priceIncrease)}</span>
+                </div>
+              )}
               <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--color-surface-border)]">
-                <span className="text-sm font-bold text-[var(--color-ink)]">Total due</span>
+                <span className="text-sm font-bold text-[var(--color-ink)]">Invoice total</span>
                 <span className="text-sm font-bold text-[var(--color-ink)]">{formatMoney(amountDue)}</span>
               </div>
+              {existingInvoice && amountPaid > 0 && (
+                <>
+                  <div className="flex items-center justify-between gap-3 text-xs">
+                    <span className="text-[var(--color-ink-muted)]">Amount paid</span>
+                    <span className="font-semibold text-[var(--color-ink)]">{formatMoney(amountPaid)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 text-xs">
+                    <span className="font-bold text-[var(--color-ink)]">Balance due</span>
+                    <span className="font-bold text-[var(--color-ink)]">{formatMoney(balanceDue)}</span>
+                  </div>
+                  {discountBelowPaidAmount && (
+                    <p className="text-xs font-medium text-[var(--color-danger-text)]">
+                      The adjusted invoice total can&apos;t be lower than the amount already paid.
+                    </p>
+                  )}
+                </>
+              )}
             </div>
 
-            <div>
-              <label className={labelClass}>
-                Discount percentage <span className="text-[var(--color-danger)]">*</span>
-              </label>
-              <div className="relative">
+            {canEditDailyRate && (
+              <div>
+                <label className={labelClass}>Price edit mode</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handlePriceEditModeChange("daily_rate")}
+                    className={`rounded-xl border-2 p-2.5 text-left text-xs font-semibold transition-all ${
+                      priceEditMode === "daily_rate"
+                        ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5 text-[var(--color-primary)]"
+                        : "border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink-muted)]"
+                    }`}
+                  >
+                    Edit daily rate
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handlePriceEditModeChange("total")}
+                    className={`rounded-xl border-2 p-2.5 text-left text-xs font-semibold transition-all ${
+                      priceEditMode === "total"
+                        ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5 text-[var(--color-primary)]"
+                        : "border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink-muted)]"
+                    }`}
+                  >
+                    Edit invoice total
+                  </button>
+                </div>
+                <p className="mt-1.5 text-[10px] text-[var(--color-ink-muted)]">
+                  Fees and other booking charges remain unchanged.
+                </p>
+              </div>
+            )}
+
+            <div className={`grid gap-3 ${canEditDailyRate ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
+              {canEditDailyRate && (
+                <div>
+                  <label className={labelClass}>
+                    Adjusted daily rate ({selectedBookingObj.currency_code})
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={adjustedDailyRate}
+                    onChange={(e) => handleDailyRateChange(e.target.value)}
+                    disabled={priceEditMode !== "daily_rate"}
+                    className={`${inputClass} disabled:opacity-60 disabled:cursor-not-allowed`}
+                    placeholder="0.00"
+                    aria-invalid={priceEditMode === "daily_rate" && !hasValidTargetTotal}
+                  />
+                </div>
+              )}
+              <div>
+                <label className={labelClass}>
+                  Adjusted invoice total ({selectedBookingObj.currency_code})
+                </label>
                 <input
                   type="number"
                   step="0.01"
                   min="0"
-                  max="100"
-                  value={discountPercent}
-                  onChange={(e) => setDiscountPercent(e.target.value)}
-                  className={`${inputClass} pr-10`}
-                  placeholder="0"
-                  aria-invalid={!validDiscountPercent}
+                  value={adjustedTotal}
+                  onChange={(e) => handleTotalChange(e.target.value)}
+                  disabled={canEditDailyRate && priceEditMode !== "total"}
+                  className={`${inputClass} disabled:opacity-60 disabled:cursor-not-allowed`}
+                  placeholder="0.00"
+                  aria-invalid={priceEditMode === "total" && !hasValidTargetTotal}
                 />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-[var(--color-ink-muted)]">%</span>
               </div>
-              {!validDiscountPercent && (
-                <p className="mt-1 text-[10px] text-[var(--color-danger-text)]">
-                  Enter a percentage between 0 and 100.
-                </p>
-              )}
             </div>
+            {!hasValidTargetTotal && (
+              <p className="-mt-2 text-[10px] text-[var(--color-danger-text)]">
+                Enter a non-negative amount with no more than two decimal places.
+              </p>
+            )}
+            {discountAmount > 0 && (
+              <p className="-mt-2 text-xs text-[var(--color-ink-muted)]">
+                The discount percentage is calculated from the price reduction.
+              </p>
+            )}
 
             <div>
               <label className={labelClass}>Discount reason</label>
@@ -410,7 +566,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
           </button>
           <button
             onClick={handleSubmit}
-            disabled={loading || !selectedBookingId || !dueDate || !validDiscountPercent}
+            disabled={loading || !selectedBookingId || !dueDate || !hasValidTargetTotal || discountBelowPaidAmount}
             className="flex w-full sm:w-auto items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <FileText size={14} aria-hidden="true" />}

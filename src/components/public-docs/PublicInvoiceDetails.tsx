@@ -14,6 +14,10 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
   const discountPercent = Number(invoice.discount_percent || 0);
   const discountAmount = Number(invoice.discount_amount || 0);
   const hasDiscount = discountPercent > 0 && discountAmount > 0;
+  const discountPercentDisplay = discountPercent.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 6,
+  });
   const subtotal = amountDue + (hasDiscount ? discountAmount : 0);
   const formatMoney = (amount: number) =>
     `${invoice.currency_code} ${amount.toLocaleString(undefined, {
@@ -134,7 +138,7 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
               <>
                 <p style={subTextStyle}>Subtotal: {formatMoney(subtotal)}</p>
                 <p className="text-xs font-semibold text-emerald-700">
-                  Discount ({discountPercent}%): − {formatMoney(discountAmount)}
+                  Discount ({discountPercentDisplay}%): − {formatMoney(discountAmount)}
                 </p>
                 {invoice.discount_reason && (
                   <p style={subTextStyle}>{invoice.discount_reason}</p>
