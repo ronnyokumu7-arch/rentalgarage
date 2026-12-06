@@ -17,7 +17,8 @@ export interface ExtendBookingPayload {
 }
 
 export interface GenerateInvoicePayload {
-  custom_amount?: number;
+  discount_percent?: number;
+  discount_reason?: string;
   due_date?: string;
   notes?: string;
 }

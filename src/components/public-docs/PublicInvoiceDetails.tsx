@@ -10,6 +10,16 @@ interface PublicInvoiceDetailsProps {
 
 export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsProps) {
   const hasDriver = !!(invoice?.driver_name);
+  const amountDue = Number(invoice.amount_due);
+  const discountPercent = Number(invoice.discount_percent || 0);
+  const discountAmount = Number(invoice.discount_amount || 0);
+  const hasDiscount = discountPercent > 0 && discountAmount > 0;
+  const subtotal = amountDue + (hasDiscount ? discountAmount : 0);
+  const formatMoney = (amount: number) =>
+    `${invoice.currency_code} ${amount.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
 
   const sectionTitleStyle: React.CSSProperties = {
     fontSize: '0.75rem',
@@ -120,8 +130,19 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
             <Banknote size={18} style={iconStyle} aria-hidden="true" />
           </div>
           <div>
-            <p style={nameStyle}>{invoice.currency_code} {Number(invoice.amount_due).toLocaleString()}</p>
-            <p style={subTextStyle}>Total invoice value</p>
+            {hasDiscount && (
+              <>
+                <p style={subTextStyle}>Subtotal: {formatMoney(subtotal)}</p>
+                <p className="text-xs font-semibold text-emerald-700">
+                  Discount ({discountPercent}%): − {formatMoney(discountAmount)}
+                </p>
+                {invoice.discount_reason && (
+                  <p style={subTextStyle}>{invoice.discount_reason}</p>
+                )}
+              </>
+            )}
+            <p style={nameStyle}>Total due: {formatMoney(amountDue)}</p>
+            <p style={subTextStyle}>{hasDiscount ? "After discount" : "Total invoice value"}</p>
           </div>
         </div>
       </div>

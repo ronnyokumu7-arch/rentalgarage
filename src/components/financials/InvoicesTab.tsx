@@ -7,7 +7,7 @@ import FilterDropdown from "@/components/ui/FilterDropdown";
 import { useInvoices } from "@/hooks/financials/useInvoices";
 import InvoicesTable from "./invoices/InvoicesTable";
 import RecordPaymentModal from "./invoices/RecordPaymentModal";
-import CreateQuotationModal from "./invoices/CreateQuotationModal";
+import CreateInvoiceModal from "./invoices/CreateInvoiceModal";
 import { quotationsApi, type Quotation } from "@/lib/api/invoices";
 import type { Invoice, InvoiceStatus } from "@/lib/types";
 import toast from "@/lib/notifications";
@@ -153,7 +153,7 @@ export default function InvoicesTab() {
               className="h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
             >
               <FileSignature size={14} weight="bold" aria-hidden="true" />
-              Create quotation
+              Generate Invoice
             </button>
           </div>
         </div>
@@ -248,10 +248,10 @@ export default function InvoicesTab() {
         </div>
       )}
 
-      <CreateQuotationModal
+      <CreateInvoiceModal
         open={createModalOpen}
         onClose={() => setCreateModalOpen(false)}
-        onCreated={async () => { await Promise.all([refetch(), refetchQuotations()]); }}
+        onCreated={refetch}
       />
 
       <RecordPaymentModal

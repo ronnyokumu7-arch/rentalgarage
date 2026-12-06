@@ -793,6 +793,7 @@ export interface Invoice {
   amount_paid: number;
   remaining_balance: number;
   discount_amount: number;
+  discount_percent: number;
   discount_reason?: string | null;
   currency_code: string;
   due_date: string;
@@ -819,6 +820,7 @@ export interface InvoiceCreate {
   amount_due?: number;
   currency_code?: string;
   discount_amount?: number;
+  discount_percent?: number;
   discount_reason?: string;
 }
 
@@ -828,6 +830,7 @@ export interface InvoiceUpdate {
   due_date?: string;
   notes?: string;
   discount_amount?: number;
+  discount_percent?: number;
   discount_reason?: string;
   // ✅ SECURITY: status removed (transitions via payment recording / lifecycle only)
 }
@@ -898,6 +901,7 @@ export interface PublicInvoiceView {
 
   // Discount
   discount_amount?: number | string;
+  discount_percent?: number | string;
   discount_reason?: string | null;
   notes?: string | null;
   paid_at?: string | null;
