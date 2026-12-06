@@ -14,6 +14,7 @@ interface UseEntitySelectorOptions<T> {
 export function useEntitySelector<T>({ fetcher, searchKeys, initialData = [] }: UseEntitySelectorOptions<T>) {
   const [data, setData] = useState<T[]>(initialData);
   const [loading, setLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
   const [search, setSearch] = useState("");
 
   // ✅ FIXED: Use a ref to store the latest fetcher (avoids infinite loop)
@@ -25,13 +26,14 @@ export function useEntitySelector<T>({ fetcher, searchKeys, initialData = [] }: 
   // ✅ FIXED: Only run on mount (and when explicitly refetched), NOT on every render
   const fetchData = useCallback(async () => {
     setLoading(true);
+    setHasError(false);
     try {
       const result = await fetcherRef.current();
       setData(result);
     } catch (error) {
       console.error("Failed to fetch entities:", error);
-      // ✅ FIXED: Don't show toast on initial load failure (it's noise)
       setData([]);
+      setHasError(true);
     } finally {
       setLoading(false);
     }
@@ -71,6 +73,7 @@ export function useEntitySelector<T>({ fetcher, searchKeys, initialData = [] }: 
   return {
     data,
     loading,
+    hasError,
     search,
     setSearch,
     filteredData,

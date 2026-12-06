@@ -170,7 +170,7 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
   };
 
   return (
-    <Modal open={open} onClose={handleClose} title="Contract Management" subtitle="Generate contract or copy share link" size="md">
+    <Modal open={open} onClose={handleClose} title="Contract Management" subtitle="Generate contract or copy share link" size="wide">
       <div className="space-y-6">
         
         {/* ✅ Premium Entity Selector for Bookings */}
@@ -249,18 +249,18 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--color-surface-border)]">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-[var(--color-surface-border)]">
           <button 
             type="button" 
             onClick={handleClose} 
-            className="px-5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all"
           >
             Cancel
           </button>
           <button 
             onClick={handleGenerateOrCopy} 
             disabled={loading || !selectedBooking} 
-            className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex w-full sm:w-auto items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? (
               <Loader2 size={14} className="animate-spin" aria-hidden="true" />

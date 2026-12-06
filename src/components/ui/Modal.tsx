@@ -4,7 +4,7 @@ import { useId, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react/ssr";
 import OverlayPortal from "./OverlayPortal";
 
-type ModalSize = "sm" | "md" | "lg" | "xl" | "2xl";
+type ModalSize = "sm" | "md" | "lg" | "wide" | "xl" | "2xl";
 type ModalPresentation = "responsive" | "centered" | "sheet" | "fullscreen";
 
 interface ModalProps {
@@ -49,6 +49,7 @@ export default function Modal({
     sm: "sm:max-w-sm",
     md: "sm:max-w-lg",
     lg: "sm:max-w-2xl",
+    wide: "sm:max-w-4xl",
     xl: "sm:max-w-6xl",
     "2xl": "sm:max-w-7xl",
   }[size];

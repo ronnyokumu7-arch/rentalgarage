@@ -1,7 +1,8 @@
 // src/components/financials/shared/PremiumEntitySelector.tsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { MagnifyingGlass as Search, CircleNotch as Loader2, WarningCircle as AlertCircle, CaretDown as ChevronDown } from "@phosphor-icons/react/ssr";
 import { useEntitySelector } from "@/hooks/financials/useEntitySelector";
 
@@ -33,10 +34,86 @@ export default function PremiumEntitySelector<T>({
   required = false,
 }: PremiumEntitySelectorProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
-  const { data, loading, search, setSearch, filteredData } = useEntitySelector<T>({
+  const [dropdownPosition, setDropdownPosition] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    maxHeight: number;
+    opensAbove: boolean;
+  } | null>(null);
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const { data, loading, hasError, search, setSearch, filteredData, refetch } = useEntitySelector<T>({
     fetcher,
     searchKeys,
   });
+
+  useEffect(() => {
+    if (!isOpen) {
+      setDropdownPosition(null);
+      return;
+    }
+
+    const updatePosition = () => {
+      const trigger = triggerRef.current;
+      if (!trigger) return;
+
+      setPortalTarget(
+        trigger.closest<HTMLElement>("[data-overlay-layer]") ?? document.body,
+      );
+      const bounds = trigger.getBoundingClientRect();
+      const viewportMargin = 8;
+      const gap = 8;
+      const viewportTop = window.visualViewport?.offsetTop ?? 0;
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const desiredHeight = window.innerWidth < 640
+        ? viewportHeight * 0.45
+        : 280;
+      const availableBelow = viewportTop + viewportHeight - bounds.bottom - gap - viewportMargin;
+      const availableAbove = bounds.top - viewportTop - gap - viewportMargin;
+      const opensAbove = availableBelow < Math.min(desiredHeight, 180) &&
+        availableAbove > availableBelow;
+      const maxHeight = Math.max(
+        0,
+        Math.min(desiredHeight, opensAbove ? availableAbove : availableBelow),
+      );
+      const width = Math.min(bounds.width, window.innerWidth - viewportMargin * 2);
+      const left = Math.min(
+        Math.max(viewportMargin, bounds.left),
+        window.innerWidth - width - viewportMargin,
+      );
+
+      setDropdownPosition({
+        top: opensAbove ? bounds.top - gap : bounds.bottom + gap,
+        left,
+        width,
+        maxHeight,
+        opensAbove,
+      });
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (triggerRef.current?.contains(target) || dropdownRef.current?.contains(target)) return;
+      setIsOpen(false);
+    };
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    document.addEventListener("scroll", updatePosition, true);
+    document.addEventListener("pointerdown", handlePointerDown);
+    window.visualViewport?.addEventListener("resize", updatePosition);
+    window.visualViewport?.addEventListener("scroll", updatePosition);
+
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      document.removeEventListener("scroll", updatePosition, true);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.visualViewport?.removeEventListener("resize", updatePosition);
+      window.visualViewport?.removeEventListener("scroll", updatePosition);
+    };
+  }, [isOpen]);
 
   const selectedEntity = data.find((item) => {
     const itemId = (item as any).id ?? (item as any).booking_id;
@@ -56,8 +133,13 @@ export default function PremiumEntitySelector<T>({
 
       {/* Trigger Button */}
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          setIsOpen((open) => !open);
+          if (!isOpen && hasError) void refetch();
+        }}
+        aria-expanded={isOpen}
         className={`${inputClass} flex items-center justify-between text-left cursor-pointer`}
       >
         {selectedEntity ? (
@@ -71,21 +153,20 @@ export default function PremiumEntitySelector<T>({
         />
       </button>
 
-      {/* Dropdown Panel - ✅ FIXED FOR MOBILE */}
-      {isOpen && (
-        <div 
-          className={`
-            mt-2 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-200
-            
-            /* MOBILE: In-flow, takes up real estate, fully scrollable */
-            relative block w-full max-h-[45vh] flex flex-col
-            
-            /* DESKTOP: Floating dropdown, absolute positioned */
-            sm:absolute sm:left-0 sm:right-0 sm:z-20 sm:max-h-[280px] sm:shadow-[var(--shadow-xl)]
-          `}
+      {isOpen && dropdownPosition && portalTarget && createPortal(
+        <div
+          ref={dropdownRef}
+          className="fixed z-[10001] flex flex-col overflow-hidden rounded-2xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xl)] animate-in fade-in zoom-in-95 duration-200"
+          style={{
+            top: dropdownPosition.top,
+            left: dropdownPosition.left,
+            width: dropdownPosition.width,
+            maxHeight: dropdownPosition.maxHeight,
+            transform: dropdownPosition.opensAbove ? "translateY(-100%)" : undefined,
+          }}
         >
           {/* Search Input */}
-          <div className="p-3 border-b border-[var(--color-surface-border)] flex-shrink-0">
+          <div className="shrink-0 border-b border-[var(--color-surface-border)] p-3">
             <div className="relative">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true" />
               <input
@@ -94,17 +175,29 @@ export default function PremiumEntitySelector<T>({
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search..."
                 className="w-full pl-9 pr-3 py-2 rounded-lg bg-[var(--color-surface-hover)] text-[var(--color-ink)] text-sm placeholder-[var(--color-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20"
-                autoFocus
               />
             </div>
           </div>
 
-          {/* List - ✅ Mobile scrolls within the modal, desktop scrolls within the floating box */}
-          <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain custom-scrollbar p-2 space-y-1">
             {loading ? (
               <div className="flex items-center justify-center py-6 text-[var(--color-ink-muted)]">
                 <Loader2 size={20} className="animate-spin mr-2" aria-hidden="true" />
                 <span className="text-sm">Loading...</span>
+              </div>
+            ) : hasError ? (
+              <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
+                <AlertCircle size={20} className="text-[var(--color-danger-text)]" aria-hidden="true" />
+                <p className="text-sm text-[var(--color-ink-muted)]">
+                  Couldn&apos;t load the list. Check your connection and try again.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void refetch()}
+                  className="rounded-lg px-3 py-2 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-surface-hover)]"
+                >
+                  Try again
+                </button>
               </div>
             ) : filteredData.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-6 text-center">
@@ -139,7 +232,8 @@ export default function PremiumEntitySelector<T>({
               })
             )}
           </div>
-        </div>
+        </div>,
+        portalTarget,
       )}
     </div>
   );

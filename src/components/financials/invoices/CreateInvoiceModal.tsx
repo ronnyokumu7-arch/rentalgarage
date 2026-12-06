@@ -229,7 +229,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
   };
 
   return (
-    <Modal open={open} onClose={handleClose} title="Generate Invoice" subtitle="Apply a discount without changing the booking rate or add-ons" size="md">
+    <Modal open={open} onClose={handleClose} title="Generate Invoice" subtitle="Apply a discount without changing the booking rate or add-ons" size="wide">
       <div className="space-y-6">
 
         {/* ✅ Premium Entity Selector */}
@@ -268,7 +268,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                 )}
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div>
                 <p className="text-[10px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1">Start</p>
                 <p className="text-sm font-bold text-[var(--color-ink)]">
@@ -400,18 +400,18 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
         )}
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--color-surface-border)]">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-[var(--color-surface-border)]">
           <button
             type="button"
             onClick={handleClose}
-            className="px-5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={loading || !selectedBookingId || !dueDate || !validDiscountPercent}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex w-full sm:w-auto items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <FileText size={14} aria-hidden="true" />}
             {loading ? "Processing..." : existingInvoice ? "Update Invoice" : "Generate Invoice"}
