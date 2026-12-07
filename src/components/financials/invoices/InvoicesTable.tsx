@@ -179,6 +179,11 @@ export default function InvoicesTable({
                       <span className="text-sm font-bold text-[var(--color-ink)] truncate tracking-tight">
                         {item.invoice_number}
                       </span>
+                      {item.invoice_kind === "extension" && (
+                        <span className="rounded-full bg-[var(--color-primary-muted)] px-2 py-0.5 text-[9px] font-bold uppercase text-[var(--color-primary-text)]">
+                          Extension
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-1 mt-0.5">
                       <User size={10} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
@@ -283,6 +288,11 @@ export default function InvoicesTable({
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[var(--color-ink)] truncate">{invoice.invoice_number}</p>
+                      {invoice.invoice_kind === "extension" && (
+                        <span className="text-[9px] font-bold uppercase text-[var(--color-primary-text)]">
+                          Extension invoice
+                        </span>
+                      )}
                     </div>
                   </div>
                 );

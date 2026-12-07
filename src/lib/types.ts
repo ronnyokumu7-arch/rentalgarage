@@ -706,6 +706,7 @@ export interface Contract {
   signature_image_path?: string | null;
   share_token?: string | null;
   share_token_expires_at?: string | null;
+  signed_at?: string | null;
   signed_by_client: boolean;
   client_signed_at: string | null;  // ✅ set on public sign
   created_at: string;
@@ -787,6 +788,7 @@ export interface Invoice {
   invoice_number: string;
   status: InvoiceStatus;
   doc_type: InvoiceDocType;  // ✅ LIFECYCLE: quotation | invoice (legacy defaults to invoice)
+  invoice_kind: "booking" | "extension";
   share_token?: string | null;
   share_token_expires_at?: string | null;
   amount_due: number;
@@ -875,6 +877,7 @@ export interface PublicInvoiceView {
   currency_code: string;
   status: InvoiceStatus;
   doc_type: InvoiceDocType;  // ✅ LIFECYCLE: drives morphing page (quotation vs invoice mode)
+  invoice_kind: "booking" | "extension";
   due_date: string;
   remaining_balance?: number | string | null;
 

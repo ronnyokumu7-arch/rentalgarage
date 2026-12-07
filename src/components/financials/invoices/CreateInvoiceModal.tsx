@@ -50,7 +50,13 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
 
     const invoiceMap = new Map<number, Invoice>();
     iData.forEach((invoice) => {
-      if (invoice.booking_id !== null) invoiceMap.set(invoice.booking_id, invoice);
+      if (invoice.booking_id === null || invoice.doc_type !== "invoice") return;
+      const current = invoiceMap.get(invoice.booking_id);
+      const isOpen = invoice.status !== "paid" && invoice.status !== "void";
+      const currentIsOpen = current && current.status !== "paid" && current.status !== "void";
+      if (!current || (isOpen && !currentIsOpen)) {
+        invoiceMap.set(invoice.booking_id, invoice);
+      }
     });
 
     // Filter to only eligible bookings
@@ -65,7 +71,14 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
     });
   };
 
-  const existingInvoice = invoices.find((inv) => inv.booking_id === selectedBookingId);
+  const existingInvoice = invoices.find(
+    (inv) =>
+      inv.booking_id === selectedBookingId &&
+      inv.doc_type === "invoice" &&
+      inv.status !== "paid" &&
+      inv.status !== "void",
+  );
+  const isExtensionInvoice = existingInvoice?.invoice_kind === "extension";
 
   // ✅ ENGINE RULE (matches backend): ceil(duration / 24h), min 1 day.
   const billableDays = useMemo(() => {
@@ -85,11 +98,15 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
     return Number(selectedBookingObj.daily_rate) || 0;
   }, [selectedBookingObj]);
   const canEditDailyRate =
-    selectedBookingObj?.service_type === "selfdrive" && effectiveDailyRate > 0;
+    !isExtensionInvoice &&
+    selectedBookingObj?.service_type === "selfdrive" &&
+    effectiveDailyRate > 0;
 
-  const grossAmount = selectedBookingObj
-    ? Number(selectedBookingObj.total_amount) || 0
-    : 0;
+  const grossAmount = isExtensionInvoice && existingInvoice
+    ? Number(existingInvoice.amount_due) + Number(existingInvoice.discount_amount || 0)
+    : selectedBookingObj
+      ? Number(selectedBookingObj.total_amount) || 0
+      : 0;
   const additionalFees = selectedBookingObj
     ? [
         { label: "Delivery fee", amount: Number(selectedBookingObj.delivery_fee) || 0 },
@@ -374,32 +391,43 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
           <div className="space-y-4">
             <div className="p-4 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] space-y-2">
               <p className={labelClass}>Price breakdown</p>
-              <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="text-[var(--color-ink-muted)]">
-                  {selectedBookingObj.service_type === "selfdrive"
-                    ? `Original vehicle rental · ${formatMoney(effectiveDailyRate)} × ${billableDays} day${billableDays === 1 ? "" : "s"}`
-                    : "Base service charge"}
-                </span>
-                <span className="font-semibold text-[var(--color-ink)]">{formatMoney(rentalOrServiceSubtotal)}</span>
-              </div>
-              {additionalFees.map((fee) => (
-                <div key={fee.label} className="flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[var(--color-ink-muted)]">{fee.label}</span>
-                  <span className="font-semibold text-[var(--color-ink)]">{formatMoney(fee.amount)}</span>
-                </div>
-              ))}
-              {Math.abs(otherCharges) >= 0.005 && (
+              {isExtensionInvoice ? (
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[var(--color-ink-muted)]">
-                    {otherCharges < 0 ? "Booking adjustment" : "Other booking charges"}
-                  </span>
-                  <span className="font-semibold text-[var(--color-ink)]">
-                    {otherCharges < 0 ? "− " : ""}{formatMoney(Math.abs(otherCharges))}
-                  </span>
+                  <span className="text-[var(--color-ink-muted)]">Additional extension charge</span>
+                  <span className="font-semibold text-[var(--color-ink)]">{formatMoney(grossAmount)}</span>
                 </div>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between gap-3 text-xs">
+                    <span className="text-[var(--color-ink-muted)]">
+                      {selectedBookingObj.service_type === "selfdrive"
+                        ? `Original vehicle rental · ${formatMoney(effectiveDailyRate)} × ${billableDays} day${billableDays === 1 ? "" : "s"}`
+                        : "Base service charge"}
+                    </span>
+                    <span className="font-semibold text-[var(--color-ink)]">{formatMoney(rentalOrServiceSubtotal)}</span>
+                  </div>
+                  {additionalFees.map((fee) => (
+                    <div key={fee.label} className="flex items-center justify-between gap-3 text-xs">
+                      <span className="text-[var(--color-ink-muted)]">{fee.label}</span>
+                      <span className="font-semibold text-[var(--color-ink)]">{formatMoney(fee.amount)}</span>
+                    </div>
+                  ))}
+                  {Math.abs(otherCharges) >= 0.005 && (
+                    <div className="flex items-center justify-between gap-3 text-xs">
+                      <span className="text-[var(--color-ink-muted)]">
+                        {otherCharges < 0 ? "Booking adjustment" : "Other booking charges"}
+                      </span>
+                      <span className="font-semibold text-[var(--color-ink)]">
+                        {otherCharges < 0 ? "− " : ""}{formatMoney(Math.abs(otherCharges))}
+                      </span>
+                    </div>
+                  )}
+                </>
               )}
               <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--color-surface-border)] text-xs">
-                <span className="font-bold text-[var(--color-ink)]">Original total</span>
+                <span className="font-bold text-[var(--color-ink)]">
+                  {isExtensionInvoice ? "Extension charge before adjustment" : "Original total"}
+                </span>
                 <span className="font-bold text-[var(--color-ink)]">{formatMoney(grossAmount)}</span>
               </div>
               {discountAmount > 0 && (

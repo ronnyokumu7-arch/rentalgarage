@@ -146,7 +146,13 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
               </>
             )}
             <p style={nameStyle}>Total due: {formatMoney(amountDue)}</p>
-            <p style={subTextStyle}>{hasDiscount ? "After discount" : "Total invoice value"}</p>
+            <p style={subTextStyle}>
+              {invoice.invoice_kind === "extension"
+                ? "Additional rental extension charge"
+                : hasDiscount
+                  ? "After discount"
+                  : "Total invoice value"}
+            </p>
           </div>
         </div>
       </div>

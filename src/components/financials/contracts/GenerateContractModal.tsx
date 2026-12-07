@@ -3,11 +3,12 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
-import { CircleNotch as Loader2, FileText, WarningCircle as AlertCircle, LinkSimple as Link2, CheckCircle as CheckCircle2, ArrowCounterClockwise as RotateCcw, CalendarDots as CalendarDays, Signature as FileSignature, User, Car } from "@phosphor-icons/react/ssr";
+import { CircleNotch as Loader2, FileText, WarningCircle as AlertCircle, CheckCircle as CheckCircle2, ArrowCounterClockwise as RotateCcw, LinkSimple as Link2, CalendarDots as CalendarDays, Signature as FileSignature, User, Car } from "@phosphor-icons/react/ssr";
 import Modal from "@/components/ui/Modal";
 import PremiumEntitySelector from "@/components/financials/shared/PremiumEntitySelector";
 import { bookingsApi } from "@/lib/api/bookings";
 import { contractsApi } from "@/lib/api/contracts";
+import { getApiErrorMessage } from "@/lib/api-error";
 import type { Booking, Contract } from "@/lib/types";
 import toast from "@/lib/notifications";
 
@@ -29,7 +30,7 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
     }
   }, [open]);
 
-  // ✅ Fetch eligible bookings (pending/confirmed OR has void contract)
+  // Unsigned contracts can be regenerated; signed contracts are immutable.
   const fetchEligibleBookings = async () => {
     const [bData, cData] = await Promise.all([
       bookingsApi.list(),
@@ -41,8 +42,13 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
     return bData.filter((b: any) => {
       const contract = contractMap.get(b.id);
       if (contract) {
-        // ✅ Allow void contracts to be regenerated (excludes only signed)
-        return contract.status !== "signed";
+        return !(
+          contract.status === "signed" ||
+          contract.signed_by_client ||
+          contract.signed_at ||
+          contract.client_signed_at ||
+          contract.handover_signed_at
+        );
       }
       return b.status === "pending" || b.status === "confirmed" || b.status === "active" || b.status === "completed";
     });
@@ -51,43 +57,33 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
   const existingContract = selectedBooking
     ? contracts.find((c: any) => c.booking_id === selectedBooking.id)
     : null;
+  const isSignedContract = Boolean(
+    existingContract &&
+    (
+      existingContract.status === "signed" ||
+      existingContract.signed_by_client ||
+      existingContract.signed_at ||
+      existingContract.client_signed_at ||
+      existingContract.handover_signed_at
+    )
+  );
   const isVoidContract = existingContract?.status === "void";
 
-  const handleGenerateOrCopy = async () => {
+  const handleGenerateOrRegenerate = async () => {
     if (!selectedBooking) return;
     setLoading(true);
     let loadingToastId: string | undefined;
     
     try {
       if (existingContract) {
-        if (isVoidContract) {
-          // ✅ Regenerate void contract (deletes old, creates new draft)
-          loadingToastId = toast.loading("Regenerating contract...", { duration: 1000 });
-          await contractsApi.regenerate(selectedBooking.id);
-          toast.dismiss(loadingToastId);
-          loadingToastId = undefined;
-          toast.success(APP_MESSAGES.toastContractRegeneratedSuccessfully);
-          
-          // ✅ AUTO-REFRESH: notify contracts + bookings list to refetch
-          window.dispatchEvent(new CustomEvent('contract:updated'));
-          window.dispatchEvent(new CustomEvent('booking:updated'));
-        } else {
-          // Copy share link for active contracts
-          loadingToastId = toast.loading("Generating share link...", { duration: 1000 });
-          const res = await contractsApi.generateShareLink(existingContract.id, { skipToast: true });
-          
-          const fullUrl = res.share_url && res.share_url.startsWith("http")
-            ? res.share_url
-            : `${window.location.origin}/contracts/view/${res.share_token}`;
+        loadingToastId = toast.loading("Regenerating contract...", { duration: 1000 });
+        await contractsApi.regenerate(selectedBooking.id);
+        toast.dismiss(loadingToastId);
+        loadingToastId = undefined;
+        toast.success(APP_MESSAGES.toastContractRegeneratedSuccessfully);
 
-          await navigator.clipboard.writeText(fullUrl);
-          toast.dismiss(loadingToastId);
-          loadingToastId = undefined;
-          toast.success(APP_MESSAGES.contractLinkCopied);
-          
-          // ✅ AUTO-REFRESH: notify contracts list to refetch (share_token changed)
-          window.dispatchEvent(new CustomEvent('contract:updated'));
-        }
+        window.dispatchEvent(new CustomEvent('contract:updated'));
+        window.dispatchEvent(new CustomEvent('booking:updated'));
         onGenerated();
         handleClose();
       } else {
@@ -107,6 +103,25 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
     } catch (error: any) {
       if (loadingToastId) toast.dismiss(loadingToastId);
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToProcessContract);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCopyContractLink = async () => {
+    if (!selectedBooking || !existingContract) return;
+    setLoading(true);
+    try {
+      const res = await contractsApi.generateShareLink(existingContract.id, { skipToast: true });
+      const fullUrl = res.share_url && res.share_url.startsWith("http")
+        ? res.share_url
+        : `${window.location.origin}/contracts/view/${res.share_token}`;
+      await navigator.clipboard.writeText(fullUrl);
+      toast.success(APP_MESSAGES.contractLinkCopied);
+      window.dispatchEvent(new CustomEvent("contract:updated"));
+      onGenerated();
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, APP_MESSAGES.toastFailedToGenerateContractLink));
     } finally {
       setLoading(false);
     }
@@ -170,7 +185,7 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
   };
 
   return (
-    <Modal open={open} onClose={handleClose} title="Contract Management" subtitle="Generate contract or copy share link" size="wide">
+    <Modal open={open} onClose={handleClose} title="Contract Management" subtitle="Generate or refresh a contract from the latest booking details" size="wide">
       <div className="space-y-6">
         
         {/* ✅ Premium Entity Selector for Bookings */}
@@ -178,7 +193,7 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
           fetcher={fetchEligibleBookings}
           searchKeys={["booking_number", "client_name", "id"]}
           placeholder="Select a booking..."
-          emptyMessage="No eligible bookings. Ensure bookings are Pending/Confirmed or have a Draft/Void contract."
+          emptyMessage="No eligible bookings. Signed contracts cannot be regenerated."
           renderEntityCard={renderBookingCard}
           selectedId={selectedBooking?.id || null}
           onSelect={() => {
@@ -239,9 +254,9 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
                   </span>
                 </div>
                 <p className="text-xs text-[var(--color-ink-muted)] mt-1">
-                  {isVoidContract 
-                    ? "Clicking the button will regenerate a new contract for this booking."
-                    : "Clicking the button will copy the share link to your clipboard."
+                  {isSignedContract
+                    ? "Signed contracts are locked."
+                    : "Clicking the button will regenerate the contract from the latest booking details."
                   }
                 </p>
               </div>
@@ -257,8 +272,19 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
           >
             Cancel
           </button>
+          {existingContract && !isSignedContract && (
+            <button
+              type="button"
+              onClick={handleCopyContractLink}
+              disabled={loading}
+              className="flex w-full sm:w-auto items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all disabled:opacity-50"
+            >
+              <Link2 size={14} aria-hidden="true" />
+              Copy Contract Link
+            </button>
+          )}
           <button 
-            onClick={handleGenerateOrCopy} 
+            onClick={handleGenerateOrRegenerate}
             disabled={loading || !selectedBooking} 
             className="flex w-full sm:w-auto items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
@@ -266,18 +292,14 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
               <Loader2 size={14} className="animate-spin" aria-hidden="true" />
             ) : isVoidContract ? (
               <RotateCcw size={14} aria-hidden="true" />
-            ) : existingContract ? (
-              <Link2 size={14} aria-hidden="true" />
             ) : (
               <FileText size={14} aria-hidden="true" />
             )}
             {loading 
               ? "Processing..." 
-              : isVoidContract
+              : existingContract
                 ? "Regenerate Contract"
-                : existingContract 
-                  ? "Copy Contract Link" 
-                  : "Generate Contract"
+                : "Generate Contract"
             }
           </button>
         </div>
