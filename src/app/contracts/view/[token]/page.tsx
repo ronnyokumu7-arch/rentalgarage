@@ -9,9 +9,17 @@ import PublicContractCompanyHeader from "@/components/contracts/public/PublicCon
 import PublicContractDetails from "@/components/contracts/public/PublicContractDetails";
 import PublicContractTermsSection from "@/components/contracts/public/PublicContractTermsSection";
 import PublicContractSignTab from "@/components/contracts/public/PublicContractSignTab";
-import PublicContractHandoverTab from "@/components/contracts/public/PublicContractHandoverTab";
 import ContractLoadingState from "@/components/ui/ContractLoadingState";
 import ContractErrorState from "@/components/ui/ContractErrorState";
+
+const DEFAULT_HANDOVER_ITEMS = [
+  "Spare tyre",
+  "Jack and wheel spanner",
+  "Warning triangle",
+  "First-aid kit",
+  "Radio / Bluetooth",
+  "Catalytic converter",
+];
 
 const formatDate = (dateStr: string) => {
   if (!dateStr) return "—";
@@ -50,8 +58,10 @@ export default function PublicContractViewPage() {
 
   // ✅ NEW: 3-State Execution Logic
   const isHandoverSigned = !!contract.handover_signed_at;
-  const requiresHandover = !!(contract.handover_items && contract.handover_items.length > 0);
-  const showHandoverTab = signed && requiresHandover;
+  const handoverItems = contract.handover_items?.length
+    ? contract.handover_items
+    : DEFAULT_HANDOVER_ITEMS;
+  const requiresHandover = handoverItems.length > 0;
   
   const fullyExecuted = signed && (!requiresHandover || isHandoverSigned);
   const pendingHandover = signed && requiresHandover && !isHandoverSigned;
@@ -62,7 +72,10 @@ export default function PublicContractViewPage() {
   return (
     <div 
       className="min-h-screen py-6 sm:py-12 px-3 sm:px-6 lg:px-8 force-light"
-      style={{ backgroundColor: brand.colors.light.bg }}
+      style={{
+        backgroundColor: brand.colors.light.bg,
+        paddingBottom: canPayNow ? "calc(env(safe-area-inset-bottom, 0px) + 8rem)" : undefined,
+      }}
     >
       <div className="max-w-4xl mx-auto">
 
@@ -78,10 +91,7 @@ export default function PublicContractViewPage() {
           }}
         >
           {/* ✅ Letterhead is now the top of the document */}
-          <PublicContractCompanyHeader 
-            tenant={tenant}
-            contractNumber={contract.contract_number}
-          />
+          <PublicContractCompanyHeader tenant={tenant} />
 
           {/* ✅ Status Banner: 3 States (Green = Fully Executed, Amber = Pending Handover, Blue = Pending Terms) */}
           <div 
@@ -112,79 +122,69 @@ export default function PublicContractViewPage() {
                   className="text-sm font-bold"
                   style={{ color: fullyExecuted ? brand.colors.success.text : pendingHandover ? brand.colors.warning.text : brand.colors.info.text }}
                 >
-                  {fullyExecuted ? "Contract Fully Executed" 
-                   : pendingHandover ? "Pending Handover Signature" 
-                   : "Pending Your Signature"}
+                  {fullyExecuted ? "Contract Fully Executed"
+                   : pendingHandover ? "Pending Handover Signature"
+                   : "Vehicle Rental Contract"}
                 </h3>
                 <p 
                   className="text-xs"
                   style={{ color: fullyExecuted ? brand.colors.success.text : pendingHandover ? brand.colors.warning.text : brand.colors.info.text }}
                 >
-                  {fullyExecuted ? "All required signatures are complete." 
-                   : pendingHandover ? "Terms signed — please confirm the vehicle handover checklist below." 
-                   : "Please review details and sign to proceed."}
+                  {fullyExecuted ? "All required signatures are complete."
+                   : pendingHandover ? "Terms signed — please confirm the vehicle handover checklist below."
+                   : "Review the contract and sign to proceed"}
                 </p>
               </div>
             </div>
             
-            <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
-              {canPayNow && (
-                <a
-                  href={`/invoice/${contract.invoice_token}`}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:-translate-y-0.5 sm:w-auto"
-                  style={{
-                    background: brand.colors.primaryGradient,
-                    boxShadow: `0 8px 18px ${brand.colors.primaryGlow}`,
-                  }}
-                >
-                  Pay Now <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
+            <button
+              onClick={downloadPdf}
+              disabled={isDownloadingPdf}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg
+                        text-xs font-semibold transition-all shrink-0
+                        disabled:opacity-60 disabled:cursor-not-allowed"
+              style={{
+                backgroundColor: brand.colors.light.surface,
+                border: `1px solid ${brand.colors.light.surfaceBorder}`,
+                color: brand.colors.ink.muted,
+                boxShadow: brand.colors.shadows.sm,
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = brand.colors.light.surfaceHover;
+                e.currentTarget.style.borderColor = brand.colors.light.surfaceBorderStrong;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = brand.colors.light.surface;
+                e.currentTarget.style.borderColor = brand.colors.light.surfaceBorder;
+              }}
+            >
+              {isDownloadingPdf ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Generating PDF...
+                </>
+              ) : (
+                <>
+                  <Download size={14} aria-hidden="true" /> Download Contract
+                </>
               )}
-              <button
-                onClick={downloadPdf}
-                disabled={isDownloadingPdf}
-                className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg
-                          text-xs font-semibold transition-all shrink-0
-                          disabled:opacity-60 disabled:cursor-not-allowed"
-                style={{
-                  backgroundColor: brand.colors.light.surface,
-                  border: `1px solid ${brand.colors.light.surfaceBorder}`,
-                  color: brand.colors.ink.muted,
-                  boxShadow: brand.colors.shadows.sm,
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = brand.colors.light.surfaceHover;
-                  e.currentTarget.style.borderColor = brand.colors.light.surfaceBorderStrong;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = brand.colors.light.surface;
-                  e.currentTarget.style.borderColor = brand.colors.light.surfaceBorder;
-                }}
-              >
-                {isDownloadingPdf ? (
-                  <>
-                    <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Generating PDF...
-                  </>
-                ) : (
-                  <>
-                    <Download size={14} aria-hidden="true" /> Download PDF
-                  </>
-                )}
-              </button>
-            </div>
+            </button>
           </div>
 
           <PublicContractDetails contract={contract} />
           
           {/* ✅ WIRED: Pass all dynamic terms and policies from the backend */}
           <PublicContractTermsSection 
-            tenantName={tenant.company_name} 
+            key={token}
             contractTerms={contract.contract_terms}
-            contractFooter={contract.contract_footer}
             effectivePolicies={contract.effective_policies}
+            handoverItems={handoverItems}
+            initialHandoverChecklist={contract.handover_checklist}
+            isHandoverSigned={isHandoverSigned}
+            isContractSigned={signed}
+            onSubmitHandover={submitHandover}
           />
           
-          {!signed && (
+          {!signed && (!requiresHandover || isHandoverSigned) && (
             <PublicContractSignTab 
               contract={contract}
               onSign={signContract}
@@ -192,15 +192,6 @@ export default function PublicContractViewPage() {
             />
           )}
 
-          {/* ✅ NEW: Handover Checklist (appears after signing, if vehicle has features) */}
-          {showHandoverTab && (
-            <PublicContractHandoverTab
-              handoverItems={contract.handover_items ?? []}
-              initialChecklist={contract.handover_checklist}
-              isHandoverSigned={isHandoverSigned}
-              onSubmitHandover={submitHandover}
-            />
-          )}
         </div>
 
         <div className="mt-6 sm:mt-8 text-center">
@@ -212,6 +203,37 @@ export default function PublicContractViewPage() {
           </p>
         </div>
       </div>
+      {canPayNow && (
+        <div
+          className="fixed inset-x-0 bottom-0 z-50 border-t px-4 pt-3 shadow-[0_-8px_24px_rgba(15,23,42,0.10)] sm:px-6 sm:pt-4"
+          style={{
+            backgroundColor: brand.colors.light.surface,
+            borderColor: brand.colors.light.surfaceBorder,
+            paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.75rem)",
+          }}
+        >
+          <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-center sm:text-left">
+              <p className="text-sm font-bold" style={{ color: brand.colors.ink.primary }}>
+                Have you settled your invoice yet?
+              </p>
+              <p className="mt-0.5 text-xs" style={{ color: brand.colors.ink.muted }}>
+                Pay any remaining balance securely.
+              </p>
+            </div>
+            <a
+              href={`/invoice/${contract.invoice_token}`}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 sm:w-auto"
+              style={{
+                background: brand.colors.primaryGradient,
+                boxShadow: `0 8px 18px ${brand.colors.primaryGlow}`,
+              }}
+            >
+              Pay Now <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

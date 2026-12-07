@@ -736,6 +736,7 @@ export interface PublicContractView {
   tenant_email?: string | null;
 
   client_name: string;
+  client_phone?: string | null;
   id_number?: string | null; // ✅ Made optional to match backend
   vehicle_make: string;
   vehicle_model: string;
@@ -901,6 +902,8 @@ export interface PublicInvoiceView {
   booking_status?: BookingStatus | null;
   booking_start_date?: string | null;
   booking_end_date?: string | null;
+  contract_token?: string | null;
+  contract_signed?: boolean | null;
 
   // Discount
   discount_amount?: number | string;

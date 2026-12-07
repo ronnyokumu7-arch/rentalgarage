@@ -4,7 +4,7 @@ import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { invoicesApi } from "@/lib/api/invoices";
-import { CircleNotch as Loader2, WarningCircle as AlertCircle, FileText, CheckCircle as CheckCircle2, Download, XCircle, PaperPlaneTilt as Send } from "@phosphor-icons/react/ssr";
+import { CircleNotch as Loader2, WarningCircle as AlertCircle, FileText, CheckCircle as CheckCircle2, Download, XCircle, PaperPlaneTilt as Send, ArrowUpRight } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import { usePublicInvoice } from "@/hooks/public-docs/usePublicInvoice";
 import { brand } from "@/lib/brand";
@@ -117,6 +117,10 @@ export default function PublicInvoicePage() {
   const isQuotation = invoice.doc_type === "quotation";
   const isPaid = invoice.status === "paid";
   const isVoid = invoice.status === "void";
+  const showContractCta = !isQuotation
+    && !isVoid
+    && invoice.contract_signed === false
+    && Boolean(invoice.contract_token);
 
   // ✅ Honest math: pending proof total + the balance still UNREPORTED.
   const pendingAmount = Number(invoice.pending_amount || 0);
@@ -181,7 +185,10 @@ export default function PublicInvoicePage() {
   return (
     <div
       className="min-h-screen py-6 sm:py-12 px-3 sm:px-6 lg:px-8 force-light"
-      style={{ backgroundColor: brand.colors.light.bg }}
+      style={{
+        backgroundColor: brand.colors.light.bg,
+        paddingBottom: showContractCta ? "calc(env(safe-area-inset-bottom, 0px) + 8rem)" : undefined,
+      }}
     >
       <div className="max-w-4xl mx-auto">
 
@@ -256,7 +263,7 @@ export default function PublicInvoicePage() {
                 </>
               ) : (
                 <>
-                  <Download size={14} aria-hidden="true" /> Download PDF
+                  <Download size={14} aria-hidden="true" /> Download {isQuotation ? "PDF" : "invoice"}
                 </>
               )}
             </button>
@@ -305,6 +312,38 @@ export default function PublicInvoicePage() {
           </p>
         </div>
       </div>
+
+      {showContractCta && invoice.contract_token && (
+        <div
+          className="fixed inset-x-0 bottom-0 z-50 border-t px-4 pt-3 shadow-[0_-8px_24px_rgba(15,23,42,0.10)] sm:px-6 sm:pt-4"
+          style={{
+            backgroundColor: brand.colors.light.surface,
+            borderColor: brand.colors.light.surfaceBorder,
+            paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.75rem)",
+          }}
+        >
+          <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-center sm:text-left">
+              <p className="text-sm font-bold" style={{ color: brand.colors.ink.primary }}>
+                Have you signed your rental contract yet?
+              </p>
+              <p className="mt-0.5 text-xs" style={{ color: brand.colors.ink.muted }}>
+                Review and sign the contract to complete your booking.
+              </p>
+            </div>
+            <a
+              href={`/contracts/view/${invoice.contract_token}${portalToken ? `?portal=${encodeURIComponent(portalToken)}` : ""}`}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 sm:w-auto"
+              style={{
+                background: brand.colors.primaryGradient,
+                boxShadow: `0 8px 18px ${brand.colors.primaryGlow}`,
+              }}
+            >
+              Sign Contract <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      )}
 
       <PublicRescheduleModal
         invoice={invoice}

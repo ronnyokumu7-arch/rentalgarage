@@ -82,8 +82,7 @@ export default function PublicContractHandoverTab({
   if (showSuccess) {
     return (
       <div
-        // ✅ FIXED: Removed negative margins. Applied consistent padding. Added a top border.
-        className="w-full px-6 py-8 sm:px-8 border-t space-y-6"
+        className="w-full space-y-6 rounded-xl border p-4 sm:p-6"
         style={{ backgroundColor: brand.colors.success.bg, borderColor: brand.colors.success.border }}
       >
         <div className="flex items-center gap-3">
@@ -135,9 +134,8 @@ export default function PublicContractHandoverTab({
   // ── Active state ────────────────────────────────────────────────────────
   return (
     <div
-      // ✅ FIXED: Removed negative margins. Applied consistent padding. Added a top border.
-      className="w-full px-6 py-8 sm:px-8 space-y-6 border-t"
-      style={{ borderColor: brand.colors.light.surfaceBorder, backgroundColor: brand.colors.light.surface }}
+      className="w-full space-y-6 rounded-xl border p-4 sm:p-6"
+      style={{ borderColor: brand.colors.info.border, backgroundColor: brand.colors.info.bg }}
     >
       {/* Header */}
       <div className="flex items-center gap-3">
@@ -149,7 +147,7 @@ export default function PublicContractHandoverTab({
         </div>
         <div>
           <h3 className="text-sm font-bold" style={{ color: brand.colors.ink.primary }}>
-            Vehicle Handover Checklist
+            Vehicle Inspection & Equipment Checklist
           </h3>
           <p className="text-xs" style={{ color: brand.colors.ink.muted }}>
             Tick each item present in the vehicle. Items left unchecked are recorded as absent.

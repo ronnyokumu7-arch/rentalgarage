@@ -9,12 +9,51 @@ interface Props {
   contract: PublicContractView;
 }
 
-// Simple date formatter: "01, Jan, 2026"
 const formatDate = (dateStr: string) => {
   if (!dateStr) return "—";
   return new Date(dateStr)
-    .toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-    .replace(/ /g, ", ");
+    .toLocaleDateString("en-GB", { day: "numeric", month: "numeric", year: "2-digit" });
+};
+
+const numberToWords = (value: number): string => {
+  const smallNumbers = [
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+    "seventeen", "eighteen", "nineteen",
+  ];
+  const tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+
+  if (value < 20) return smallNumbers[value];
+  if (value < 100) {
+    return `${tens[Math.floor(value / 10)]}${value % 10 ? `-${smallNumbers[value % 10]}` : ""}`;
+  }
+  if (value < 1000) {
+    const remainder = value % 100;
+    return `${smallNumbers[Math.floor(value / 100)]} hundred${remainder ? ` and ${numberToWords(remainder)}` : ""}`;
+  }
+
+  const scales = [
+    { value: 1_000_000_000_000, name: "trillion" },
+    { value: 1_000_000_000, name: "billion" },
+    { value: 1_000_000, name: "million" },
+    { value: 1_000, name: "thousand" },
+  ];
+  const scale = scales.find(({ value: scaleValue }) => value >= scaleValue);
+  if (!scale) return String(value);
+
+  const remainder = value % scale.value;
+  return `${numberToWords(Math.floor(value / scale.value))} ${scale.name}${remainder ? `${remainder < 100 ? " and " : " "}${numberToWords(remainder)}` : ""}`;
+};
+
+const getRentalDuration = (startDate: string, endDate: string) => {
+  const duration = Math.round(
+    (new Date(endDate).getTime() - new Date(startDate).getTime()) / 86_400_000,
+  );
+  if (Number.isNaN(duration)) return "—";
+
+  const days = Math.max(1, duration);
+  const words = numberToWords(days);
+  return `${words[0].toUpperCase()}${words.slice(1)} (${days}) ${days === 1 ? "day" : "days"}`;
 };
 
 export default function PublicContractDetails({ contract }: Props) {
@@ -30,7 +69,7 @@ export default function PublicContractDetails({ contract }: Props) {
           title="Client Details"
           icon={<User size={18} aria-hidden="true" />}
           primary={contract.client_name}
-          secondary="Renter"
+          secondary={contract.client_phone || "—"}
         />
 
         {/* Vehicle Info */}
@@ -38,7 +77,7 @@ export default function PublicContractDetails({ contract }: Props) {
           title="Vehicle Details"
           icon={<Car size={18} aria-hidden="true" />}
           primary={`${contract.vehicle_make} ${contract.vehicle_model}`}
-          secondary={`Plate: ${contract.vehicle_plate}`}
+          secondary={contract.vehicle_plate}
         />
 
         {/* ✅ MILESTONE 2: Driver Details (only when assigned) */}
@@ -56,8 +95,8 @@ export default function PublicContractDetails({ contract }: Props) {
         <DetailSection
           title="Rental Period"
           icon={<Calendar size={18} aria-hidden="true" />}
-          primary={`${formatDate(contract.start_date)} to ${formatDate(contract.end_date)}`}
-          secondary="Agreed rental duration"
+          primary={getRentalDuration(contract.start_date, contract.end_date)}
+          secondary={`${formatDate(contract.start_date)} → ${formatDate(contract.end_date)}`}
         />
 
         {/* Financials */}

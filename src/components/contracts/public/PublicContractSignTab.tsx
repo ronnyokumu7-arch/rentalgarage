@@ -158,9 +158,9 @@ export default function PublicContractSignTab({ contract, onSign, isSigned }: Pr
           className="text-xs leading-relaxed cursor-pointer select-none"
           style={{ color: brand.colors.info.text }}
         >
-          <span className="font-semibold">I have read and agree to the Terms & Conditions and Agency Policies.</span>
+          <span className="font-semibold">I have read and agree to the Terms.</span>
           <br />
-          By checking this box, I confirm I understand all rules, fees, liabilities, and insurance terms outlined above and in the full PDF contract.
+          By signing this contract, I confirm I understand all rules, fees, liabilities, and insurance terms outlined above and in the full contract agreement.
         </label>
       </div>
 

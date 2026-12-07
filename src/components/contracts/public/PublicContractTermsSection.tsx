@@ -3,11 +3,12 @@
 
 import { useState } from "react";
 import { 
-  Shield, Scales as Scale, WarningCircle as AlertCircle, FileText, CheckCircle as CheckCircle2, 
+  Scales as Scale, WarningCircle as AlertCircle, FileText, ClipboardText,
   CaretDown, FilePdf 
 } from "@phosphor-icons/react/ssr";
 import { brand } from "@/lib/brand";
 import { MarkdownLitePreview } from "@/lib/markdownLite";
+import PublicContractHandoverTab from "@/components/contracts/public/PublicContractHandoverTab";
 
 interface PolicyClause {
   category: string;
@@ -18,15 +19,18 @@ interface PolicyClause {
 }
 
 interface Props {
-  tenantName: string;
   contractTerms?: string | null;
-  contractFooter?: string | null;
   effectivePolicies?: PolicyClause[] | null;
   onDownloadPdf?: () => void;
+  handoverItems: string[];
+  initialHandoverChecklist?: Record<string, boolean> | null;
+  isHandoverSigned: boolean;
+  isContractSigned: boolean;
+  onSubmitHandover: (checklist: Record<string, boolean>, signature: string) => Promise<boolean>;
 }
 
 const TABS = [
-  { id: "summary", label: "Summary", icon: Shield },
+  { id: "handover", label: "Vehicle Inspection", icon: ClipboardText },
   { id: "terms", label: "Terms & Rules", icon: Scale },
   { id: "policies", label: "Agency Policies", icon: AlertCircle },
 ];
@@ -55,25 +59,34 @@ const CURATED_POLICIES = [
 ];
 
 export default function PublicContractTermsSection({ 
-  tenantName, 
   contractTerms, 
-  contractFooter, 
   effectivePolicies,
-  onDownloadPdf 
+  onDownloadPdf,
+  handoverItems,
+  initialHandoverChecklist,
+  isHandoverSigned,
+  isContractSigned,
+  onSubmitHandover,
 }: Props) {
-  const [activeTab, setActiveTab] = useState("summary");
-
+  const [activeTab, setActiveTab] = useState("handover");
   const hasCustomTerms = !!contractTerms && contractTerms.trim().length > 0;
+  const sectionDescription = isHandoverSigned
+    ? isContractSigned
+      ? "The contract and handover checklist are both signed."
+      : "Handover confirmed. Review and sign the contract below."
+    : isContractSigned
+      ? "Complete and sign the handover checklist to finish the handover."
+      : "Complete and sign the handover checklist before signing the contract.";
 
   return (
     <div className="p-4 sm:p-8">
       <div className="mb-6">
         <h3 className="text-sm font-bold flex items-center gap-2" style={{ color: brand.colors.ink.primary }}>
           <FileText size={18} style={{ color: brand.colors.info.light }} aria-hidden="true" />
-          Terms & Conditions
+          Contract & Handover
         </h3>
         <p className="text-xs mt-1" style={{ color: brand.colors.ink.muted }}>
-          Review the contract terms before signing.
+          {sectionDescription}
         </p>
       </div>
 
@@ -104,9 +117,14 @@ export default function PublicContractTermsSection({
         </nav>
       </div>
 
-      <div className="min-h-[300px]">
-        {activeTab === "summary" && (
-          <SummaryTab tenantName={tenantName} contractFooter={contractFooter} />
+      <div>
+        {activeTab === "handover" && (
+          <PublicContractHandoverTab
+            handoverItems={handoverItems}
+            initialChecklist={initialHandoverChecklist}
+            isHandoverSigned={isHandoverSigned}
+            onSubmitHandover={onSubmitHandover}
+          />
         )}
         {activeTab === "terms" && (
           <TermsTab hasCustomTerms={hasCustomTerms} customTerms={contractTerms} />
@@ -116,60 +134,6 @@ export default function PublicContractTermsSection({
             effectivePolicies={effectivePolicies}
             onDownloadPdf={onDownloadPdf}
           />
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ============================================================================
-// Tab 1: Summary
-// ============================================================================
-function SummaryTab({ tenantName, contractFooter }: { tenantName: string; contractFooter?: string | null }) {
-  return (
-    <div className="space-y-4">
-      <div 
-        className="p-4 rounded-xl border"
-        style={{ backgroundColor: brand.colors.info.bg, borderColor: brand.colors.info.border }}
-      >
-        <h4 className="text-sm font-bold mb-3" style={{ color: brand.colors.info.text }}>
-          Your Declaration
-        </h4>
-        <p className="text-xs mb-3" style={{ color: brand.colors.info.text }}>
-          By signing, you confirm:
-        </p>
-        <ul className="space-y-2">
-          {[
-            "I will use this car for legal purposes only",
-            "I am between 23 and 70 years old",
-            "I am physically fit to drive safely",
-            "My Driver's license is valid and held for 2+ years",
-            "I have no serious driving offenses in the last 5 years"
-          ].map((item, i) => (
-            <li key={i} className="flex items-start gap-2">
-              <CheckCircle2 size={14} style={{ color: brand.colors.info.light }} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
-              <span className="text-xs" style={{ color: brand.colors.info.text }}>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div 
-        className="p-4 rounded-xl border"
-        style={{ backgroundColor: brand.colors.light.surfaceWarm, borderColor: brand.colors.light.surfaceBorder }}
-      >
-        <p className="text-xs leading-relaxed" style={{ color: brand.colors.ink.muted }}>
-          By signing this document, you agree to all rental terms and conditions provided by {tenantName}. 
-          The full legal agreement is available in the PDF download.
-        </p>
-
-        {contractFooter && contractFooter.trim() && (
-          <div className="mt-4 pt-4 border-t" style={{ borderColor: brand.colors.light.surfaceBorder }}>
-            <p className="text-xs font-semibold mb-2" style={{ color: brand.colors.ink.primary }}>
-              Additional Notes from {tenantName}:
-            </p>
-            <MarkdownLitePreview raw={contractFooter} variant="contract" />
-          </div>
         )}
       </div>
     </div>
