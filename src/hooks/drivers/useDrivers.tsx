@@ -4,6 +4,7 @@
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import toast from "@/lib/notifications";
+import { buildCurrentOriginUrl } from "@/lib/public-links";
 import { driversApi } from '@/lib/api/drivers';
 import type { Driver, DriverCreate, DriverListItem, DriverStatus, DriverUpdate } from '@/lib/types';
 import { useLiveRefresh } from '@/hooks/useLiveRefresh';
@@ -156,16 +157,17 @@ export function useDrivers() {
   const startVerification = async (id: number) => {
     try {
       const res = await driversApi.startVerification(id);
+      const verificationLink = buildCurrentOriginUrl(res.verification_link);
       toast.success(
         (t) => (
           <div className="flex flex-col gap-2">
             <span className="font-semibold text-sm">{APP_MESSAGES.toastDriverVerificationLinkGenerated}</span>
             <code className="text-[10px] bg-black/5 dark:bg-white/10 p-1.5 rounded break-all font-mono">
-              {res.verification_link}
+              {verificationLink}
             </code>
             <button
               onClick={() => {
-                navigator.clipboard.writeText(res.verification_link);
+                navigator.clipboard.writeText(verificationLink);
                 toast.dismiss(t.id);
                 toast.success(APP_MESSAGES.linkCopied);
               }}

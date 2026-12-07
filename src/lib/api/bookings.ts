@@ -1,5 +1,6 @@
 // src/lib/api/bookings.ts
 import apiClient from "@/lib/api-client";
+import { getInvoiceShareUrl } from "@/lib/public-links";
 import type { AxiosRequestConfig } from "axios";
 import type {
   Booking,
@@ -58,10 +59,13 @@ export const bookingsApi = {
     apiClient.delete(`/bookings/${id}`),
 
   generateInvoice: (id: number, payload?: GenerateInvoicePayload) =>
-    apiClient.post<{ share_token: string; token: string; expires_at: string }>(
+    apiClient.post<{ share_url: string; token: string; expires_at: string }>(
       `/bookings/${id}/generate-invoice`,
       payload || {}
-    ).then((r) => r.data),
+    ).then((r) => ({
+      ...r.data,
+      share_url: getInvoiceShareUrl(r.data.token, r.data.share_url),
+    })),
 
   confirm: (id: number) =>
     apiClient.post<Booking>(`/bookings/${id}/confirm`).then((r) => r.data),

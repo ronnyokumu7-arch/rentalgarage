@@ -6,6 +6,8 @@ import { confirmAction } from "@/lib/utils/confirmAction";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { bookingsApi } from "@/lib/api/bookings";
 import { contractsApi } from "@/lib/api/contracts";
+import { invoicesApi } from "@/lib/api/invoices";
+import { getContractShareUrl, getInvoiceShareUrl } from "@/lib/public-links";
 import type { Booking } from "@/lib/types";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
@@ -34,9 +36,6 @@ export function useBookingsList() {
   // ✅ NEW: State to control the "Safe Passage" bypass modal
   const [pendingBypassBookingId, setPendingBypassBookingId] = useState<number | null>(null);
 
-  // Document awareness controls contract sharing.
-  const [contractBookingIds, setContractBookingIds] = useState<Set<number>>(new Set());
-
   const fetchBookings = useCallback(async () => {
     setLoading(true);
     try {
@@ -45,17 +44,6 @@ export function useBookingsList() {
         : await bookingsApi.list();
 
       setBookings(data);
-
-      // Fetch contracts for link generation.
-      try {
-        const contracts = await contractsApi.list();
-
-        setContractBookingIds(
-          new Set((contracts ?? []).map((c: any) => c.booking_id).filter((id: any): id is number => id !== null)),
-        );
-      } catch {
-        // Non-fatal: contract actions degrade gracefully until refreshed.
-      }
     } catch (error: unknown) {
       console.error("Failed to fetch bookings", error);
       toast.error(APP_MESSAGES.bookingsLoadFailed);
@@ -298,11 +286,11 @@ export function useBookingsList() {
       let shareUrl = "";
 
       if (contract.share_token) {
-        shareUrl = `${window.location.origin}/contracts/view/${contract.share_token}`;
+        shareUrl = getContractShareUrl(contract.share_token);
       } else {
         toast.loading("Generating share link...", { duration: 1000 });
         const res = await contractsApi.generateShareLink(contract.id, { skipToast: true });
-        shareUrl = `${window.location.origin}/contracts/view/${res.share_token}`;
+        shareUrl = getContractShareUrl(res.share_token, res.share_url);
       }
 
       await navigator.clipboard.writeText(shareUrl);
@@ -314,10 +302,32 @@ export function useBookingsList() {
     }
   };
 
-  const hasContract = useCallback(
-    (bookingId: number) => contractBookingIds.has(bookingId),
-    [contractBookingIds],
-  );
+  const handleCopyInvoiceLink = async (bookingId: number) => {
+    try {
+      toast.loading("Preparing invoice link...", { duration: 1000 });
+
+      const invoices = await invoicesApi.list({ booking_id: bookingId, page_size: 200 });
+      const invoice = invoices
+        .filter((candidate) => candidate.doc_type === "invoice" && candidate.status !== "void")
+        .sort((a, b) => {
+          const bookingInvoicePriority = Number(b.invoice_kind === "booking") - Number(a.invoice_kind === "booking");
+          return bookingInvoicePriority || new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        })[0];
+
+      if (!invoice) {
+        toast.error(APP_MESSAGES.toastNoInvoiceGeneratedYet);
+        return;
+      }
+
+      const share = await invoicesApi.generateShareLink(invoice.id, { skipToast: true });
+      await navigator.clipboard.writeText(getInvoiceShareUrl(share.share_token, share.share_url));
+      toast.success(APP_MESSAGES.invoiceLinkCopied);
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCopyInvoiceLink));
+    } finally {
+      setOpenDropdownId(null);
+    }
+  };
 
   return {
     bookings,
@@ -354,7 +364,7 @@ export function useBookingsList() {
     handleCancel,
     handleNoShow,
     handleCopyContractLink,
-    hasContract,
+    handleCopyInvoiceLink,
     refetch: fetchBookings,
   };
 }

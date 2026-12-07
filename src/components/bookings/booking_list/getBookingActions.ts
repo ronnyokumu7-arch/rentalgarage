@@ -20,7 +20,7 @@ export interface BookingActionsContext {
   handleCancel: (id: number) => void;        // ✅ now prompts for reason
   handleNoShow: (id: number) => void;        // ✅ now calls cancel(reason=no_show)
   handleCopyContractLink: (id: number) => void;
-  hasContract: (id: number) => boolean;      // ✅ NEW: gates "Send Contract"
+  handleCopyInvoiceLink: (id: number) => void;
 }
 
 export const getBookingActions = (
@@ -30,7 +30,7 @@ export const getBookingActions = (
   const {
     routerPush, onExtendBooking,
     handleConfirm, handleStartTrip, handleCompleteTrip, handleCancel, handleNoShow,
-    handleCopyContractLink, hasContract,
+    handleCopyContractLink, handleCopyInvoiceLink,
   } = ctx;
 
   const actions: RowAction<Booking>[] = [
@@ -41,7 +41,11 @@ export const getBookingActions = (
       label: "Send Contract",
       icon: LinkIcon,
       onClick: () => handleCopyContractLink(booking.id),
-      disabled: !hasContract(booking.id),
+    },
+    {
+      label: "Send Invoice",
+      icon: LinkIcon,
+      onClick: () => handleCopyInvoiceLink(booking.id),
     },
   ];
 

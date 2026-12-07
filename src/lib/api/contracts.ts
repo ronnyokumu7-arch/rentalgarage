@@ -1,5 +1,6 @@
 // src/lib/api/contracts.ts
 import apiClient from "@/lib/api-client";
+import { getContractShareUrl } from "@/lib/public-links";
 import type { AxiosRequestConfig } from "axios";
 import type { Contract, PublicContractView, PaginatedResponse } from "@/lib/types";
 
@@ -33,7 +34,10 @@ export const contractsApi = {
       `/contracts/${id}/share-link`,
       {},
       config
-    ).then((r) => r.data),
+    ).then((r) => ({
+      ...r.data,
+      share_url: getContractShareUrl(r.data.share_token, r.data.share_url),
+    })),
 
   sendToClient: (id: number) =>
     apiClient.post<Contract>(`/contracts/${id}/send-to-client`).then((r) => r.data),

@@ -9,6 +9,7 @@ import PremiumEntitySelector from "@/components/financials/shared/PremiumEntityS
 import { bookingsApi } from "@/lib/api/bookings";
 import { contractsApi } from "@/lib/api/contracts";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { getContractShareUrl } from "@/lib/public-links";
 import type { Booking, Contract } from "@/lib/types";
 import toast from "@/lib/notifications";
 
@@ -113,9 +114,7 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
     setLoading(true);
     try {
       const res = await contractsApi.generateShareLink(existingContract.id, { skipToast: true });
-      const fullUrl = res.share_url && res.share_url.startsWith("http")
-        ? res.share_url
-        : `${window.location.origin}/contracts/view/${res.share_token}`;
+      const fullUrl = getContractShareUrl(res.share_token, res.share_url);
       await navigator.clipboard.writeText(fullUrl);
       toast.success(APP_MESSAGES.contractLinkCopied);
       window.dispatchEvent(new CustomEvent("contract:updated"));

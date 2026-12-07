@@ -3,6 +3,7 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useRef } from "react";
+import { buildCurrentOriginUrl } from "@/lib/public-links";
 import {
   User as UserIcon,
   Phone,
@@ -178,7 +179,7 @@ export default function UserProfilePage() {
           if (res?.verification_link) {
             toast.success(APP_MESSAGES.toastVerificationLinkGenerated);
             if (typeof navigator !== "undefined" && navigator.clipboard) {
-              await navigator.clipboard.writeText(res.verification_link);
+              await navigator.clipboard.writeText(buildCurrentOriginUrl(res.verification_link));
             }
           } else {
             toast.success(APP_MESSAGES.toastVerificationEmailSent);

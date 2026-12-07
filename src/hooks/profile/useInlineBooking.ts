@@ -7,6 +7,7 @@ import { clientsApi } from "@/lib/api/clients";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import { contractsApi } from "@/lib/api/contracts";
 import { invoicesApi } from "@/lib/api/invoices";
+import { getContractShareUrl, getInvoiceShareUrl } from "@/lib/public-links";
 import type { Booking, Client, Vehicle, Contract } from "@/lib/types";
 import toast from "@/lib/notifications";
 
@@ -138,7 +139,7 @@ export function useInlineBooking(booking: Booking) {
       
       // ✅ AUTO-REFRESH: notify contracts list (status flipped to 'sent')
       window.dispatchEvent(new CustomEvent('contract:updated'));
-      return res.share_token;
+      return getContractShareUrl(res.share_token, res.share_url);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToGenerateContractLink);
       return null;
@@ -156,7 +157,7 @@ export function useInlineBooking(booking: Booking) {
       
       // ✅ AUTO-REFRESH: notify invoices list
       window.dispatchEvent(new CustomEvent('invoice:updated'));
-      return res.share_token;
+      return getInvoiceShareUrl(res.share_token, res.share_url);
     } catch {
       toast.error(APP_MESSAGES.toastFailedToCopyInvoiceLink);
       return null;

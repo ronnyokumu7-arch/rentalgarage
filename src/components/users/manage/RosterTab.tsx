@@ -5,6 +5,7 @@ import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import dynamic from "next/dynamic";
 import toast from "@/lib/notifications";
+import { buildCurrentOriginUrl } from "@/lib/public-links";
 import { Briefcase, Funnel as Filter, Shield } from "@phosphor-icons/react/ssr";
 import { usersApi } from "@/lib/api/users";
 import type { User } from "@/lib/types";
@@ -251,7 +252,13 @@ export default function RosterTab() {
     try {
       const response = await usersApi.sendVerification(userId, { channel });
       if (channel === "phone" && response.shareable_message) {
-        await navigator.clipboard.writeText(response.shareable_message);
+        const message = response.verification_link
+          ? response.shareable_message.replace(
+              response.verification_link,
+              buildCurrentOriginUrl(response.verification_link),
+            )
+          : response.shareable_message;
+        await navigator.clipboard.writeText(message);
         toast.success(APP_MESSAGES.toastVerificationMessageCopiedToClipboard);
       } else {
         toast.success(APP_MESSAGE_TEMPLATES.verificationSent(channel));

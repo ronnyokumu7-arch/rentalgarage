@@ -5,6 +5,7 @@ import { confirmAction } from "@/lib/utils/confirmAction";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { clientsApi } from "@/lib/api/clients";
+import { buildCurrentOriginUrl } from "@/lib/public-links";
 import type { Client } from "@/lib/types";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
@@ -107,16 +108,17 @@ export function useClientsList() {
     setActionLoadingId(clientId);
     try {
       const result = await clientsApi.startVerification(clientId);
+      const verificationLink = buildCurrentOriginUrl(result.verification_link);
       toast.success(
         (t) => (
           <div className="flex flex-col gap-2">
             <span className="font-semibold text-sm">{APP_MESSAGES.toastVerificationLinkGeneratedWithExclamation}</span>
             <code className="text-[10px] bg-black/5 dark:bg-white/10 p-1.5 rounded break-all font-mono">
-              {result.verification_link}
+              {verificationLink}
             </code>
             <button
               onClick={() => {
-                navigator.clipboard.writeText(result.verification_link);
+                navigator.clipboard.writeText(verificationLink);
                 toast.dismiss(t.id);
                 toast.success(APP_MESSAGES.linkCopied);
               }}

@@ -1,7 +1,7 @@
 "use client";
 
 import { APP_MESSAGES } from "@/lib/app-messages";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { 
   ShareNetwork as Share2, Copy, Check, CurrencyDollar as DollarSign,
   Receipt, ArrowUpRight, ShieldCheck, CircleNotch as Loader2,
@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import { invoicesApi } from "@/lib/api/invoices";
+import { buildCurrentOriginUrl, getInvoiceShareUrl } from "@/lib/public-links";
 import type { Booking, Invoice } from "@/lib/types";
 
 interface FinancialsWidgetProps {
@@ -27,22 +28,16 @@ export function FinancialsWidget({
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Safely extract domain origin for public share link construction
-  const getBaseUrl = () => {
-    if (process.env.NEXT_PUBLIC_FRONTEND_URL) {
-      return process.env.NEXT_PUBLIC_FRONTEND_URL;
-    }
-    if (typeof window !== "undefined") {
-      return window.location.origin;
-    }
-    return "";
-  };
-
+  const initialSharePath = initialInvoice?.share_token
+    ? `/invoice/${encodeURIComponent(initialInvoice.share_token)}`
+    : null;
   const [shareUrl, setShareUrl] = useState<string | null>(
-    initialInvoice?.share_token
-      ? `${getBaseUrl()}/invoice/${initialInvoice.share_token}`
-      : null
+    initialSharePath
   );
+
+  useEffect(() => {
+    setShareUrl(initialSharePath ? buildCurrentOriginUrl(initialSharePath) : null);
+  }, [initialSharePath]);
 
   const currency = booking.currency_code || "KES";
   const totalAmount = Number(booking.total_amount || 0);
@@ -107,9 +102,8 @@ export function FinancialsWidget({
       const rawShare = (shareData as any).data || shareData;
 
       // Construct robust URL
-      const baseUrl = getBaseUrl();
       const rawToken = rawShare?.share_token || rawShare?.token || rawInvoice?.share_token;
-      const finalShareUrl = rawShare?.share_token || (rawToken ? `${baseUrl}/invoice/${rawToken}` : null);
+      const finalShareUrl = rawToken ? getInvoiceShareUrl(rawToken) : null;
 
       if (!finalShareUrl) {
         throw new Error("Could not construct share URL from response payload.");
@@ -139,7 +133,7 @@ export function FinancialsWidget({
   const copyToClipboard = async () => {
     if (!shareUrl) return;
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(buildCurrentOriginUrl(shareUrl));
       setCopied(true);
       toast.success(APP_MESSAGES.linkCopied);
       setTimeout(() => setCopied(false), 3000);

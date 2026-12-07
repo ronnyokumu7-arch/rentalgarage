@@ -9,6 +9,7 @@ import toast from "@/lib/notifications";
 import { clientsApi } from "@/lib/api/clients";
 import { invoicesApi } from "@/lib/api/invoices";
 import { contractsApi } from "@/lib/api/contracts";
+import { getContractShareUrl, getInvoiceShareUrl } from "@/lib/public-links";
 import type { Client, Invoice, Contract } from "@/lib/types";
 
 export interface ClientStats {
@@ -184,7 +185,9 @@ export function useClientProfile() {
 
       if (action === "copy") {
         const res = await api.generateShareLink(id);
-        const url = res.share_token || `${window.location.origin}/${docType}/${res.share_token}`;
+        const url = docType === "invoice"
+          ? getInvoiceShareUrl(res.share_token, res.share_url)
+          : getContractShareUrl(res.share_token, res.share_url);
         await navigator.clipboard.writeText(url);
         toast.success(APP_MESSAGE_TEMPLATES.clientDocumentLinkCopied(docType));
       }

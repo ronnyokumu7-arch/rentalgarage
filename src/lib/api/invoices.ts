@@ -1,5 +1,6 @@
 // src/lib/api/invoices.ts
 import apiClient from "@/lib/api-client";
+import { getInvoiceShareUrl } from "@/lib/public-links";
 import type { AxiosRequestConfig } from "axios";
 import type { Invoice, InvoiceCreate, InvoiceUpdate, InvoiceStatus, PaymentMethod, PaginatedResponse, PublicInvoiceView } from "@/lib/types";
 
@@ -128,7 +129,10 @@ export const invoicesApi = {
       `/invoices/${id}/share-link`,
       {},
       config
-    ).then((r) => r.data),
+    ).then((r) => ({
+      ...r.data,
+      share_url: getInvoiceShareUrl(r.data.share_token, r.data.share_url),
+    })),
 
   // ✅ UPDATED: Explicitly type the return as PublicInvoiceView
   getByToken: (token: string, config?: AxiosRequestConfig) =>
