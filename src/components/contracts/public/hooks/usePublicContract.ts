@@ -1,7 +1,7 @@
 "use client";
 
 import { APP_MESSAGES } from "@/lib/app-messages";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { contractsApi } from "@/lib/api/contracts";
 import type { PublicContractView } from "@/lib/types";
 import toast from "@/lib/notifications";
@@ -21,25 +21,36 @@ export interface UsePublicContractReturn {
 }
 
 export function usePublicContract(token: string): UsePublicContractReturn {
-  const [contract, setContract] = useState<PublicContractView | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [contractState, setContractState] = useState<{
+    token: string;
+    contract: PublicContractView;
+  } | null>(null);
+  const contract = contractState?.token === token ? contractState.contract : null;
+  const [requestState, setRequestState] = useState<{
+    token: string;
+    loading: boolean;
+    error: string | null;
+  }>({ token, loading: true, error: null });
+  const loading = requestState.token !== token || requestState.loading;
+  const error = requestState.token === token ? requestState.error : null;
+  const requestId = useRef(0);
   const [isSigning, setIsSigning] = useState(false);
   const [signingError, setSigningError] = useState<string | null>(null);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
   const fetchContract = useCallback(async () => {
+    const currentRequestId = ++requestId.current;
+    setRequestState({ token, loading: true, error: null });
     try {
-      setLoading(true);
-      setError(null);
       const data = await contractsApi.publicView(token, { skipToast: true });
-      setContract(data);
+      if (currentRequestId !== requestId.current) return;
+      setContractState({ token, contract: data });
+      setRequestState({ token, loading: false, error: null });
     } catch (err: unknown) {
+      if (currentRequestId !== requestId.current) return;
       const apiErr = err as { response?: { status?: number; data?: { detail?: string } } };
       const msg = apiErr.response?.data?.detail || "This contract link is invalid or has expired.";
-      setError(msg);
-    } finally {
-      setLoading(false);
+      setRequestState({ token, loading: false, error: msg });
     }
   }, [token]);
 
@@ -74,11 +85,18 @@ export function usePublicContract(token: string): UsePublicContractReturn {
     try {
       await contractsApi.publicSign(token, signatureData);
       
-      setContract(prev => prev ? { 
-        ...prev, 
-        signed_by_client: true,
-        status: "signed" as const
-      } : null);
+      setContractState((prev) =>
+        prev?.token === token
+          ? {
+              token,
+              contract: {
+                ...prev.contract,
+                signed_by_client: true,
+                status: "signed",
+              },
+            }
+          : prev
+      );
       
       return true;
     } catch (err: unknown) {
@@ -143,14 +161,17 @@ export function usePublicContract(token: string): UsePublicContractReturn {
     try {
       await contractsApi.publicSubmitHandover(token, { checklist, signature });
       
-      setContract(prev =>
-        prev
+      setContractState((prev) =>
+        prev?.token === token
           ? {
-              ...prev,
-              handover_checklist: checklist,
-              handover_signed_at: new Date().toISOString(),
+              token,
+              contract: {
+                ...prev.contract,
+                handover_checklist: checklist,
+                handover_signed_at: new Date().toISOString(),
+              },
             }
-          : null
+          : prev
       );
       
       return true;

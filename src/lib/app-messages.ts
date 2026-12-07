@@ -85,7 +85,7 @@ export const APP_MESSAGES = {
   toastDlExpiryDateIsRequiredForDrivers: "DL Expiry Date is required for Drivers.",
   toastTeamMemberAddedSuccessfully: "Team member added successfully!",
   toastVerificationFailed: "Verification failed",
-  toastChooseASupportedImageFormat: "Choose a supported image format.",
+  toastChooseASupportedDocumentFormat: "Choose a supported image or PDF document format.",
   toastUploadEveryRequiredDocumentBeforeContinuing: "Upload every required document before continuing.",
   toastTakeOrChooseASupportedImageFormat: "Take or choose a supported image format.",
   toastTakeASelfieHoldingYourIdToContinue: "Take a selfie holding your ID to continue.",

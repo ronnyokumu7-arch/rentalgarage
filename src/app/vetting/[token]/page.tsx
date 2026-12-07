@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Camera, CircleNotch as Loader2, ShieldCheck, Upload } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import apiClient from "@/lib/api-client";
-import { getApiErrorMessage } from "@/lib/api-error";
+import { getApiErrorMessage, getApiFieldErrors } from "@/lib/api-error";
 
 type VettingPreview = {
   person_type: "client" | "driver";
@@ -45,6 +45,14 @@ const SUPPORTED_IMAGE_TYPES = [
   "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif",
   "image/avif", "image/bmp", "image/tiff",
 ];
+const SUPPORTED_DOCUMENT_TYPES = [...SUPPORTED_IMAGE_TYPES, "application/pdf"];
+const VETTING_UPLOAD_TIMEOUT_MS = 120_000;
+
+const showVettingError = (error: unknown, fallback: string) => {
+  const message = getApiErrorMessage(error, fallback);
+  const fieldErrors = Object.values(getApiFieldErrors(error) ?? {});
+  toast.error(fieldErrors.length ? `${message} ${fieldErrors.join(" ")}` : message);
+};
 
 export default function VettingPage() {
   const token = typeof window === "undefined" ? "" : window.location.pathname.split("/").pop() || "";
@@ -140,8 +148,8 @@ export default function VettingPage() {
 
   const selectDocument = (slot: DocumentSlot, file: File | undefined) => {
     if (!file) return;
-    if (!SUPPORTED_IMAGE_TYPES.includes(file.type)) {
-      toast.error(APP_MESSAGES.toastChooseASupportedImageFormat);
+    if (!SUPPORTED_DOCUMENT_TYPES.includes(file.type)) {
+      toast.error(APP_MESSAGES.toastChooseASupportedDocumentFormat);
       return;
     }
     setDocuments((current) => ({ ...current, [slot]: file }));
@@ -178,13 +186,16 @@ export default function VettingPage() {
         }
         const formData = new FormData();
         formData.append("file", file);
-        await apiClient.post(`/vetting/${token}/upload-document`, formData, { params: { slot } });
+        await apiClient.post(`/vetting/${token}/upload-document`, formData, {
+          params: { slot },
+          timeout: VETTING_UPLOAD_TIMEOUT_MS,
+        });
         setUploadedSlots((current) => new Set(current).add(slot));
         setDocuments((current) => ({ ...current, [slot]: null }));
       }
       setStep("selfie");
     } catch (error) {
-      toast.error(getApiErrorMessage(error, APP_MESSAGES.toastWeCouldNotSaveYourDetailsOrUploadADocumentPleaseTry));
+      showVettingError(error, APP_MESSAGES.toastWeCouldNotSaveYourDetailsOrUploadADocumentPleaseTry);
     } finally {
       setSaving(false);
     }
@@ -210,12 +221,14 @@ export default function VettingPage() {
       if (selfie) {
         const formData = new FormData();
         formData.append("file", selfie);
-        await apiClient.post(`/vetting/${token}/upload-selfie`, formData);
+        await apiClient.post(`/vetting/${token}/upload-selfie`, formData, {
+          timeout: VETTING_UPLOAD_TIMEOUT_MS,
+        });
       }
       await apiClient.post(`/vetting/${token}/submit`, { selfie_with_id: "uploaded" });
       setStep("success");
     } catch (error) {
-      toast.error(getApiErrorMessage(error, APP_MESSAGES.toastYourVerificationCouldNotBeSubmittedPleaseTryAgain));
+      showVettingError(error, APP_MESSAGES.toastYourVerificationCouldNotBeSubmittedPleaseTryAgain);
     } finally {
       setSaving(false);
     }
@@ -232,7 +245,7 @@ export default function VettingPage() {
         {documents[slot]?.name || (uploadedSlots.has(slot) ? "Already uploaded" : "Not selected")}
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <label className="cursor-pointer rounded-lg bg-[var(--color-surface-hover)] px-2 py-2 text-center text-[10px] font-bold"><Upload size={12} className="mr-1 inline" aria-hidden="true" />Device<input className="hidden" type="file" accept={SUPPORTED_IMAGE_TYPES.join(",")} onChange={(event) => selectDocument(slot, event.target.files?.[0])} /></label>
+        <label className="cursor-pointer rounded-lg bg-[var(--color-surface-hover)] px-2 py-2 text-center text-[10px] font-bold"><Upload size={12} className="mr-1 inline" aria-hidden="true" />Device<input className="hidden" type="file" accept={SUPPORTED_DOCUMENT_TYPES.join(",")} onChange={(event) => selectDocument(slot, event.target.files?.[0])} /></label>
         <label className="cursor-pointer rounded-lg bg-[var(--color-primary)]/10 px-2 py-2 text-center text-[10px] font-bold text-[var(--color-primary)]"><Camera size={12} className="mr-1 inline" aria-hidden="true" />Camera<input className="hidden" type="file" accept={SUPPORTED_IMAGE_TYPES.join(",")} capture="environment" onChange={(event) => selectDocument(slot, event.target.files?.[0])} /></label>
       </div>
     </div>
@@ -256,7 +269,7 @@ export default function VettingPage() {
               <div>
                 <h2 className="font-bold">1. Driving details and documents</h2>
                 <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
-                  Choose your driving arrangement and upload clear document photos from your device or camera.
+                  Choose your driving arrangement and upload clear document photos or PDF scans from your device. You can also use your camera.
                 </p>
               </div>
               <div className="grid grid-cols-3 gap-2">

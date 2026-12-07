@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useSearchParams } from "next/navigation";
-import { FileText, CheckCircle as CheckCircle2, Download, CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
+import { FileText, CheckCircle as CheckCircle2, Download, CircleNotch as Loader2, ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { brand } from "@/lib/brand";
 
 import { usePublicContract } from "@/components/contracts/public/hooks/usePublicContract";
@@ -55,6 +55,9 @@ export default function PublicContractViewPage() {
   
   const fullyExecuted = signed && (!requiresHandover || isHandoverSigned);
   const pendingHandover = signed && requiresHandover && !isHandoverSigned;
+  const canPayNow = Boolean(contract.invoice_token)
+    && contract.invoice_status !== "paid"
+    && contract.invoice_status !== "void";
 
   return (
     <div 
@@ -124,37 +127,51 @@ export default function PublicContractViewPage() {
               </div>
             </div>
             
-            <button
-              onClick={downloadPdf}
-              disabled={isDownloadingPdf}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg 
-                        text-xs font-semibold transition-all shrink-0 
-                        disabled:opacity-60 disabled:cursor-not-allowed"
-              style={{
-                backgroundColor: brand.colors.light.surface,
-                border: `1px solid ${brand.colors.light.surfaceBorder}`,
-                color: brand.colors.ink.muted,
-                boxShadow: brand.colors.shadows.sm,
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = brand.colors.light.surfaceHover;
-                e.currentTarget.style.borderColor = brand.colors.light.surfaceBorderStrong;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = brand.colors.light.surface;
-                e.currentTarget.style.borderColor = brand.colors.light.surfaceBorder;
-              }}
-            >
-              {isDownloadingPdf ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Generating PDF...
-                </>
-              ) : (
-                <>
-                  <Download size={14} aria-hidden="true" /> Download PDF
-                </>
+            <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
+              {canPayNow && (
+                <a
+                  href={`/invoice/${contract.invoice_token}`}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:-translate-y-0.5 sm:w-auto"
+                  style={{
+                    background: brand.colors.primaryGradient,
+                    boxShadow: `0 8px 18px ${brand.colors.primaryGlow}`,
+                  }}
+                >
+                  Pay Now <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
               )}
-            </button>
+              <button
+                onClick={downloadPdf}
+                disabled={isDownloadingPdf}
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg
+                          text-xs font-semibold transition-all shrink-0
+                          disabled:opacity-60 disabled:cursor-not-allowed"
+                style={{
+                  backgroundColor: brand.colors.light.surface,
+                  border: `1px solid ${brand.colors.light.surfaceBorder}`,
+                  color: brand.colors.ink.muted,
+                  boxShadow: brand.colors.shadows.sm,
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = brand.colors.light.surfaceHover;
+                  e.currentTarget.style.borderColor = brand.colors.light.surfaceBorderStrong;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = brand.colors.light.surface;
+                  e.currentTarget.style.borderColor = brand.colors.light.surfaceBorder;
+                }}
+              >
+                {isDownloadingPdf ? (
+                  <>
+                    <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Generating PDF...
+                  </>
+                ) : (
+                  <>
+                    <Download size={14} aria-hidden="true" /> Download PDF
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           <PublicContractDetails contract={contract} />
