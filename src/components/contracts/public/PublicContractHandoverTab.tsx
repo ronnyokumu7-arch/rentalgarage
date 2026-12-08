@@ -257,7 +257,7 @@ export default function PublicContractHandoverTab({
           </>
         ) : (
           <>
-            <CheckCircle2 size={16} aria-hidden="true" /> Confirm Handover
+            <CheckCircle2 size={16} aria-hidden="true" /> Submit & Continue
           </>
         )}
       </button>
