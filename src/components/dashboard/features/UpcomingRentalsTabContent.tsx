@@ -7,11 +7,17 @@ import {
   Calendar, Car, MapPin,
   CircleNotch as Loader2, DotsThreeVertical as MoreVertical, Play, XCircle, Eye,
 } from "@phosphor-icons/react/ssr";
-import { useUpcomingRentalsTab } from "@/hooks/dashboard/features/useUpcomingRentalsTab";
 import BookingActionsSheet, { SheetAction } from "./BookingActionsSheet";
 import { useState } from "react";
 import toast from "@/lib/notifications";
 import { bookingsApi } from "@/lib/api/bookings";
+import type { Booking } from "@/lib/types";
+
+interface UpcomingRentalsTabContentProps {
+  rentals: Booking[];
+  loading: boolean;
+  refetch: () => Promise<void>;
+}
 
 const BOOKING_STATUS_META: Record<string, { label: string; dot: string; bg: string; text: string }> = {
   pending:   { label: "Pending",   dot: "bg-amber-500", bg: "bg-amber-500/10", text: "text-amber-600 dark:text-amber-400" },
@@ -51,9 +57,12 @@ const formatDateShort = (dateStr: string): string => {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
 
-export default function UpcomingRentalsTabContent() {
+export default function UpcomingRentalsTabContent({
+  rentals,
+  loading,
+  refetch,
+}: UpcomingRentalsTabContentProps) {
   const router = useRouter();
-  const { rentals, loading, refetch } = useUpcomingRentalsTab();
 
   const handleActivate = async (bookingId: number) => {
     try {

@@ -35,8 +35,17 @@ export default function ActionCenterWidget() {
   const [activeSubTab, setActiveSubTab] = useState<SubTab>("upcoming");
 
   // ✅ Both hooks mount together — counts drive the toggle badge + smart default
-  const { rentals, loading: upcomingLoading } = useUpcomingRentalsTab();
-  const { returns, loading: returningLoading } = useReturningTodayTab();
+  const {
+    rentals,
+    loading: upcomingLoading,
+    refetch: refetchUpcoming,
+  } = useUpcomingRentalsTab();
+  const {
+    returns,
+    loading: returningLoading,
+    isOverdue,
+    refetch: refetchReturning,
+  } = useReturningTodayTab();
 
   // ✅ SMART DEFAULT — one-shot. Runs after both hooks resolve their first load.
   const hasInitializedDefault = useRef(false);
@@ -73,8 +82,21 @@ export default function ActionCenterWidget() {
 
       {/* ── CONTENT ────────────────────────────────────────────────── */}
       <div className="flex-1 overflow-y-auto custom-scrollbar px-4 py-4 sm:p-5 max-h-[560px]">
-        {activeSubTab === "upcoming" && <UpcomingRentalsTabContent />}
-        {activeSubTab === "returning" && <ReturningTodayTabContent />}
+        {activeSubTab === "upcoming" && (
+          <UpcomingRentalsTabContent
+            rentals={rentals}
+            loading={upcomingLoading}
+            refetch={refetchUpcoming}
+          />
+        )}
+        {activeSubTab === "returning" && (
+          <ReturningTodayTabContent
+            returns={returns}
+            loading={returningLoading}
+            isOverdue={isOverdue}
+            refetch={refetchReturning}
+          />
+        )}
       </div>
 
       {/* ── FOOTER — Tab Switcher ───────────────────────────────────── */}

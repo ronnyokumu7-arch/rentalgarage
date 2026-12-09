@@ -9,9 +9,16 @@ import {
   Car, Clock, CircleNotch as Loader2, DotsThreeVertical as MoreVertical,
   CheckCircle as CheckCircle2, XCircle, Eye, User
 } from "@phosphor-icons/react/ssr";
-import { useReturningTodayTab } from "@/hooks/dashboard/features/useReturningTodayTab";
 import { bookingsApi } from "@/lib/api/bookings";
 import BookingActionsSheet, { SheetAction } from "./BookingActionsSheet";
+import type { Booking } from "@/lib/types";
+
+interface ReturningTodayTabContentProps {
+  returns: Booking[];
+  loading: boolean;
+  isOverdue: (rental: Booking) => boolean;
+  refetch: () => Promise<void>;
+}
 
 const resolveField = (value: unknown, ...objectKeys: string[]): string => {
   if (!value) return "";
@@ -50,9 +57,13 @@ const returnRelative = (dateStr: string, isOverdue: boolean): string => {
   return isOverdue ? `${core} overdue` : `in ${core}`;
 };
 
-export default function ReturningTodayTabContent() {
+export default function ReturningTodayTabContent({
+  returns,
+  loading,
+  isOverdue,
+  refetch,
+}: ReturningTodayTabContentProps) {
   const router = useRouter();
-  const { returns, loading, isOverdue, refetch } = useReturningTodayTab();
 
   const handleComplete = async (bookingId: number) => {
     try {

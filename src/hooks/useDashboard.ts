@@ -1,51 +1,79 @@
 // src/hooks/useDashboard.ts
-import { useState, useEffect, useMemo } from "react";
-import { bookingsApi } from "@/lib/api/bookings";
-import { clientsApi } from "@/lib/api/clients";
-import { vehiclesApi } from "@/lib/api/vehicles";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/context/auth-context";
 import { tasksApi } from "@/lib/api/tasks";
 import { invoicesApi } from "@/lib/api/invoices";
 import { paymentsApi } from "@/lib/api/payments";
-import type { Booking, Client, Vehicle, Task, Invoice, Payment } from "@/lib/types";
+import {
+  DASHBOARD_VISIBLE_PAGE_SIZE,
+  dashboardQueryKeys,
+  loadDashboardQuery,
+  useDashboardBookings,
+  useDashboardClients,
+  useDashboardVehicles,
+} from "@/hooks/dashboard/dashboardQueries";
 
 export function useDashboard() {
-  const [loading, setLoading] = useState(true);
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [clients, setClients] = useState<Client[]>([]);
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [payments, setPayments] = useState<Payment[]>([]);
+  const { user } = useAuth();
+  const identity = useMemo(
+    () => ({
+      userId: user?.id,
+      tenantId: user?.tenant_id ?? undefined,
+    }),
+    [user?.id, user?.tenant_id],
+  );
+  const bookingsQuery = useDashboardBookings(identity);
+  const clientsQuery = useDashboardClients(identity);
+  const vehiclesQuery = useDashboardVehicles(identity);
+  const tasksQuery = useQuery({
+    queryKey: dashboardQueryKeys.tasks(identity),
+    queryFn: () =>
+      loadDashboardQuery("tasks", () =>
+        tasksApi.getMyTasks({ page_size: 50 }),
+      ),
+    enabled: identity.userId !== undefined && identity.tenantId !== undefined,
+    staleTime: 0,
+    retry: false,
+  });
+  const invoicesQuery = useQuery({
+    queryKey: dashboardQueryKeys.invoices(identity),
+    queryFn: () => loadDashboardQuery("invoices", () => invoicesApi.list()),
+    enabled: identity.userId !== undefined && identity.tenantId !== undefined,
+    staleTime: 0,
+    retry: false,
+  });
+  const paymentsQuery = useQuery({
+    queryKey: dashboardQueryKeys.payments(identity),
+    queryFn: () => loadDashboardQuery("payments", () => paymentsApi.list()),
+    enabled: identity.userId !== undefined && identity.tenantId !== undefined,
+    staleTime: 0,
+    retry: false,
+  });
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      try {
-        const [bookingsData, clientsData, vehiclesData, tasksData, invoicesData, paymentsData] =
-          await Promise.all([
-            bookingsApi.list(),
-            clientsApi.list(),
-            vehiclesApi.list(),
-            tasksApi.getMyTasks({ page_size: 50 }),
-            invoicesApi.list(),
-            paymentsApi.list(),
-          ]);
-
-        setBookings(bookingsData || []);
-        setClients(clientsData || []);
-        setVehicles(vehiclesData || []);
-        setTasks(tasksData || []);
-        setInvoices(invoicesData || []);
-        setPayments(paymentsData || []);
-      } catch (error) {
-        console.error("Failed to load dashboard data", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
+  const bookings = useMemo(
+    () => (bookingsQuery.data ?? []).slice(0, DASHBOARD_VISIBLE_PAGE_SIZE),
+    [bookingsQuery.data],
+  );
+  const clients = useMemo(
+    () => (clientsQuery.data ?? []).slice(0, DASHBOARD_VISIBLE_PAGE_SIZE),
+    [clientsQuery.data],
+  );
+  const vehicles = useMemo(
+    () => (vehiclesQuery.data ?? []).slice(0, DASHBOARD_VISIBLE_PAGE_SIZE),
+    [vehiclesQuery.data],
+  );
+  const tasks = tasksQuery.data ?? [];
+  const invoices = useMemo(() => invoicesQuery.data ?? [], [invoicesQuery.data]);
+  const payments = useMemo(() => paymentsQuery.data ?? [], [paymentsQuery.data]);
+  const loading = [
+    bookingsQuery,
+    clientsQuery,
+    vehiclesQuery,
+    tasksQuery,
+    invoicesQuery,
+    paymentsQuery,
+  ].some((query) => query.isLoading);
 
   const stats = useMemo(() => {
     const activeBookings = bookings.filter(

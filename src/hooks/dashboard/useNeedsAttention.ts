@@ -1,11 +1,16 @@
 // src/hooks/dashboard/useNeedsAttention.ts
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import { vehiclesApi } from "@/lib/api/vehicles";
-import { bookingsApi } from "@/lib/api/bookings";
-import { clientsApi } from "@/lib/api/clients";
+import { useMemo, useEffect, useCallback, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/context/auth-context";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import {
+  dashboardQueryKeys,
+  useDashboardBookings,
+  useDashboardClients,
+  useDashboardVehicles,
+} from "@/hooks/dashboard/dashboardQueries";
 import type { Vehicle, Booking, Client } from "@/lib/types";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -84,14 +89,21 @@ const daysUntil = (date: Date): number => {
 ────────────────────────────────────────────────────────────────────── */
 
 export function useNeedsAttention(): NeedsAttentionData {
-  const [serviceDue, setServiceDue] = useState<ServiceDueAlert[]>([]);
-  const [overdueReturns, setOverdueReturns] = useState<OverdueReturnAlert[]>([]);
-  const [expiringClientDls, setExpiringClientDls] = useState<ExpiringDocAlert[]>([]);
-  const [expiringVehicleInsurance, setExpiringVehicleInsurance] = useState<
-    ExpiringDocAlert[]
-  >([]);
-  const [loading, setLoading] = useState(true);
-
+  const { user } = useAuth();
+  const identity = useMemo(
+    () => ({
+      userId: user?.id,
+      tenantId: user?.tenant_id ?? undefined,
+    }),
+    [user?.id, user?.tenant_id],
+  );
+  const queryClient = useQueryClient();
+  const vehiclesQuery = useDashboardVehicles(identity);
+  const bookingsQuery = useDashboardBookings(identity);
+  const clientsQuery = useDashboardClients(identity);
+  const vehicles = useMemo(() => vehiclesQuery.data ?? [], [vehiclesQuery.data]);
+  const bookings = useMemo(() => bookingsQuery.data ?? [], [bookingsQuery.data]);
+  const clients = useMemo(() => clientsQuery.data ?? [], [clientsQuery.data]);
   const lastFetchAt = useRef<number>(0);
   const inFlight = useRef<boolean>(false);
 
@@ -101,123 +113,31 @@ export function useNeedsAttention(): NeedsAttentionData {
     if (inFlight.current) return;
 
     inFlight.current = true;
-    setLoading(true);
     try {
-      // ✅ Parallel fetch — backend caches per tenant, marginal cost is small
-      const [vehicles, bookings, clients] = await Promise.all([
-        vehiclesApi.list({ page_size: 200 }),
-        bookingsApi.list({ page_size: 200 }),
-        clientsApi.list({ page_size: 200 }),
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: dashboardQueryKeys.vehicles(identity),
+          exact: true,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: dashboardQueryKeys.bookings(identity),
+          exact: true,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: dashboardQueryKeys.clients(identity),
+          exact: true,
+        }),
       ]);
-
-      // ── Service due ────────────────────────────────────────────────
-      const dueList: ServiceDueAlert[] = vehicles
-        .filter((v: Vehicle) => {
-          if (v.mileage_due) return true;
-          if (v.next_service_km === null || v.next_service_km === undefined)
-            return false;
-          return v.current_mileage >= v.next_service_km;
-        })
-        .map((v: Vehicle) => {
-          const next = v.next_service_km ?? v.current_mileage;
-          return {
-            id: v.id,
-            plate_number: v.plate_number,
-            make: v.make,
-            model: v.model,
-            current_mileage: v.current_mileage,
-            next_service_km: v.next_service_km ?? null,
-            delta_km: v.current_mileage - next,
-          };
-        })
-        .sort((a, b) => b.delta_km - a.delta_km);
-
-      // ── Overdue returns ────────────────────────────────────────────
-      const nowMs = Date.now();
-      const overdueList: OverdueReturnAlert[] = bookings
-        .filter((b: Booking) => {
-          if (b.status !== "active") return false;
-          const ret = parseDate(b.scheduled_return_at ?? b.end_date);
-          if (!ret) return false;
-          return ret.getTime() < nowMs;
-        })
-        .map((b: Booking) => {
-          const ret = parseDate(b.scheduled_return_at ?? b.end_date)!;
-          return {
-            id: b.id,
-            client_name: b.client_name ?? b.client?.full_name ?? null,
-            client_phone: b.client_phone ?? b.client?.phone ?? null,
-            vehicle_plate: b.vehicle_plate ?? b.vehicle?.plate_number ?? null,
-            vehicle_name:
-              b.vehicle_name ??
-              (b.vehicle ? `${b.vehicle.make} ${b.vehicle.model}` : null),
-            scheduled_return_at: ret.toISOString(),
-            overdue_minutes: Math.floor((nowMs - ret.getTime()) / 60_000),
-          };
-        })
-        .sort((a, b) => b.overdue_minutes - a.overdue_minutes);
-
-      // ── Expiring client DLs ────────────────────────────────────────
-      const dlList: ExpiringDocAlert[] = clients
-        .filter((c: Client) => {
-          if (c.is_archived) return false;
-          const dlExpiry = parseDate(c.dl_expiry);
-          if (!dlExpiry) return false;
-          return daysUntil(dlExpiry) <= EXPIRY_WINDOW_DAYS;
-        })
-        .map((c: Client) => {
-          const dlExpiry = parseDate(c.dl_expiry)!;
-          const days = daysUntil(dlExpiry);
-          return {
-            id: c.id,
-            title: c.full_name,
-            subtitle: c.phone ?? null,
-            expiry_date: dlExpiry.toISOString(),
-            days_until_expiry: days,
-            is_expired: days < 0,
-          };
-        })
-        .sort((a, b) => a.days_until_expiry - b.days_until_expiry);
-
-      // ── Expiring vehicle insurance ─────────────────────────────────
-      const insuranceList: ExpiringDocAlert[] = vehicles
-        .filter((v: Vehicle) => {
-          const expiry = parseDate(v.insurance_expiry);
-          if (!expiry) return false;
-          return daysUntil(expiry) <= EXPIRY_WINDOW_DAYS;
-        })
-        .map((v: Vehicle) => {
-          const expiry = parseDate(v.insurance_expiry)!;
-          const days = daysUntil(expiry);
-          return {
-            id: v.id,
-            title: `${v.make} ${v.model}`,
-            subtitle: v.plate_number ?? null,
-            expiry_date: expiry.toISOString(),
-            days_until_expiry: days,
-            is_expired: days < 0,
-          };
-        })
-        .sort((a, b) => a.days_until_expiry - b.days_until_expiry);
-
-      setServiceDue(dueList);
-      setOverdueReturns(overdueList);
-      setExpiringClientDls(dlList);
-      setExpiringVehicleInsurance(insuranceList);
       lastFetchAt.current = Date.now();
-    } catch (err) {
-      console.error("Failed to load needs-attention data:", err);
-      // Fail soft — keep the previous state, don't wipe
     } finally {
       inFlight.current = false;
-      setLoading(false);
     }
-  }, []);
+  }, [identity, queryClient]);
 
-  // Initial load (forced — bypasses cooldown on mount)
+  // Shared queries load on mount; this cooldown covers later focus/event refreshes.
   useEffect(() => {
-    fetchAll(true);
-  }, [fetchAll]);
+    lastFetchAt.current = Date.now();
+  }, []);
 
   // ✅ Focus + visibility refresh (self-throttled by cooldown)
   useLiveRefresh(() => fetchAll());
@@ -242,6 +162,94 @@ export function useNeedsAttention(): NeedsAttentionData {
     };
   }, [fetchAll]);
 
+  const serviceDue = useMemo(
+    () =>
+      vehicles
+        .filter((v: Vehicle) => {
+          if (v.mileage_due) return true;
+          if (v.next_service_km === null || v.next_service_km === undefined)
+            return false;
+          return v.current_mileage >= v.next_service_km;
+        })
+        .map((v: Vehicle) => {
+          const next = v.next_service_km ?? v.current_mileage;
+          return {
+            id: v.id,
+            plate_number: v.plate_number,
+            make: v.make,
+            model: v.model,
+            current_mileage: v.current_mileage,
+            next_service_km: v.next_service_km ?? null,
+            delta_km: v.current_mileage - next,
+          };
+        })
+        .sort((a, b) => b.delta_km - a.delta_km),
+    [vehicles],
+  );
+
+  const overdueReturns = useMemo(() => {
+    const nowMs = Date.now();
+    return bookings
+      .flatMap((b: Booking) => {
+        if (b.status !== "active") return [];
+        const ret = parseDate(b.scheduled_return_at ?? b.end_date);
+        if (!ret || ret.getTime() >= nowMs) return [];
+        return [{
+          id: b.id,
+          client_name: b.client_name ?? b.client?.full_name ?? null,
+          client_phone: b.client_phone ?? b.client?.phone ?? null,
+          vehicle_plate: b.vehicle_plate ?? b.vehicle?.plate_number ?? null,
+          vehicle_name:
+            b.vehicle_name ??
+            (b.vehicle ? `${b.vehicle.make} ${b.vehicle.model}` : null),
+          scheduled_return_at: ret.toISOString(),
+          overdue_minutes: Math.floor((nowMs - ret.getTime()) / 60_000),
+        }];
+      })
+      .sort((a, b) => b.overdue_minutes - a.overdue_minutes);
+  }, [bookings]);
+
+  const expiringClientDls = useMemo(
+    () =>
+      clients
+        .flatMap((c: Client) => {
+          if (c.is_archived) return [];
+          const dlExpiry = parseDate(c.dl_expiry);
+          if (!dlExpiry || daysUntil(dlExpiry) > EXPIRY_WINDOW_DAYS) return [];
+          const days = daysUntil(dlExpiry);
+          return [{
+            id: c.id,
+            title: c.full_name,
+            subtitle: c.phone ?? null,
+            expiry_date: dlExpiry.toISOString(),
+            days_until_expiry: days,
+            is_expired: days < 0,
+          }];
+        })
+        .sort((a, b) => a.days_until_expiry - b.days_until_expiry),
+    [clients],
+  );
+
+  const expiringVehicleInsurance = useMemo(
+    () =>
+      vehicles
+        .flatMap((v: Vehicle) => {
+          const expiry = parseDate(v.insurance_expiry);
+          if (!expiry || daysUntil(expiry) > EXPIRY_WINDOW_DAYS) return [];
+          const days = daysUntil(expiry);
+          return [{
+            id: v.id,
+            title: `${v.make} ${v.model}`,
+            subtitle: v.plate_number ?? null,
+            expiry_date: expiry.toISOString(),
+            days_until_expiry: days,
+            is_expired: days < 0,
+          }];
+        })
+        .sort((a, b) => a.days_until_expiry - b.days_until_expiry),
+    [vehicles],
+  );
+
   const totalCount =
     serviceDue.length +
     overdueReturns.length +
@@ -254,7 +262,10 @@ export function useNeedsAttention(): NeedsAttentionData {
     expiringClientDls,
     expiringVehicleInsurance,
     totalCount,
-    loading,
+    loading:
+      vehiclesQuery.isFetching ||
+      bookingsQuery.isFetching ||
+      clientsQuery.isFetching,
     refetch: () => fetchAll(true),
   };
 }
