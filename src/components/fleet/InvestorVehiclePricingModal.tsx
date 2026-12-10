@@ -164,6 +164,15 @@ export default function InvestorVehiclePricingModal({
 
             <div className="border-t border-[var(--color-surface-border)] my-2" />
 
+            {vehicle.expected_lease_rate !== undefined && vehicle.expected_lease_rate !== null && (
+              <p className="text-xs text-[var(--color-ink-muted)]">
+                Investor requested lease rate:{" "}
+                <span className="font-semibold text-[var(--color-ink)]">
+                  KES {Number(vehicle.expected_lease_rate).toLocaleString()}
+                </span>
+              </p>
+            )}
+
             <div className="grid grid-cols-3 gap-3">
               <div className="col-span-2">
                 <label className={labelClass}>Investor Lease Rate (KES) <span className="text-[var(--color-danger)]">*</span></label>
@@ -227,7 +236,7 @@ onChange={e => setFormData({...formData, lease_rate_type: e.target.value as "dai
           <div className="p-6 space-y-4">
             <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
               <p className="text-xs text-emerald-600 dark:text-emerald-400 leading-relaxed">
-                <strong>Success!</strong> The vehicle is now active and the lease rate is locked. You can now generate the official lease contract.
+                <strong>Success!</strong> The vehicle is active and available for client bookings. The investor lease agreement is a separate arrangement and does not affect rentals.
               </p>
             </div>
 

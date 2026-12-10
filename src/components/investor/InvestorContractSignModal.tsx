@@ -35,6 +35,7 @@ export default function InvestorContractSignModal({
   const signatureRef = useRef<SignaturePadRef>(null);
   
   const [isSigning, setIsSigning] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [isAgreed, setIsAgreed] = useState(false);
   const signerRole = defaultRole;
 
@@ -74,9 +75,22 @@ export default function InvestorContractSignModal({
     }
   };
 
-  // ✅ BULLETPROOF: Fallback URL prevents "/investor/fleet/undefined/..." bugs
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
-  const pdfUrl = `${apiBaseUrl}/investor-contracts/${contract.id}/pdf`;
+  const handleDownloadPdf = async () => {
+    setIsDownloading(true);
+    try {
+      const response = await investorContractsApi.downloadPdf(contract.id);
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Contract_${contract.contract_number}.pdf`;
+      link.click();
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Failed to download the contract PDF."));
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   return (
     <Modal
@@ -133,14 +147,15 @@ export default function InvestorContractSignModal({
         </div>
 
         {/* ✅ View PDF Button (Bulletproof URL) */}
-        <a 
-          href={pdfUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={handleDownloadPdf}
+          disabled={isDownloading}
           className="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl text-sm font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/20 transition-all border border-[var(--color-primary)]/20"
         >
-          <Download size={16} aria-hidden="true" /> View / Download Contract PDF
-        </a>
+          {isDownloading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
+          {isDownloading ? "Preparing PDF..." : "Download Contract PDF"}
+        </button>
 
         {/* Signature Pad */}
         <div>

@@ -55,19 +55,28 @@ export function useInlineVehicle(vehicle: Vehicle) {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await vehiclesApi.update(vehicle.id, {
-        make: formData.make,
-        model: formData.model,
-        year: formData.year,
-        plate_number: formData.plate_number,
-        vin: formData.vin || null,
-        daily_rate: formData.daily_rate,
-        current_mileage: formData.current_mileage,
-        next_service_km: formData.next_service_km || null,
-        insurance_number: formData.insurance_number || null,
-        insurance_expiry: formData.insurance_expiry ? new Date(formData.insurance_expiry).toISOString() : null,
-        notes: formData.notes || null,
-      });
+      if (vehicle.owner_id) {
+        await vehiclesApi.updateInvestorVehicle(vehicle.id, {
+          ...(vehicle.status === "pending_activation" ? {} : { daily_rate: formData.daily_rate }),
+          current_mileage: formData.current_mileage,
+          next_service_km: formData.next_service_km || null,
+          notes: formData.notes || null,
+        });
+      } else {
+        await vehiclesApi.update(vehicle.id, {
+          make: formData.make,
+          model: formData.model,
+          year: formData.year,
+          plate_number: formData.plate_number,
+          vin: formData.vin || null,
+          daily_rate: formData.daily_rate,
+          current_mileage: formData.current_mileage,
+          next_service_km: formData.next_service_km || null,
+          insurance_number: formData.insurance_number || null,
+          insurance_expiry: formData.insurance_expiry ? new Date(formData.insurance_expiry).toISOString() : null,
+          notes: formData.notes || null,
+        });
+      }
       toast.success(APP_MESSAGES.toastVehicleDetailsUpdatedSuccessfully);
       setIsEditing(false);
       

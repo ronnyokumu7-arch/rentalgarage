@@ -20,6 +20,7 @@ import {
   TrendUp as TrendingUp,
   ArrowUpRight,
   SquaresFour as LayoutGrid,
+  Minus,
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 
@@ -31,15 +32,23 @@ import CardGrid from "@/components/ui/CardGrid";
 import { usersApi } from "@/lib/api/users";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import { investorContractsApi } from "@/lib/api/investorContracts";
-import type { User, Vehicle, InvestorContract } from "@/lib/types";
+import { investorLedgerApi } from "@/lib/api/investorLedger";
+import type {
+  User,
+  Vehicle,
+  InvestorContract,
+  InvestorEarning,
+  InvestorLedgerSummary,
+} from "@/lib/types";
 
 const TABS = [
   { id: "overview", label: "Overview", icon: LayoutGrid },
   { id: "vehicles", label: "Vehicles", icon: Car },
   { id: "contracts", label: "Contracts", icon: FileText },
+  { id: "earnings", label: "Earnings", icon: Wallet },
 ];
 
-const VALID_TABS = new Set(["overview", "vehicles", "contracts"]);
+const VALID_TABS = new Set(["overview", "vehicles", "contracts", "earnings"]);
 
 const fmtMoney = (n: number) =>
   new Intl.NumberFormat("en-KE", { style: "currency", currency: "KES", maximumFractionDigits: 0 }).format(n);
@@ -56,8 +65,14 @@ export default function InvestorDetailPage() {
   const [investor, setInvestor] = useState<User | null>(null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [contracts, setContracts] = useState<InvestorContract[]>([]);
+  const [ledgerEntries, setLedgerEntries] = useState<InvestorEarning[]>([]);
+  const [ledgerSummary, setLedgerSummary] = useState<InvestorLedgerSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [ledgerActionLoading, setLedgerActionLoading] = useState(false);
+  const [transactionAmount, setTransactionAmount] = useState("");
+  const [transactionDescription, setTransactionDescription] = useState("");
+  const [transactionVehicleId, setTransactionVehicleId] = useState("");
   const [notFound, setNotFound] = useState(false);
 
   const handleTabChange = (tabId: string) => {
@@ -83,6 +98,10 @@ export default function InvestorDetailPage() {
         const allContracts = await investorContractsApi.list();
         const vehicleIds = new Set(ownedVehicles.map((v) => v.id));
         setContracts(allContracts.filter((c) => vehicleIds.has(c.vehicle_id)));
+
+        const ledger = await investorLedgerApi.get({ investor_id: investorId, page_size: 200 });
+        setLedgerEntries(ledger.entries);
+        setLedgerSummary(ledger.summary);
       } catch (error: any) {
         if (error?.response?.status === 404) setNotFound(true);
         else toast.error(APP_MESSAGES.toastFailedToLoadInvestorDetails);
@@ -119,10 +138,41 @@ export default function InvestorDetailPage() {
   const activeVehicles = vehicles.filter((v) => v.status === "rented").length;
   const activeContracts = contracts.filter((c) => c.status === "signed").length;
   
-  const estimatedEarnings = contracts
-    .filter((c) => c.status === "signed")
-    .reduce((sum, c) => sum + (c.lease_rate || 0), 0);
-  const projectedMonthly = Math.round(estimatedEarnings * 4);
+  const estimatedEarnings = ledgerSummary?.total_earnings ?? 0;
+  const thisMonthEarnings = ledgerSummary?.this_month ?? 0;
+
+  const handleLedgerTransaction = async (type: "deduction" | "payout") => {
+    const amount = Number(transactionAmount);
+    if (!Number.isFinite(amount) || amount <= 0 || !transactionDescription.trim()) {
+      toast.error("Enter a positive amount and description.");
+      return;
+    }
+
+    setLedgerActionLoading(true);
+    try {
+      const payload = {
+        amount,
+        description: transactionDescription.trim(),
+        vehicle_id: transactionVehicleId ? Number(transactionVehicleId) : null,
+      };
+      if (type === "deduction") {
+        await investorLedgerApi.recordDeduction(investorId, payload);
+      } else {
+        await investorLedgerApi.recordPayout(investorId, payload);
+      }
+      const ledger = await investorLedgerApi.get({ investor_id: investorId, page_size: 200 });
+      setLedgerEntries(ledger.entries);
+      setLedgerSummary(ledger.summary);
+      setTransactionAmount("");
+      setTransactionDescription("");
+      setTransactionVehicleId("");
+      toast.success(type === "payout" ? "Payout recorded." : "Deduction recorded.");
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || error?.response?.data?.detail || "Unable to record transaction.");
+    } finally {
+      setLedgerActionLoading(false);
+    }
+  };
 
   return (
     <ProfileLayout
@@ -189,7 +239,7 @@ export default function InvestorDetailPage() {
                       </div>
                       <div>
                         <p className="text-sm font-bold text-[var(--color-ink)]">Earnings</p>
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">Lifetime projection</p>
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">Recorded earnings</p>
                       </div>
                     </div>
                     <TrendingUp size={16} className="text-emerald-500" aria-hidden="true" />
@@ -201,8 +251,8 @@ export default function InvestorDetailPage() {
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="p-3 rounded-xl bg-[var(--color-surface-hover)]/60 border border-[var(--color-surface-border)]/60">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1">Monthly Est.</p>
-                        <p className="text-sm font-extrabold text-[var(--color-ink)] tabular-nums">{fmtMoney(projectedMonthly)}</p>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1">This Month</p>
+                        <p className="text-sm font-extrabold text-[var(--color-ink)] tabular-nums">{fmtMoney(thisMonthEarnings)}</p>
                       </div>
                       <div className="p-3 rounded-xl bg-[var(--color-surface-hover)]/60 border border-[var(--color-surface-border)]/60">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1">Contracts</p>
@@ -321,6 +371,118 @@ export default function InvestorDetailPage() {
                   />
                 </div>
               )}
+            </div>
+          )}
+
+          {activeTab === "earnings" && (
+            <div className="space-y-6">
+              <form
+                onSubmit={(event) => event.preventDefault()}
+                className="rounded-2xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] p-5 space-y-4"
+              >
+                <div>
+                  <h2 className="text-base font-bold text-[var(--color-ink)]">Record a transaction</h2>
+                  <p className="text-xs text-[var(--color-ink-muted)] mt-1">
+                    Record payouts after they have been sent. This does not initiate a transfer.
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <label className="text-xs font-semibold text-[var(--color-ink-muted)]">
+                    Amount (KES)
+                    <input
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      required
+                      value={transactionAmount}
+                      onChange={(event) => setTransactionAmount(event.target.value)}
+                      className="mt-1 w-full rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-ink)]"
+                    />
+                  </label>
+                  <label className="text-xs font-semibold text-[var(--color-ink-muted)]">
+                    Vehicle (optional)
+                    <select
+                      value={transactionVehicleId}
+                      onChange={(event) => setTransactionVehicleId(event.target.value)}
+                      className="mt-1 w-full rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-ink)]"
+                    >
+                      <option value="">All vehicles</option>
+                      {vehicles.map((vehicle) => (
+                        <option key={vehicle.id} value={vehicle.id}>
+                          {vehicle.plate_number} · {vehicle.make} {vehicle.model}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-xs font-semibold text-[var(--color-ink-muted)] sm:col-span-1">
+                    Description
+                    <input
+                      type="text"
+                      required
+                      maxLength={1000}
+                      value={transactionDescription}
+                      onChange={(event) => setTransactionDescription(event.target.value)}
+                      className="mt-1 w-full rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-ink)]"
+                    />
+                  </label>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleLedgerTransaction("deduction")}
+                    disabled={ledgerActionLoading}
+                    className="inline-flex items-center gap-2 rounded-xl border border-rose-200 px-4 py-2 text-xs font-bold text-rose-600 disabled:opacity-50"
+                  >
+                    {ledgerActionLoading ? <Loader2 size={14} className="animate-spin" /> : <Minus size={14} />}
+                    Record deduction
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleLedgerTransaction("payout")}
+                    disabled={ledgerActionLoading}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                  >
+                    {ledgerActionLoading ? <Loader2 size={14} className="animate-spin" /> : <Wallet size={14} />}
+                    Record payout
+                  </button>
+                  <span className="ml-auto self-center text-xs text-[var(--color-ink-muted)]">
+                    Available: {fmtMoney(ledgerSummary?.pending_payout ?? 0)}
+                  </span>
+                </div>
+              </form>
+
+              <div className="overflow-hidden rounded-2xl border border-[var(--color-surface-border)] bg-[var(--color-surface)]">
+                <div className="border-b border-[var(--color-surface-border)] px-5 py-4">
+                  <h2 className="text-sm font-bold text-[var(--color-ink)]">Transaction ledger</h2>
+                </div>
+                {ledgerEntries.length === 0 ? (
+                  <p className="p-8 text-center text-sm text-[var(--color-ink-muted)]">
+                    No earnings, deductions, or payouts have been recorded.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[var(--color-surface-border)]">
+                    {ledgerEntries.map((entry) => (
+                      <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-[var(--color-ink)]">
+                            {entry.vehicle_plate || "All vehicles"} · {entry.transaction_type.replaceAll("_", " ")}
+                          </p>
+                          <p className="text-xs text-[var(--color-ink-muted)]">{entry.description}</p>
+                          <p className="mt-1 text-[10px] text-[var(--color-ink-subtle)]">
+                            {new Date(entry.created_at).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <p className={`text-sm font-bold tabular-nums ${
+                          entry.transaction_type === "maintenance_deduction" ? "text-rose-600" : "text-[var(--color-ink)]"
+                        }`}>
+                          {entry.transaction_type === "maintenance_deduction" ? "-" : ""}
+                          {fmtMoney(entry.amount)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </>

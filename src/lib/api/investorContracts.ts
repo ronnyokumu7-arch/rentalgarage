@@ -27,6 +27,12 @@ export const investorContractsApi = {
   sign: (contractId: number, data: InvestorContractSignPayload) =>
     apiClient.post<InvestorContract>(`/investor-contracts/${contractId}/sign`, data).then((r) => r.data),
 
+  downloadPdf: (contractId: number) =>
+    apiClient.get(`/investor-contracts/${contractId}/pdf`, {
+      responseType: "blob",
+      timeout: 60000,
+    }),
+
   // 4. Public view (No auth required, used for email links)
   getPublic: (token: string) =>
     apiClient.get(`/investor-contracts/public/${token}`).then((r) => r.data),

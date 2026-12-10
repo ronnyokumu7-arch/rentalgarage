@@ -1,10 +1,10 @@
 // src/app/investor/earnings/page.tsx
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Wallet, TrendUp as TrendingUp, Clock, CheckCircle, MagnifyingGlass as Search, Funnel as Filter,
-  ArrowDownRight, Minus
+  ArrowDownRight, Minus, CalendarDots as Calendar
 } from "@phosphor-icons/react/ssr";
 import DataTable from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
@@ -13,18 +13,9 @@ import DesktopStatCard from "@/components/dashboard/DesktopStatCard";
 import { MobileHeroEarnings } from "@/components/dashboard/MobileDashboardCards";
 import MobileEarningsStatsCarousel from "@/components/investor/MobileEarningsStatsCarousel";
 import type { InvestorEarning, EarningStatus, EarningType } from "@/lib/types";
-
-const useInvestorEarnings = () => {
-  const earnings: InvestorEarning[] = [
-    { id: 1, vehicle_id: 101, vehicle_plate: "KBA 123X", transaction_type: "revenue_share", amount: 15000, currency_code: "KES", status: "cleared", description: "Weekly revenue share (Oct 16-22)", created_at: "2023-10-24T10:00:00Z" },
-    { id: 2, vehicle_id: 102, vehicle_plate: "KBC 456Y", transaction_type: "revenue_share", amount: 12500, currency_code: "KES", status: "pending", description: "Weekly revenue share (Oct 16-22)", created_at: "2023-10-22T10:00:00Z" },
-    { id: 3, vehicle_id: 101, vehicle_plate: "KBA 123X", transaction_type: "maintenance_deduction", amount: -4500, currency_code: "KES", status: "cleared", description: "Routine service & oil change", created_at: "2023-10-20T14:30:00Z" },
-    { id: 4, vehicle_id: 103, vehicle_plate: "KBD 789Z", transaction_type: "payout", amount: 45000, currency_code: "KES", status: "paid", description: "Monthly payout to M-Pesa", created_at: "2023-10-01T09:00:00Z" },
-    { id: 5, vehicle_id: 102, vehicle_plate: "KBC 456Y", transaction_type: "revenue_share", amount: 13200, currency_code: "KES", status: "cleared", description: "Weekly revenue share (Oct 09-15)", created_at: "2023-10-16T10:00:00Z" },
-  ];
-
-  return { earnings };
-};
+import { investorLedgerApi } from "@/lib/api/investorLedger";
+import type { InvestorLedgerSummary } from "@/lib/types";
+import toast from "@/lib/notifications";
 
 const STATUS_FILTER_OPTIONS: { value: EarningStatus | ""; label: string }[] = [
   { value: "", label: "All Statuses" },
@@ -64,29 +55,60 @@ const typeBgColors: Record<EarningType, string> = {
 };
 
 export default function InvestorEarningsPage() {
-  const { earnings } = useInvestorEarnings();
+  const [earnings, setEarnings] = useState<InvestorEarning[]>([]);
+  const [summary, setSummary] = useState<InvestorLedgerSummary | null>(null);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<EarningStatus | "">("");
 
-  const stats = useMemo(() => {
-    const total = earnings.reduce((sum, e) => e.transaction_type !== "maintenance_deduction" ? sum + e.amount : sum, 0);
-    const pending = earnings.filter(e => e.status === "pending").reduce((sum, e) => sum + e.amount, 0);
-    const lastPayout = earnings.find(e => e.transaction_type === "payout" && e.status === "paid");
-
-    return {
-      totalEarnings: total,
-      thisMonth: "—", // TODO: wire to real MTD data when available
-      pendingPayout: pending,
-      lastPayoutAmount: lastPayout ? lastPayout.amount : 0,
-      lastPayoutDate: lastPayout ? new Date(lastPayout.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—",
+  useEffect(() => {
+    let active = true;
+    investorLedgerApi
+      .get({ page: 1, page_size: 200 })
+      .then((response) => {
+        if (!active) return;
+        setEarnings(response.entries);
+        setSummary(response.summary);
+      })
+      .catch(() => {
+        if (active) toast.error("Failed to load investor earnings.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
     };
-  }, [earnings]);
+  }, []);
+
+  const stats = useMemo(() => {
+    return {
+      totalEarnings: summary?.total_earnings ?? 0,
+      thisMonth: summary?.this_month ?? 0,
+      pendingPayout: summary?.pending_payout ?? 0,
+      lastPayoutAmount: summary?.last_payout_amount ?? 0,
+      lastPayoutDate: summary?.last_payout_date
+        ? new Date(summary.last_payout_date).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })
+        : "—",
+      nextEarningsDate: summary?.next_earnings_date
+          ? new Date(`${summary.next_earnings_date}T00:00:00`).toLocaleDateString("en-KE", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })
+          : "No upcoming monthly earnings date",
+    };
+  }, [summary]);
 
   const filteredEarnings = useMemo(() => {
     return earnings.filter((e) => {
       const searchLower = search.toLowerCase();
       const matchesSearch =
-        e.vehicle_plate.toLowerCase().includes(searchLower) ||
+        (e.vehicle_plate ?? "").toLowerCase().includes(searchLower) ||
         e.description.toLowerCase().includes(searchLower);
       const matchesStatus = statusFilter === "" || e.status === statusFilter;
       return matchesSearch && matchesStatus;
@@ -120,12 +142,18 @@ export default function InvestorEarningsPage() {
       </div>
 
       {/* ✅ MOBILE: Hero + 3-card carousel */}
+      {loading && (
+        <div className="py-8 text-center text-sm text-[var(--color-ink-muted)]">
+          Loading earnings...
+        </div>
+      )}
+
       <div className="lg:hidden space-y-3">
         <MobileHeroEarnings
           value={`KES ${stats.totalEarnings.toLocaleString()}`}
         />
         <MobileEarningsStatsCarousel
-          thisMonth={stats.thisMonth}
+          thisMonth={`KES ${stats.thisMonth.toLocaleString()}`}
           pendingPayout={stats.pendingPayout}
           lastPayoutAmount={stats.lastPayoutAmount}
           lastPayoutDate={stats.lastPayoutDate}
@@ -145,7 +173,7 @@ export default function InvestorEarningsPage() {
           />
           <DesktopStatCard
             label="This Month"
-            value={stats.thisMonth}
+            value={`KES ${stats.thisMonth.toLocaleString()}`}
             subtext="Current cycle"
             icon={Clock}
             gradient="from-amber-500 to-orange-600"
@@ -167,6 +195,19 @@ export default function InvestorEarningsPage() {
             gradient="from-purple-500 to-violet-600"
             delay={0.4}
           />
+        </div>
+      </div>
+
+      <div className="flex items-start gap-3 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)]">
+        <Calendar size={20} className="mt-0.5 shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
+            Next Monthly Earnings Date
+          </p>
+          <p className="mt-1 text-base font-bold text-[var(--color-ink)]">{stats.nextEarningsDate}</p>
+          <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+            Based on the date both parties signed; the agency sets actual payout timing.
+          </p>
         </div>
       </div>
 
@@ -202,7 +243,7 @@ export default function InvestorEarningsPage() {
           </button>
         </div>
 
-        {filteredEarnings.length === 0 ? (
+        {!loading && filteredEarnings.length === 0 ? (
           <div className="p-12 text-center">
             <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
               <Wallet size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
@@ -234,7 +275,7 @@ export default function InvestorEarningsPage() {
                           <Icon size={18} className={color} aria-hidden="true" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-bold text-[var(--color-ink)] truncate">{item.vehicle_plate}</p>
+                          <p className="text-sm font-bold text-[var(--color-ink)] truncate">{item.vehicle_plate || "All vehicles"}</p>
                           <p className="text-[10px] text-[var(--color-ink-muted)] truncate">{item.description}</p>
                         </div>
                       </div>
@@ -276,7 +317,7 @@ export default function InvestorEarningsPage() {
                     accessorKey: "vehicle_plate",
                     cell: ({ row }) => (
                       <span className="text-sm font-semibold text-[var(--color-ink)] font-mono">
-                        {row.original.vehicle_plate}
+                        {row.original.vehicle_plate || "All vehicles"}
                       </span>
                     ),
                   },

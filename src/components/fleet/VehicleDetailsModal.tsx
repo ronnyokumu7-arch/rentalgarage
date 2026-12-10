@@ -127,7 +127,17 @@ export default function VehicleDetailsModal({
       };
 
       if (isInvestor) {
-        await vehiclesApi.updateInvestorVehicle(vehicle.id, common);
+        await vehiclesApi.updateInvestorVehicle(vehicle.id, {
+          daily_rate: common.daily_rate,
+          current_mileage: common.current_mileage,
+          next_service_km: common.next_service_km,
+          notes: common.notes,
+          supports_airport_transfer: common.supports_airport_transfer,
+          airport_transfer_base_rate: common.airport_transfer_base_rate,
+          supports_wedding_service: common.supports_wedding_service,
+          wedding_base_rate: common.wedding_base_rate,
+          features: common.features,
+        });
       } else {
         await vehiclesApi.update(vehicle.id, {
           ...common,

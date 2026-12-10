@@ -315,7 +315,7 @@ export default function AgencyPartnersPage() {
                   className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold transition-all shadow-sm"
                 >
                   <UserPlus size={16} aria-hidden="true" />
-                  Invite Investor
+                  New Investor
                 </button>
               </div>
             </div>

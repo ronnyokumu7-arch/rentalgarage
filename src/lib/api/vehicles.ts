@@ -60,10 +60,9 @@ export const vehiclesApi = {
   update: (id: number, data: VehicleUpdate) =>
     apiClient.patch<Vehicle>(`/vehicles/${id}`, data).then((r) => r.data),
 
-  // ✅ NEW: Investor-scoped update (uses same PATCH /vehicles/{id} route,
-  // but only sends investor-allowed fields; backend dispatches on owner_id)
+  // Agency updates to investor-owned vehicles use the restricted handoff route.
   updateInvestorVehicle: (id: number, data: InvestorVehicleAgencyUpdatePayload) =>
-    apiClient.patch<Vehicle>(`/vehicles/${id}`, data).then((r) => r.data),
+    apiClient.patch<Vehicle>(`/investors/vehicles/${id}`, data).then((r) => r.data),
 
   delete: (id: number) =>
     apiClient.delete(`/vehicles/${id}`),

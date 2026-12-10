@@ -8,6 +8,10 @@ export interface SignaturePadRef {
   isEmpty: () => boolean;
 }
 
+interface SignaturePadProps {
+  onChange?: (hasSignature: boolean) => void;
+}
+
 interface Point { x: number; y: number; pressure: number; }
 
 const mid = (a: Point, b: Point): Point => ({
@@ -16,7 +20,7 @@ const mid = (a: Point, b: Point): Point => ({
   pressure: (a.pressure + b.pressure) / 2,
 });
 
-const SignaturePad = forwardRef<SignaturePadRef>((_, ref) => {
+const SignaturePad = forwardRef<SignaturePadRef, SignaturePadProps>(({ onChange }, ref) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hasDrawn, setHasDrawn] = useState(false);
   const drawingRef = useRef(false);
@@ -39,7 +43,8 @@ const SignaturePad = forwardRef<SignaturePadRef>((_, ref) => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     strokeRef.current = [];
     setHasDrawn(false);
-  }, []);
+    onChange?.(false);
+  }, [onChange]);
 
   useImperativeHandle(ref, () => ({
     getSignature: () => (isEmpty() ? null : canvasRef.current?.toDataURL('image/png') ?? null),
@@ -80,6 +85,7 @@ const SignaturePad = forwardRef<SignaturePadRef>((_, ref) => {
     drawingRef.current = true;
     strokeRef.current = [getPoint(e)];
     setHasDrawn(true);
+    onChange?.(true);
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {

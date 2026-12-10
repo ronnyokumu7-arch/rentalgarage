@@ -210,7 +210,7 @@ export default function InlineVehicleViewer({ vehicle, task, onRefresh }: Inline
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 sm:gap-x-8 gap-y-3 sm:gap-y-4">
               <div className="space-y-3 sm:space-y-4">
-                {[
+                {!vehicle.owner_id && [
                   { key: 'make', label: 'Make', type: 'text' },
                   { key: 'model', label: 'Model', type: 'text' },
                   { key: 'plate_number', label: 'Plate Number', type: 'text' },
@@ -230,11 +230,15 @@ export default function InlineVehicleViewer({ vehicle, task, onRefresh }: Inline
               </div>
               <div className="space-y-3 sm:space-y-4">
                 {[
-                  { key: 'daily_rate', label: 'Daily Rate (KES)', type: 'number', step: '0.01' },
+                  ...(!vehicle.owner_id || vehicle.status !== "pending_activation" ? [
+                    { key: 'daily_rate', label: 'Daily Rate (KES)', type: 'number', step: '0.01' },
+                  ] : []),
                   { key: 'current_mileage', label: 'Current Mileage (km)', type: 'number' },
                   { key: 'next_service_km', label: 'Next Service (km)', type: 'number' },
-                  { key: 'insurance_number', label: 'Insurance Policy Number', type: 'text' },
-                  { key: 'insurance_expiry', label: 'Insurance Expiry Date', type: 'date' },
+                  ...(!vehicle.owner_id ? [
+                    { key: 'insurance_number', label: 'Insurance Policy Number', type: 'text' },
+                    { key: 'insurance_expiry', label: 'Insurance Expiry Date', type: 'date' },
+                  ] : []),
                 ].map(f => (
                   <div key={f.key}>
                     <label className={labelClass}>{f.label}</label>

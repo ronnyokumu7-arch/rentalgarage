@@ -156,7 +156,7 @@ export default function InviteInvestorModal({ isOpen, onClose }: InviteInvestorM
           <div className="space-y-4 text-center">
             <p className="text-sm text-[var(--color-ink-muted)]">
               Share this link with <span className="font-bold text-[var(--color-ink)]">{formData.full_name}</span>. 
-              The link expires in 7 days.
+              The link expires in 48 hours.
             </p>
             
             <div className="flex items-center gap-2 p-3 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]">

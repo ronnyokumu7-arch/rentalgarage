@@ -230,6 +230,7 @@ export interface Vehicle {
   features: string[] | null;
   
   // ✅ NEW: Investor Lease Agreement Fields
+  expected_lease_rate?: number | null;
   investor_lease_rate?: number | null;
   lease_rate_type?: string | null;  // 'daily' | 'monthly'
   lease_rate_locked?: boolean;
@@ -321,14 +322,34 @@ export type EarningType = "revenue_share" | "maintenance_deduction" | "payout";
 
 export interface InvestorEarning {
   id: number;
-  vehicle_id: number;
-  vehicle_plate: string;
+  vehicle_id: number | null;
+  vehicle_plate: string | null;
   transaction_type: EarningType;
   amount: number;
   currency_code: string;
   status: EarningStatus;
   description: string;
   created_at: string;
+  period_start: string | null;
+}
+
+export interface InvestorLedgerSummary {
+  total_earnings: number;
+  this_month: number;
+  next_earnings_date: string | null;
+  total_deductions: number;
+  total_paid: number;
+  pending_payout: number;
+  last_payout_amount: number;
+  last_payout_date: string | null;
+  total_vehicles: number;
+  active_leases: number;
+}
+
+export interface InvestorLedgerResponse {
+  entries: InvestorEarning[];
+  summary: InvestorLedgerSummary;
+  total: number;
 }
 
 // ─── Drivers ───────────────────────────────────────────────────────────────

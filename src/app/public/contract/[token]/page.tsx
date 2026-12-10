@@ -3,34 +3,22 @@
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useRef, useEffect } from "react";
 import { useParams } from "next/navigation";
-import SignatureCanvas from "react-signature-canvas";
 import { FileText, CheckCircle, WarningCircle as AlertCircle, CircleNotch as Loader2, PencilLine as PenLine, ArrowCounterClockwise as RotateCcw, Download } from "@phosphor-icons/react/ssr";
 import { investorContractsApi } from "@/lib/api/investorContracts";
 import toast from "@/lib/notifications";
+import SignaturePad, { type SignaturePadRef } from "@/components/public-docs/SignaturePad";
 
 export default function PublicContractSigningPage() {
   const params = useParams();
   const token = params.token as string;
 
-  const sigCanvasRef = useRef<SignatureCanvas>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const signaturePadRef = useRef<SignaturePadRef>(null);
   
   const [contract, setContract] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [signing, setSigning] = useState(false);
   const [isEmpty, setIsEmpty] = useState(true);
   const [agreed, setAgreed] = useState(false);
-  const [canvasSize, setCanvasSize] = useState({ width: 600, height: 200 });
-
-  useEffect(() => {
-    const updateSize = () => {
-      if (containerRef.current) setCanvasSize({ width: containerRef.current.offsetWidth, height: 200 });
-    };
-    updateSize();
-    window.addEventListener("resize", updateSize);
-    return () => window.removeEventListener("resize", updateSize);
-  }, []);
-
   useEffect(() => {
     const fetchContract = async () => {
       try {
@@ -46,7 +34,7 @@ export default function PublicContractSigningPage() {
   }, [token]);
 
   const handleClear = () => { 
-    sigCanvasRef.current?.clear(); 
+    signaturePadRef.current?.clear();
     setIsEmpty(true); 
   };
 
@@ -57,7 +45,7 @@ export default function PublicContractSigningPage() {
     }
     setSigning(true);
     try {
-      const signatureDataUrl = sigCanvasRef.current?.toDataURL("image/png");
+      const signatureDataUrl = signaturePadRef.current?.getSignature();
       if (!signatureDataUrl) throw new Error("Failed to capture signature");
 
       await investorContractsApi.signByToken(token, { signature: signatureDataUrl, signer_role: "investor" });
@@ -100,12 +88,18 @@ export default function PublicContractSigningPage() {
             <CheckCircle className="w-8 h-8 text-emerald-500" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-xl font-bold mb-2 text-[var(--color-ink-primary)]">Contract Fully Executed</h1>
-            <p className="text-[var(--color-ink-muted)]">You have successfully signed contract <strong>{contract.contract_number}</strong>.</p>
+            <h1 className="text-xl font-bold mb-2 text-[var(--color-ink-primary)]">
+              {contract.signed_by_agency ? "Contract Fully Executed" : "Signature Received"}
+            </h1>
+            <p className="text-[var(--color-ink-muted)]">
+              {contract.signed_by_agency
+                ? <>You have successfully signed contract <strong>{contract.contract_number}</strong>.</>
+                : <>Your signature for contract <strong>{contract.contract_number}</strong> is saved. The agency's signature is still pending.</>}
+            </p>
           </div>
           <div className="flex flex-col gap-3">
             <a 
-              href={`${process.env.NEXT_PUBLIC_API_URL}/investor-contracts/${contract.id}/pdf`} 
+              href={`${process.env.NEXT_PUBLIC_API_URL}/investor-contracts/public/${token}/pdf`}
               target="_blank" 
               className="w-full px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all flex items-center justify-center gap-2"
             >
@@ -178,7 +172,7 @@ export default function PublicContractSigningPage() {
             </div>
             
             <a 
-              href={`${process.env.NEXT_PUBLIC_API_URL}/investor-contracts/${contract.id}/pdf`} 
+              href={`${process.env.NEXT_PUBLIC_API_URL}/investor-contracts/public/${token}/pdf`}
               target="_blank" 
               className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--color-primary)] hover:underline transition-colors"
             >
@@ -193,23 +187,10 @@ export default function PublicContractSigningPage() {
             <PenLine size={18} className="text-[var(--color-primary)]" aria-hidden="true" /> Investor Signature
           </h2>
           
-          <div ref={containerRef} className="w-full h-[200px] relative mb-2">
-            <SignatureCanvas
-              ref={sigCanvasRef} 
-              penColor="#0f172a" 
-              minWidth={0.5} 
-              maxWidth={2.5} 
-              dotSize={1} 
-              throttle={0} 
-              velocityFilterWeight={0.1}
-              canvasProps={{
-                width: canvasSize.width, 
-                height: canvasSize.height,
-                className: "w-full h-full border-2 border-dashed border-[var(--color-surface-border)] rounded-xl bg-white cursor-crosshair",
-                style: { touchAction: "none" } // ✅ CRITICAL MOBILE FIX
-              }}
-              onBegin={() => setIsEmpty(false)}
-              onEnd={() => { if (sigCanvasRef.current?.isEmpty()) setIsEmpty(true); }}
+          <div className="relative mb-2">
+            <SignaturePad
+              ref={signaturePadRef}
+              onChange={(hasSignature) => setIsEmpty(!hasSignature)}
             />
             <button 
               type="button" 

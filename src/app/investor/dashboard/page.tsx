@@ -11,29 +11,51 @@ import DesktopStatCard from "@/components/dashboard/DesktopStatCard";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import { MobileHeroEarnings } from "@/components/dashboard/MobileDashboardCards";
 import MobileInvestorStatsCarousel from "@/components/investor/MobileInvestorStatsCarousel";
+import { investorLedgerApi } from "@/lib/api/investorLedger";
+import { useInvestorFleetList } from "@/hooks/investor/useInvestorFleetList";
+import type { InvestorEarning, InvestorLedgerSummary } from "@/lib/types";
+import toast from "@/lib/notifications";
 
-const useInvestorStats = () => {
-  return {
-    loading: false,
-    stats: {
-      totalVehicles: 4,
-      activeLeases: 3,
-      totalEarnings: 145000,
-      pendingPayout: 32500,
-    },
-    recentEarnings: [
-      { id: 1, vehicle: "KBA 123X", type: "Revenue Share", amount: 15000, date: "Oct 24, 2023", status: "Cleared" },
-      { id: 2, vehicle: "KBC 456Y", type: "Revenue Share", amount: 12500, date: "Oct 22, 2023", status: "Pending" },
-      { id: 3, vehicle: "KBA 123X", type: "Maintenance Deduction", amount: -4500, date: "Oct 20, 2023", status: "Cleared" },
-    ],
-    fleetStatus: [
-      { id: 101, plate: "KBA 123X", model: "Toyota Axio", status: "rented", mileage: 45000 },
-      { id: 102, plate: "KBC 456Y", model: "Subaru Impreza", status: "available", mileage: 32000 },
-      { id: 103, plate: "KBD 789Z", model: "Mazda Demio", status: "maintenance", mileage: 51000 },
-      { id: 104, plate: "KBE 012A", model: "Nissan Note", status: "available", mileage: 28000 },
-    ]
-  };
+const EMPTY_STATS: InvestorLedgerSummary = {
+  total_vehicles: 0,
+  active_leases: 0,
+  total_earnings: 0,
+  this_month: 0,
+  next_earnings_date: null,
+  total_deductions: 0,
+  total_paid: 0,
+  pending_payout: 0,
+  last_payout_amount: 0,
+  last_payout_date: null,
 };
+
+function useInvestorStats() {
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<InvestorLedgerSummary>(EMPTY_STATS);
+  const [recentEarnings, setRecentEarnings] = useState<InvestorEarning[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    investorLedgerApi
+      .get({ page: 1, page_size: 5 })
+      .then((response) => {
+        if (!active) return;
+        setStats(response.summary);
+        setRecentEarnings(response.entries.slice(0, 5));
+      })
+      .catch(() => {
+        if (active) toast.error("Failed to load investor earnings.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return { loading, stats, recentEarnings };
+}
 
 const TABS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -42,8 +64,9 @@ const TABS = [
 
 // ✅ Investor-specific status tokens → design system utilities
 const earningStatusClass: Record<string, string> = {
-  Cleared: "bg-status-confirmed text-status-confirmed",
-  Pending: "bg-status-pending text-status-pending",
+  cleared: "bg-status-confirmed text-status-confirmed",
+  pending: "bg-status-pending text-status-pending",
+  paid: "bg-status-confirmed text-status-confirmed",
 };
 
 const fleetStatusClass: Record<string, string> = {
@@ -55,7 +78,21 @@ const fleetStatusClass: Record<string, string> = {
 export default function InvestorDashboardPage() {
   const [activeTab, setActiveTab] = useState("overview");
   const [isMobile, setIsMobile] = useState(false);
-  const { loading, stats, recentEarnings, fleetStatus } = useInvestorStats();
+  const { loading, stats, recentEarnings } = useInvestorStats();
+  const { filteredVehicles, loading: fleetLoading } = useInvestorFleetList();
+  const fleetStatus = filteredVehicles.map((vehicle) => ({
+    id: vehicle.id,
+    plate: vehicle.plate_number,
+    model: `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
+    status: vehicle.status,
+  }));
+  const nextEarningsDateLabel = stats.next_earnings_date
+    ? new Date(`${stats.next_earnings_date}T00:00:00`).toLocaleDateString("en-KE", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "No upcoming monthly earnings date";
 
   useEffect(() => {
     const checkMobile = () => {
@@ -68,7 +105,7 @@ export default function InvestorDashboardPage() {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  if (loading) {
+  if (loading || fleetLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="w-10 h-10 rounded-full border-[3px] border-primary/20 border-t-primary animate-spin" />
@@ -117,18 +154,31 @@ export default function InvestorDashboardPage() {
         {activeTab === "overview" && (
           <motion.div key="overview" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }} className="space-y-4">
 
+            <div className="flex items-start gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-card">
+              <CalendarRange size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  Next Monthly Earnings Date
+                </p>
+                <p className="mt-1 text-base font-bold text-ink">{nextEarningsDateLabel}</p>
+                <p className="mt-1 text-xs text-ink-muted">
+                  Calculated from the date both parties signed. Actual payout timing is set by the agency.
+                </p>
+              </div>
+            </div>
+
             {isMobile ? (
               <div className="space-y-3">
                 {/* ✅ Hero — Total Earnings, reusing tenant's MobileHeroEarnings */}
                 <MobileHeroEarnings
-                  value={`KES ${stats.totalEarnings.toLocaleString()}`}
+                  value={`KES ${stats.total_earnings.toLocaleString()}`}
                 />
 
                 {/* ✅ Carousel — Pending / Vehicles / Active Leases */}
                 <MobileInvestorStatsCarousel
-                  totalVehicles={stats.totalVehicles}
-                  activeLeases={stats.activeLeases}
-                  pendingPayout={stats.pendingPayout}
+                  totalVehicles={stats.total_vehicles}
+                  activeLeases={stats.active_leases}
+                  pendingPayout={stats.pending_payout}
                 />
 
                 {/* ✅ Recent Earnings — tenant mobile card shell, design-system utilities */}
@@ -152,20 +202,21 @@ export default function InvestorDashboardPage() {
                       >
                         <div>
                           <p className="text-xs font-bold text-ink">
-                            {earning.vehicle}
+                            {earning.vehicle_plate || "All vehicles"}
                           </p>
                           <p className="text-[10px] text-ink-muted">
-                            {earning.type} • {earning.date}
+                            {earning.transaction_type.replaceAll("_", " ")} •{" "}
+                            {new Date(earning.created_at).toLocaleDateString()}
                           </p>
                         </div>
                         <div className="text-right">
                           <p
                             className={`text-xs font-bold ${
-                              earning.amount < 0 ? "text-status-cancelled" : "text-ink"
+                              earning.transaction_type === "maintenance_deduction" ? "text-status-cancelled" : "text-ink"
                             }`}
                           >
-                            {earning.amount < 0 ? "-" : ""}KES{" "}
-                            {Math.abs(earning.amount).toLocaleString()}
+                            {earning.transaction_type === "maintenance_deduction" ? "-" : ""}KES{" "}
+                            {earning.amount.toLocaleString()}
                           </p>
                           <span
                             className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${
@@ -223,10 +274,10 @@ export default function InvestorDashboardPage() {
             ) : (
               <>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <DesktopStatCard label="Total Vehicles" value={stats.totalVehicles.toString()} subtext="Listed in your portfolio" icon={CarFront} gradient="from-blue-500 to-indigo-600" delay={0.1} />
-                  <DesktopStatCard label="Active Leases" value={stats.activeLeases.toString()} subtext="Currently generating revenue" icon={TrendingUp} gradient="from-emerald-500 to-teal-600" delay={0.2} />
-                  <DesktopStatCard label="Total Earnings" value={`KES ${stats.totalEarnings.toLocaleString()}`} subtext="Lifetime revenue share" icon={Landmark} gradient="from-purple-500 to-violet-600" delay={0.3} />
-                  <DesktopStatCard label="Pending Payout" value={`KES ${stats.pendingPayout.toLocaleString()}`} subtext="Next payout cycle" icon={Wallet} gradient="from-amber-500 to-orange-600" delay={0.4} />
+                  <DesktopStatCard label="Total Vehicles" value={stats.total_vehicles.toString()} subtext="Listed in your portfolio" icon={CarFront} gradient="from-blue-500 to-indigo-600" delay={0.1} />
+                  <DesktopStatCard label="Active Leases" value={stats.active_leases.toString()} subtext="Currently generating revenue" icon={TrendingUp} gradient="from-emerald-500 to-teal-600" delay={0.2} />
+                  <DesktopStatCard label="Total Earnings" value={`KES ${stats.total_earnings.toLocaleString()}`} subtext="Lifetime revenue share" icon={Landmark} gradient="from-purple-500 to-violet-600" delay={0.3} />
+                  <DesktopStatCard label="Pending Payout" value={`KES ${stats.pending_payout.toLocaleString()}`} subtext="Available balance" icon={Wallet} gradient="from-amber-500 to-orange-600" delay={0.4} />
                 </div>
 
                 <div className="grid lg:grid-cols-3 gap-6 items-start">
@@ -251,9 +302,9 @@ export default function InvestorDashboardPage() {
                         <tbody className="divide-y divide-surface-border">
                           {recentEarnings.map((earning) => (
                             <tr key={earning.id} className="hover:bg-surface-hover/50 transition-colors">
-                              <td className="px-4 py-3 font-medium text-ink">{earning.vehicle}</td>
-                              <td className="px-4 py-3 text-ink-muted">{earning.type}</td>
-                              <td className="px-4 py-3 text-ink-muted">{earning.date}</td>
+                              <td className="px-4 py-3 font-medium text-ink">{earning.vehicle_plate || "All vehicles"}</td>
+                              <td className="px-4 py-3 text-ink-muted">{earning.transaction_type.replaceAll("_", " ")}</td>
+                              <td className="px-4 py-3 text-ink-muted">{new Date(earning.created_at).toLocaleDateString()}</td>
                               <td className="px-4 py-3">
                                 <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                                   earningStatusClass[earning.status] ?? "bg-status-completed text-status-completed"
@@ -261,8 +312,8 @@ export default function InvestorDashboardPage() {
                                   {earning.status}
                                 </span>
                               </td>
-                              <td className={`px-4 py-3 text-right font-semibold ${earning.amount < 0 ? "text-status-cancelled" : "text-ink"}`}>
-                                {earning.amount < 0 ? '-' : ''}KES {Math.abs(earning.amount).toLocaleString()}
+                              <td className={`px-4 py-3 text-right font-semibold ${earning.transaction_type === "maintenance_deduction" ? "text-status-cancelled" : "text-ink"}`}>
+                                {earning.transaction_type === "maintenance_deduction" ? '-' : ''}KES {earning.amount.toLocaleString()}
                               </td>
                             </tr>
                           ))}
