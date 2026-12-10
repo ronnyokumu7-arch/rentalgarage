@@ -212,6 +212,7 @@ export default function InvestorVehicleProfilePage({ params }: { params: { vehic
         <InvestorContractSignModal
           contract={activeContract}
           isOpen={isSignModalOpen}
+          vehiclePlate={vehicle?.plate_number}
           onClose={() => setIsSignModalOpen(false)}
           onSuccess={refreshContractData}
         />

@@ -1275,6 +1275,7 @@ export interface InvestorContract {
   start_date: string;
   end_date: string;
   status: InvestorContractStatus;
+  archived_at: string | null;
   
   // Document & Sharing
   pdf_path: string | null;

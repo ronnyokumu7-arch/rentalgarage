@@ -349,9 +349,8 @@ onChange={e => setFormData({...formData, lease_rate_type: e.target.value as "dai
               isOpen={isSignModalOpen}
               onClose={() => setIsSignModalOpen(false)}
               defaultRole="agency"
-              onSuccess={() => {
-                toast.success(APP_MESSAGES.toastAgencySignatureApplied);
-              }}
+              vehiclePlate={vehicle.plate_number}
+              onSuccess={onSuccess}
             />
           </div>
         )}

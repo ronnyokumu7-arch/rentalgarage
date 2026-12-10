@@ -20,8 +20,20 @@ export const investorContractsApi = {
     apiClient.post<InvestorContract>("/investor-contracts/", data).then((r) => r.data),
 
   // 2. List contracts for the current tenant
-  list: (params?: { vehicle_id?: number; contract_status?: string }) =>
+  list: (params?: { vehicle_id?: number; contract_status?: string; include_archived?: boolean }) =>
     apiClient.get<InvestorContract[]>("/investor-contracts/", { params }).then((r) => r.data),
+
+  updateDuration: (contractId: number, duration_months: number) =>
+    apiClient.patch<InvestorContract>(`/investor-contracts/${contractId}/duration`, { duration_months }).then((r) => r.data),
+
+  archive: (contractId: number) =>
+    apiClient.post<InvestorContract>(`/investor-contracts/${contractId}/archive`).then((r) => r.data),
+
+  restore: (contractId: number) =>
+    apiClient.post<InvestorContract>(`/investor-contracts/${contractId}/restore`).then((r) => r.data),
+
+  delete: (contractId: number) =>
+    apiClient.delete(`/investor-contracts/${contractId}`),
 
   // 3. Sign a contract (Agency or Investor - Authenticated)
   sign: (contractId: number, data: InvestorContractSignPayload) =>

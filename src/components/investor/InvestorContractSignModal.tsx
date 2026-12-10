@@ -23,6 +23,7 @@ interface InvestorContractSignModalProps {
   onClose: () => void;
   onSuccess: () => void;
   defaultRole?: "agency" | "investor";
+  vehiclePlate?: string;
 }
 
 export default function InvestorContractSignModal({
@@ -31,6 +32,7 @@ export default function InvestorContractSignModal({
   onClose,
   onSuccess,
   defaultRole = "investor",
+  vehiclePlate,
 }: InvestorContractSignModalProps) {
   const signatureRef = useRef<SignaturePadRef>(null);
   
@@ -60,12 +62,16 @@ export default function InvestorContractSignModal({
 
     setIsSigning(true);
     try {
-      await investorContractsApi.sign(contract.id, {
+      const signedContract = await investorContractsApi.sign(contract.id, {
         signature: signatureDataUrl,
         signer_role: signerRole,
       });
 
-      toast.success(APP_MESSAGES.contractSigned);
+      toast.success(
+        signedContract.signed_by_agency && signedContract.signed_by_investor
+          ? APP_MESSAGES.contractSigned
+          : `${signerRole === "agency" ? "Agency" : "Investor"} signature saved. Waiting for the other party.`,
+      );
       onSuccess();
       onClose();
     } catch (error: unknown) {
@@ -106,7 +112,9 @@ export default function InvestorContractSignModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]">
           <div>
             <p className="text-xs font-semibold text-[var(--color-ink-muted)] uppercase mb-1">Vehicle</p>
-            <p className="text-sm font-medium text-[var(--color-ink)]">{contract.vehicle_plate || 'N/A'}</p>
+            <p className="text-sm font-medium text-[var(--color-ink)]">
+              {vehiclePlate || contract.vehicle_plate || "N/A"}
+            </p>
           </div>
           <div>
             <p className="text-xs font-semibold text-[var(--color-ink-muted)] uppercase mb-1">Lease Rate</p>

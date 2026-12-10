@@ -21,13 +21,21 @@ import {
   ArrowUpRight,
   SquaresFour as LayoutGrid,
   Minus,
+  Copy,
+  Download,
+  PencilLine as PenLine,
+  Trash,
+  ArrowCounterClockwise as Restore,
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 import ProfileLayout, { ProfileField } from "@/components/profile/ProfileLayout";
 import SectionCard from "@/components/ui/SectionCard";
 import DataTable from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
+import Modal from "@/components/ui/Modal";
+import InvestorContractSignModal from "@/components/investor/InvestorContractSignModal";
 
 import { usersApi } from "@/lib/api/users";
 import { vehiclesApi } from "@/lib/api/vehicles";
@@ -67,6 +75,14 @@ export default function InvestorDetailPage() {
   const [contracts, setContracts] = useState<InvestorContract[]>([]);
   const [ledgerEntries, setLedgerEntries] = useState<InvestorEarning[]>([]);
   const [ledgerSummary, setLedgerSummary] = useState<InvestorLedgerSummary | null>(null);
+  const [contractsLoadError, setContractsLoadError] = useState(false);
+  const [contractToSign, setContractToSign] = useState<InvestorContract | null>(null);
+  const [downloadingContractId, setDownloadingContractId] = useState<number | null>(null);
+  const [contractToDelete, setContractToDelete] = useState<InvestorContract | null>(null);
+  const [contractActionId, setContractActionId] = useState<number | null>(null);
+  const [editingDurationId, setEditingDurationId] = useState<number | null>(null);
+  const [durationDraft, setDurationDraft] = useState("");
+  const [showArchivedContracts, setShowArchivedContracts] = useState(false);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [ledgerActionLoading, setLedgerActionLoading] = useState(false);
@@ -95,9 +111,15 @@ export default function InvestorDetailPage() {
         const ownedVehicles = allVehicles.filter((v: Vehicle) => v.owner_id === investorId);
         setVehicles(ownedVehicles);
 
-        const allContracts = await investorContractsApi.list();
-        const vehicleIds = new Set(ownedVehicles.map((v) => v.id));
-        setContracts(allContracts.filter((c) => vehicleIds.has(c.vehicle_id)));
+        try {
+          const allContracts = await investorContractsApi.list();
+          const vehicleIds = new Set(ownedVehicles.map((v) => v.id));
+          setContracts(allContracts.filter((c) => vehicleIds.has(c.vehicle_id)));
+          setContractsLoadError(false);
+        } catch {
+          setContractsLoadError(true);
+          toast.error("Failed to load investor contracts.");
+        }
 
         const ledger = await investorLedgerApi.get({ investor_id: investorId, page_size: 200 });
         setLedgerEntries(ledger.entries);
@@ -111,6 +133,96 @@ export default function InvestorDetailPage() {
     }
     fetchData();
   }, [investorId]);
+
+  const refreshContracts = async (includeArchived = showArchivedContracts) => {
+    try {
+      const allContracts = await investorContractsApi.list({ include_archived: includeArchived });
+      const vehicleIds = new Set(vehicles.map((vehicle) => vehicle.id));
+      setContracts(allContracts.filter((contract) => vehicleIds.has(contract.vehicle_id)));
+      setContractsLoadError(false);
+    } catch {
+      setContractsLoadError(true);
+      toast.error("Failed to refresh investor contracts.");
+    }
+  };
+
+  const handleDurationUpdate = async (contract: InvestorContract) => {
+    const durationMonths = Number(durationDraft);
+    if (!Number.isInteger(durationMonths) || durationMonths < 1 || durationMonths > 36) {
+      toast.error("Choose a duration between 1 and 36 months.");
+      return;
+    }
+
+    setContractActionId(contract.id);
+    try {
+      await investorContractsApi.updateDuration(contract.id, durationMonths);
+      setEditingDurationId(null);
+      toast.success("Contract duration updated.");
+      await refreshContracts();
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Unable to update contract duration."));
+    } finally {
+      setContractActionId(null);
+    }
+  };
+
+  const handleContractArchive = async (contract: InvestorContract, restore: boolean) => {
+    setContractActionId(contract.id);
+    try {
+      if (restore) await investorContractsApi.restore(contract.id);
+      else await investorContractsApi.archive(contract.id);
+      toast.success(restore ? "Contract restored." : "Contract archived.");
+      await refreshContracts();
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Unable to update contract archive status."));
+    } finally {
+      setContractActionId(null);
+    }
+  };
+
+  const handleContractDelete = async () => {
+    if (!contractToDelete) return;
+    setContractActionId(contractToDelete.id);
+    try {
+      await investorContractsApi.delete(contractToDelete.id);
+      setContractToDelete(null);
+      toast.success("Unsigned contract permanently deleted.");
+      await refreshContracts();
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Unable to delete this contract."));
+    } finally {
+      setContractActionId(null);
+    }
+  };
+
+  const handleContractDownload = async (contract: InvestorContract) => {
+    setDownloadingContractId(contract.id);
+    try {
+      const response = await investorContractsApi.downloadPdf(contract.id);
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Contract_${contract.contract_number}.pdf`;
+      link.click();
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+    } catch {
+      toast.error("Failed to download the contract PDF.");
+    } finally {
+      setDownloadingContractId(null);
+    }
+  };
+
+  const handleCopySigningLink = async (contract: InvestorContract) => {
+    if (!contract.share_token) return;
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}/public/contract/${contract.share_token}`,
+      );
+      toast.success("Investor signing link copied.");
+    } catch {
+      toast.error("Could not copy the investor signing link.");
+    }
+  };
 
   const handleStatusAction = async () => {
     if (!investor) return;
@@ -351,25 +463,229 @@ export default function InvestorDetailPage() {
           )}
 
           {activeTab === "contracts" && (
-            <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
-              {contracts.length === 0 ? (
-                <div className="p-12 text-center">
-                  <FileText size={48} className="mx-auto text-[var(--color-ink-subtle)] mb-4" aria-hidden="true" />
-                  <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No Contracts Found</h3>
-                  <p className="text-sm text-[var(--color-ink-muted)]">No lease contracts have been generated for this investor's vehicles yet.</p>
+            <div className="space-y-4">
+              <div className="flex flex-col gap-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-sm font-bold text-[var(--color-ink)]">Investor lease agreements</h2>
+                  <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+                    Monthly duration can be changed before either party signs. Signed records should be archived, not deleted.
+                  </p>
+                </div>
+                <label className="flex items-center gap-2 text-xs font-semibold text-[var(--color-ink-muted)]">
+                  <input
+                    type="checkbox"
+                    checked={showArchivedContracts}
+                    onChange={(event) => {
+                      const includeArchived = event.target.checked;
+                      setShowArchivedContracts(includeArchived);
+                      void refreshContracts(includeArchived);
+                    }}
+                    className="h-4 w-4 rounded border-[var(--color-surface-border)] text-[var(--color-primary)]"
+                  />
+                  Include archived
+                </label>
+              </div>
+
+              {contractsLoadError ? (
+                <div className="rounded-2xl border border-rose-200 bg-[var(--color-surface)] p-8 text-center">
+                  <h2 className="text-base font-bold text-[var(--color-ink)]">Contracts could not be loaded</h2>
+                  <p className="mt-1 text-sm text-[var(--color-ink-muted)]">Try again to view signing status and contract actions.</p>
+                  <button
+                    type="button"
+                    onClick={() => void refreshContracts()}
+                    className="mt-4 rounded-xl bg-[var(--color-primary)] px-4 py-2 text-sm font-bold text-white"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : contracts.length === 0 ? (
+                <div className="rounded-2xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] p-8 text-center shadow-[var(--shadow-card)] sm:p-12">
+                  <FileText size={40} className="mx-auto text-[var(--color-ink-subtle)]" aria-hidden="true" />
+                  <h2 className="mt-3 text-base font-bold text-[var(--color-ink)]">
+                    {showArchivedContracts ? "No Contracts Found" : "No Active Contracts"}
+                  </h2>
+                  <p className="mx-auto mt-2 max-w-lg text-sm text-[var(--color-ink-muted)]">
+                    {showArchivedContracts
+                      ? "There are no contracts for this investor."
+                      : "Contracts are generated from a vehicle's lease setup. Open this investor's vehicle to create an agreement; it will appear here for both parties to sign."}
+                  </p>
+                  {!showArchivedContracts && vehicles.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange("vehicles")}
+                      className="mt-4 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-bold text-white"
+                    >
+                      View investor vehicles
+                    </button>
+                  )}
                 </div>
               ) : (
-                <div className="hidden md:block">
-                  <DataTable
-                    data={contracts}
-                    columns={[
-                      { header: "Contract #", accessorKey: "contract_number", cell: ({ row }) => <span className="font-mono text-[var(--color-ink)]">{row.original.contract_number}</span> },
-                      { header: "Type", accessorKey: "lease_rate_type", cell: ({ row }) => <span className="capitalize">{row.original.lease_rate_type}</span> },
-                      { header: "Status", accessorKey: "status", cell: ({ row }) => <span className="text-xs font-bold uppercase text-[var(--color-primary)]">{row.original.status.replace("_", " ")}</span> }
-                    ]}
-                    viewMode="desktop"
-                  />
-                </div>
+                contracts.map((contract) => {
+                  const vehicle = vehicles.find((item) => item.id === contract.vehicle_id);
+                  const fullySigned = contract.signed_by_agency && contract.signed_by_investor;
+                  const hasAnySignature =
+                    fullySigned ||
+                    contract.signed_by_agency ||
+                    contract.signed_by_investor ||
+                    Boolean(contract.agency_signed_at) ||
+                    Boolean(contract.investor_signed_at) ||
+                    Boolean(contract.agency_signature_path) ||
+                    Boolean(contract.investor_signature_path) ||
+                    contract.status === "signed";
+                  const isArchived = Boolean(contract.archived_at);
+                  return (
+                    <article
+                      key={contract.id}
+                      className="rounded-2xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-card)] sm:p-5"
+                    >
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="font-mono text-sm font-bold text-[var(--color-ink)]">
+                              Contract #{contract.contract_number}
+                            </h2>
+                            <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${
+                              isArchived
+                                ? "bg-slate-500/10 text-slate-600 dark:text-slate-300"
+                                : fullySigned
+                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                            }`}>
+                              {isArchived ? "Archived" : fullySigned ? "Signed by both" : "Signature pending"}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
+                            {vehicle ? `${vehicle.plate_number} · ${vehicle.make} ${vehicle.model}` : `Vehicle #${contract.vehicle_id}`}
+                            {" · "}
+                            {contract.lease_rate_type === "monthly"
+                              ? `${contract.duration_months ?? "—"} month agreement · ${new Date(contract.start_date).toLocaleDateString("en-KE")} – ${new Date(contract.end_date).toLocaleDateString("en-KE")}`
+                              : "Daily agreement"}
+                          </p>
+                          <p className="mt-1 text-sm font-semibold text-[var(--color-ink)]">
+                            KES {Number(contract.lease_rate).toLocaleString()} / {contract.lease_rate_type}
+                          </p>
+                          {isArchived && contract.archived_at && (
+                            <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+                              Archived on {new Date(contract.archived_at).toLocaleDateString("en-KE")}
+                            </p>
+                          )}
+                          {editingDurationId === contract.id && (
+                            <div className="mt-3 flex flex-wrap items-end gap-2">
+                              <label className="text-xs font-semibold text-[var(--color-ink-muted)]">
+                                New duration (months)
+                                <input
+                                  type="number"
+                                  min={1}
+                                  max={36}
+                                  step={1}
+                                  value={durationDraft}
+                                  onChange={(event) => setDurationDraft(event.target.value)}
+                                  className="mt-1 block w-36 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-ink)]"
+                                />
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => handleDurationUpdate(contract)}
+                                disabled={contractActionId === contract.id}
+                                className="rounded-lg bg-[var(--color-primary)] px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+                              >
+                                {contractActionId === contract.id ? "Saving..." : "Save duration"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingDurationId(null)}
+                                className="rounded-lg border border-[var(--color-surface-border)] px-3 py-2 text-xs font-bold text-[var(--color-ink)]"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          )}
+                          <div className="mt-3 flex flex-wrap gap-3 text-xs">
+                            <span className={contract.signed_by_agency ? "text-emerald-600 dark:text-emerald-400" : "text-[var(--color-ink-muted)]"}>
+                              Agency: {contract.signed_by_agency ? "Signed" : "Awaiting signature"}
+                            </span>
+                            <span className={contract.signed_by_investor ? "text-emerald-600 dark:text-emerald-400" : "text-[var(--color-ink-muted)]"}>
+                              Investor: {contract.signed_by_investor ? "Signed" : "Awaiting signature"}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2 sm:justify-end">
+                          {!isArchived && contract.lease_rate_type === "monthly" && !hasAnySignature && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDurationDraft(String(contract.duration_months ?? 1));
+                                setEditingDurationId(contract.id);
+                              }}
+                              className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-surface-border)] px-3 py-2 text-xs font-bold text-[var(--color-ink)]"
+                            >
+                              <PenLine size={14} aria-hidden="true" /> Edit duration
+                            </button>
+                          )}
+                          {!isArchived && !contract.signed_by_agency && (
+                            <button
+                              type="button"
+                              onClick={() => setContractToSign(contract)}
+                              className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-3 py-2 text-xs font-bold text-white"
+                            >
+                              <PenLine size={14} aria-hidden="true" /> Sign as agency
+                            </button>
+                          )}
+                          {!isArchived && !contract.signed_by_investor && contract.share_token && (
+                            <button
+                              type="button"
+                              onClick={() => handleCopySigningLink(contract)}
+                              className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-surface-border)] px-3 py-2 text-xs font-bold text-[var(--color-ink)]"
+                            >
+                              <Copy size={14} aria-hidden="true" /> Copy investor link
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleContractDownload(contract)}
+                            disabled={downloadingContractId === contract.id}
+                            className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-surface-border)] px-3 py-2 text-xs font-bold text-[var(--color-ink)] disabled:opacity-50"
+                          >
+                            {downloadingContractId === contract.id
+                              ? <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                              : <Download size={14} aria-hidden="true" />}
+                            Download PDF
+                          </button>
+                          {isArchived ? (
+                            <button
+                              type="button"
+                              onClick={() => handleContractArchive(contract, true)}
+                              disabled={contractActionId === contract.id}
+                              className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-surface-border)] px-3 py-2 text-xs font-bold text-[var(--color-ink)] disabled:opacity-50"
+                            >
+                              <Restore size={14} aria-hidden="true" /> Restore
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleContractArchive(contract, false)}
+                              disabled={contractActionId === contract.id}
+                              className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-surface-border)] px-3 py-2 text-xs font-bold text-[var(--color-ink)] disabled:opacity-50"
+                            >
+                              <Archive size={14} aria-hidden="true" /> Archive
+                            </button>
+                          )}
+                          {!hasAnySignature && (
+                            <button
+                              type="button"
+                              onClick={() => setContractToDelete(contract)}
+                              disabled={contractActionId === contract.id}
+                              className="inline-flex items-center gap-2 rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 disabled:opacity-50"
+                            >
+                              <Trash size={14} aria-hidden="true" /> Delete unsigned
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })
               )}
             </div>
           )}
@@ -487,6 +803,45 @@ export default function InvestorDetailPage() {
           )}
         </>
       )}
+      {contractToSign && (
+        <InvestorContractSignModal
+          contract={contractToSign}
+          isOpen
+          defaultRole="agency"
+          vehiclePlate={vehicles.find((vehicle) => vehicle.id === contractToSign.vehicle_id)?.plate_number}
+          onClose={() => setContractToSign(null)}
+          onSuccess={() => refreshContracts()}
+        />
+      )}
+      <Modal
+        open={contractToDelete !== null}
+        onClose={() => setContractToDelete(null)}
+        title="Permanently delete unsigned contract?"
+        subtitle="This cannot be undone. Contracts with signatures cannot be deleted."
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-[var(--color-ink-muted)]">
+            Delete contract {contractToDelete?.contract_number}? This permanently removes the unsigned contract and its stored PDF.
+          </p>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setContractToDelete(null)}
+              className="rounded-xl border border-[var(--color-surface-border)] px-4 py-2 text-sm font-bold text-[var(--color-ink)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleContractDelete}
+              disabled={!contractToDelete || contractActionId === contractToDelete.id}
+              className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+            >
+              {contractToDelete && contractActionId === contractToDelete.id ? "Deleting..." : "Delete permanently"}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </ProfileLayout>
   );
 }

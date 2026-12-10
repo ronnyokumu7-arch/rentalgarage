@@ -3,8 +3,9 @@
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useRef, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { FileText, CheckCircle, WarningCircle as AlertCircle, CircleNotch as Loader2, PencilLine as PenLine, ArrowCounterClockwise as RotateCcw, Download } from "@phosphor-icons/react/ssr";
+import { FileText, CheckCircle, WarningCircle as AlertCircle, CircleNotch as Loader2, PencilLine as PenLine, ArrowCounterClockwise as RotateCcw, Download, Envelope as Mail, Phone } from "@phosphor-icons/react/ssr";
 import { investorContractsApi } from "@/lib/api/investorContracts";
+import { env } from "@/lib/env";
 import toast from "@/lib/notifications";
 import SignaturePad, { type SignaturePadRef } from "@/components/public-docs/SignaturePad";
 
@@ -99,7 +100,7 @@ export default function PublicContractSigningPage() {
           </div>
           <div className="flex flex-col gap-3">
             <a 
-              href={`${process.env.NEXT_PUBLIC_API_URL}/investor-contracts/public/${token}/pdf`}
+              href={`${env.NEXT_PUBLIC_API_URL}/investor-contracts/public/${token}/pdf`}
               target="_blank" 
               className="w-full px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all flex items-center justify-center gap-2"
             >
@@ -127,13 +128,44 @@ export default function PublicContractSigningPage() {
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 p-6 border-b border-[var(--color-surface-border)]">
             <div className="flex items-start gap-3 min-w-0">
               <div className="w-14 h-14 rounded-xl bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] shrink-0">
-                <FileText size={24} aria-hidden="true" />
+                {contract.tenant_logo_url ? (
+                  <img
+                    src={contract.tenant_logo_url}
+                    alt={`${contract.tenant_name || "Agency"} logo`}
+                    className="h-full w-full rounded-xl bg-white object-contain p-1"
+                  />
+                ) : (
+                  <FileText size={24} aria-hidden="true" />
+                )}
               </div>
               <div className="min-w-0">
                 <h1 className="text-lg font-bold tracking-tight text-[var(--color-ink-primary)]">
                   {contract.tenant_name || "Rental Agency"}
                 </h1>
                 <p className="text-xs text-[var(--color-ink-muted)] mt-1">Investor Lease Agreement</p>
+                {(contract.tenant_phone || contract.tenant_email || contract.tenant_address) && (
+                  <div className="mt-2 space-y-1">
+                    {contract.tenant_phone && (
+                      <a
+                        href={`tel:${contract.tenant_phone}`}
+                        className="flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)] hover:text-[var(--color-primary)]"
+                      >
+                        <Phone size={12} aria-hidden="true" /> {contract.tenant_phone}
+                      </a>
+                    )}
+                    {contract.tenant_email && (
+                      <a
+                        href={`mailto:${contract.tenant_email}`}
+                        className="flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)] hover:text-[var(--color-primary)]"
+                      >
+                        <Mail size={12} aria-hidden="true" /> {contract.tenant_email}
+                      </a>
+                    )}
+                    {contract.tenant_address && (
+                      <p className="text-xs text-[var(--color-ink-muted)]">{contract.tenant_address}</p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
             <div className="text-left sm:text-right shrink-0">
@@ -172,7 +204,7 @@ export default function PublicContractSigningPage() {
             </div>
             
             <a 
-              href={`${process.env.NEXT_PUBLIC_API_URL}/investor-contracts/public/${token}/pdf`}
+              href={`${env.NEXT_PUBLIC_API_URL}/investor-contracts/public/${token}/pdf`}
               target="_blank" 
               className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--color-primary)] hover:underline transition-colors"
             >
@@ -181,57 +213,65 @@ export default function PublicContractSigningPage() {
           </div>
         </div>
 
-        {/* ✅ Card 2: Signature & Agreement */}
-        <div className="bg-white border border-[var(--color-surface-border)] rounded-2xl p-6 shadow-sm space-y-4">
-          <h2 className="text-base font-bold flex items-center gap-2 text-[var(--color-ink-primary)]">
-            <PenLine size={18} className="text-[var(--color-primary)]" aria-hidden="true" /> Investor Signature
-          </h2>
-          
-          <div className="relative mb-2">
-            <SignaturePad
-              ref={signaturePadRef}
-              onChange={(hasSignature) => setIsEmpty(!hasSignature)}
-            />
-            <button 
-              type="button" 
-              onClick={handleClear} 
-              className="absolute top-2 right-2 p-1.5 rounded-lg bg-[var(--color-surface-hover)] hover:bg-red-500/10 text-[var(--color-ink-muted)] hover:text-red-500 transition-colors"
+        {contract.is_archived ? (
+          <div className="bg-white border border-amber-300 rounded-2xl p-6 shadow-sm">
+            <h2 className="text-base font-bold text-[var(--color-ink-primary)]">Archived Agreement</h2>
+            <p className="mt-2 text-sm text-[var(--color-ink-muted)]">
+              This contract is retained for reference and can no longer be signed. Use the PDF link above to view or download it.
+            </p>
+          </div>
+        ) : (
+          <div className="bg-white border border-[var(--color-surface-border)] rounded-2xl p-6 shadow-sm space-y-4">
+            <h2 className="text-base font-bold flex items-center gap-2 text-[var(--color-ink-primary)]">
+              <PenLine size={18} className="text-[var(--color-primary)]" aria-hidden="true" /> Investor Signature
+            </h2>
+
+            <div className="relative mb-2">
+              <SignaturePad
+                ref={signaturePadRef}
+                onChange={(hasSignature) => setIsEmpty(!hasSignature)}
+              />
+              <button
+                type="button"
+                onClick={handleClear}
+                className="absolute top-2 right-2 p-1.5 rounded-lg bg-[var(--color-surface-hover)] hover:bg-red-500/10 text-[var(--color-ink-muted)] hover:text-red-500 transition-colors"
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+              </button>
+            </div>
+
+            {isEmpty && (
+              <p className="text-xs text-[var(--color-ink-subtle)] text-center -mt-2">
+                Please draw your signature in the box above.
+              </p>
+            )}
+
+            <label className="flex items-start gap-3 p-3 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] cursor-pointer transition-colors hover:bg-[var(--color-surface-hover)]/80">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-0.5 w-4 h-4 rounded border-[var(--color-surface-border)] text-[var(--color-primary)] focus:ring-[var(--color-primary)]/20"
+              />
+              <span className="text-xs text-[var(--color-ink)] leading-relaxed">
+                By checking this box and signing above, I acknowledge that I have read, understood, and agree to be legally bound by the terms of this lease agreement.
+              </span>
+            </label>
+
+            <button
+              onClick={handleSign}
+              disabled={signing || isEmpty || !agreed}
+              className="w-full px-4 py-3 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <RotateCcw size={16} aria-hidden="true" />
+              {signing ? (
+                <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+              ) : (
+                <CheckCircle size={18} aria-hidden="true" />
+              )}
+              {signing ? "Securing Signature..." : "Sign Contract"}
             </button>
           </div>
-          
-          {isEmpty && (
-            <p className="text-xs text-[var(--color-ink-subtle)] text-center -mt-2">
-              Please draw your signature in the box above.
-            </p>
-          )}
-          
-          <label className="flex items-start gap-3 p-3 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] cursor-pointer transition-colors hover:bg-[var(--color-surface-hover)]/80">
-            <input 
-              type="checkbox" 
-              checked={agreed} 
-              onChange={(e) => setAgreed(e.target.checked)} 
-              className="mt-0.5 w-4 h-4 rounded border-[var(--color-surface-border)] text-[var(--color-primary)] focus:ring-[var(--color-primary)]/20" 
-            />
-            <span className="text-xs text-[var(--color-ink)] leading-relaxed">
-              By checking this box and signing above, I acknowledge that I have read, understood, and agree to be legally bound by the terms of this lease agreement.
-            </span>
-          </label>
-
-          <button 
-            onClick={handleSign} 
-            disabled={signing || isEmpty || !agreed} 
-            className="w-full px-4 py-3 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {signing ? (
-              <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <CheckCircle size={18} aria-hidden="true" />
-            )}
-            {signing ? "Securing Signature..." : "Sign Contract"}
-          </button>
-        </div>
+        )}
       </div>
     </div>
   );
