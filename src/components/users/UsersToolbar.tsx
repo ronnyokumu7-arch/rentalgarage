@@ -41,21 +41,9 @@ export default function UsersToolbar({
       {/* LEFT SIDE: Category Toggle + Metrics (Evenly Distributed) */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
         
-        {/* Executive vs Staff Toggle Switcher — HIDDEN ON MOBILE (<640px) */}
+        {/* Staff vs Executive Toggle Switcher — HIDDEN ON MOBILE (<640px) */}
         <div className="hidden sm:flex items-center gap-1 p-1 bg-[var(--color-surface)] rounded-xl border border-[var(--color-surface-border)] shadow-sm h-9">
-          <button
-            type="button"
-            onClick={() => setCategory("executive")}
-            className={`flex items-center justify-center gap-1.5 px-3 h-full rounded-lg text-xs font-semibold transition-all active:scale-95 ${
-              category === "executive"
-                ? "bg-[var(--color-primary)] text-white shadow-sm"
-                : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
-            }`}
-          >
-            <Shield size={13} aria-hidden="true" />
-            <span>Executive</span>
-          </button>
-
+          {/* ✅ UPDATED: Staff is now the first tab (left) */}
           <button
             type="button"
             onClick={() => setCategory("staff")}
@@ -67,6 +55,20 @@ export default function UsersToolbar({
           >
             <Briefcase size={13} aria-hidden="true" />
             <span>Staff</span>
+          </button>
+
+          {/* ✅ UPDATED: Executive is now the second tab (right) */}
+          <button
+            type="button"
+            onClick={() => setCategory("executive")}
+            className={`flex items-center justify-center gap-1.5 px-3 h-full rounded-lg text-xs font-semibold transition-all active:scale-95 ${
+              category === "executive"
+                ? "bg-[var(--color-primary)] text-white shadow-sm"
+                : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+            }`}
+          >
+            <Shield size={13} aria-hidden="true" />
+            <span>Executive</span>
           </button>
         </div>
 

@@ -6,21 +6,18 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   Users,
   CalendarDots as CalendarClock,
-  ShieldCheck,
   UserGear as UserCog,
   CalendarDots as CalendarRange,
-  Key as KeyRound,
 } from "@phosphor-icons/react/ssr";
 import RosterTab from "@/components/users/manage/RosterTab";
 import SchedulerTab from "@/components/users/manage/SchedulerTab";
-import RolesTab from "@/components/users/manage/RolesTab";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 
 /* ──────────────────────────────────────────────────────────────────────
    Tabs config
 ────────────────────────────────────────────────────────────────────── */
 
-export type UserMainTab = "roster" | "scheduler" | "roles";
+export type UserMainTab = "roster" | "scheduler";
 
 interface TabItem {
   id: UserMainTab;
@@ -32,10 +29,9 @@ interface TabItem {
 const TABS: TabItem[] = [
   { id: "roster",    label: "Roster",    icon: Users },
   { id: "scheduler", label: "Scheduler", icon: CalendarClock, hiddenOnMobile: true },
-  { id: "roles",     label: "Roles",     icon: ShieldCheck,   hiddenOnMobile: true },
 ];
 
-const VALID_TABS = new Set<UserMainTab>(["roster", "scheduler", "roles"]);
+const VALID_TABS = new Set<UserMainTab>(["roster", "scheduler"]);
 
 /* ──────────────────────────────────────────────────────────────────────
    Component
@@ -80,12 +76,6 @@ export default function UsersPage() {
         "Plan shifts, manage availability, and track team time allocation.",
       icon: <CalendarRange size={28} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />,
     },
-    roles: {
-      title: "Roles & Permissions",
-      description:
-        "Configure custom roles, permissions, and access levels for your team.",
-      icon: <KeyRound size={28} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />,
-    },
   }[activeTab];
 
   return (
@@ -104,7 +94,7 @@ export default function UsersPage() {
           </p>
         </div>
 
-        {/* ✅ Desktop switcher — shows all three tabs */}
+        {/* ✅ Desktop switcher — shows the remaining tabs */}
         <div className="hidden md:block">
           <PremiumTabSwitcher
             tabs={TABS}
@@ -115,14 +105,9 @@ export default function UsersPage() {
       </div>
 
       {/* ─── TAB CONTENT ──────────────────────────────────────────── */}
-      {/* ✅ All tabs render at every viewport when deep-linked.
-             Mobile browse stays simple because the RosterTab's toolbar
-             segment only offers "Roster" (Scheduler and Roles are
-             hiddenOnMobile in TABS). */}
       <div className="animate-in fade-in duration-200">
         {activeTab === "roster"    && <RosterTab />}
         {activeTab === "scheduler" && <SchedulerTab />}
-        {activeTab === "roles"     && <RolesTab />}
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+// src/hooks/users/useUsersList.ts
 import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import toast from "@/lib/notifications";
@@ -36,7 +37,8 @@ export function useUsersList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [category, setCategory] = useState<CategoryMode>("executive");
+  // ✅ UPDATED: Default category is now "staff"
+  const [category, setCategory] = useState<CategoryMode>("staff");
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState<string | null>(null);
 

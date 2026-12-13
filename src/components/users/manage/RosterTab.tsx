@@ -307,8 +307,8 @@ export default function RosterTab() {
             segment={category}
             onSegmentChange={(value) => setCategory(value as "executive" | "staff")}
             segments={[
-              { id: "executive", label: "Executive", icon: Shield },
               { id: "staff", label: "Staff", icon: Briefcase },
+              { id: "executive", label: "Executive", icon: Shield },
             ]}
             segmentMenuMode="toggle"
             segmentTriggerIcon={toggleTriggerIcon}

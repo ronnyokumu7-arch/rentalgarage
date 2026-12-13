@@ -2,9 +2,9 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Users, CalendarDots as CalendarDays, ShieldCheck } from "@phosphor-icons/react/ssr";
+import { Users, CalendarDots as CalendarDays } from "@phosphor-icons/react/ssr";
 
-export type UserMainTab = "roster" | "scheduler" | "roles";
+export type UserMainTab = "roster" | "scheduler";
 
 interface UsersHeaderProps {
   activeTab: UserMainTab;
@@ -14,7 +14,6 @@ interface UsersHeaderProps {
 const TABS = [
   { id: "roster", label: "Team Roster", icon: Users, hideOnMobile: false },
   { id: "scheduler", label: "Duty Scheduler", icon: CalendarDays, hideOnMobile: false },
-  { id: "roles", label: "Role Templates", icon: ShieldCheck, hideOnMobile: true },
 ];
 
 export default function UsersHeader({ activeTab, onTabChange }: UsersHeaderProps) {
@@ -31,12 +30,6 @@ export default function UsersHeader({ activeTab, onTabChange }: UsersHeaderProps
           title: "Duty & Shift Scheduler",
           description: "Plan shift timelines, monitor workload distribution, and assign operational tasks.",
           icon: <CalendarDays className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />,
-        };
-      case "roles":
-        return {
-          title: "Role Templates & Security",
-          description: "Configure role-based access control (RBAC), security scopes, and granular permissions.",
-          icon: <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />,
         };
     }
   }, [activeTab]);
@@ -64,7 +57,7 @@ export default function UsersHeader({ activeTab, onTabChange }: UsersHeaderProps
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           
-          // Role Templates is hidden on mobile (<640px) via `hidden sm:inline-flex`
+          // Responsive layout
           const responsiveLayout = tab.hideOnMobile 
             ? "hidden sm:inline-flex" 
             : "flex-1 sm:flex-initial inline-flex";
