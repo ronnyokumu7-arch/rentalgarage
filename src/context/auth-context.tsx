@@ -158,16 +158,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { access_token, refresh_token: new_refresh, user } = res.data;
 
       setTokens(access_token, new_refresh);
-
-      const tenant = user.tenant_id ? await fetchTenant(user.tenant_id) : null;
+      const knownTenant = user.tenant_id && cachedTenant?.id === user.tenant_id
+        ? cachedTenant
+        : null;
 
       setState({
         user,
-        tenant,
+        tenant: knownTenant,
         token: access_token,
         isLoading: false,
         isAuthenticated: true,
       });
+
+      // Tenant hydration is useful, but it must not delay retrying the
+      // original request or make a valid login look like a failure.
+      if (user.tenant_id) {
+        void fetchTenant(user.tenant_id).then((tenant) => {
+          if (tenant) setState((s) => ({ ...s, tenant }));
+        });
+      }
 
       // ✅ PHASE 2: Broadcast BOTH tokens so other tabs update their refresh tokens
       channel?.postMessage({ 
@@ -187,16 +196,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const { access_token, refresh_token: new_refresh, user } = retryRes.data;
 
           setTokens(access_token, new_refresh);
-
-          const tenant = user.tenant_id ? await fetchTenant(user.tenant_id) : null;
+          const knownTenant = user.tenant_id && cachedTenant?.id === user.tenant_id
+            ? cachedTenant
+            : null;
 
           setState({
             user,
-            tenant,
+            tenant: knownTenant,
             token: access_token,
             isLoading: false,
             isAuthenticated: true,
           });
+
+          if (user.tenant_id) {
+            void fetchTenant(user.tenant_id).then((tenant) => {
+              if (tenant) setState((s) => ({ ...s, tenant }));
+            });
+          }
 
           // ✅ PHASE 2: Broadcast BOTH tokens
           channel?.postMessage({ 
@@ -345,15 +361,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { access_token, refresh_token, user } = res.data;
 
       setTokens(access_token, refresh_token);
-      const tenant = user.tenant_id ? await fetchTenant(user.tenant_id, true) : null;
-
+      const knownTenant = user.tenant_id && cachedTenant?.id === user.tenant_id
+        ? cachedTenant
+        : null;
       setState({
         user,
-        tenant,
+        tenant: knownTenant,
         token: access_token,
         isLoading: false,
         isAuthenticated: true,
       });
+
+      if (user.tenant_id) {
+        void fetchTenant(user.tenant_id, true).then((tenant) => {
+          if (tenant) setState((s) => ({ ...s, tenant }));
+        });
+      }
 
       // ✅ UPDATED: Role-based redirection for investors
       if (user.role === "super_admin") router.push("/super-admin");

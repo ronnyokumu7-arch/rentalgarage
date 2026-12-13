@@ -121,7 +121,7 @@ export const invoicesApi = {
     apiClient.post<Invoice>(`/invoices/${id}/void`).then((r) => r.data),
 
   downloadPdf: (id: number) =>
-    apiClient.get(`/invoices/${id}/pdf`, { responseType: "blob" }),
+    apiClient.get(`/invoices/${id}/pdf`, { responseType: "blob", timeout: 60000 }),
 
   // ✅ FIXED: Added share_url to the return type to match the backend response
   generateShareLink: (id: number, config?: AxiosRequestConfig) =>
@@ -145,7 +145,7 @@ export const invoicesApi = {
     apiClient.post<PublicInvoiceView>(`/invoices/public/${token}/pay`, payload).then((r) => r.data),
 
   downloadPdfByToken: (token: string) =>
-    apiClient.get(`/invoices/public/${token}/pdf`, { responseType: "blob" }),
+    apiClient.get(`/invoices/public/${token}/pdf`, { responseType: "blob", timeout: 60000 }),
 
   // =============================================================================
   // ✅ LIFECYCLE: Public quotation actions (client-driven, token-scoped, no auth)

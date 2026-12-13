@@ -205,8 +205,18 @@ export default function InvestorDetailPage() {
       link.download = `Contract_${contract.contract_number}.pdf`;
       link.click();
       window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
-    } catch {
-      toast.error("Failed to download the contract PDF.");
+    } catch (error: any) {
+      let message = "Failed to download the contract PDF.";
+      const blob = error?.response?.data;
+      if (blob instanceof Blob) {
+        try {
+          const parsed = JSON.parse(await blob.text());
+          message = parsed?.message || parsed?.detail?.message || parsed?.detail || message;
+        } catch {
+          // Keep the default message when the response is not JSON.
+        }
+      }
+      toast.error(message);
     } finally {
       setDownloadingContractId(null);
     }

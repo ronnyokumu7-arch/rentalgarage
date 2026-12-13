@@ -84,6 +84,8 @@ const apiClient = axios.create({
   timeout: 15000, // 15 seconds
 });
 
+const requestStartedAt = new WeakMap<object, number>();
+
 // ─── REQUEST INTERCEPTOR ─────────────────────────────────────────────────────
 /**
  * Attaches the short-lived JWT access token to outgoing requests.
@@ -91,6 +93,12 @@ const apiClient = axios.create({
  */
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    const requestId =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    config.headers["X-Request-ID"] = requestId;
+    requestStartedAt.set(config, performance.now());
     if (typeof FormData !== "undefined" && config.data instanceof FormData) {
       // Let the browser set the multipart boundary; JSON here makes Axios serialize the form.
       config.headers.delete("Content-Type");
@@ -126,6 +134,9 @@ apiClient.interceptors.response.use(
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
     const status = error.response?.status;
     const pathname = typeof window !== "undefined" ? window.location.pathname : "";
+    const requestId = originalRequest?.headers?.["X-Request-ID"];
+    const startedAt = requestStartedAt.get(originalRequest);
+    const elapsedMs = startedAt == null ? undefined : Math.round(performance.now() - startedAt);
 
     // 1. Handle 401 Unauthorized (Try to refresh before logging out)
     if (
@@ -152,7 +163,11 @@ apiClient.interceptors.response.use(
       }
 
       try {
-        console.warn("[API Client] 401 Unauthorized: Delegating to auth-context refresh queue...");
+        console.warn("[API Client] 401 Unauthorized: Delegating to auth-context refresh queue...", {
+          requestId,
+          elapsedMs,
+          url: originalRequest.url,
+        });
 
         // ✅ Call auth-context's refresh queue (single-flight, retry-once built-in)
         const newToken = await refreshHandler();
@@ -202,12 +217,21 @@ apiClient.interceptors.response.use(
 
     // 3. Handle Network Timeouts
     if (error.code === "ECONNABORTED" && error.message.includes("timeout")) {
-      console.error("[API Client] Request timed out. The server took too long to respond.");
+      console.error("[API Client] Request timed out. The server took too long to respond.", {
+        requestId,
+        elapsedMs,
+        url: originalRequest.url,
+      });
     }
 
     // 4. Handle 5xx Server Errors
     if (status && status >= 500) {
-      console.error(`[API Client] Server Error (${status}):`, error.response?.data);
+      console.error(`[API Client] Server Error (${status}):`, {
+        requestId,
+        elapsedMs,
+        url: originalRequest.url,
+        data: error.response?.data,
+      });
     }
 
     // Always reject the promise so TanStack Query or local catch blocks can handle the UI error state
