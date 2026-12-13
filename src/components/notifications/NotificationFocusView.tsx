@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "@phosphor-icons/react";
+import { ArrowLeft, X } from "@phosphor-icons/react";
 import {
   getNotificationIcon,
   getTimeAgo,
@@ -13,21 +13,27 @@ import { contractsApi } from "@/lib/api/contracts";
 import { bookingsApi } from "@/lib/api/bookings";
 import { paymentsApi } from "@/lib/api/payments";
 import type { Notification, Vehicle, Client, Contract, Booking, Payment } from "@/lib/types";
+import { getNotificationActionUrl } from "@/lib/notifications/helpers";
 
 interface NotificationFocusViewProps {
   notification: Notification;
   onBack: () => void;
+  onClose: () => void;
   onAction: () => void;
+  onDismiss: () => void;
   isMobile?: boolean;
 }
 
 export default function NotificationFocusView({
   notification,
   onBack,
+  onClose,
   onAction,
+  onDismiss,
   isMobile = false,
 }: NotificationFocusViewProps) {
   const { label: ctaLabel, icon: ctaIcon } = getContextualActionLabel(notification);
+  const actionUrl = getNotificationActionUrl(notification.action_url);
   
   const [entity, setEntity] = useState<Vehicle | Client | Contract | Booking | Payment | null>(null);
   const [loading, setLoading] = useState(false);
@@ -35,6 +41,7 @@ export default function NotificationFocusView({
   // Fetch live entity data when notification opens
   useEffect(() => {
     let isMounted = true;
+    setEntity(null);
     
     const fetchEntity = async () => {
       const { type, payload } = notification;
@@ -99,9 +106,9 @@ export default function NotificationFocusView({
       <DetailRow label="Name" value={client.full_name} />
       <DetailRow label="Phone" value={client.phone} />
       {client.email && <DetailRow label="Email" value={client.email} />}
-      <DetailRow label="Arrangement" value={client.driving_arrangement.replace(/_/g, " ")} />
-      <DetailRow label="Status" value={client.status} />
-      <DetailRow label="Verification" value={client.verification_status.replace(/_/g, " ")} />
+      <DetailRow label="Arrangement" value={String(client.driving_arrangement ?? "Unknown").replace(/_/g, " ")} />
+      <DetailRow label="Status" value={String(client.status ?? "Unknown")} />
+      <DetailRow label="Verification" value={String(client.verification_status ?? "Unknown").replace(/_/g, " ")} />
       {client.driver && (
         <>
           <DetailRow label="Driver" value={client.driver.full_name} />
@@ -117,7 +124,7 @@ export default function NotificationFocusView({
       <DetailRow label="Contract #" value={contract.contract_number} />
       {contract.client_name && <DetailRow label="Client" value={contract.client_name} />}
       {contract.booking_number && <DetailRow label="Booking #" value={contract.booking_number} />}
-      <DetailRow label="Status" value={contract.status} />
+      <DetailRow label="Status" value={String(contract.status ?? "Unknown")} />
       {contract.signed_by_client && contract.client_signed_at && (
         <DetailRow 
           label="Signed" 
@@ -146,7 +153,7 @@ export default function NotificationFocusView({
         label="Amount" 
         value={`${booking.currency_code || 'KES'} ${Number(booking.total_amount).toLocaleString()}`} 
       />
-      <DetailRow label="Status" value={booking.status} />
+      <DetailRow label="Status" value={String(booking.status ?? "Unknown")} />
       {booking.service_type && (
         <DetailRow label="Service" value={booking.service_type.replace(/_/g, " ")} />
       )}
@@ -162,8 +169,8 @@ export default function NotificationFocusView({
         label="Amount" 
         value={`${payment.currency_code || 'KES'} ${Number(payment.amount).toLocaleString()}`} 
       />
-      <DetailRow label="Method" value={payment.method} />
-      <DetailRow label="Status" value={payment.status} />
+      <DetailRow label="Method" value={String(payment.method ?? "Unknown")} />
+      <DetailRow label="Status" value={String(payment.status ?? "Unknown")} />
       {payment.client_name && <DetailRow label="Client" value={payment.client_name} />}
       {payment.paid_at && (
         <DetailRow 
@@ -219,6 +226,17 @@ export default function NotificationFocusView({
             {getTimeAgo(notification.created_at)}
           </p>
         </div>
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onClose();
+          }}
+          className="p-1 rounded-md hover:bg-[var(--color-surface-hover)] transition-colors text-[var(--color-ink-muted)]"
+          aria-label="Close notifications"
+        >
+          <X size={20} weight="regular" />
+        </button>
         {!notification.is_read && (
           <span
             className="w-2 h-2 rounded-full shrink-0"
@@ -253,11 +271,17 @@ export default function NotificationFocusView({
       </div>
 
       {/* CTA Footer */}
-      {notification.action_url && (
-        <div className="p-4 border-t border-[var(--color-surface-border)] bg-[var(--color-surface)]">
+      <div className="p-4 border-t border-[var(--color-surface-border)] bg-[var(--color-surface)] flex gap-2">
+        <button
+          onClick={onDismiss}
+          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl border border-[var(--color-surface-border)] text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] font-semibold text-sm transition-all active:scale-[0.98]"
+        >
+          Dismiss
+        </button>
+        {actionUrl && (
           <button
             onClick={onAction}
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm transition-all shadow-sm hover:opacity-90 active:scale-[0.98]"
+            className="flex-[1.4] flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm transition-all shadow-sm hover:opacity-90 active:scale-[0.98]"
             style={{
               backgroundColor: "var(--color-primary)",
               color: "#ffffff",
@@ -265,8 +289,8 @@ export default function NotificationFocusView({
           >
             {ctaLabel} {ctaIcon}
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

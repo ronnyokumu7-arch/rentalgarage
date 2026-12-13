@@ -13,6 +13,7 @@ import PaymentsTable from "./payments/PaymentsTable";
 import type { PaymentStatus } from "@/lib/types";
 import { paymentsApi } from "@/lib/api/payments";
 import { confirmAction } from "@/lib/utils/confirmAction";
+import Pagination from "@/components/ui/Pagination";
 
 type DateRange =
   | "all" | "today" | "yesterday" | "this_week" | "this_month"
@@ -371,34 +372,9 @@ export default function PaymentsTab() {
               confirmingPaymentId={confirmingPaymentId}
             />
 
-            {/* ✅ DESKTOP PAGINATION: Only shows if totalItems > 10 */}
+            {/* Desktop-only shared pagination; mobile renders all filtered payments. */}
             {totalItems > 10 && (
-              <div className="flex p-4 border-t border-[var(--color-surface-border)] flex-col sm:flex-row items-center justify-between gap-3">
-                <p className="text-xs text-[var(--color-ink-muted)] text-center sm:text-left">
-                  Showing {(currentPage - 1) * 10 + 1} to {Math.min(currentPage * 10, totalItems)} of {totalItems} payments
-                </p>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 transition-all active:scale-95"
-                  >
-                    Previous
-                  </button>
-                  <span className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--color-primary)] text-white">
-                    {currentPage} / {totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={currentPage >= totalPages}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 transition-all active:scale-95"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
+              <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={totalItems} pageSize={10} onPageChange={setCurrentPage} viewMode="desktop" />
             )}
           </>
         )}

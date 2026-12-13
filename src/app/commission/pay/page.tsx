@@ -10,6 +10,9 @@ import {
 import Link from "next/link";
 import toast from "@/lib/notifications";
 import { useCommissionPayment } from "@/hooks/useCommissionPayment";
+import { useAuth } from "@/context/auth-context";
+import { getHomePathForRole } from "@/lib/auth-routing";
+import { useRouter } from "next/navigation";
 
 const STATUS_STYLES: Record<string, string> = {
   pending: "bg-amber-500/10 text-amber-500 border-amber-500/20",
@@ -18,12 +21,27 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export default function CommissionPayPage() {
+  const router = useRouter();
+  const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   // ✅ NEW: accept `error` and `refresh` from the hardened hook
   const { info, payments, loading, submitting, error, refresh, submit } = useCommissionPayment();
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!isAuthenticated) {
+      router.replace("/login");
+    } else if (user?.role !== "tenant_admin" && user?.role !== "tenant_staff") {
+      router.replace(getHomePathForRole(user?.role));
+    }
+  }, [authLoading, isAuthenticated, router, user?.role]);
 
   const [amount, setAmount] = useState("");
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");
+
+  if (authLoading || !isAuthenticated || !user || (user.role !== "tenant_admin" && user.role !== "tenant_staff")) {
+    return <div className="min-h-[60vh]" />;
+  }
 
   // Prefill amount with what's owed once data lands
   useEffect(() => {

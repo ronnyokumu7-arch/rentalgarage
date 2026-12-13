@@ -8,6 +8,7 @@ import DashboardShell from "@/components/layout/DashboardShell";
 import { tenantAdminNav } from "@/lib/nav-config";
 import AuthGuard from "@/components/AuthGuard";
 import { motion } from "framer-motion";
+import { getHomePathForRole } from "@/lib/auth-routing";
 
 /**
  * @component DashboardLayout
@@ -34,6 +35,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     // 1. Redirect super admins to their dedicated environment
     if (user.role === "super_admin") {
       return { path: "/super-admin", reason: "super_admin_redirect" };
+    }
+
+    // Investors must never be rendered inside the tenant shell. This also
+    // protects browser Back/forward navigation from exposing tenant chrome.
+    if (user.role === "investor") {
+      return { path: getHomePathForRole(user.role), reason: "investor_redirect" };
+    }
+
+    if (user.role !== "tenant_admin" && user.role !== "tenant_staff") {
+      return { path: getHomePathForRole(user.role), reason: "unsupported_role" };
     }
     
     // 2. Block inactive or suspended users
@@ -70,6 +81,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       },
     },
   };
+
+  // Do not render the tenant shell while a role redirect is pending. This is
+  // important for browser Back/forward restoration: the wrong navigation must
+  // never be visible even for one render.
+  if (isLoading || (isAuthenticated && (!user || redirectChecks))) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-[var(--color-bg)]">
+        <div className="w-8 h-8 border-2 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <AuthGuard>

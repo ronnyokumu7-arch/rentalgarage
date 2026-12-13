@@ -16,6 +16,7 @@ import DesktopSearchDropdown from "@/components/search/DesktopSearchDropdown";
 import SecureImage from "@/components/ui/SecureImage";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import TopBarBrand from "@/components/layout/topbar/TopBarBrand";
+import { getProfilePathForRole } from "@/lib/auth-routing";
 import TopBarPageTitle from "@/components/layout/topbar/TopBarPageTitle";
 import { emitMobileHeaderExpanded } from "@/hooks/useMobileHeaderExpanded";
 import { navIconMap } from "@/lib/nav-config";
@@ -440,11 +441,7 @@ export default function Topbar({
 
                     <div className="px-2 py-2 space-y-0.5">
                       <Link
-                        href={
-                          isSuperAdmin
-                            ? `/super-admin/users/${user?.id}`
-                            : `/dashboard/users/${user?.id}`
-                        }
+                        href={getProfilePathForRole(user?.role, user?.id)}
                         className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-ink hover:bg-surface-hover transition-all duration-150 group"
                       >
                         <User size={16} weight="light" className="text-ink-muted group-hover:text-primary transition-colors" aria-hidden="true" />

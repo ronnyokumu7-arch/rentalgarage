@@ -6,7 +6,7 @@ export const statusStyles: Record<BookingStatus, { bg: string; text: string }> =
   pending: { bg: "bg-amber-500/10", text: "text-amber-600 dark:text-amber-400" },
   confirmed: { bg: "bg-[var(--color-primary-muted)]", text: "text-[var(--color-primary-text)]" },
   active: { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" },
-  completed: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
+  completed: { bg: "bg-status-completed", text: "text-status-completed" },
   cancelled: { bg: "bg-[var(--color-danger-bg)]", text: "text-[var(--color-danger-text)]" },
 };
 
@@ -22,7 +22,7 @@ export const statusDotColors: Record<BookingStatus, string> = {
   pending: "bg-amber-500",
   confirmed: "bg-[var(--color-primary)]",
   active: "bg-emerald-500",
-  completed: "bg-gray-400",
+  completed: "bg-status-completed",
   cancelled: "bg-red-500",
 };
 

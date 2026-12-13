@@ -1309,8 +1309,7 @@ export type NotificationType =
   | "vehicle" 
   | "system" 
   | "alert" 
-  | "contract" 
-  | "invoice";
+  | "contract";
 
 export type NotificationPriority = "low" | "normal" | "high";
 
@@ -1325,6 +1324,8 @@ export interface Notification {
   payload?: Record<string, any> | null;
   action_url?: string | null;
   is_read: boolean;
+  is_archived: boolean;
+  archived_at?: string | null;
   created_at: string;
   updated_at?: string | null;
 }

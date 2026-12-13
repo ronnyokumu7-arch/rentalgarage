@@ -71,7 +71,7 @@ export default function InvestorLayout({ children }: { children: React.ReactNode
   };
 
   // Show loading state while auth resolves
-  if (isLoading || !user) {
+  if (isLoading || (isAuthenticated && (!user || redirectChecks))) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-950">
         <div className="w-8 h-8 border-2 border-purple-600 border-t-transparent rounded-full animate-spin" />

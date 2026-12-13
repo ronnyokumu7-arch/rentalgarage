@@ -1,8 +1,6 @@
 "use client";
 
-import { useRef } from "react";
-import { CheckCircle, Circle } from "@phosphor-icons/react";
-import { useLongPress } from "@/hooks/notifications/useLongPress";
+import { X } from "@phosphor-icons/react";
 import {
   getTimeAgo,
   getNotificationIcon,
@@ -11,84 +9,31 @@ import type { Notification } from "@/lib/types"; // ✅ FIX #1: single source of
 
 interface NotificationRowProps {
   notification: Notification;
-  isSelected: boolean;
-  isSelectionMode: boolean;
   onTap: () => void;
-  onLongPress: () => void;
-  onToggleSelect: () => void;
+  onDismiss: () => void;
 }
 
 export default function NotificationRow({
   notification,
-  isSelected,
-  isSelectionMode,
   onTap,
-  onLongPress,
-  onToggleSelect,
+  onDismiss,
 }: NotificationRowProps) {
-  // ✅ FIX #3: synchronous guard so the post-long-press `click`
-  // doesn't immediately toggle the row back off.
-  const justLongPressed = useRef(false);
-
-  const handleLongPress = () => {
-    justLongPressed.current = true;
-    onLongPress();
-  };
-
-  const longPressHandlers = useLongPress(handleLongPress);
-
-  const handleClick = () => {
-    // Swallow the click that follows a long-press.
-    if (justLongPressed.current) {
-      justLongPressed.current = false;
-      return;
-    }
-    if (isSelectionMode) {
-      onToggleSelect();
-    } else {
-      onTap();
-    }
-  };
-
   return (
     <li
-      className={`border-b border-[var(--color-surface-border)] last:border-0 transition-all duration-200 ${
-        isSelected
-          ? "bg-[var(--color-primary-subtle)]"
-          : "hover:bg-[var(--color-surface-hover)]"
-      }`}
+      className="border-b border-[var(--color-surface-border)] last:border-0 transition-all duration-200 hover:bg-[var(--color-surface-hover)] flex"
     >
-      <button
-        type="button"
-        onClick={handleClick}
-        {...(isSelectionMode ? {} : longPressHandlers)}
-        aria-pressed={isSelected}
-        className="w-full text-left p-4 flex gap-3 items-start"
-        style={{
-          borderLeft: isSelected
-            ? "4px solid var(--color-primary)"
-            : !notification.is_read
-            ? "3px solid var(--color-primary)"
-            : "3px solid transparent",
-        }}
-      >
-        {/* Checkbox / Icon Area */}
+        <button
+          type="button"
+          onClick={onTap}
+          className="flex-1 min-w-0 text-left p-4 flex gap-3 items-start"
+          style={{
+            borderLeft: !notification.is_read
+              ? "3px solid var(--color-primary)"
+              : "3px solid transparent",
+          }}
+        >
+        {/* Icon Area */}
         <div className="mt-1 shrink-0">
-          {isSelectionMode ? (
-            isSelected ? (
-              <CheckCircle
-                size={22}
-                weight="fill"
-                className="text-[var(--color-primary)]"
-              />
-            ) : (
-              <Circle
-                size={22}
-                weight="bold"
-                className="text-[var(--color-ink-muted)]"
-              />
-            )
-          ) : (
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
                 notification.is_read
@@ -99,22 +44,16 @@ export default function NotificationRow({
               {/* ✅ FIX #2: real icon from helpers (was a stub returning undefined) */}
               {getNotificationIcon(notification.type)}
             </div>
-          )}
         </div>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <p
-              className={`text-sm font-bold truncate transition-colors ${
-                isSelected
-                  ? "text-[var(--color-primary)]"
-                  : "text-[var(--color-ink-primary)]"
-              }`}
+            <p className="text-sm font-bold truncate transition-colors text-[var(--color-ink-primary)]"
             >
               {notification.title}
             </p>
-            {!notification.is_read && !isSelectionMode && (
+            {!notification.is_read && (
               <span className="w-2 h-2 rounded-full shrink-0 mt-1.5 bg-[var(--color-primary)]" />
             )}
           </div>
@@ -126,6 +65,18 @@ export default function NotificationRow({
             {getTimeAgo(notification.created_at)}
           </p>
         </div>
+      </button>
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onDismiss();
+        }}
+        className="self-start mt-3 mr-3 p-1.5 rounded-lg text-[var(--color-ink-subtle)] hover:text-[var(--color-ink-primary)] hover:bg-[var(--color-surface-hover)] transition-colors"
+        aria-label="Dismiss notification"
+        title="Dismiss notification"
+      >
+        <X size={16} weight="regular" />
       </button>
     </li>
   );

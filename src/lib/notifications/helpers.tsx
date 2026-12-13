@@ -11,6 +11,27 @@ import {
 } from "@phosphor-icons/react";
 import type { Notification } from "@/lib/types";
 
+/**
+ * Notification links are persisted by the API, so old rows can outlive a
+ * frontend route rename. Keep navigation safe and point legacy links at the
+ * current page that can handle the notification.
+ */
+export const getNotificationActionUrl = (actionUrl?: string | null): string | null => {
+  if (!actionUrl || !actionUrl.startsWith("/")) return null;
+
+  if (/^\/dashboard\/financials\/payments\/\d+/.test(actionUrl)) {
+    return "/dashboard/financials?tab=payments";
+  }
+  if (actionUrl === "/dashboard/financials/commission" || actionUrl === "/dashboard/commission") {
+    return "/commission/pay";
+  }
+  if (actionUrl.startsWith("/super-admin/commission/payments")) {
+    return "/super-admin";
+  }
+
+  return actionUrl;
+};
+
 // ============================================================================
 // TIME
 // ============================================================================
@@ -54,9 +75,8 @@ export const getNotificationIcon = (type: string, size = 20): ReactNode => {
       return <Warning size={size} weight="fill" />;
     case "system":
       return <Info size={size} weight="fill" />;
-    // Defensive: not emitted by current triggers, but typed in frontend.
+    // Defensive handling for contract notifications.
     case "contract":
-    case "invoice":
       return <FileText size={size} weight="fill" />;
     default:
       return <Bell size={size} weight="fill" />;
@@ -117,8 +137,6 @@ export const getContextualActionLabel = (
       return { label: "View Alert", icon: trailing };
     case "contract":
       return { label: "Manage Contract", icon: trailing };
-    case "invoice":
-      return { label: "Manage Invoice", icon: trailing };
     default:
       return { label: "View Details", icon: trailing };
   }

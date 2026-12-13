@@ -22,7 +22,7 @@ export const getBookingAvatarColors = (
     case "active":
       return { bg: "bg-emerald-500/10", icon: "text-emerald-600 dark:text-emerald-400" };
     case "completed":
-      return { bg: "bg-slate-500/10", icon: "text-slate-600 dark:text-slate-400" };
+      return { bg: "bg-status-completed", icon: "text-status-completed" };
     case "cancelled":
       return { bg: "bg-rose-500/10", icon: "text-rose-600 dark:text-rose-400" };
     default:

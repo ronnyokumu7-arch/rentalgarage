@@ -3,6 +3,7 @@ import {
   getNotificationCounts,
   getNotifications,
   markNotificationAsRead,
+  archiveNotification,
   markAllNotificationsAsRead,
   clearReadNotifications,
   markMultipleNotificationsAsRead,
@@ -111,6 +112,41 @@ export const useMarkAllNotificationsAsRead = () => {
   return useMutation({
     mutationFn: markAllNotificationsAsRead,
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: notificationKeys.counts() });
+      queryClient.invalidateQueries({ queryKey: notificationKeys.lists() });
+    },
+  });
+};
+
+export const useDismissNotification = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id }: { id: number; isUnread: boolean }) => archiveNotification(id),
+    onMutate: async ({ id, isUnread }) => {
+      await queryClient.cancelQueries({ queryKey: notificationKeys.lists() });
+      await queryClient.cancelQueries({ queryKey: notificationKeys.counts() });
+
+      const previousCounts = queryClient.getQueryData<NotificationCountResponse>(notificationKeys.counts());
+      queryClient.setQueriesData<NotificationListResponse>(
+        { queryKey: notificationKeys.lists() },
+        (old) => old ? { ...old, items: old.items.filter((notification) => notification.id !== id), total: Math.max(0, old.total - 1) } : old,
+      );
+
+      if (previousCounts) {
+        queryClient.setQueryData(notificationKeys.counts(), {
+          total_count: Math.max(0, previousCounts.total_count - 1),
+          unread_count: Math.max(0, previousCounts.unread_count - (isUnread ? 1 : 0)),
+        });
+      }
+
+      return { previousCounts };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previousCounts) queryClient.setQueryData(notificationKeys.counts(), context.previousCounts);
+      queryClient.invalidateQueries({ queryKey: notificationKeys.lists() });
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: notificationKeys.counts() });
       queryClient.invalidateQueries({ queryKey: notificationKeys.lists() });
     },

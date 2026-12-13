@@ -10,6 +10,7 @@ import type { Invoice } from "@/lib/types";
 
 interface InvoicesTableProps {
   data: Invoice[];
+  allData?: Invoice[];
   onDownload: (id: number) => void;
   onCopyLink: (id: number) => void;
   onVoid: (id: number) => void;
@@ -74,6 +75,7 @@ const safeMoney = (value: any): number => {
 
 export default function InvoicesTable({ 
   data, 
+  allData,
   onDownload, 
   onCopyLink, 
   onVoid, 
@@ -140,7 +142,7 @@ export default function InvoicesTable({
       {/* ✅ MOBILE: Premium Money-Magnet CardGrid */}
       <div className="block md:hidden">
         <CardGrid
-          data={data}
+          data={allData || data}
           getCardId={(invoice) => invoice.id}
           compact={true}
           showGlassEffect={true} // ✅ Enable the premium glass effect

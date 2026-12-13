@@ -138,9 +138,39 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
         <div className="p-8 text-center text-gray-500 text-sm">No bookings found for this client.</div>
       ) : (
         <>
-          <DataTable data={paginated} columns={columns} />
+          <div className="hidden md:block">
+            <DataTable data={paginated} columns={columns} />
+          </div>
+          <div className="md:hidden divide-y divide-slate-100">
+            {bookings.map((booking) => {
+              const vehicle = vehicleMap.get(booking.vehicle_id);
+              return (
+                <button
+                  key={booking.id}
+                  type="button"
+                  onClick={() => router.push(`/dashboard/bookings/${booking.id}`)}
+                  className="w-full p-4 text-left flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-slate-900 truncate">
+                      {vehicle ? `${vehicle.make} ${vehicle.model}` : `Vehicle #${booking.vehicle_id}`}
+                    </span>
+                    <span className="block mt-1 text-xs text-slate-500">
+                      {new Date(booking.start_date).toLocaleDateString()} → {new Date(booking.end_date).toLocaleDateString()}
+                    </span>
+                    <span className="block mt-1 text-xs font-semibold text-slate-700">
+                      {booking.currency_code} {Number(booking.total_amount).toLocaleString()}
+                    </span>
+                  </span>
+                  <Badge variant={statusColors[booking.status]} dot>
+                    {statusLabels[booking.status]}
+                  </Badge>
+                </button>
+              );
+            })}
+          </div>
           {totalPages > 1 && (
-            <div className="p-3 border-t border-slate-100">
+            <div className="hidden md:block p-3 border-t border-slate-100">
               <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={bookings.length} pageSize={pageSize} onPageChange={setCurrentPage} />
             </div>
           )}

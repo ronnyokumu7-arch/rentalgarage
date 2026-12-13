@@ -51,7 +51,7 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
       case "active":
         return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20";
       case "completed":
-        return "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20";
+        return "bg-status-completed text-status-completed border-[var(--status-completed-border)]";
       case "cancelled":
       case "no_show":
         return "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20";

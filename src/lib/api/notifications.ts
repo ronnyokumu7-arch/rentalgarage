@@ -46,6 +46,11 @@ export const markNotificationAsRead = async (notificationId: number): Promise<No
   return data;
 };
 
+export const archiveNotification = async (notificationId: number): Promise<Notification> => {
+  const { data } = await api.patch(`/notifications/${notificationId}/archive`);
+  return data;
+};
+
 /**
  * Mark all unread notifications as read.
  */

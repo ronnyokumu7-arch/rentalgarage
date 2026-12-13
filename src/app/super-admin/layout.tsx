@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import DashboardShell from "@/components/layout/DashboardShell";
 import { superAdminNav } from "@/lib/nav-config";
+import { getHomePathForRole } from "@/lib/auth-routing";
 
 export default function SuperAdminLayout({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -22,7 +23,7 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
     
     // Redirect non-super-admins to tenant dashboard
     if (user?.role !== "super_admin") {
-      router.replace("/dashboard");
+      router.replace(getHomePathForRole(user?.role));
       return;
     }
     

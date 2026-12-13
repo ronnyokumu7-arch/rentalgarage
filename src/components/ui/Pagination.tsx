@@ -50,7 +50,7 @@ export default function Pagination({
     : "2-3 cards/page";
 
   return (
-    <div className={`flex flex-col sm:flex-row items-center justify-between gap-3 ${
+    <div className={`hidden md:flex flex-col sm:flex-row items-center justify-between gap-3 ${
       viewMode === "mobile" 
         ? "p-4" 
         : "p-4 border-t border-[var(--color-surface-border)]"

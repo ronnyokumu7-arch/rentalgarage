@@ -15,6 +15,7 @@ import type { Icon } from "@phosphor-icons/react";
 import { useAuth } from "@/context/auth-context";
 import SecureImage from "@/components/ui/SecureImage";
 import type { NavItem } from "@/lib/nav-config";
+import { getHomePathForRole, getProfilePathForRole } from "@/lib/auth-routing";
 
 interface SidebarProps {
   navItems: NavItem[];
@@ -152,7 +153,7 @@ export default function Sidebar({ navItems, isMobile = false, onClose }: Sidebar
         <div className="flex items-center justify-between gap-3 px-4 py-3.5 flex-shrink-0 border-b border-[var(--color-surface-border)]">
           {isMobile ? (
             <Link
-              href={user?.role === "super_admin" ? `/super-admin/users/${user?.id}` : `/dashboard/users/${user?.id}`}
+              href={getProfilePathForRole(user?.role, user?.id)}
               onClick={() => onClose?.()}
               className="flex items-center gap-3 min-w-0 flex-1 group"
             >
@@ -167,7 +168,7 @@ export default function Sidebar({ navItems, isMobile = false, onClose }: Sidebar
               </div>
             </Link>
           ) : (
-            <Link href="/dashboard" className="group">
+            <Link href={getHomePathForRole(user?.role)} className="group">
               <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-[11px] text-white tracking-tight select-none bg-gradient-brand shadow-lg shadow-primary/30 transition-all duration-300 group-hover:scale-105 group-hover:shadow-primary/40">
                 RG
               </div>

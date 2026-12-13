@@ -4,6 +4,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context"; // ✅ Added for profile routing
+import { getProfilePathForRole } from "@/lib/auth-routing";
 import {
   CaretLeft as ChevronLeft, CaretRight as ChevronRight, SlidersHorizontal, UserGear as UserCog,
   Bank as LandmarkIcon, HardDrives as ServerCog, Shield as ShieldHalf, SquaresFour as LayoutDashboard,
@@ -60,7 +61,6 @@ export function SubPanelItem({
 export function SettingsPanel({ onBack, onNavigate, onClose }: { onBack: () => void; onNavigate: (panel: string) => void; onClose?: () => void; }) {
   const router = useRouter();
   const { user } = useAuth();
-  const isSuperAdmin = user?.role === "super_admin";
 
   const SETTINGS_TABS = [
     { id: "general", label: "General", description: "Agency configuration", icon: SlidersHorizontal },
@@ -74,9 +74,7 @@ export function SettingsPanel({ onBack, onNavigate, onClose }: { onBack: () => v
   const handleProfileClick = () => {
     onClose?.();
     setTimeout(() => {
-      const profileUrl = isSuperAdmin && user?.id 
-        ? `/super-admin/users/${user.id}` 
-        : `/dashboard/users/${user?.id}`;
+      const profileUrl = getProfilePathForRole(user?.role, user?.id);
       router.push(profileUrl, { scroll: false });
     }, 0);
   };

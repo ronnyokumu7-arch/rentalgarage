@@ -11,6 +11,7 @@ import CreateInvoiceModal from "./invoices/CreateInvoiceModal";
 import { quotationsApi, type Quotation } from "@/lib/api/invoices";
 import type { Invoice, InvoiceStatus } from "@/lib/types";
 import toast from "@/lib/notifications";
+import Pagination from "@/components/ui/Pagination";
 
 export default function InvoicesTab() {
   const {
@@ -178,9 +179,9 @@ export default function InvoicesTab() {
           </div>
         ) : (
           <>
-            {/* ✅ FIXED: Removed 'allData' prop as it does not exist on InvoicesTableProps */}
             <InvoicesTable 
               data={paginatedInvoices}
+              allData={filteredInvoices}
               onDownload={handleDownload}
               onCopyLink={handleCopyLink}
               onVoid={voidAndRefetch}
@@ -188,34 +189,9 @@ export default function InvoicesTab() {
               onCreate={() => setCreateModalOpen(true)} 
             />
 
-            {/* ✅ DESKTOP PAGINATION: Only shows if totalItems > 10 */}
+            {/* Desktop-only shared pagination; mobile renders all filtered invoices. */}
             {totalItems > 10 && (
-              <div className="hidden md:flex p-4 border-t border-[var(--color-surface-border)] flex-col sm:flex-row items-center justify-between gap-3">
-                <p className="text-xs text-[var(--color-ink-muted)] text-center sm:text-left">
-                  Showing {(currentPage - 1) * 10 + 1} to {Math.min(currentPage * 10, totalItems)} of {totalItems} invoices
-                </p>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 transition-all active:scale-95"
-                  >
-                    Previous
-                  </button>
-                  <span className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--color-primary)] text-white">
-                    {currentPage} / {totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={currentPage >= totalPages}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 transition-all active:scale-95"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
+              <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={totalItems} pageSize={10} onPageChange={setCurrentPage} viewMode="desktop" />
             )}
           </>
         )}

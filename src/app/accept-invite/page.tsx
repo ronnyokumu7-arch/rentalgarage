@@ -8,6 +8,7 @@ import apiClient from "@/lib/api-client";
 import NewUserForm, { UserInvitePreview } from "@/components/users/NewUserForm";
 import { CircleNotch as Loader2, WarningCircle as AlertCircle } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
+import { getHomePathForRole } from "@/lib/auth-routing";
 
 // Separate component that uses useSearchParams
 function AcceptInviteContent() {
@@ -82,11 +83,7 @@ function AcceptInviteContent() {
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated && user) {
-      if (user.role === "investor") {
-        router.push("/investor/dashboard");
-      } else {
-        router.push("/dashboard");
-      }
+      router.replace(getHomePathForRole(user.role));
     }
   }, [isAuthenticated, user, router]);
 
