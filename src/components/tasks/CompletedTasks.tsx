@@ -54,10 +54,10 @@ const TIME_OPTIONS: { id: TimeFilter; label: string }[] = [
 ];
 
 const PRIORITY_COLORS: Record<string, string> = {
-  urgent: "bg-rose-500",
-  high: "bg-amber-500",
-  medium: "bg-blue-500",
-  low: "bg-slate-400",
+  urgent: "bg-[var(--color-danger)]",
+  high: "bg-[var(--color-warning)]",
+  medium: "bg-[var(--status-active)]",
+  low: "bg-[var(--color-ink-subtle)]",
 };
 
 const formatDate = (dateStr: string | null) => {
@@ -131,12 +131,12 @@ export default function CompletedTasksTab({
           <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
           <div className="flex items-center gap-2 whitespace-nowrap">
             <span className="text-xs font-medium text-[var(--color-ink-muted)]">Today</span>
-            <span className="text-xs font-bold text-emerald-500 tabular-nums">{metrics.completedToday}</span>
+            <span className="text-xs font-bold text-[var(--color-success-text)] tabular-nums">{metrics.completedToday}</span>
           </div>
           <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
           <div className="flex items-center gap-2 whitespace-nowrap">
             <span className="text-xs font-medium text-[var(--color-ink-muted)]">This Week</span>
-            <span className="text-xs font-bold text-blue-500 tabular-nums">{metrics.completedThisWeek}</span>
+            <span className="text-xs font-bold text-[var(--status-active)] tabular-nums">{metrics.completedThisWeek}</span>
           </div>
         </div>
 
@@ -361,7 +361,7 @@ export default function CompletedTasksTab({
                 accessorKey: "priority",
                 cell: ({ row }) => (
                   <div className="flex items-center gap-2">
-                    <div className={`w-2 h-2 rounded-full ${PRIORITY_COLORS[row.original.priority] || "bg-slate-400"}`} />
+                    <div className={`w-2 h-2 rounded-full ${PRIORITY_COLORS[row.original.priority] || "bg-[var(--color-ink-subtle)]"}`} />
                     <span className="text-xs font-semibold capitalize text-[var(--color-ink)]">{row.original.priority}</span>
                   </div>
                 ),

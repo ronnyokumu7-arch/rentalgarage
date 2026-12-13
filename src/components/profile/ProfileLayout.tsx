@@ -169,8 +169,8 @@ export default function ProfileLayout({
 
             {/* Status dot */}
             <div className={`absolute top-1 right-1 w-5 h-5 rounded-full border-4 border-[var(--color-bg)] ${
-              status === "suspended" ? "bg-rose-500" :
-              status === "active" ? "bg-emerald-500" : "bg-amber-500"
+              status === "suspended" ? "bg-[var(--color-danger)]" :
+              status === "active" ? "bg-[var(--color-success)]" : "bg-[var(--color-warning)]"
             }`} />
           </div>
 
@@ -180,9 +180,9 @@ export default function ProfileLayout({
                 {title}
               </h1>
               <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase border ${
-                status === "suspended" ? "bg-rose-500/10 text-rose-600 border-rose-500/20" :
-                status === "active" ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" :
-                "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                status === "suspended" ? "bg-[var(--color-danger-bg)] text-[var(--color-danger-text)] border-[var(--color-danger-border)]" :
+                status === "active" ? "bg-[var(--color-success-bg)] text-[var(--color-success-text)] border-[var(--color-success-border)]" :
+                "bg-[var(--color-warning-bg)] text-[var(--color-warning-text)] border-[var(--color-warning-border)]"
               }`}>
                 {statusLabel}
               </span>

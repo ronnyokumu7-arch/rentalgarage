@@ -87,10 +87,10 @@ export default function UserStatusCard({
                 <span className={labelClass}>Account Status</span>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span className={`w-2 h-2 rounded-full shrink-0 ${
-                    isSuspended ? 'bg-rose-500' : isActive ? 'bg-emerald-500' : 'bg-gray-400'
+                    isSuspended ? 'bg-[var(--color-danger)]' : isActive ? 'bg-[var(--color-success)]' : 'bg-[var(--color-ink-subtle)]'
                   }`} />
                   <span className={`text-xs font-semibold truncate ${
-                    isSuspended ? 'text-rose-600 dark:text-rose-400' : isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-500'
+                    isSuspended ? 'text-[var(--color-danger-text)]' : isActive ? 'text-[var(--color-success-text)]' : 'text-[var(--color-ink-muted)]'
                   }`}>
                     {isSuspended ? "Suspended" : isActive ? "Active" : "Inactive"}
                   </span>
@@ -103,8 +103,8 @@ export default function UserStatusCard({
                   disabled={isActionLoading}
                   className={`min-h-[36px] sm:min-h-0 flex items-center gap-1 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-md text-xs sm:text-[11px] font-bold transition-all border disabled:opacity-50 active:scale-95 shrink-0 ${
                     isSuspended 
-                      ? "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/20" 
-                      : "text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border-rose-500/20"
+                      ? "text-[var(--color-success-text)] bg-[var(--color-success-bg)] hover:bg-[var(--color-success-bg)]/80 border-[var(--color-success-border)]" 
+                      : "text-[var(--color-danger-text)] bg-[var(--color-danger-bg)] hover:bg-[var(--color-danger-bg)]/80 border-[var(--color-danger-border)]"
                   }`}
                 >
                   {isActionLoading ? (

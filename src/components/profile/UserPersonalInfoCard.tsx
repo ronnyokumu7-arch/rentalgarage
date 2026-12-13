@@ -5,7 +5,7 @@ import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { 
   User, Envelope as Mail, Phone, Buildings as Building2, Briefcase,
-  PencilSimple as Pencil, FloppyDisk as Save, X, ShieldWarning as ShieldAlert, Camera, CircleNotch as Loader2
+  PencilSimple as Pencil, FloppyDisk as Save, X, ShieldWarning as ShieldAlert, Shield, Camera, CircleNotch as Loader2
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import SectionCard from "@/components/ui/SectionCard";
@@ -204,7 +204,7 @@ export default function UserPersonalInfoCard({
               <button onClick={handleCancel} className="min-h-[32px] sm:min-h-0 flex items-center justify-center gap-1 px-2.5 py-1 rounded-md text-xs sm:text-[10px] font-mono font-bold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] transition-colors">
                 <X size={12} aria-hidden="true" /> Cancel
               </button>
-              <button onClick={handleSave} disabled={!formData.full_name.trim() || !formData.email.trim()} className="min-h-[32px] sm:min-h-0 flex items-center justify-center gap-1 px-3 py-1 rounded-md text-xs sm:text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 transition-colors disabled:opacity-50">
+              <button onClick={handleSave} disabled={!formData.full_name.trim() || !formData.email.trim()} className="min-h-[32px] sm:min-h-0 flex items-center justify-center gap-1 px-3 py-1 rounded-md text-xs sm:text-[10px] font-mono font-bold text-[var(--color-success-text)] bg-[var(--color-success-bg)] hover:bg-[var(--color-success-bg)]/80 border border-[var(--color-success-border)] transition-colors disabled:opacity-50">
                 <Save size={12} aria-hidden="true" /> Save
               </button>
             </div>
@@ -221,7 +221,7 @@ export default function UserPersonalInfoCard({
         <div>
           <label className={labelClass}>Full Name</label>
           {isEditing ? (
-            <input type="text" value={formData.full_name} onChange={(e) => setFormData({ ...formData, full_name: e.target.value })} className={`${inputBase} ${!formData.full_name.trim() ? 'border-rose-500 text-rose-500' : ''}`} placeholder="Enter full name" autoFocus />
+            <input type="text" value={formData.full_name} onChange={(e) => setFormData({ ...formData, full_name: e.target.value })} className={`${inputBase} ${!formData.full_name.trim() ? 'border-[var(--color-danger)] text-[var(--color-danger-text)]' : ''}`} placeholder="Enter full name" autoFocus />
           ) : (
             <div className={fieldRow}>
               <User size={13} className="text-[var(--color-ink-subtle)] shrink-0" aria-hidden="true" />
@@ -233,7 +233,7 @@ export default function UserPersonalInfoCard({
         <div>
           <label className={labelClass}>Email Address</label>
           {isEditing ? (
-            <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className={`${inputBase} ${!formData.email.trim() ? 'border-rose-500 text-rose-500' : ''}`} placeholder="name@company.com" />
+            <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className={`${inputBase} ${!formData.email.trim() ? 'border-[var(--color-danger)] text-[var(--color-danger-text)]' : ''}`} placeholder="name@company.com" />
           ) : (
             <div className={fieldRow}>
               <Mail size={13} className="text-[var(--color-ink-subtle)] shrink-0" aria-hidden="true" />
@@ -289,7 +289,7 @@ export default function UserPersonalInfoCard({
                   ))
                 )}
               </select>
-              {isSuperAdmin && <ShieldAlert size={15} className="text-amber-500 shrink-0" aria-hidden="true" />}
+              {isSuperAdmin && <ShieldAlert size={15} className="text-[var(--color-warning-text)] shrink-0" aria-hidden="true" />}
             </div>
           ) : (
             <div className={fieldRow}>
@@ -297,6 +297,14 @@ export default function UserPersonalInfoCard({
               <span className={user.job_title ? valueClass : emptyClass}>{user.job_title || user.department || "Unassigned"}</span>
             </div>
           )}
+        </div>
+
+        <div className="md:col-span-2">
+          <label className={labelClass}>Role</label>
+          <div className={fieldRow}>
+            <Shield size={13} className="text-[var(--color-ink-subtle)] shrink-0" aria-hidden="true" />
+            <span className={valueClass}>{user.role.replace(/_/g, " ")}</span>
+          </div>
         </div>
       </div>
     </SectionCard>

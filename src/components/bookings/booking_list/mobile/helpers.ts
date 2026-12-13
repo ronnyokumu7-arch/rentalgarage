@@ -16,17 +16,17 @@ export const getBookingAvatarColors = (
 ): { bg: string; icon: string } => {
   switch (status) {
     case "pending":
-      return { bg: "bg-amber-500/10", icon: "text-amber-600 dark:text-amber-400" };
+      return { bg: "bg-status-pending", icon: "text-status-pending" };
     case "confirmed":
-      return { bg: "bg-blue-500/10", icon: "text-blue-600 dark:text-blue-400" };
+      return { bg: "bg-status-confirmed", icon: "text-status-confirmed" };
     case "active":
-      return { bg: "bg-emerald-500/10", icon: "text-emerald-600 dark:text-emerald-400" };
+      return { bg: "bg-status-active", icon: "text-status-active" };
     case "completed":
       return { bg: "bg-status-completed", icon: "text-status-completed" };
     case "cancelled":
-      return { bg: "bg-rose-500/10", icon: "text-rose-600 dark:text-rose-400" };
+      return { bg: "bg-status-cancelled", icon: "text-status-cancelled" };
     default:
-      return { bg: "bg-slate-500/10", icon: "text-slate-600 dark:text-slate-400" };
+      return { bg: "bg-[var(--color-surface-hover)]", icon: "text-ink-muted" };
   }
 };
 

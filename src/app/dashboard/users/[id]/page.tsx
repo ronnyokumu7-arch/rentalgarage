@@ -13,17 +13,14 @@ import {
   Prohibit as Ban,
   Key,
   Shield,
-  SquaresFour as LayoutGrid,
   CheckCircle as CheckCircle2,
-  Envelope as Mail,
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 
-import ProfileLayout, { ProfileField } from "@/components/profile/ProfileLayout";
+import ProfileLayout from "@/components/profile/ProfileLayout";
 import UserPersonalInfoCard from "@/components/profile/UserPersonalInfoCard";
 import UserStatusCard from "@/components/profile/UserStatusCard";
 import OperationsTab from "@/components/profile/OperationsTab";
-import SectionCard from "@/components/ui/SectionCard";
 
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { usersApi } from "@/lib/api/users";
@@ -217,18 +214,7 @@ export default function UserProfilePage() {
     >
       {activeTab === "profile" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <SectionCard title="Identity & Contact" icon={UserIcon}>
-              <div className="flex flex-col">
-                <ProfileField label="Full Name" value={user.full_name} icon={UserIcon} />
-                <ProfileField label="Email Address" value={user.email} icon={Mail} />
-                <ProfileField label="Phone Number" value={user.phone_number} icon={Phone} isMono />
-                <ProfileField label="Department" value={user.department} icon={LayoutGrid} />
-                <ProfileField label="Job Title" value={user.job_title} icon={Shield} />
-                <ProfileField label="Role" value={user.role.replace(/_/g, " ")} icon={Shield} />
-              </div>
-            </SectionCard>
-
+          <div className="lg:col-span-2">
             <UserPersonalInfoCard
               user={user}
               onSave={handleUpdateUser}

@@ -14,8 +14,8 @@ export const contractsApi = {
     apiClient.post<Contract>(`/contracts/bookings/${bookingId}/regenerate`, {}, { timeout: 60000 }).then((r) => r.data),
 
   // ✅ RENAMED: getById -> get (for consistency with other API files)
-  get: (id: number) =>
-    apiClient.get<Contract>(`/contracts/${id}`).then((r) => r.data),
+  get: (id: number, config?: AxiosRequestConfig) =>
+    apiClient.get<Contract>(`/contracts/${id}`, config).then((r) => r.data),
 
   void: (id: number) =>
     apiClient.post<Contract>(`/contracts/${id}/void`).then((r) => r.data),

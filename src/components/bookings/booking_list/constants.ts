@@ -3,11 +3,11 @@
 import type { BookingStatus, CancellationReason } from "@/lib/types";
 
 export const statusStyles: Record<BookingStatus, { bg: string; text: string }> = {
-  pending: { bg: "bg-amber-500/10", text: "text-amber-600 dark:text-amber-400" },
-  confirmed: { bg: "bg-[var(--color-primary-muted)]", text: "text-[var(--color-primary-text)]" },
-  active: { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" },
+  pending: { bg: "bg-status-pending", text: "text-status-pending" },
+  confirmed: { bg: "bg-status-confirmed", text: "text-status-confirmed" },
+  active: { bg: "bg-status-active", text: "text-status-active" },
   completed: { bg: "bg-status-completed", text: "text-status-completed" },
-  cancelled: { bg: "bg-[var(--color-danger-bg)]", text: "text-[var(--color-danger-text)]" },
+  cancelled: { bg: "bg-status-cancelled", text: "text-status-cancelled" },
 };
 
 export const statusLabels: Record<BookingStatus, string> = {
@@ -19,11 +19,11 @@ export const statusLabels: Record<BookingStatus, string> = {
 };
 
 export const statusDotColors: Record<BookingStatus, string> = {
-  pending: "bg-amber-500",
-  confirmed: "bg-[var(--color-primary)]",
-  active: "bg-emerald-500",
+  pending: "bg-status-pending",
+  confirmed: "bg-status-confirmed",
+  active: "bg-status-active",
   completed: "bg-status-completed",
-  cancelled: "bg-red-500",
+  cancelled: "bg-status-cancelled",
 };
 
 // ✅ LIFECYCLE: cancellation reason labels (displayed alongside the cancelled status chip)

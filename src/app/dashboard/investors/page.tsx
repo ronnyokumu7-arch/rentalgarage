@@ -48,15 +48,15 @@ const INVESTOR_STATUS_STYLES: Record<
   { bg: string; text: string; dot: string; label: string }
 > = {
   active: {
-    bg: "bg-emerald-500/10",
-    text: "text-emerald-600 dark:text-emerald-400",
-    dot: "bg-emerald-500",
+    bg: "bg-[var(--color-success-bg)]",
+    text: "text-[var(--color-success-text)]",
+    dot: "bg-[var(--color-success)]",
     label: "Active",
   },
   pending: {
-    bg: "bg-amber-500/10",
-    text: "text-amber-600 dark:text-amber-400",
-    dot: "bg-amber-500",
+    bg: "bg-status-pending",
+    text: "text-status-pending",
+    dot: "bg-[var(--color-warning)]",
     label: "Pending",
   },
 };

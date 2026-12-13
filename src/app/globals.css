@@ -161,6 +161,29 @@
   --status-cancelled-bg:  rgba(220, 38, 38, 0.10);
   --status-cancelled-border: rgba(220, 38, 38, 0.20);
 
+  /* ── SEMANTIC FEEDBACK COLORS ────────────────────────────
+     Compatibility tokens used by dashboard components. Keep
+     these aligned with the corresponding status palette above. */
+  --color-success:        #059669;
+  --color-success-bg:     rgba(5, 150, 105, 0.10);
+  --color-success-text:   #047857;
+  --color-success-border: rgba(5, 150, 105, 0.20);
+
+  --color-warning:        #D97706;
+  --color-warning-bg:     rgba(217, 119, 6, 0.10);
+  --color-warning-text:   #B45309;
+  --color-warning-border: rgba(217, 119, 6, 0.20);
+
+  --color-danger:         #DC2626;
+  --color-danger-bg:      rgba(220, 38, 38, 0.10);
+  --color-danger-text:    #B91C1C;
+  --color-danger-border:  rgba(220, 38, 38, 0.20);
+
+  --color-info:           #2563EB;
+  --color-info-bg:        rgba(37, 99, 235, 0.10);
+  --color-info-text:      #1D4ED8;
+  --color-info-border:    rgba(37, 99, 235, 0.20);
+
   /* ── SECTION COLORS - Premium Feel ──────────────────────── */
   --section-primary:      #EEF2FF;
   --section-secondary:    #FFFBEB;
@@ -267,6 +290,27 @@
   --status-cancelled:     #F87171;
   --status-cancelled-bg:  rgba(248, 113, 113, 0.15);
   --status-cancelled-border: rgba(248, 113, 113, 0.25);
+
+  /* ── SEMANTIC FEEDBACK COLORS - DARK MODE ──────────────── */
+  --color-success:        #34D399;
+  --color-success-bg:     rgba(52, 211, 153, 0.15);
+  --color-success-text:   #6EE7B7;
+  --color-success-border: rgba(52, 211, 153, 0.25);
+
+  --color-warning:        #FBBF24;
+  --color-warning-bg:     rgba(251, 191, 36, 0.15);
+  --color-warning-text:   #FCD34D;
+  --color-warning-border: rgba(251, 191, 36, 0.25);
+
+  --color-danger:         #F87171;
+  --color-danger-bg:      rgba(248, 113, 113, 0.15);
+  --color-danger-text:    #FCA5A5;
+  --color-danger-border:  rgba(248, 113, 113, 0.25);
+
+  --color-info:           #60A5FA;
+  --color-info-bg:        rgba(96, 165, 250, 0.15);
+  --color-info-text:      #93C5FD;
+  --color-info-border:    rgba(96, 165, 250, 0.25);
 
   /* ── SECTION COLORS - Dark Mode Premium ─────────────────── */
   --section-primary:      rgba(167, 139, 250, 0.08);

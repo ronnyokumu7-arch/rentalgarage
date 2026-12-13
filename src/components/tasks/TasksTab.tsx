@@ -53,18 +53,18 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = {
 };
 
 const STATUS_STYLES: Record<string, { bg: string; text: string }> = {
-  pending: { bg: "bg-slate-500/10", text: "text-slate-600 dark:text-slate-400" },
-  in_progress: { bg: "bg-blue-500/10", text: "text-blue-600 dark:text-blue-400" },
-  in_review: { bg: "bg-purple-500/10", text: "text-purple-600 dark:text-purple-400" },
-  blocked: { bg: "bg-rose-500/10", text: "text-rose-600 dark:text-rose-400" },
+  pending: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
+  in_progress: { bg: "bg-status-active", text: "text-status-active" },
+  in_review: { bg: "bg-[var(--color-primary-muted)]", text: "text-[var(--color-primary-text)]" },
+  blocked: { bg: "bg-status-cancelled", text: "text-status-cancelled" },
   unassigned: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
-  urgent: "bg-rose-500",
-  high: "bg-amber-500",
-  medium: "bg-blue-500",
-  low: "bg-slate-400",
+  urgent: "bg-[var(--color-danger)]",
+  high: "bg-[var(--color-warning)]",
+  medium: "bg-[var(--status-active)]",
+  low: "bg-[var(--color-ink-subtle)]",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -198,12 +198,12 @@ export default function TasksTab({
           <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
             <div className="flex items-center justify-center gap-1.5 min-w-0 text-center sm:flex-1">
             <span className="text-xs font-medium text-[var(--color-ink-muted)]">Overdue</span>
-            <span className="text-xs font-bold text-rose-500 tabular-nums">{metrics.overdue}</span>
+            <span className="text-xs font-bold text-[var(--color-danger-text)] tabular-nums">{metrics.overdue}</span>
           </div>
           <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
             <div className="flex items-center justify-center gap-1.5 min-w-0 text-center sm:flex-1">
             <span className="text-xs font-medium text-[var(--color-ink-muted)]">Unassigned</span>
-            <span className="text-xs font-bold text-amber-500 tabular-nums">{metrics.unassigned}</span>
+            <span className="text-xs font-bold text-[var(--color-warning-text)] tabular-nums">{metrics.unassigned}</span>
           </div>
         </div>
 
@@ -268,7 +268,7 @@ export default function TasksTab({
             
             renderCardHeader={({ item }) => {
               const CategoryIcon = CATEGORY_ICONS[item.category] || Tag;
-              const priorityColor = PRIORITY_COLORS[item.priority] || "bg-slate-400";
+              const priorityColor = PRIORITY_COLORS[item.priority] || "bg-[var(--color-ink-subtle)]";
               
               return (
                 <div 
@@ -350,7 +350,7 @@ export default function TasksTab({
                       <Calendar size={10} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
                       <div className="min-w-0">
                         <p className={`text-[11px] font-semibold truncate leading-tight ${
-                          dateInfo.isOverdue ? 'text-rose-500' : 'text-[var(--color-ink)]'
+                          dateInfo.isOverdue ? 'text-[var(--color-danger-text)]' : 'text-[var(--color-ink)]'
                         }`}>
                           {dateInfo.text}
                         </p>
@@ -386,7 +386,7 @@ export default function TasksTab({
                           e.stopPropagation(); 
                           onStatusChange(item.id, "completed"); 
                         }}
-                        className="text-[10px] font-semibold text-emerald-600 hover:underline flex items-center gap-1"
+                        className="text-[10px] font-semibold text-[var(--color-success-text)] hover:underline flex items-center gap-1"
                       >
                         <CheckCircle2 size={11} aria-hidden="true" />
                         Complete
@@ -463,7 +463,7 @@ export default function TasksTab({
                 accessorKey: "priority",
                 cell: ({ row }) => (
                   <div className="flex items-center gap-2">
-                    <div className={`w-2 h-2 rounded-full ${PRIORITY_COLORS[row.original.priority] || "bg-slate-400"}`} />
+                    <div className={`w-2 h-2 rounded-full ${PRIORITY_COLORS[row.original.priority] || "bg-[var(--color-ink-subtle)]"}`} />
                     <span className="text-xs font-semibold capitalize text-[var(--color-ink)]">{row.original.priority}</span>
                   </div>
                 ),
@@ -491,10 +491,10 @@ export default function TasksTab({
                   return (
                     <div className="flex items-center gap-2">
                       <Calendar size={12} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-                      <span className={`text-xs font-medium ${dateInfo.isOverdue ? "text-rose-500 font-bold" : "text-[var(--color-ink)]"}`}>
+                      <span className={`text-xs font-medium ${dateInfo.isOverdue ? "text-[var(--color-danger-text)] font-bold" : "text-[var(--color-ink)]"}`}>
                         {dateInfo.text}
                       </span>
-                      {dateInfo.isOverdue && <span className="px-1.5 py-0.5 rounded bg-rose-500/10 text-[9px] font-extrabold text-rose-500">OVERDUE</span>}
+                      {dateInfo.isOverdue && <span className="px-1.5 py-0.5 rounded bg-[var(--color-danger-bg)] text-[9px] font-extrabold text-[var(--color-danger-text)]">OVERDUE</span>}
                     </div>
                   );
                 },

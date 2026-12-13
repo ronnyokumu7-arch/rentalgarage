@@ -53,19 +53,19 @@ export default function NotificationFocusView({
       if (isMounted) setLoading(true);
       try {
         if (type === "vehicle" && payload.vehicle_id) {
-          const vehicle = await vehiclesApi.get(payload.vehicle_id);
+          const vehicle = await vehiclesApi.get(payload.vehicle_id, { skipToast: true });
           if (isMounted) setEntity(vehicle);
         } else if (type === "client" && payload.client_id) {
-          const client = await clientsApi.get(payload.client_id);
+          const client = await clientsApi.get(payload.client_id, { skipToast: true });
           if (isMounted) setEntity(client);
         } else if (type === "contract" && payload.contract_id) {
-          const contract = await contractsApi.get(payload.contract_id);
+          const contract = await contractsApi.get(payload.contract_id, { skipToast: true });
           if (isMounted) setEntity(contract);
         } else if (type === "booking" && payload.booking_id) {
-          const booking = await bookingsApi.get(payload.booking_id);
+          const booking = await bookingsApi.get(payload.booking_id, { skipToast: true });
           if (isMounted) setEntity(booking);
         } else if (type === "payment" && payload.payment_id) {
-          const payment = await paymentsApi.get(payload.payment_id);
+          const payment = await paymentsApi.get(payload.payment_id, { skipToast: true });
           if (isMounted) setEntity(payment);
         } else {
           if (isMounted) setLoading(false);

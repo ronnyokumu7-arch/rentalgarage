@@ -1,5 +1,6 @@
 import apiClient from "@/lib/api-client";
 import { normalizePersonName } from "@/lib/client-name";
+import type { AxiosRequestConfig } from "axios";
 import type { Client, ClientCreate, ClientUpdate, Booking, PaginatedResponse } from "@/lib/types";
 
 const normalizeClientNames = (data: ClientCreate | ClientUpdate) => ({
@@ -29,8 +30,8 @@ export const clientsApi = {
   listArchived: (params?: { page?: number; page_size?: number }) =>
     apiClient.get<PaginatedResponse<Client>>("/clients/archived", { params }).then((r) => r.data.items),
     
-  get: (id: number) =>
-    apiClient.get<Client>(`/clients/${id}`).then((r) => r.data), 
+  get: (id: number, config?: AxiosRequestConfig) =>
+    apiClient.get<Client>(`/clients/${id}`, config).then((r) => r.data),
     
   create: (data: ClientCreate) =>
     apiClient.post<Client>("/clients", normalizeClientNames(data)).then((r) => r.data),

@@ -1,4 +1,5 @@
 import apiClient from "@/lib/api-client";
+import type { AxiosRequestConfig } from "axios";
 import type { Payment, PaymentStatus, PaymentMethod, PaginatedResponse } from "@/lib/types";
 
 export interface PaymentVoidPayload {
@@ -19,8 +20,8 @@ export const paymentsApi = {
   },
 
   // ✅ NEW: Single payment lookup — powers the notification detail view (live fetch)
-  get: async (id: number): Promise<Payment> => {
-    const res = await apiClient.get<Payment>(`/payments/${id}`);
+  get: async (id: number, config?: AxiosRequestConfig): Promise<Payment> => {
+    const res = await apiClient.get<Payment>(`/payments/${id}`, config);
     return res.data;
   },
 

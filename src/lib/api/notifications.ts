@@ -42,7 +42,11 @@ export const getNotifications = async (
  * Mark a specific notification as read.
  */
 export const markNotificationAsRead = async (notificationId: number): Promise<Notification> => {
-  const { data } = await api.patch(`/notifications/${notificationId}/read`);
+  const { data } = await api.patch(`/notifications/${notificationId}/read`, undefined, {
+    // Read tracking is auxiliary to opening the notification; do not surface
+    // a global error toast if this background request briefly fails.
+    skipToast: true,
+  });
   return data;
 };
 

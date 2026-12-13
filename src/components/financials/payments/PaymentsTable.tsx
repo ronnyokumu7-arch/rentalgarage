@@ -41,11 +41,11 @@ const getStatusStyle = (status: PaymentStatus) => {
 
 const getStatusDotColor = (status: PaymentStatus) => {
   switch (status) {
-    case "completed": return "bg-emerald-500";
-    case "failed": return "bg-rose-500";
-    case "pending": return "bg-amber-500";
-    case "void": return "bg-gray-400";
-    default: return "bg-gray-400";
+    case "completed": return "bg-[var(--color-success)]";
+    case "failed": return "bg-[var(--color-danger)]";
+    case "pending": return "bg-[var(--color-warning)]";
+    case "void": return "bg-[var(--color-ink-subtle)]";
+    default: return "bg-[var(--color-ink-subtle)]";
   }
 };
 
@@ -223,10 +223,10 @@ export default function PaymentsTable({
                   </div>
 
                   <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wide shadow-sm ${
-                    item.status === 'completed' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' :
-                    item.status === 'failed' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' :
-                    item.status === 'pending' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' :
-                    'bg-gray-500/10 text-gray-500 dark:text-gray-400'
+                    item.status === 'completed' ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]' :
+                    item.status === 'failed' ? 'bg-[var(--color-danger-bg)] text-[var(--color-danger-text)]' :
+                    item.status === 'pending' ? 'bg-[var(--color-warning-bg)] text-[var(--color-warning-text)]' :
+                    'bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]'
                   }`}>
                     {statusLabels[item.status] || item.status}
                   </span>

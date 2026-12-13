@@ -113,13 +113,17 @@ export function useTimelineCalendar({
 
   const handleFinalizeBooking = async () => {
     if (selectedVehicleId && selectedStartDate && selectedEndDate && selectedClientId) {
-      await onCreateBooking({
-        vehicleId: selectedVehicleId,
-        startDate: selectedStartDate,
-        endDate: selectedEndDate,
-        clientId: selectedClientId,
-      });
-      resetSchedulingState();
+      try {
+        await onCreateBooking({
+          vehicleId: selectedVehicleId,
+          startDate: selectedStartDate,
+          endDate: selectedEndDate,
+          clientId: selectedClientId,
+        });
+        resetSchedulingState();
+      } catch {
+        // Keep the selection visible so the user can retry after a failed request.
+      }
     }
   };
 

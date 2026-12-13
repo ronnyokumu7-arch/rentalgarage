@@ -81,11 +81,11 @@ const PAY_LABELS: Record<DriverPayMode, string> = {
 };
 
 const VETTING_STATUS_STYLES: Record<string, { bg: string; text: string; label: string }> = {
-  unverified:   { bg: "bg-gray-500/10",    text: "text-gray-600 dark:text-gray-400",     label: "Unverified" },
-  sent:         { bg: "bg-blue-500/10",    text: "text-blue-600 dark:text-blue-400",     label: "Link Sent" },
-  under_review: { bg: "bg-amber-500/10",   text: "text-amber-600 dark:text-amber-400",   label: "Under Review" },
-  verified:     { bg: "bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400", label: "Verified" },
-  rejected:     { bg: "bg-red-500/10",     text: "text-red-600 dark:text-red-400",       label: "Rejected" },
+  unverified:   { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]", label: "Unverified" },
+  sent:         { bg: "bg-status-active", text: "text-status-active", label: "Link Sent" },
+  under_review: { bg: "bg-status-pending", text: "text-status-pending", label: "Under Review" },
+  verified:     { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]", label: "Verified" },
+  rejected:     { bg: "bg-[var(--color-danger-bg)]", text: "text-[var(--color-danger-text)]", label: "Rejected" },
 };
 
 const dlState = (expiry?: string | null) => {
@@ -414,10 +414,10 @@ export default function DriversPage() {
                 maxHeight="calc(100vh - 160px)"
                 renderCardHeader={({ item }: { item: DriverListItem }) => {
                   const statusDot: Record<DriverStatus, string> = {
-                    available: "bg-emerald-500",
-                    on_trip: "bg-[var(--color-primary)]",
-                    on_leave: "bg-amber-500",
-                    suspended: "bg-red-500",
+                    available: "bg-[var(--color-success)]",
+                    on_trip: "bg-[var(--status-active)]",
+                    on_leave: "bg-[var(--color-warning)]",
+                    suspended: "bg-[var(--color-danger)]",
                   };
                   const vetting =
                     VETTING_STATUS_STYLES[item.verification_status || "unverified"];
@@ -447,7 +447,7 @@ export default function DriversPage() {
                             {item.verification_status === "verified" && (
                               <ShieldCheck
                                 size={14}
-                                className="text-emerald-500 flex-shrink-0" aria-hidden="true"
+                                className="text-[var(--color-success)] flex-shrink-0" aria-hidden="true"
                               />
                             )}
                             <span
@@ -524,12 +524,12 @@ export default function DriversPage() {
                             <span
                               className={`w-2 h-2 rounded-full ${
                                 item.status === "available"
-                                  ? "bg-emerald-500"
+                                  ? "bg-[var(--color-success)]"
                                   : item.status === "on_trip"
-                                    ? "bg-blue-500"
+                                    ? "bg-[var(--status-active)]"
                                     : item.status === "on_leave"
-                                      ? "bg-amber-500"
-                                      : "bg-red-500"
+                                      ? "bg-[var(--color-warning)]"
+                                      : "bg-[var(--color-danger)]"
                               } flex-shrink-0`}
                             />
                             <span

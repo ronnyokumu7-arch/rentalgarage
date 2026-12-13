@@ -9,7 +9,6 @@ import { useBookingsReferenceData } from "@/hooks/bookings/useBookingsReferenceD
 import { useExtendBooking } from "@/hooks/bookings/useExtendBooking";
 import { bookingsApi } from "@/lib/api/bookings";
 import { BookingCreate } from "@/lib/types";
-import { differenceInDays } from "date-fns";
 import { getApiErrorMessage } from "@/lib/api-error";
 
 export type TabMode = "list" | "calendar";
@@ -36,24 +35,21 @@ export function useBookingsPage() {
     clientId: number;
   }) => {
     try {
-      const days = Math.max(1, differenceInDays(new Date(payload.endDate), new Date(payload.startDate)) + 1);
+      const pickupAt = `${payload.startDate}T00:00:00.000Z`;
+      const scheduledReturnAt = `${payload.endDate}T23:59:59.000Z`;
 
-      // Safely extract vehicle regardless of whether vehicleMap is Array, Map, or Object
-      const targetVehicle = Array.isArray(vehicleMap)
-        ? vehicleMap.find((v) => v.id === payload.vehicleId)
-        : vehicleMap instanceof Map
-        ? vehicleMap.get(payload.vehicleId)
-        : (vehicleMap as Record<number, any>)?.[payload.vehicleId];
-
-      const dailyRate = Number(targetVehicle?.daily_rate || 0);
-
-      // ✅ Strictly aligned with BookingCreate interface (snake_case)
+      // Keep the legacy date fields for calendar/list consumers, but use the
+      // same booking lifecycle fields as the full booking form. Pricing is
+      // calculated by the backend rather than guessed from a vehicle rate.
       const bookingPayload: BookingCreate = {
         vehicle_id: payload.vehicleId,
         client_id: payload.clientId,
-        start_date: `${payload.startDate}T00:00:00Z`,
-        end_date: `${payload.endDate}T23:59:59Z`,
-        total_amount: days * dailyRate,
+        start_date: pickupAt,
+        end_date: scheduledReturnAt,
+        service_type: "selfdrive",
+        is_historical: false,
+        pickup_at: pickupAt,
+        scheduled_return_at: scheduledReturnAt,
         currency_code: "KES",
       };
 
@@ -68,6 +64,7 @@ export function useBookingsPage() {
       const serverMessage = getApiErrorMessage(error, "Unable to reach the server. Please try again.");
       console.error("Booking creation failed:", serverMessage);
       if (!error.response?.data?.message) toast.error(serverMessage);
+      throw error;
     }
   };
 

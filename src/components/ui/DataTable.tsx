@@ -206,8 +206,8 @@ export default function DataTable<T>({
     <>
       <div className="border border-[var(--color-surface-border)] bg-[var(--color-surface)] flex flex-col shadow-[var(--shadow-card)]">
         <div className="overflow-x-auto -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8">
-          <table className="w-full min-w-max text-sm text-left">
-            <thead className="text-xs text-[var(--color-ink-muted)] uppercase bg-[var(--color-surface-hover)] sticky top-0 z-10 shadow-sm">
+          <table className="w-full min-w-max text-[15px] sm:text-base text-left">
+            <thead className="text-[13px] sm:text-sm text-[var(--color-ink-muted)] uppercase bg-[var(--color-surface-hover)] sticky top-0 z-10 shadow-sm">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
                   {headerGroup.headers.map((header) => {

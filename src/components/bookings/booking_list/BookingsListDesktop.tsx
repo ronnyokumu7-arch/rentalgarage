@@ -110,8 +110,8 @@ export default function BookingsListDesktop({
         const booking = row.original;
         const style = statusStyles[booking.status] || statusStyles.completed;
         return (
-          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${style.bg} ${style.text}`}>
-            {booking.status === "active" && <Check size={10} className="text-[var(--color-success)]" aria-hidden="true" />}
+          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase ${style.bg} ${style.text}`}>
+            {booking.status === "active" && <Check size={10} className="text-status-active" aria-hidden="true" />}
             {statusLabels[booking.status] || booking.status}
           </span>
         );
