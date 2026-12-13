@@ -249,7 +249,7 @@ export default function ContractTemplatePreview({ data }: ContractTemplatePrevie
             <div><span className="font-bold text-slate-900">Plate Number:</span> <span className="text-slate-600 font-medium">{vehicle?.plate_number || "—"}</span></div>
             <div><span className="font-bold text-slate-900">Vehicle VIN:</span> <span className="text-slate-600 font-medium">{vehicle?.vin || "—"}</span></div>
             <div><span className="font-bold text-slate-900">Insurance Policy:</span> <span className="text-slate-600 font-medium">{vehicle?.insurance_number || "—"}</span></div>
-            <div><span className="font-bold text-slate-900">Handover Odometer:</span> <span className="text-slate-600 font-medium">{vehicle?.current_mileage ? `${vehicle.current_mileage.toLocaleString()} KM` : "0 KM"}</span></div>
+            <div><span className="font-bold text-slate-900">Handover Odometer:</span> <span className="text-slate-600 font-medium">{vehicle?.current_mileage ? `${vehicle.current_mileage} KM` : "0 KM"}</span></div>
             <div><span className="font-bold text-slate-900">Fuel Level at Out:</span> <span className="text-slate-600 font-medium">8 / 8 (Full)</span></div>
           </div>
 

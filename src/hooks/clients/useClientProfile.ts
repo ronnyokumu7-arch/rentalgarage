@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import toast from "@/lib/notifications";
 import { clientsApi } from "@/lib/api/clients";
 import type { Client, DrivingArrangement } from "@/lib/types";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 /* ──────────────────────────────────────────────────────────────────────
    Form shape
@@ -155,6 +156,8 @@ export function useClientProfile(clientId: number) {
   useEffect(() => {
     if (clientId && !isNaN(clientId)) loadClient();
   }, [clientId, loadClient]);
+
+  useLiveRefresh(loadClient, Boolean(clientId) && !isNaN(clientId), 30_000);
 
   /* ── Field updates ────────────────────────────────────────────────── */
 

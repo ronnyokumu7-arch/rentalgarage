@@ -214,7 +214,7 @@ export function VehicleResultRow({ result }: { result: VehicleResult }) {
             {result.plate_number}
           </span>
           <span className="tabular-nums">
-            {result.current_mileage.toLocaleString()} km
+            {result.current_mileage} km
           </span>
         </div>
       </div>

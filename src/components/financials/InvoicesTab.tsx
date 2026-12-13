@@ -2,7 +2,7 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
-import { MagnifyingGlass as Search, FileText, Funnel as Filter, Signature as FileSignature, Copy } from "@phosphor-icons/react/ssr";
+import { MagnifyingGlass as Search, FileText, Funnel as Filter, FilePlus, Copy } from "@phosphor-icons/react/ssr";
 import FilterDropdown from "@/components/ui/FilterDropdown";
 import { useInvoices } from "@/hooks/financials/useInvoices";
 import InvoicesTable from "./invoices/InvoicesTable";
@@ -100,7 +100,7 @@ export default function InvoicesTab() {
         <div className="p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
           
           {/* Metrics Breakdown Panel */}
-          <div className="hidden sm:flex lg:flex-shrink-0 items-center justify-between gap-1 sm:gap-3 px-2.5 sm:px-3.5 py-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm">
+          <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
             <div className="flex items-center gap-2 whitespace-nowrap flex-1 min-w-0">
               <span className="text-xs font-medium text-[var(--color-ink-muted)]">Draft</span>
               <span className="text-xs font-bold text-[var(--color-ink)] tabular-nums">{draftCount}</span>
@@ -153,7 +153,7 @@ export default function InvoicesTab() {
               onClick={() => setCreateModalOpen(true)}
               className="h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
             >
-              <FileSignature size={14} weight="bold" aria-hidden="true" />
+              <FilePlus size={14} weight="bold" aria-hidden="true" />
               Generate Invoice
             </button>
           </div>

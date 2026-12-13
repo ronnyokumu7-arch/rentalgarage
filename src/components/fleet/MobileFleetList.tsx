@@ -6,7 +6,7 @@ import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useTheme } from "next-themes";
 import {
   Car, Archive, Shield, CircleNotch as Loader2, Prohibit as Ban, Wrench,
-  CarProfile as CarFront, Money as Banknote, PencilSimple as Pencil, Plus,
+  CarProfile as CarFront, Money as Banknote, PencilSimple as Pencil,
 } from "@phosphor-icons/react/ssr";
 import CardGrid, { RowAction } from "@/components/ui/CardGrid";
 import CollectionsModal from "@/components/fleet/CollectionsModal";
@@ -543,9 +543,6 @@ export default function MobileFleetList({
                 weight="regular"
                 className="text-[var(--color-primary)]" aria-hidden="true"
               />
-              <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center shadow-sm">
-                <Plus size={10} weight="bold" aria-hidden="true" />
-              </span>
             </div>
           </button>
         </div>

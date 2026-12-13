@@ -326,8 +326,8 @@ function ServiceList({ items }: { items: ServiceDueAlert[] }) {
               >
                 {v.next_service_km !== null
                   ? isOver
-                    ? `-${Math.abs(v.delta_km).toLocaleString()} km`
-                    : `+${Math.abs(v.delta_km).toLocaleString()} km`
+                    ? `-${Math.abs(v.delta_km)} km`
+                    : `+${Math.abs(v.delta_km)} km`
                   : "Due"}
               </span>
             </div>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import {
   Car, Archive, Shield,
-  MagnifyingGlass as Search, Funnel as Filter, Prohibit as Ban, Wrench, Plus,
+  MagnifyingGlass as Search, Funnel as Filter, Prohibit as Ban, Wrench, CarProfile as CarFront,
   User, Money as Banknote,
 } from "@phosphor-icons/react/ssr";
 import FilterDropdown from "@/components/ui/FilterDropdown";
@@ -206,7 +206,7 @@ export default function DesktopFleetList({
     <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
       {/* Toolbar */}
       <div className="flex p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-        <div className="hidden sm:flex lg:flex-shrink-0 items-center justify-between gap-1 sm:gap-3 px-2.5 sm:px-3.5 py-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm">
+        <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
           <div className="flex items-center gap-2 whitespace-nowrap">
             <span className="text-xs font-medium text-[var(--color-ink-muted)]">Available</span>
             <span className="text-xs font-bold text-blue-500 tabular-nums">{availableVehicles}</span>
@@ -264,7 +264,7 @@ export default function DesktopFleetList({
             onClick={onAddVehicle}
             className="h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0"
           >
-            <Plus size={14} weight="bold" aria-hidden="true" />
+            <CarFront size={14} weight="bold" aria-hidden="true" />
             Add Vehicle
           </button>
         </div>
@@ -366,7 +366,7 @@ export default function DesktopFleetList({
               accessorKey: "current_mileage",
               cell: ({ row }) => (
                 <span className="font-mono text-sm text-[var(--color-ink)]">
-                  {row.original.current_mileage.toLocaleString()} KM
+                  {row.original.current_mileage} KM
                 </span>
               ),
             },
@@ -375,7 +375,7 @@ export default function DesktopFleetList({
               accessorKey: "next_service_km",
               cell: ({ row }) => (
                 <span className="font-mono text-sm text-[var(--color-ink-muted)]">
-                  {row.original.next_service_km ? `${row.original.next_service_km.toLocaleString()} KM` : "—"}
+                  {row.original.next_service_km ? `${row.original.next_service_km} KM` : "—"}
                 </span>
               ),
             },

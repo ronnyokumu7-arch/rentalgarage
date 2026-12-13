@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Car, CircleNotch as Loader2, MagnifyingGlass as Search, Funnel as Filter, Plus, Gauge, Rectangle as RectangleHorizontal, CaretRight as ChevronRight, Lock } from "@phosphor-icons/react/ssr";
+import { Car, CircleNotch as Loader2, MagnifyingGlass as Search, Funnel as Filter, Gauge, Rectangle as RectangleHorizontal, CaretRight as ChevronRight, Lock } from "@phosphor-icons/react/ssr";
 import FilterDropdown from "@/components/ui/FilterDropdown";
 import DataTable from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
@@ -90,7 +90,7 @@ export default function InvestorFleetList({
   return (
     <>
       <div className="p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-        <div className="hidden sm:flex lg:flex-shrink-0 items-center justify-between gap-1 sm:gap-3 px-2.5 sm:px-3.5 py-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm">
+        <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
           <div className="flex items-center gap-2 whitespace-nowrap">
             <span className="text-xs font-medium text-[var(--color-ink-muted)]">Total</span>
             <span className="text-xs font-bold text-[var(--color-ink)] tabular-nums">{totalVehicles}</span>
@@ -137,7 +137,7 @@ export default function InvestorFleetList({
             onClick={onAddVehicle}
             className="h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0"
           >
-            <Plus size={14} weight="bold" aria-hidden="true" />
+            <Car size={14} weight="bold" aria-hidden="true" />
             Add Vehicle
           </button>
         </div>
@@ -188,7 +188,7 @@ export default function InvestorFleetList({
                           <span className="text-[8px] text-[var(--color-ink-subtle)]">•</span>
                           <div className="flex items-center gap-1">
                             <Gauge size={10} className="text-[var(--color-primary)]" aria-hidden="true" />
-                            <span className="text-[10px] text-[var(--color-primary-text)] font-mono font-semibold">{item.current_mileage.toLocaleString()} KM</span>
+                            <span className="text-[10px] text-[var(--color-primary-text)] font-mono font-semibold">{item.current_mileage} KM</span>
                           </div>
                         </div>
                       </div>
@@ -325,7 +325,7 @@ export default function InvestorFleetList({
                   accessorKey: "current_mileage",
                   cell: ({ row }) => (
                     <span className="font-mono text-sm text-[var(--color-ink)]">
-                      {row.original.current_mileage.toLocaleString()} KM
+                      {row.original.current_mileage} KM
                     </span>
                   ),
                 },

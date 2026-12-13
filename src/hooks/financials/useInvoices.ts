@@ -4,6 +4,7 @@ import toast from "@/lib/notifications";
 import { invoicesApi } from "@/lib/api/invoices";
 import type { Invoice, InvoiceStatus } from "@/lib/types";
 import { confirmAction } from "@/lib/utils/confirmAction";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export function useInvoices() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -36,6 +37,9 @@ export function useInvoices() {
   useEffect(() => {
     fetchInvoices();
   }, [fetchInvoices]);
+
+  // Payment confirmation and quotation lifecycle changes can happen elsewhere.
+  useLiveRefresh(fetchInvoices, true, 60_000);
 
   // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
   const filteredInvoices = useMemo(() => {

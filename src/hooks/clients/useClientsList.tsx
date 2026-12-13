@@ -38,7 +38,7 @@ export function useClientsList() {
     }
   }, [view]);
 
-  useLiveRefresh(fetchClients, pathname === "/dashboard/clients");
+  useLiveRefresh(fetchClients, pathname === "/dashboard/clients", 30_000);
 
   useEffect(() => {
     fetchClients();

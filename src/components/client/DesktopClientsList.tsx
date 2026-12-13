@@ -18,16 +18,21 @@ import {
   Clock,
   ChatCircle as MessageCircle,
   PhoneCall,
-  Check,
-  Shield as ShieldIcon,
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import FilterDropdown from "@/components/ui/FilterDropdown";
 import AddClientButton from "@/components/client/AddClientButton";
-import SecureImage from "@/components/ui/SecureImage";
 import ReviewVerificationModal from "@/components/client/ReviewVerificationModal";
+import VerifiedClientBadge from "@/components/client/VerifiedClientBadge";
 import { getClientDisplayName } from "@/lib/client-name";
 import { useState } from "react";
+
+const getClientInitials = (name?: string | null) => {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
 
 /* ──────────────────────────────────────────────────────────────────────
    Shared config
@@ -183,7 +188,7 @@ export default function DesktopClientsList({
       <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
         {/* Toolbar */}
         <div className="flex p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-          <div className="hidden sm:flex lg:flex-shrink-0 items-center justify-between gap-1 sm:gap-3 px-2.5 sm:px-3.5 py-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm">
+          <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
             <div className="flex items-center justify-center gap-1.5 min-w-0 text-center sm:flex-1">
               <span className="text-xs font-medium text-[var(--color-ink-muted)]">Clients</span>
               <span className="text-xs font-bold text-[var(--color-ink)] tabular-nums">{clientMetrics.total}</span>
@@ -281,12 +286,7 @@ export default function DesktopClientsList({
                   return (
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-9 h-9 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-subtle)] shrink-0 overflow-hidden">
-                        <SecureImage
-                          src={client.avatar_image}
-                          alt={client.full_name}
-                          className="w-full h-full object-cover"
-                          fallback={<UserIcon size={16} aria-hidden="true" />}
-                        />
+                        {getClientInitials(client.full_name)}
                       </div>
                       <div className="min-w-0 flex flex-col">
                         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
@@ -301,20 +301,7 @@ export default function DesktopClientsList({
                             {getClientDisplayName(client.full_name)}
                           </button>
                           {client.verification_status === "verified" && (
-                            <span
-                              className="inline-flex flex-shrink-0"
-                              aria-label="Verified client"
-                              title="Verified client"
-                            >
-                              <span className="relative inline-flex text-blue-600 dark:text-blue-500">
-                                <ShieldIcon size={16} weight="light" fill="currentColor" aria-hidden="true" />
-                                <Check
-                                  size={9}
-                                  weight="bold"
-                                  className="absolute left-[3.5px] top-[3px] text-white" aria-hidden="true"
-                                />
-                              </span>
-                            </span>
+                            <VerifiedClientBadge />
                           )}
                         </div>
                         {client.email ? (

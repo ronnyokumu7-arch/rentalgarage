@@ -117,7 +117,7 @@ export default function VehicleSearch({
                     </div>
                     <div className="flex items-center gap-1">
                       <Gauge size={10} aria-hidden="true" />
-                      <span>{vehicle.current_mileage.toLocaleString()} km</span>
+                      <span>{vehicle.current_mileage} km</span>
                     </div>
                     <div className="col-span-2 flex items-center justify-between pt-1 border-t border-[var(--color-surface-border)]">
                       <span className="text-[var(--color-primary)] font-bold">

@@ -451,7 +451,7 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
                     icon={Car}
                     iconColor="text-purple-500"
                     primary={`${v.make} ${v.model}`}
-                    secondary={`${v.plate_number} · ${v.current_mileage.toLocaleString()} km`}
+                    secondary={`${v.plate_number} · ${v.current_mileage} km`}
                     status={v.status}
                     statusColor={VEHICLE_STATUS[v.status] ?? "text-gray-500"}
                     onClick={() => {

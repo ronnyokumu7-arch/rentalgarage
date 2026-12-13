@@ -84,7 +84,7 @@ export default function BookingHero({
                   </span>
                   <span className="flex items-center gap-1.5 truncate">
                     <Gauge size={12} className="text-[var(--color-ink-subtle)] shrink-0" aria-hidden="true" />
-                    <span className="truncate">{vehicle.current_mileage.toLocaleString()} km</span>
+                    <span className="truncate">{vehicle.current_mileage} km</span>
                   </span>
                 </div>
               )}

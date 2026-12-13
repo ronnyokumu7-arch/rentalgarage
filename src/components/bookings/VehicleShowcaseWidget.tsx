@@ -66,7 +66,7 @@ export function VehicleShowcaseWidget({ booking }: Props) {
   const year = vehicle.year ? String(vehicle.year) : "N/A";
   const plateNumber = vehicle.plate_number || "NO-PLATE";
   const mileage = vehicle.current_mileage !== null && vehicle.current_mileage !== undefined 
-    ? vehicle.current_mileage.toLocaleString() 
+    ? vehicle.current_mileage.toString()
     : "N/A";
   const status = vehicle.status || "Active";
   
@@ -163,7 +163,7 @@ export function VehicleShowcaseWidget({ booking }: Props) {
             href={`/dashboard/fleet/${vehicle.id}`}
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] rounded-xl shadow-md shadow-[var(--color-primary)]/10 transition-all active:scale-[0.98] group"
           >
-            <span>Telemetry & Fleet Profile</span>
+            <span>View vehicle details</span>
             <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true" />
           </Link>
         )}

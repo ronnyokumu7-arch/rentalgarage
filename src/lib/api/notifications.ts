@@ -51,7 +51,11 @@ export const markNotificationAsRead = async (notificationId: number): Promise<No
 };
 
 export const archiveNotification = async (notificationId: number): Promise<Notification> => {
-  const { data } = await api.patch(`/notifications/${notificationId}/archive`);
+  const { data } = await api.patch(`/notifications/${notificationId}/archive`, undefined, {
+    // The notification hook owns the optimistic update and error recovery.
+    // Avoid a duplicate generic global toast for this background-style action.
+    skipToast: true,
+  });
   return data;
 };
 

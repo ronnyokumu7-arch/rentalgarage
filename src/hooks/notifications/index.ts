@@ -17,6 +17,7 @@ import type {
   NotificationCountResponse,
   NotificationListResponse,
 } from '@/lib/types';
+import toast from '@/lib/notifications';
 
 // ============================================================================
 // QUERY KEYS
@@ -145,6 +146,7 @@ export const useDismissNotification = () => {
     onError: (_error, _variables, context) => {
       if (context?.previousCounts) queryClient.setQueryData(notificationKeys.counts(), context.previousCounts);
       queryClient.invalidateQueries({ queryKey: notificationKeys.lists() });
+      toast.error('Unable to dismiss this notification. Please try again.');
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: notificationKeys.counts() });

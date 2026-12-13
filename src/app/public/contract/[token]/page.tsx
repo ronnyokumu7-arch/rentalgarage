@@ -31,7 +31,19 @@ export default function PublicContractSigningPage() {
         setLoading(false);
       }
     };
-    if (token) fetchContract();
+    if (!token) return;
+
+    fetchContract();
+    const intervalId = window.setInterval(async () => {
+      try {
+        const data = await investorContractsApi.getPublic(token);
+        setContract(data);
+      } catch {
+        // Keep the currently rendered contract if a background refresh fails.
+      }
+    }, 30_000);
+
+    return () => window.clearInterval(intervalId);
   }, [token]);
 
   const handleClear = () => { 

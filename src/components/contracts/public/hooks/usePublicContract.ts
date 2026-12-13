@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { contractsApi } from "@/lib/api/contracts";
 import type { PublicContractView } from "@/lib/types";
 import toast from "@/lib/notifications";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export interface UsePublicContractReturn {
   contract: PublicContractView | null;
@@ -237,6 +238,10 @@ export function usePublicContract(token: string): UsePublicContractReturn {
       fetchContract();
     }
   }, [token, fetchContract]);
+
+  // This is the hook used by /contracts/view/[token]. Keep it current when
+  // the client or agency signs in another tab or from another portal.
+  useLiveRefresh(fetchContract, Boolean(token), 30_000);
 
   return {
     contract,

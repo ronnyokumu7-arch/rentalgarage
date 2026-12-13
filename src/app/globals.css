@@ -141,13 +141,13 @@
   --color-ink-inverse:    #FAF8F5;
 
   /* ── STATUS BADGES - Premium Colors ────────────────────── */
-  --status-confirmed:     #059669;
-  --status-confirmed-bg:  rgba(5, 150, 105, 0.10);
-  --status-confirmed-border: rgba(5, 150, 105, 0.20);
+  --status-confirmed:     #2563EB;
+  --status-confirmed-bg:  rgba(37, 99, 235, 0.10);
+  --status-confirmed-border: rgba(37, 99, 235, 0.20);
 
-  --status-active:        #2563EB;
-  --status-active-bg:     rgba(37, 99, 235, 0.10);
-  --status-active-border: rgba(37, 99, 235, 0.20);
+  --status-active:        #059669;
+  --status-active-bg:     rgba(5, 150, 105, 0.10);
+  --status-active-border: rgba(5, 150, 105, 0.20);
 
   --status-pending:       #D97706;
   --status-pending-bg:    rgba(217, 119, 6, 0.10);
@@ -271,13 +271,13 @@
   --color-ink-inverse:    #1C1917;
 
   /* ── STATUS BADGES - Bright & Glowing ──────────────────── */
-  --status-confirmed:     #34D399;
-  --status-confirmed-bg:  rgba(52, 211, 153, 0.15);
-  --status-confirmed-border: rgba(52, 211, 153, 0.25);
+  --status-confirmed:     #60A5FA;
+  --status-confirmed-bg:  rgba(96, 165, 250, 0.15);
+  --status-confirmed-border: rgba(96, 165, 250, 0.25);
 
-  --status-active:        #60A5FA;
-  --status-active-bg:     rgba(96, 165, 250, 0.15);
-  --status-active-border: rgba(96, 165, 250, 0.25);
+  --status-active:        #34D399;
+  --status-active-bg:     rgba(52, 211, 153, 0.15);
+  --status-active-border: rgba(52, 211, 153, 0.25);
 
   --status-pending:       #FBBF24;
   --status-pending-bg:    rgba(251, 191, 36, 0.15);

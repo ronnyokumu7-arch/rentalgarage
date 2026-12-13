@@ -227,7 +227,7 @@ function ServiceList({ items }: { items: ServiceDueAlert[] }) {
               <div className="flex items-center gap-1.5 min-w-0">
                 <Gauge size={11} className="text-ink-subtle flex-shrink-0" aria-hidden="true" />
                 <span className="text-[11px] font-medium text-ink-muted tabular-nums truncate">
-                  {v.current_mileage.toLocaleString()} km
+                  {v.current_mileage} km
                 </span>
               </div>
               <span
@@ -239,8 +239,8 @@ function ServiceList({ items }: { items: ServiceDueAlert[] }) {
               >
                 {v.next_service_km !== null
                   ? isOver
-                    ? `-${Math.abs(v.delta_km).toLocaleString()} km`
-                    : `+${Math.abs(v.delta_km).toLocaleString()} km`
+                    ? `-${Math.abs(v.delta_km)} km`
+                    : `+${Math.abs(v.delta_km)} km`
                   : "Due now"}
               </span>
             </div>

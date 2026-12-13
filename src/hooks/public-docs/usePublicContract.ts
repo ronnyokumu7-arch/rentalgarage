@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback } from "react";
 import { contractsApi } from "@/lib/api/contracts";
 import type { PublicContractView } from "@/lib/types";
 import toast from "@/lib/notifications";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export interface UsePublicContractReturn {
   contract: PublicContractView | null;
@@ -178,6 +179,9 @@ export function usePublicContract(token: string): UsePublicContractReturn {
   useEffect(() => {
     if (token) fetchContract();
   }, [token, fetchContract]);
+
+  // Keep the public signing page current when the agency changes the contract.
+  useLiveRefresh(fetchContract, Boolean(token), 30_000);
 
   return {
     contract,

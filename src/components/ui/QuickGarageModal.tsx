@@ -60,7 +60,7 @@ export default function QuickGarageModal({ vehicle, open, onClose, onSave }: Qui
     // STRICT VALIDATION: Odometer must move forward
     if (isNaN(mileageNum) || mileageNum <= vehicle.current_mileage) {
       setError(
-        `New mileage (${mileageNum.toLocaleString()} KM) must be strictly greater than current mileage (${vehicle.current_mileage.toLocaleString()} KM).`
+        `New mileage (${mileageNum} KM) must be strictly greater than current mileage (${vehicle.current_mileage} KM).`
       );
       return;
     }
@@ -115,7 +115,7 @@ export default function QuickGarageModal({ vehicle, open, onClose, onSave }: Qui
           <div className="flex items-center justify-between p-3 rounded-lg bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-xs sm:text-sm">
             <span className="font-medium text-[var(--color-ink-muted)]">Current Recorded Mileage:</span>
             <span className="font-bold text-[var(--color-ink)] font-mono">
-              {vehicle.current_mileage.toLocaleString()} KM
+              {vehicle.current_mileage} KM
             </span>
           </div>
 

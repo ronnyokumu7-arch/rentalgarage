@@ -5,6 +5,7 @@ import { invoicesApi } from '@/lib/api/invoices';
 import toast from "@/lib/notifications";
 import type { PublicInvoiceView } from '@/lib/types';
 import { confirmAction } from "@/lib/utils/confirmAction";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export function usePublicInvoice(token: string) {
   const [invoice, setInvoice] = useState<PublicInvoiceView | null>(null);
@@ -124,6 +125,9 @@ export function usePublicInvoice(token: string) {
   useEffect(() => {
     if (token) fetchInvoice();
   }, [token, fetchInvoice]);
+
+  // Keep payment and quotation statuses current on the public portal.
+  useLiveRefresh(fetchInvoice, Boolean(token), 30_000);
 
   return {
     invoice,

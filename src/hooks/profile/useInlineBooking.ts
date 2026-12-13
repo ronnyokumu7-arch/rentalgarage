@@ -11,6 +11,25 @@ import { getContractShareUrl, getInvoiceShareUrl } from "@/lib/public-links";
 import type { Booking, Client, Vehicle, Contract } from "@/lib/types";
 import toast from "@/lib/notifications";
 
+const withOriginalTime = (date: string, original?: string | null) => {
+  const originalDate = original ? new Date(original) : null;
+  if (!originalDate || Number.isNaN(originalDate.getTime())) {
+    return new Date(`${date}T00:00`).toISOString();
+  }
+
+  const [year, month, day] = date.split("-").map(Number);
+  const localDate = new Date(
+    year,
+    month - 1,
+    day,
+    originalDate.getHours(),
+    originalDate.getMinutes(),
+    originalDate.getSeconds(),
+    originalDate.getMilliseconds(),
+  );
+  return localDate.toISOString();
+};
+
 export function useInlineBooking(booking: Booking) {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -89,8 +108,12 @@ export function useInlineBooking(booking: Booking) {
         destination: formData.destination || null,
         pickup_location: formData.pickup_location || null,
         return_location: formData.return_location || null,
-        start_date: new Date(formData.start_date).toISOString(),
-        end_date: new Date(formData.end_date).toISOString(),
+        // The inline editor exposes dates only; preserve the existing times while
+        // moving both canonical timestamps to the selected calendar dates.
+        start_date: withOriginalTime(formData.start_date, booking.start_date),
+        end_date: withOriginalTime(formData.end_date, booking.end_date),
+        pickup_at: withOriginalTime(formData.start_date, booking.pickup_at),
+        scheduled_return_at: withOriginalTime(formData.end_date, booking.scheduled_return_at),
         daily_rate: formData.daily_rate,
         total_amount: formData.total_amount,
         vehicle_id: formData.vehicle_id,

@@ -19,6 +19,7 @@ import {
 import { getClientDisplayName } from "@/lib/client-name";
 import type { Booking, Client, Vehicle } from "@/lib/types";
 import type { BookingPaymentPill } from "./types";
+import BookingStatusPill from "../BookingStatusPill";
 
 interface BookingRowProps {
   item: Booking;
@@ -77,6 +78,7 @@ export default function BookingRow({
                 <PaymentIcon size={9} className="flex-shrink-0" weight="bold" aria-hidden="true" />
                 {paymentPill.label}
               </span>
+              <BookingStatusPill status={item.status} />
             </div>
             <div className="flex items-center gap-1 mt-0.5">
               <CalendarDays

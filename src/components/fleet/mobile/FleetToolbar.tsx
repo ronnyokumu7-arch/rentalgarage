@@ -3,7 +3,7 @@
 
 import {
   X, MagnifyingGlass as Search, SlidersHorizontal, Wrench, Archive,
-  FolderPlus, Folder, Plus,
+  FolderPlus, Folder,
 } from "@phosphor-icons/react/ssr";
 import type { VehicleStatus } from "@/lib/types";
 import type { VehicleCollection } from "@/lib/collections";
@@ -254,7 +254,7 @@ export default function FleetToolbar({
                       }}
                       className="flex-shrink-0 h-8 px-4 rounded-full text-[11px] font-bold transition-colors border border-dashed border-[var(--color-surface-border)] text-[var(--color-ink-muted)] hover:text-[var(--color-primary)] hover:border-[var(--color-primary)] flex items-center gap-1.5"
                     >
-                      <Plus size={11} className="flex-shrink-0" aria-hidden="true" />
+                      <FolderPlus size={11} className="flex-shrink-0" aria-hidden="true" />
                       New Collection
                     </button>
                   </div>

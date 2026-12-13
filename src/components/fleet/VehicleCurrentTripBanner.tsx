@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { Clock, Wrench, CheckCircle as CheckCircle2, Plus, Warning as AlertTriangle } from "@phosphor-icons/react/ssr";
+import { Clock, Wrench, CheckCircle as CheckCircle2, CalendarPlus, Warning as AlertTriangle } from "@phosphor-icons/react/ssr";
 import type { Vehicle } from "@/lib/types";
 import type { VehicleDerivedStats } from "@/hooks/fleet/useVehicleDetail";
 import { formatTimeRemaining } from "@/lib/fleet/time";
@@ -115,7 +115,7 @@ export default function VehicleCurrentTripBanner({
                 {isMaintenance
                   ? "Vehicle is being serviced"
                   : isService
-                    ? `${vehicle.next_service_km?.toLocaleString()} km service threshold`
+                    ? `${vehicle.next_service_km} km service threshold`
                     : "Log the return mileage to clear"}
               </p>
             </div>
@@ -161,7 +161,7 @@ export default function VehicleCurrentTripBanner({
           onClick={onCreateBooking}
           className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--color-primary)] hover:opacity-80 transition-opacity flex-shrink-0"
         >
-          <Plus size={11} aria-hidden="true" /> Create Booking
+          <CalendarPlus size={11} aria-hidden="true" /> Create Booking
         </button>
       </div>
     </div>

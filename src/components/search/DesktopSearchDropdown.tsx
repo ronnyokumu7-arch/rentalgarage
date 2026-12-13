@@ -331,7 +331,7 @@ function VehicleRow({ result, onClick }: { result: VehicleResult; onClick: () =>
           </span>
         </div>
         <p className="text-xs text-ink-muted truncate mt-0.5">
-          {result.plate_number} · {result.current_mileage.toLocaleString()} km
+          {result.plate_number} · {result.current_mileage} km
         </p>
       </div>
       <ChevronRight size={14} className="text-ink-subtle flex-shrink-0" aria-hidden="true" />

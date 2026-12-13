@@ -2,11 +2,10 @@
 "use client";
 
 import {
-  User, Camera, Upload, Envelope as Mail, CreditCard, FileText, Eye,
+  User, Camera, Upload, Envelope as Mail, CreditCard, FileText,
 } from "@phosphor-icons/react/ssr";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
-import SecureImage from "@/components/ui/SecureImage";
 import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
 import { normalizePersonName } from "@/lib/client-name";
 import DocUploadSlot from "./DocUploadSlot";
@@ -34,10 +33,8 @@ export default function ClientDetailsSection({
   hasErr,
   inputCls,
   renderError,
-  openLightbox,
   avatarFile,
   setAvatarFile,
-  existingAvatar,
   idFrontFile,
   setIdFrontFile,
   existingIdFront,
@@ -64,13 +61,6 @@ export default function ClientDetailsSection({
                   alt="Avatar"
                   className="w-full h-full object-cover"
                 />
-              ) : existingAvatar ? (
-                <SecureImage
-                  src={existingAvatar}
-                  alt="Avatar"
-                  className="w-full h-full object-cover"
-                  fallback={<Camera size={16} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />}
-                />
               ) : (
                 <Camera
                   size={16}
@@ -90,19 +80,6 @@ export default function ClientDetailsSection({
             </div>
           </label>
 
-          {existingAvatar && !avatarFile && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                openLightbox(existingAvatar!, "Avatar");
-              }}
-              className="flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] text-[10px] font-semibold hover:bg-[var(--color-primary)]/20 transition-colors"
-            >
-              <Eye size={10} aria-hidden="true" />
-              View
-            </button>
-          )}
         </div>
       </div>
 

@@ -300,7 +300,13 @@ export default function InvestorDetailPage() {
     <ProfileLayout
       title={investor?.full_name || "Investor"}
       subtitle={`Host Investor · Joined ${investor ? new Date(investor.created_at).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : ""}`}
-      initials={investor?.full_name.substring(0, 2).toUpperCase() || "IN"}
+      initials={
+        investor?.full_name
+          ? investor.full_name.trim().split(/\s+/).length === 1
+            ? investor.full_name.trim().substring(0, 2).toUpperCase()
+            : `${investor.full_name.trim().split(/\s+/)[0][0]}${investor.full_name.trim().split(/\s+/).slice(-1)[0][0]}`.toUpperCase()
+          : "IN"
+      }
       status={statusKind as "active" | "pending" | "suspended"}
       statusLabel={statusLabel}
       backHref="/dashboard/investors"

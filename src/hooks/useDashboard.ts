@@ -42,6 +42,7 @@ export function useDashboard() {
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
     staleTime: 0,
     retry: false,
+    refetchInterval: 60_000,
   });
   const paymentsQuery = useQuery({
     queryKey: dashboardQueryKeys.payments(identity),

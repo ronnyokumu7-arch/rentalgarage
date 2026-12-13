@@ -52,7 +52,7 @@ const getStatusDotColor = (status: PaymentStatus) => {
 const statusLabels: Record<PaymentStatus, string> = {
   completed: "Completed",
   failed: "Failed",
-  pending: "Awaiting confirmation",
+  pending: "Confirm Payment",
   void: "Void",
 };
 

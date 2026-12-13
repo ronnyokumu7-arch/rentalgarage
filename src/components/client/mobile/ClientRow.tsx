@@ -19,6 +19,7 @@ import {
 } from "./helpers";
 import { getClientDisplayName } from "@/lib/client-name";
 import type { ClientListItem } from "./types";
+import VerifiedClientBadge from "@/components/client/VerifiedClientBadge";
 
 interface ClientRowProps {
   client: ClientListItem;
@@ -148,13 +149,7 @@ export default function ClientRow({
             {displayName}
           </span>
           {isVerified && (
-            <span
-              className="inline-flex flex-shrink-0 text-[var(--color-primary)]"
-              aria-label="Verified client"
-              title="Verified client"
-            >
-              <ShieldCheck size={14} weight="regular" aria-hidden="true" />
-            </span>
+            <VerifiedClientBadge />
           )}
         </div>
 

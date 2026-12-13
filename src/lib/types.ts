@@ -644,6 +644,7 @@ export interface BookingCreate {
 }
 
 export interface BookingUpdate {
+  client_id?: number;
   destination?: string | null;
   start_date?: string;
   end_date?: string;

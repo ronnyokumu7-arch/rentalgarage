@@ -25,8 +25,8 @@ const SPEC_ROWS = (v: Vehicle) => [
   { label: "Plate", value: v.plate_number, mono: true },
   { label: "VIN", value: v.vin || "—", mono: true },
   { label: "Daily Rate", value: formatMoney(v.daily_rate) },
-  { label: "Current Mileage", value: `${v.current_mileage.toLocaleString()} km` },
-  { label: "Next Service", value: v.next_service_km ? `${v.next_service_km.toLocaleString()} km` : "Not set" },
+  { label: "Current Mileage", value: `${v.current_mileage} km` },
+  { label: "Next Service", value: v.next_service_km ? `${v.next_service_km} km` : "Not set" },
 ];
 
 export default function VehicleSpecsPanel({
@@ -267,7 +267,7 @@ export default function VehicleSpecsPanel({
                       {serviceState === "unset"
                         ? "No service threshold set"
                         : vehicle.next_service_km
-                          ? `Next service at ${vehicle.next_service_km.toLocaleString()} km`
+                          ? `Next service at ${vehicle.next_service_km} km`
                           : "—"}
                     </p>
                     <p className="text-[10px] text-[var(--color-ink-muted)]">
@@ -275,8 +275,8 @@ export default function VehicleSpecsPanel({
                         ? "Set a threshold from the actions menu"
                         : kmRemaining !== null
                           ? kmRemaining < 0
-                            ? `${Math.abs(kmRemaining).toLocaleString()} km overdue`
-                            : `${kmRemaining.toLocaleString()} km remaining`
+                            ? `${Math.abs(kmRemaining)} km overdue`
+                            : `${kmRemaining} km remaining`
                           : "—"}
                     </p>
                   </div>
@@ -292,8 +292,8 @@ export default function VehicleSpecsPanel({
               {serviceState !== "unset" && vehicle.next_service_km && (
                 <div>
                   <div className="flex items-center justify-between text-[9px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1.5">
-                    <span>{vehicle.current_mileage.toLocaleString()} km</span>
-                    <span>{vehicle.next_service_km.toLocaleString()} km</span>
+                    <span>{vehicle.current_mileage} km</span>
+                    <span>{vehicle.next_service_km} km</span>
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-[var(--color-surface-border)]/50 overflow-hidden">
                     <div
@@ -320,7 +320,7 @@ export default function VehicleSpecsPanel({
                 <ServiceMetaRow
                   icon={<Gauge size={11} aria-hidden="true" />}
                   label="Current odometer"
-                  value={`${vehicle.current_mileage.toLocaleString()} km`}
+                  value={`${vehicle.current_mileage} km`}
                 />
                 <ServiceMetaRow
                   icon={<CheckCircle2 size={11} aria-hidden="true" />}

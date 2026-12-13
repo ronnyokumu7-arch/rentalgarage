@@ -11,6 +11,7 @@ import { invoicesApi } from "@/lib/api/invoices";
 import { contractsApi } from "@/lib/api/contracts";
 import { getContractShareUrl, getInvoiceShareUrl } from "@/lib/public-links";
 import type { Client, Invoice, Contract } from "@/lib/types";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export interface ClientStats {
   totalBookings: number;
@@ -98,6 +99,8 @@ export function useClientProfile() {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useLiveRefresh(fetchData, Boolean(clientId), 60_000);
 
   // ─── Personal Info & Address (Instant Update) ────────────────────────────
   const handleUpdateClient = async (data: Partial<Client>) => {

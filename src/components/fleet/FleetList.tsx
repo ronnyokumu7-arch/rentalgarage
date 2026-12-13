@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import {
   Car, Archive, Shield, CircleNotch as Loader2,
-  MagnifyingGlass as Search, Funnel as Filter, Prohibit as Ban, Wrench, Plus, Gauge, Rectangle as RectangleHorizontal,
+  MagnifyingGlass as Search, Funnel as Filter, Prohibit as Ban, Wrench, CarProfile as CarFront, Gauge, Rectangle as RectangleHorizontal,
   User, Money as Banknote,
 } from "@phosphor-icons/react/ssr";
 import FilterDropdown from "@/components/ui/FilterDropdown";
@@ -289,7 +289,7 @@ export default function FleetList({
     <>
       {/* DESKTOP TOOLBAR — unchanged */}
       <div className="hidden md:flex p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-        <div className="hidden sm:flex lg:flex-shrink-0 items-center justify-between gap-1 sm:gap-3 px-2.5 sm:px-3.5 py-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm">
+        <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
           <div className="flex items-center gap-2 whitespace-nowrap">
             <span className="text-xs font-medium text-[var(--color-ink-muted)]">Available</span>
             <span className="text-xs font-bold text-blue-500 tabular-nums">{availableVehicles}</span>
@@ -348,7 +348,7 @@ export default function FleetList({
             onClick={() => router.push("/dashboard/fleet/new")}
             className="h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0"
           >
-            <Plus size={14} weight="bold" aria-hidden="true" />
+            <CarFront size={14} weight="bold" aria-hidden="true" />
             Add Vehicle
           </button>
         </div>
@@ -440,7 +440,7 @@ export default function FleetList({
                           <div className="flex items-center gap-1">
                             <Gauge size={10} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
                             <span className="text-[10px] text-[var(--color-ink-muted)] font-mono font-semibold">
-                              {item.current_mileage.toLocaleString()} KM
+                              {item.current_mileage} KM
                             </span>
                           </div>
                         </div>
@@ -475,7 +475,7 @@ export default function FleetList({
                               }`}
                             >
                               {item.next_service_km
-                                ? `${item.next_service_km.toLocaleString()} KM`
+                                ? `${item.next_service_km} KM`
                                 : "No service"}
                             </span>
                           </div>
@@ -655,7 +655,7 @@ export default function FleetList({
                   accessorKey: "current_mileage",
                   cell: ({ row }) => (
                     <span className="font-mono text-sm text-[var(--color-ink)]">
-                      {row.original.current_mileage.toLocaleString()} KM
+                      {row.original.current_mileage} KM
                     </span>
                   ),
                 },
@@ -665,7 +665,7 @@ export default function FleetList({
                   cell: ({ row }) => (
                     <span className="font-mono text-sm text-[var(--color-ink-muted)]">
                       {row.original.next_service_km
-                        ? `${row.original.next_service_km.toLocaleString()} KM`
+                        ? `${row.original.next_service_km} KM`
                         : "—"}
                     </span>
                   ),

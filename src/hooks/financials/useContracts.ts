@@ -4,6 +4,7 @@ import toast from "@/lib/notifications";
 import { contractsApi } from "@/lib/api/contracts";
 import type { Contract, ContractStatus } from "@/lib/types";
 import { confirmAction } from "@/lib/utils/confirmAction";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export function useContracts() {
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -44,6 +45,9 @@ export function useContracts() {
   useEffect(() => {
     fetchContracts();
   }, [fetchContracts]);
+
+  // Contract signatures and agency actions can happen in another tab or portal.
+  useLiveRefresh(fetchContracts, true, 60_000);
 
   // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
   const filteredContracts = useMemo(() => {

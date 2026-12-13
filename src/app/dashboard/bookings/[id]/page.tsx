@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { 
-  ArrowLeft, CircleNotch as Loader2, WarningCircle as AlertCircle, ArrowsClockwise as RefreshCw, ShieldCheck
+import {
+  ArrowLeft, CircleNotch as Loader2, WarningCircle as AlertCircle, ArrowsClockwise as RefreshCw, ShieldCheck, PencilSimple as Pencil
 } from "@phosphor-icons/react/ssr";
 import { bookingsApi } from "@/lib/api/bookings";
 import type { Booking } from "@/lib/types";
@@ -16,6 +16,7 @@ import VehicleShowcaseWidget from "@/components/bookings/VehicleShowcaseWidget";
 import ClientProfileWidget from "@/components/bookings/ClientProfileWidget";
 import FinancialsWidget from "@/components/bookings/FinancialsWidget";
 import DriverProfileWidget from "@/components/bookings/DriverProfileWidget";
+import EditBookingModal from "@/components/bookings/EditBookingModal";
 
 export default function BookingDetailPage() {
   const params = useParams();
@@ -24,6 +25,7 @@ export default function BookingDetailPage() {
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
 
   const fetchBooking = async () => {
     if (!bookingId || isNaN(bookingId)) {
@@ -54,7 +56,7 @@ export default function BookingDetailPage() {
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
         <Loader2 className="w-8 h-8 animate-spin text-[var(--color-primary)]" aria-hidden="true" />
         <p className="text-xs font-semibold text-[var(--color-ink-muted)]">
-          Fetching booking specs & telemetry...
+          Loading booking details...
         </p>
       </div>
     );
@@ -68,10 +70,10 @@ export default function BookingDetailPage() {
         </div>
         <div>
           <h3 className="text-base font-bold text-[var(--color-ink)]">
-            Unable to Load Booking
+            We could not load this booking
           </h3>
           <p className="text-xs text-[var(--color-ink-muted)] mt-1 max-w-sm">
-            {error || "Booking record could not be retrieved."}
+            {error || "Please try again to view the booking details."}
           </p>
         </div>
         <div className="flex items-center gap-3 pt-2">
@@ -79,7 +81,7 @@ export default function BookingDetailPage() {
             href="/dashboard/bookings"
             className="px-4 py-2 text-xs font-bold rounded-xl border border-[var(--color-surface-border)] hover:bg-[var(--color-surface-hover)] transition-all"
           >
-            Back to Bookings
+            Back to bookings
           </Link>
           <button
             onClick={fetchBooking}
@@ -93,7 +95,7 @@ export default function BookingDetailPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-300 pb-12">
+    <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-300 pb-32 sm:pb-28">
       {/* Top Navigation Anchor & Breadcrumb */}
       <div className="flex items-center justify-between">
         <Link
@@ -101,7 +103,7 @@ export default function BookingDetailPage() {
           className="inline-flex items-center gap-2 text-xs font-bold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] transition-colors group"
         >
           <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
-          Back to All Bookings
+          Back to bookings
         </Link>
         <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-md bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]">
           REF: #{booking.booking_number || booking.id}
@@ -109,6 +111,12 @@ export default function BookingDetailPage() {
       </div>
 
       {/* Widget 1: Master Booking Header Bar */}
+      <div className="flex items-center justify-end -mb-2">
+        <button type="button" onClick={() => setEditOpen(true)} className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] px-3.5 py-2 text-sm font-bold text-[var(--color-ink)] shadow-sm transition hover:bg-[var(--color-surface-hover)]">
+          <Pencil size={15} aria-hidden="true" /> Edit booking
+        </button>
+      </div>
+
       <BookingHeaderWidget booking={booking} onRefresh={fetchBooking} />
 
       {/* Main Grid Blueprint Layout */}
@@ -137,12 +145,19 @@ export default function BookingDetailPage() {
           <div className="bg-[var(--color-surface-hover)]/50 border border-[var(--color-surface-border)] rounded-2xl p-4 flex items-start gap-3">
             <ShieldCheck size={20} className="text-[var(--color-primary)] flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div className="text-xs text-[var(--color-ink-muted)] space-y-1">
-              <p className="font-bold text-[var(--color-ink)]">Audit Logged</p>
-              <p>All lifecycle status transitions, extensions, and invoice actions are recorded and logged for security.</p>
+              <p className="font-bold text-[var(--color-ink)]">Booking history</p>
+            <p>Important booking changes, payments, and trip updates are saved for your records.</p>
             </div>
           </div>
         </div>
       </div>
+
+      <EditBookingModal
+        booking={booking}
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        onSaved={setBooking}
+      />
     </div>
   );
 }

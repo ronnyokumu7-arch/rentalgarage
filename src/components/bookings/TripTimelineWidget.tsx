@@ -43,10 +43,10 @@ export function TripTimelineWidget({ booking }: TripTimelineWidgetProps) {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--color-ink-muted)]">
-                Charter Schedule & Telemetry
+                Trip schedule
               </span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] border border-[var(--color-primary)]/20">
-                <Sparkles size={10} aria-hidden="true" /> Live Tracking
+                <Sparkles size={10} aria-hidden="true" /> Trip status
               </span>
             </div>
             <p className="text-base font-bold text-[var(--color-ink)] tracking-tight mt-0.5">
@@ -63,21 +63,21 @@ export function TripTimelineWidget({ booking }: TripTimelineWidgetProps) {
           {isOverdue && (
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--color-danger-bg)] text-[var(--color-danger-text)] border border-[var(--color-danger-border,#f87171)]/30 animate-pulse shadow-sm">
               <AlertTriangle size={15} aria-hidden="true" />
-              <span>Overdue Return</span>
+              <span>Return is overdue</span>
             </div>
           )}
 
           {booking.status === "active" && !isOverdue && (
             <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 shadow-xs">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-              <span>In Dispatch ({tripProgress}%)</span>
+              <span>Trip in progress ({tripProgress}%)</span>
             </div>
           )}
 
           {booking.status === "completed" && (
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
               <CheckCircle2 size={15} aria-hidden="true" />
-              <span>Charter Concluded</span>
+              <span>Trip completed</span>
             </div>
           )}
         </div>
@@ -133,7 +133,7 @@ export function TripTimelineWidget({ booking }: TripTimelineWidgetProps) {
                     </span>
                     {node.type === "pickup" ? (
                       <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-500 border border-blue-500/20">
-                        Origin
+                        Pickup
                       </span>
                     ) : (
                       <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20">
@@ -176,7 +176,7 @@ export function TripTimelineWidget({ booking }: TripTimelineWidgetProps) {
         <div className="pt-3 border-t border-[var(--color-surface-border)] space-y-2">
           <div className="flex items-center justify-between text-xs font-mono font-bold text-[var(--color-ink-muted)]">
             <span className="flex items-center gap-1">
-              <Navigation size={13} className="text-[var(--color-primary)]" aria-hidden="true" /> Real-time Progress
+              <Navigation size={13} className="text-[var(--color-primary)]" aria-hidden="true" /> Trip progress
             </span>
             <span className={isOverdue ? "text-[var(--color-danger)] font-bold" : "text-[var(--color-primary)]"}>
               {tripProgress}%

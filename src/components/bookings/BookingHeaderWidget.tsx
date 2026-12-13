@@ -12,12 +12,12 @@ import {
   ArrowCounterClockwise as RotateCcw,
   CircleNotch as Loader2,
   Calendar,
-  Sparkle as Sparkles,
   ShieldCheck,
   Hash
 } from "@phosphor-icons/react/ssr";
 import { useBookingLifecycle } from "@/hooks/bookings/useBookingLifecycle";
 import HandoverBypassModal from "@/components/bookings/HandoverBypassModal"; // ✅ NEW
+import FloatingActionBar from "@/components/ui/FloatingActionBar";
 import type { Booking } from "@/lib/types";
 
 interface BookingHeaderWidgetProps {
@@ -74,11 +74,11 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--color-ink-muted)] flex items-center gap-1">
               <Hash size={12} className="text-[var(--color-primary)]" aria-hidden="true" />
-              Reservation Blueprint
+              Booking
             </span>
             <span className="w-1 h-1 rounded-full bg-[var(--color-surface-border)]" />
             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              <ShieldCheck size={11} aria-hidden="true" /> Ledger Secured
+              <ShieldCheck size={11} aria-hidden="true" /> Booking saved
             </span>
           </div>
 
@@ -117,53 +117,38 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
         </div>
       </div>
 
-      {/* Primary Lifecycle Control Deck */}
-      <div className="relative overflow-hidden p-4 sm:p-5 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-3xl shadow-sm flex flex-wrap items-center justify-between gap-4">
-        {/* Ambient Background Accent */}
-        <div className="absolute -top-10 -right-10 w-36 h-36 bg-[var(--color-primary)]/5 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="flex items-center gap-2 text-xs font-bold text-[var(--color-ink)]">
-          <div className="p-2 rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
-            <Sparkles size={16} aria-hidden="true" />
-          </div>
-          <div>
-            <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
-              Lifecycle State Engine
-            </p>
-            <p className="text-xs font-bold text-[var(--color-ink)]">
-              Available Transition Actions
-            </p>
-          </div>
-        </div>
-
-        {/* Dynamic Trigger Action Buttons */}
-        <div className="flex items-center gap-2.5 flex-wrap">
+      {/* Floating lifecycle actions */}
+      <FloatingActionBar>
           {/* PENDING -> Confirm / Cancel */}
           {booking.status === "pending" && (
             <>
               <button
                 onClick={confirmBooking}
                 disabled={!!loadingAction}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all shadow-md shadow-blue-500/10 active:scale-[0.98] disabled:opacity-50"
+                aria-label="Confirm booking"
+                title="Confirm booking"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-blue-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-500/10 transition-all hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
               >
                 {loadingAction === "confirm" ? (
                   <Loader2 size={15} className="animate-spin" aria-hidden="true" />
                 ) : (
                   <CheckCircle2 size={15} aria-hidden="true" />
                 )}
-                <span>Confirm Booking</span>
+                <span>Confirm booking</span>
               </button>
               <button
                 onClick={cancelBooking}
                 disabled={!!loadingAction}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 hover:bg-rose-100 dark:bg-rose-950/30 dark:border-rose-900 dark:hover:bg-rose-900/40 transition-all active:scale-[0.98] disabled:opacity-50"
+                aria-label="Cancel booking"
+                title="Cancel booking"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-bold text-rose-600 transition-all hover:bg-rose-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-900 dark:bg-rose-950/30 dark:hover:bg-rose-900/40 sm:px-4"
               >
                 {loadingAction === "cancel" ? (
                   <Loader2 size={15} className="animate-spin" aria-hidden="true" />
                 ) : (
                   <XCircle size={15} aria-hidden="true" />
                 )}
-                <span>Cancel</span>
+                <span>Cancel booking</span>
               </button>
             </>
           )}
@@ -174,38 +159,44 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
               <button
                 onClick={activateBooking}
                 disabled={!!loadingAction}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-all shadow-md shadow-emerald-500/10 active:scale-[0.98] disabled:opacity-50"
+                aria-label="Start trip"
+                title="Start trip"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-500/10 transition-all hover:bg-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
               >
                 {loadingAction === "activate" ? (
                   <Loader2 size={15} className="animate-spin" aria-hidden="true" />
                 ) : (
                   <Play size={15} aria-hidden="true" />
                 )}
-                <span>Dispatch Vehicle</span>
+                <span>Start trip</span>
               </button>
               <button
                 onClick={noShowBooking}
                 disabled={!!loadingAction}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] transition-all active:scale-[0.98] disabled:opacity-50"
+                aria-label="Mark booking as no-show"
+                title="Mark as no-show"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface-hover)] px-3.5 py-2.5 text-xs font-semibold text-[var(--color-ink-muted)] transition-all hover:text-[var(--color-ink)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
               >
                 {loadingAction === "noShow" ? (
                   <Loader2 size={15} className="animate-spin" aria-hidden="true" />
                 ) : (
                   <UserX size={15} aria-hidden="true" />
                 )}
-                <span>Flag No-Show</span>
+                <span>No-show</span>
               </button>
               <button
                 onClick={cancelBooking}
                 disabled={!!loadingAction}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all active:scale-[0.98] disabled:opacity-50"
+                aria-label="Cancel booking"
+                title="Cancel booking"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-rose-600 transition-all hover:bg-rose-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-rose-950/30 sm:px-4"
               >
                 {loadingAction === "cancel" ? (
                   <Loader2 size={15} className="animate-spin" aria-hidden="true" />
                 ) : (
                   <XCircle size={15} aria-hidden="true" />
                 )}
-                <span>Cancel</span>
+                <span>Cancel booking</span>
               </button>
             </>
           )}
@@ -215,14 +206,16 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
             <button
               onClick={completeBooking}
               disabled={!!loadingAction}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 transition-all shadow-md shadow-purple-500/10 active:scale-[0.98] disabled:opacity-50"
+              aria-label="Complete trip"
+              title="Complete trip"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-purple-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-500/10 transition-all hover:bg-purple-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
             >
               {loadingAction === "complete" ? (
                 <Loader2 size={15} className="animate-spin" aria-hidden="true" />
               ) : (
                 <Flag size={15} aria-hidden="true" />
               )}
-              <span>Complete Charter</span>
+              <span>Complete trip</span>
             </button>
           )}
 
@@ -231,21 +224,25 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
             <button
               onClick={restoreBooking}
               disabled={!!loadingAction}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-[var(--color-ink)] bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] hover:bg-[var(--color-surface-border)]/50 transition-all active:scale-[0.98] disabled:opacity-50"
+                aria-label="Restore booking"
+                title="Restore booking"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface-hover)] px-3.5 py-2.5 text-xs font-semibold text-[var(--color-ink)] transition-all hover:bg-[var(--color-surface-border)]/50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
             >
               {loadingAction === "restore" ? (
                 <Loader2 size={15} className="animate-spin" aria-hidden="true" />
               ) : (
                 <RotateCcw size={15} aria-hidden="true" />
               )}
-              <span>Restore Booking</span>
+              <span>Restore booking</span>
             </button>
           ) : (
             booking.status !== "active" && (
               <button
                 onClick={archiveBooking}
                 disabled={!!loadingAction}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] transition-all active:scale-[0.98] disabled:opacity-50"
+                aria-label="Archive booking"
+                title="Archive booking"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface-hover)] px-3.5 py-2.5 text-xs font-semibold text-[var(--color-ink-muted)] transition-all hover:text-[var(--color-ink)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
               >
                 {loadingAction === "archive" ? (
                   <Loader2 size={15} className="animate-spin" aria-hidden="true" />
@@ -256,8 +253,7 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
               </button>
             )
           )}
-        </div>
-      </div>
+      </FloatingActionBar>
 
       {/* ✅ NEW: Safe Passage Bypass Modal */}
       <HandoverBypassModal

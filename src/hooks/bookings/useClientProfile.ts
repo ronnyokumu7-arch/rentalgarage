@@ -10,6 +10,7 @@ import { clientsApi } from "@/lib/api/clients";
 import { invoicesApi } from "@/lib/api/invoices";
 import { contractsApi } from "@/lib/api/contracts";
 import type { Client, Invoice, Contract } from "@/lib/types";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export interface ClientStats {
   totalBookings: number;
@@ -93,6 +94,8 @@ export function useClientProfile() {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useLiveRefresh(fetchData, Boolean(clientId), 60_000);
 
   const handleUpdateClient = async (data: Partial<Client>) => {
     setActionLoading(true);

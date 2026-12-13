@@ -196,7 +196,7 @@ export default function PublicInvoicePaymentForm({ invoice, isPaying, onRecordPa
             ) : unreported <= 0 ? (
               <><CreditCard size={16} aria-hidden="true" /> All reported — awaiting confirmation</>
             ) : (
-              <><CreditCard size={16} aria-hidden="true" /> Report Payment</>
+              <><CreditCard size={16} aria-hidden="true" /> Make Payment</>
             )}
           </button>
         </form>

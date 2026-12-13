@@ -61,7 +61,7 @@ export function useUsersList() {
   }, []);
 
   // ✅ LIVE REFRESH: focus + visibility listeners for cross-tab changes
-  useLiveRefresh(fetchUsers);
+  useLiveRefresh(fetchUsers, true, 30_000);
 
   useEffect(() => {
     fetchUsers();

@@ -3,7 +3,6 @@
 
 import { UserCircle, Camera } from "@phosphor-icons/react/ssr";
 import Modal from "@/components/ui/Modal";
-import SecureImage from "@/components/ui/SecureImage";
 import { normalizePersonName } from "@/lib/client-name";
 import type { Client } from "@/lib/types";
 import type { ClientProfileFormData } from "@/hooks/clients/useClientProfile";
@@ -29,7 +28,6 @@ const labelClass =
 
 export default function IdentityEditModal({
   open,
-  client,
   formData,
   updateField,
   setAvatarFile,
@@ -55,12 +53,6 @@ export default function IdentityEditModal({
                 <img
                   src={avatarPreview}
                   alt="Preview"
-                  className="w-full h-full object-cover"
-                />
-              ) : client.avatar_image ? (
-                <SecureImage
-                  src={client.avatar_image}
-                  alt="Avatar"
                   className="w-full h-full object-cover"
                 />
               ) : (

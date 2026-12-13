@@ -125,7 +125,7 @@ export function ClientProfileWidget({ booking }: Props) {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-[var(--color-ink)] hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-all shadow-sm active:scale-[0.98]"
             >
               <MessageSquare size={13} aria-hidden="true" />
-              WhatsApp Dispatch
+              WhatsApp client
             </a>
           )}
         </div>
@@ -136,7 +136,7 @@ export function ClientProfileWidget({ booking }: Props) {
             href={`/dashboard/clients/${client.id}`}
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] rounded-xl shadow-md shadow-[var(--color-primary)]/10 transition-all active:scale-[0.98] group"
           >
-            <span>View Full CRM Profile</span>
+            <span>View client profile</span>
             <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
           </Link>
         )}

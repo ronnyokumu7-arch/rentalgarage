@@ -163,7 +163,7 @@ export function VehicleHoverLink({ vehicle, children, className = "" }: VehicleH
             <div className="p-2 rounded-lg bg-surface-hover">
               <p className="text-ink-subtle text-[10px] uppercase mb-0.5">Mileage</p>
               <p className="font-semibold text-ink flex items-center gap-1">
-                {vehicle.current_mileage.toLocaleString()} km
+                {vehicle.current_mileage} km
               </p>
             </div>
           </div>

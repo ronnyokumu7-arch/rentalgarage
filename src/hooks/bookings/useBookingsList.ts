@@ -59,6 +59,14 @@ export function useBookingsList() {
     fetchBookings();
   }, [fetchBookings]);
 
+  // The backend may complete an overdue trip without a user action. Poll
+  // while this list is mounted so the booking table and calendar converge
+  // without requiring a manual refresh.
+  useEffect(() => {
+    const intervalId = window.setInterval(fetchBookings, 60_000);
+    return () => window.clearInterval(intervalId);
+  }, [fetchBookings]);
+
   // ✅ AUTO-REFRESH: listen for booking creation from modals
   useEffect(() => {
     const handleBookingObserved = () => fetchBookings();

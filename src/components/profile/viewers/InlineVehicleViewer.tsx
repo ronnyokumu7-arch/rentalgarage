@@ -186,8 +186,8 @@ export default function InlineVehicleViewer({ vehicle, task, onRefresh }: Inline
               {[
                 { icon: Shield, label: "VIN (Chassis Number)", value: vehicle.vin || "Not provided" },
                 { icon: DollarSign, label: "Daily Rate (KES)", value: Number(vehicle.daily_rate).toLocaleString() },
-                { icon: Gauge, label: "Current Mileage", value: `${vehicle.current_mileage.toLocaleString()} km` },
-                { icon: Gauge, label: "Next Service", value: vehicle.next_service_km ? `${vehicle.next_service_km.toLocaleString()} km` : "Not set" },
+                { icon: Gauge, label: "Current Mileage", value: `${vehicle.current_mileage} km` },
+                { icon: Gauge, label: "Next Service", value: vehicle.next_service_km ? `${vehicle.next_service_km} km` : "Not set" },
                 { icon: Shield, label: "Insurance Policy", value: vehicle.insurance_number || "Not provided" },
                 { 
                   icon: Calendar, 

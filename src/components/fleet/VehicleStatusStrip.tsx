@@ -30,9 +30,9 @@ export default function VehicleStatusStrip({ vehicle, stats }: VehicleStatusStri
     {
       id: "mileage",
       label: "Mileage",
-      value: `${vehicle.current_mileage.toLocaleString()} km`,
+      value: `${vehicle.current_mileage} km`,
       caption: vehicle.next_service_km
-        ? `${(vehicle.next_service_km - vehicle.current_mileage).toLocaleString()} km to service`
+        ? `${vehicle.next_service_km - vehicle.current_mileage} km to service`
         : "No service threshold",
       icon: Gauge,
       color: "from-blue-500 to-indigo-600",
@@ -41,12 +41,12 @@ export default function VehicleStatusStrip({ vehicle, stats }: VehicleStatusStri
       id: "service",
       label: "Next Service",
       value: vehicle.next_service_km
-        ? `${vehicle.next_service_km.toLocaleString()} km`
+        ? `${vehicle.next_service_km} km`
         : "—",
       caption: stats.isDueForService
         ? "Due now"
         : stats.kmToService !== null
-          ? `${stats.kmToService.toLocaleString()} km left`
+          ? `${stats.kmToService} km left`
           : "Not scheduled",
       icon: Wrench,
       color: "from-amber-500 to-orange-600",

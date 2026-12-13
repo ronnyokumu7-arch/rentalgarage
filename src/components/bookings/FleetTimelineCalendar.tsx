@@ -316,7 +316,7 @@ export default function FleetTimelineCalendar({
                             <span className="hidden sm:inline text-[var(--color-surface-border)]">•</span>
                             <div className="hidden sm:flex items-center gap-1 text-[10px] text-[var(--color-ink-subtle)]">
                               <Gauge size={10} className="text-[var(--color-primary)]" aria-hidden="true" />
-                              <span className="font-mono">{vehicle.current_mileage?.toLocaleString() || 0} km</span>
+                              <span className="font-mono">{vehicle.current_mileage || 0} km</span>
                             </div>
                           </div>
                         </div>
@@ -409,14 +409,14 @@ export default function FleetTimelineCalendar({
                   <Gauge size={14} className="text-[var(--color-ink-muted)] shrink-0" aria-hidden="true" />
                   <div className="flex flex-col">
                     <span className="text-[10px] text-[var(--color-ink-subtle)] uppercase font-bold">Odometer</span>
-                    <span className="font-bold text-[var(--color-ink)] font-mono">{selectedVehicle.current_mileage?.toLocaleString() || 0} km</span>
+                    <span className="font-bold text-[var(--color-ink)] font-mono">{selectedVehicle.current_mileage || 0} km</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <Wrench size={14} className="text-[var(--color-ink-muted)] shrink-0" aria-hidden="true" />
                   <div className="flex flex-col">
                     <span className="text-[10px] text-[var(--color-ink-subtle)] uppercase font-bold">Next Service</span>
-                    <span className="font-bold text-[var(--color-ink)] font-mono">{selectedVehicle.next_service_km?.toLocaleString() || "N/A"} km</span>
+                    <span className="font-bold text-[var(--color-ink)] font-mono">{selectedVehicle.next_service_km || "N/A"} km</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">

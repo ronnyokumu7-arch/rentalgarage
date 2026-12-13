@@ -64,6 +64,18 @@ const INVESTOR_STATUS_STYLES: Record<
 const getInvestorStatus = (investor: User): InvestorStatus =>
   investor.is_onboarded ? "active" : "pending";
 
+const getInvestorInitials = (name?: string | null) => {
+  if (!name) return "?";
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+const getInvestorAvatarClasses = (status: InvestorStatus) =>
+  status === "active"
+    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+    : "bg-amber-500/15 text-amber-700 dark:text-amber-400";
+
 const PAGE_SIZE = 10;
 
 export default function AgencyPartnersPage() {
@@ -246,7 +258,7 @@ export default function AgencyPartnersPage() {
             {/* Toolbar */}
             <div className="p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
               {/* Metrics pill group */}
-              <div className="hidden sm:flex lg:flex-shrink-0 items-center justify-between gap-1 sm:gap-3 px-2.5 sm:px-3.5 py-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm">
+              <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
                 <div className="flex items-center justify-center gap-1.5 min-w-0 text-center sm:flex-1">
                   <span className="text-xs font-medium text-[var(--color-ink-muted)]">
                     Investors
@@ -376,8 +388,8 @@ export default function AgencyPartnersPage() {
                         >
                           <div className="flex items-center gap-3 min-w-0 flex-1">
                             <div className="relative flex-shrink-0">
-                              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 flex items-center justify-center overflow-hidden shadow-md text-[var(--color-primary)] font-bold text-sm">
-                                {item.full_name.charAt(0).toUpperCase()}
+                              <div className={`w-10 h-10 rounded-xl border border-[var(--color-surface-border)] flex items-center justify-center overflow-hidden shadow-md font-bold text-sm ${getInvestorAvatarClasses(status)}`}>
+                                <span>{getInvestorInitials(item.full_name)}</span>
                               </div>
                               <div className="absolute -top-0.5 -right-0.5">
                                 <div
@@ -509,8 +521,8 @@ export default function AgencyPartnersPage() {
                           const investor = row.original;
                           return (
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-9 h-9 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] font-bold text-sm shrink-0">
-                                {investor.full_name.charAt(0).toUpperCase()}
+                              <div className={`w-9 h-9 rounded-full border border-[var(--color-surface-border)] flex items-center justify-center overflow-hidden font-bold text-xs shrink-0 ${getInvestorAvatarClasses(getInvestorStatus(investor))}`}>
+                                <span>{getInvestorInitials(investor.full_name)}</span>
                               </div>
                               <div className="min-w-0 flex flex-col">
                                 <button

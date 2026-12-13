@@ -7,7 +7,11 @@ interface FloatingActionBarProps {
 
 export default function FloatingActionBar({ children }: FloatingActionBarProps) {
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 p-2 rounded-2xl border border-surface-border/50 bg-surface-card/80 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
+    <div
+      role="toolbar"
+      aria-label="Booking actions"
+      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-50 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-2 overflow-x-auto rounded-2xl border border-[var(--color-surface-border)]/70 bg-[var(--color-surface)]/95 p-2 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl sm:bottom-6 sm:max-w-[calc(100vw-2rem)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
+    >
       {children}
     </div>
   );

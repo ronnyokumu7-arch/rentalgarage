@@ -26,7 +26,7 @@ export default function BookingsToolbar({
   return (
     <div className="hidden md:flex p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
       {/* Metrics Counter Panel */}
-      <div className="hidden sm:flex lg:flex-shrink-0 items-center justify-between gap-1 sm:gap-3 px-2.5 sm:px-3.5 py-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm">
+      <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
         <div className="flex items-center justify-center gap-1.5 min-w-0 text-center">
           <span className="text-xs font-medium text-[var(--color-ink-muted)]">New</span>
           <span className="text-xs font-bold text-[var(--color-warning-text)] tabular-nums">{upcomingCount}</span>

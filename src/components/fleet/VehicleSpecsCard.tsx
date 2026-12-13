@@ -149,7 +149,7 @@ export default function VehicleSpecsCard({ vehicle, isEditing, onSave, onCancel,
           <span className={labelClass}>Current Mileage</span>
           <p className={valueClass}>
             <Gauge size={14} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-            <span className="truncate">{vehicle.current_mileage.toLocaleString()} KM</span>
+            <span className="truncate">{vehicle.current_mileage} KM</span>
           </p>
         </div>
 
@@ -158,7 +158,7 @@ export default function VehicleSpecsCard({ vehicle, isEditing, onSave, onCancel,
           <span className={labelClass}>Next Service</span>
           <p className={valueClass}>
             <Activity size={14} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-            <span className="truncate">{vehicle.next_service_km ? `${vehicle.next_service_km.toLocaleString()} KM` : "Not set"}</span>
+            <span className="truncate">{vehicle.next_service_km ? `${vehicle.next_service_km} KM` : "Not set"}</span>
           </p>
         </div>
 

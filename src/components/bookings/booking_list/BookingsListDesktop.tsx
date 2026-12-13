@@ -2,12 +2,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { CalendarDots as CalendarDays, Phone, Check } from "@phosphor-icons/react/ssr";
+import { CalendarDots as CalendarDays, Phone } from "@phosphor-icons/react/ssr";
 import DataTable from "@/components/ui/DataTable";
 import { getClientDisplayName } from "@/lib/client-name";
 import type { Booking, Client, Vehicle } from "@/lib/types";
 import { getBookingActions, type BookingActionsContext } from "./getBookingActions";
-import { formatDateShort, statusStyles, statusLabels } from "./constants";
+import { formatDateShort } from "./constants";
+import BookingStatusPill from "./BookingStatusPill";
 
 interface BookingsListDesktopProps {
   bookings: Booking[];
@@ -108,12 +109,8 @@ export default function BookingsListDesktop({
       accessorKey: "status",
       cell: ({ row }: { row: { original: Booking } }) => {
         const booking = row.original;
-        const style = statusStyles[booking.status] || statusStyles.completed;
         return (
-          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase ${style.bg} ${style.text}`}>
-            {booking.status === "active" && <Check size={10} className="text-status-active" aria-hidden="true" />}
-            {statusLabels[booking.status] || booking.status}
-          </span>
+          <BookingStatusPill status={booking.status} />
         );
       },
     },

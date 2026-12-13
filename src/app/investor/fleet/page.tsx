@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Car, Plus, ChartBar as BarChart3 } from "@phosphor-icons/react/ssr";
+import { Car, ChartBar as BarChart3 } from "@phosphor-icons/react/ssr";
 import { motion } from "framer-motion";
 import InvestorFleetList from "@/components/investor/InvestorFleetList";
 import { useInvestorFleetList } from "@/hooks/investor/useInvestorFleetList";
@@ -90,7 +90,7 @@ export default function InvestorFleetPage() {
           className="fixed bottom-20 right-6 md:bottom-8 md:right-8 z-50 group flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white rounded-full shadow-[var(--shadow-xl)] hover:scale-105 active:scale-95 transition-all duration-300 ease-out"
           title="Add New Vehicle"
         >
-          <Plus size={24} className="sm:w-7 sm:h-7 group-hover:rotate-90 transition-transform duration-300" aria-hidden="true" />
+          <Car size={24} weight="bold" className="sm:w-7 sm:h-7" aria-hidden="true" />
           <span className="hidden md:block absolute right-full mr-4 px-3 py-1.5 bg-[var(--color-surface)] text-[var(--color-ink)] text-xs font-bold rounded-lg shadow-[var(--shadow-dropdown)] opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap border border-[var(--color-surface-border)]">
             Add Vehicle
           </span>

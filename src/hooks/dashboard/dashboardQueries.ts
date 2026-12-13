@@ -66,6 +66,8 @@ export function useDashboardBookings(identity: DashboardIdentity) {
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
     staleTime: 0,
     retry: false,
+    // Keep dashboard return cards aligned with the server-side auto-end job.
+    refetchInterval: 60_000,
   });
 }
 

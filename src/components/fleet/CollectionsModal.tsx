@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, Trash as Trash2 } from "@phosphor-icons/react/ssr";
+import { FolderPlus, Trash as Trash2 } from "@phosphor-icons/react/ssr";
 import {
   getCollections,
   createCollection,
@@ -109,7 +109,7 @@ export default function CollectionsModal({
             disabled={!name.trim()}
             className="flex-1 h-10 rounded-xl text-xs font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50 flex items-center justify-center gap-1.5"
           >
-            <Plus size={14} aria-hidden="true" />
+            <FolderPlus size={14} aria-hidden="true" />
             {isEditing ? "Save" : "Create"}
           </button>
         </div>
