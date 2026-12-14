@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Funnel as Filter, Check } from "@phosphor-icons/react/ssr";
+import { Funnel as Filter, Check, CaretDown as ChevronDown } from "@phosphor-icons/react/ssr";
 import OverlayBackdrop from "./OverlayBackdrop";
 
 export interface FilterOption {
@@ -55,41 +55,63 @@ export default function FilterDropdown({
   const activeOption = options.find((opt) => opt.value === value);
   const isActive = !!activeOption;
 
-  const triggerClass =
-    variant === "ghost"
-      ? isActive
-        ? "text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 active:bg-[var(--color-primary)]/15"
-        : "text-[var(--color-ink-muted)] hover:bg-[var(--color-primary)]/10 hover:text-[var(--color-ink)] active:bg-[var(--color-primary)]/15"
-      : isActive
-      ? "bg-[var(--color-primary)] text-white border border-[var(--color-primary)]"
-      : "bg-[var(--color-surface)] border border-[var(--color-surface-border)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]";
+  // ✅ STRICT HEIGHT LOCK: h-10 (40px) ensures perfect alignment with Search and CTA buttons.
+  // No py-* classes are used here to prevent height conflicts.
+  const triggerBase = "h-10 rounded-xl flex items-center transition-all border focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20";
+  
+  // ✅ Responsive layout: Icon-only on mobile (w-9), expands to show label on desktop (sm:w-auto)
+  const triggerLayout = "w-9 justify-center px-0 sm:w-auto sm:justify-between sm:px-3 sm:gap-2";
+  
+  // ✅ Variant styling
+  const triggerGhost = isActive
+    ? "text-[var(--color-primary)] border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/15"
+    : "text-[var(--color-ink-muted)] border-transparent hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)]";
+    
+  const triggerSolid = isActive
+    ? "bg-[var(--color-primary)] text-white border-[var(--color-primary)]"
+    : "bg-[var(--color-surface)] border-[var(--color-surface-border)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:border-[var(--color-primary)]/40";
+
+  const finalTriggerClass = `${triggerBase} ${triggerLayout} ${variant === "ghost" ? triggerGhost : triggerSolid}`;
+  const displayLabel = isActive ? activeOption!.label : label;
 
   return (
     <div className="relative flex-shrink-0" ref={ref} data-filter-dropdown={filterId}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${triggerClass}`}
+        className={finalTriggerClass}
         title={isActive ? `${label}: ${activeOption?.label}` : `Filter by ${label.toLowerCase()}`}
         aria-label={`Filter by ${label.toLowerCase()}`}
         aria-haspopup="true"
         aria-expanded={isOpen}
       >
-        <Icon size={15} aria-hidden="true" />
+        <Icon size={15} className="flex-shrink-0" aria-hidden="true" />
+        
+        {/* ✅ Label visible on desktop, hidden on mobile to keep it compact */}
+        <span className="hidden sm:inline text-xs sm:text-sm font-medium truncate">
+          {displayLabel}
+        </span>
+        
+        {/* ✅ Chevron visible on desktop */}
+        <ChevronDown 
+          size={14} 
+          className={`hidden sm:block flex-shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} 
+          aria-hidden="true" 
+        />
       </button>
 
       {isOpen && (
         <>
           <OverlayBackdrop onDismiss={() => setIsOpen(false)} />
 
-          <div className="absolute right-0 top-[calc(100%+8px)] w-48 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-[var(--shadow-dropdown)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
-            <div className="py-1">
+          <div className="absolute right-0 top-[calc(100%+8px)] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-[var(--shadow-dropdown)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+            <div className="py-1 max-h-64 overflow-y-auto">
               {allowClear && (
                 <>
                   <button
                     type="button"
                     onClick={() => { onChange(null); setIsOpen(false); }}
-                    className={`w-full flex items-center justify-between px-4 py-2.5 text-xs font-medium transition-colors ${
+                    className={`w-full flex items-center justify-between px-4 py-2.5 text-xs sm:text-sm font-medium transition-colors ${
                       value === null
                         ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
                         : "text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)]"
@@ -107,17 +129,40 @@ export default function FilterDropdown({
                   key={option.value}
                   type="button"
                   onClick={() => { onChange(option.value); setIsOpen(false); }}
-                  className={`w-full flex items-center justify-between px-4 py-2.5 text-xs font-medium transition-colors ${
+                  className={`w-full flex items-center justify-between px-4 py-2.5 text-xs sm:text-sm font-medium transition-colors ${
                     value === option.value
                       ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
                       : "text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)]"
                   }`}
                 >
-                  <span>{option.label}{option.count !== undefined ? ` (${option.count})` : ""}</span>
-                  {value === option.value && <Check size={14} aria-hidden="true" />}
+                  <span className="truncate">{option.label}</span>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    {option.count !== undefined && (
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                        value === option.value 
+                          ? "bg-[var(--color-primary)]/20 text-[var(--color-primary)]" 
+                          : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
+                      }`}>
+                        {option.count}
+                      </span>
+                    )}
+                    {value === option.value && <Check size={14} aria-hidden="true" />}
+                  </div>
                 </button>
               ))}
             </div>
+            
+            {isActive && allowClear && (
+              <div className="border-t border-[var(--color-surface-border)] p-2">
+                <button
+                  type="button"
+                  onClick={() => { onChange(null); setIsOpen(false); }}
+                  className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)] rounded-lg transition-colors"
+                >
+                  Clear Filter
+                </button>
+              </div>
+            )}
           </div>
         </>
       )}

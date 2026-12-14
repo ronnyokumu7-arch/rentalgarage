@@ -3,10 +3,11 @@
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
 import {
-  MagnifyingGlass as Search, FileText, Funnel as Filter, Upload, Calendar, X, SlidersHorizontal,
+  MagnifyingGlass as Search, FileText, Upload, Calendar, X, SlidersHorizontal,
 } from "@phosphor-icons/react/ssr";
 import axios from "axios";
 import toast from "@/lib/notifications";
+import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import FilterDropdown from "@/components/ui/FilterDropdown";
 import { usePayments } from "@/hooks/financials/usePayments";
 import PaymentsTable from "./payments/PaymentsTable";
@@ -50,8 +51,8 @@ const pillClass = (isActive: boolean) =>
 
 export default function PaymentsTab() {
   const {
-    filteredPayments,    // ✅ Used for mobile, metrics, and CSV export
-    paginatedPayments,   // ✅ Used for desktop table
+    filteredPayments,
+    paginatedPayments,
     loading,
     search,
     setSearch,
@@ -72,10 +73,6 @@ export default function PaymentsTab() {
 
   const hasActiveFilter = statusFilter !== "all" || dateFilter !== "all" || methodFilter !== "all";
 
-  // ✅ Metrics calculated from the fully filtered list
-  // ✅ FIX: "Awaiting confirmation" → "Pending" (shorter label prevents the
-  // desktop metrics panel's whitespace-nowrap blocks from overflowing/colliding,
-  // and matches the canonical enum value while keeping value: "pending" intact).
   const statusOptions = [
     { label: "Completed", value: "completed", count: filteredPayments.filter((p) => p.status === "completed").length },
     { label: "Pending", value: "pending", count: filteredPayments.filter((p) => p.status === "pending").length },
@@ -142,6 +139,12 @@ export default function PaymentsTab() {
     link.click();
     window.URL.revokeObjectURL(url);
   };
+
+  const metrics: ToolbarMetric[] = [
+    { label: "Completed", value: statusOptions[0].count, className: "text-[var(--color-success-text)]" },
+    { label: "Pending", value: statusOptions[1].count, className: "text-[var(--color-warning-text)]" },
+    { label: "Failed", value: statusOptions[2].count, className: "text-[var(--color-danger-text)]" },
+  ];
 
   return (
     <>
@@ -236,7 +239,7 @@ export default function PaymentsTab() {
               <button
                 onClick={handleExportAllCsv}
                 disabled={filteredPayments.length === 0}
-                className="w-full h-10 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+                className="w-full h-9 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
               >
                 <Upload size={14} aria-hidden="true" /> Export CSV
               </button>
@@ -266,7 +269,6 @@ export default function PaymentsTab() {
               )}
             </div>
           ) : (
-            // ✅ MOBILE: Uses filteredPayments (ALL items, no pagination slicing)
             <PaymentsTable
               data={filteredPayments}
               onExportCsv={() => {}}
@@ -280,60 +282,30 @@ export default function PaymentsTab() {
       </div>
 
       {/* ────────────────────────────────────────────────────────────
-          DESKTOP — Original card chrome layout
+          DESKTOP — Uses shared ListToolbar
       ──────────────────────────────────────────────────────────── */}
       <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
-        <div className="p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-          <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
-            <div className="flex items-center gap-2 whitespace-nowrap flex-1 min-w-0">
-              <span className="text-xs font-medium text-[var(--color-ink-muted)]">Completed</span>
-              <span className="text-xs font-bold text-[var(--color-success-text)] tabular-nums">{statusOptions[0].count}</span>
-            </div>
-            <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-            {/* ✅ FIX: label shortened to "Pending" to stop the nowrap overflow collision */}
-            <div className="flex items-center gap-2 whitespace-nowrap flex-1 min-w-0">
-              <span className="text-xs font-medium text-[var(--color-ink-muted)]">Pending</span>
-              <span className="text-xs font-bold text-[var(--color-warning-text)] tabular-nums">{statusOptions[1].count}</span>
-            </div>
-            <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-            <div className="flex items-center gap-2 whitespace-nowrap flex-1 min-w-0">
-              <span className="text-xs font-medium text-[var(--color-ink-muted)]">Failed</span>
-              <span className="text-xs font-bold text-[var(--color-danger-text)] tabular-nums">{statusOptions[2].count}</span>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <div className="flex items-center gap-2 flex-1 sm:w-80">
-              <div className="relative flex-1">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search ref or invoice ID..."
-                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
-                />
-              </div>
-
-              <FilterDropdown
-                filterId="payment-date"
-                label="Date"
-                options={DATE_OPTIONS}
-                value={dateFilter === "all" ? null : dateFilter}
-                onChange={(value) => setDateFilter((value || "all") as DateRange)}
-                icon={Calendar}
-              />
-
-              <FilterDropdown
-                filterId="payment-status"
-                label="Status"
-                options={statusOptions}
-                value={statusFilter === "all" ? null : statusFilter}
-                onChange={(value) => setStatusFilter((value || "all") as PaymentStatus | "all")}
-                icon={Filter}
-              />
-            </div>
-
+        <ListToolbar
+          metrics={metrics}
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search ref or invoice ID..."
+          filterId="payment-status"
+          filterLabel="Status"
+          filterValue={statusFilter === "all" ? null : statusFilter}
+          onFilterChange={(value) => setStatusFilter((value || "all") as PaymentStatus | "all")}
+          filterOptions={statusOptions}
+          extraActions={
+            <FilterDropdown
+              filterId="payment-date"
+              label="Date"
+              options={DATE_OPTIONS}
+              value={dateFilter === "all" ? null : dateFilter}
+              onChange={(value: string | null) => setDateFilter((value || "all") as DateRange)}
+              icon={Calendar}
+            />
+          }
+          action={
             <button
               onClick={handleExportAllCsv}
               disabled={filteredPayments.length === 0}
@@ -342,8 +314,8 @@ export default function PaymentsTab() {
             >
               <Upload size={14} aria-hidden="true" /> Export CSV
             </button>
-          </div>
-        </div>
+          }
+        />
 
         {loading ? (
           <div className="p-12 text-center text-[var(--color-ink-muted)] flex items-center justify-center gap-2">
@@ -362,7 +334,6 @@ export default function PaymentsTab() {
           </div>
         ) : (
           <>
-            {/* ✅ DESKTOP: Uses paginatedPayments (sliced to 10) */}
             <PaymentsTable
               data={paginatedPayments}
               onExportCsv={() => {}}
@@ -372,7 +343,6 @@ export default function PaymentsTab() {
               confirmingPaymentId={confirmingPaymentId}
             />
 
-            {/* Desktop-only shared pagination; mobile renders all filtered payments. */}
             {totalItems > 10 && (
               <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={totalItems} pageSize={10} onPageChange={setCurrentPage} viewMode="desktop" />
             )}

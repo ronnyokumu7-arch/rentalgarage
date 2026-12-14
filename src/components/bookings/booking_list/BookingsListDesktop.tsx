@@ -134,7 +134,6 @@ export default function BookingsListDesktop({
         getRowId={(booking) => booking.id}
         onRowClick={(booking) => router.push(`/dashboard/bookings/${booking.id}`)}
         loading={loading}
-        emptyMessage="No bookings found"
         currentPage={currentPage}
         totalPages={totalPages}
         totalItems={totalItems}

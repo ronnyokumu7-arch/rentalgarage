@@ -11,16 +11,15 @@ import {
   ArrowCounterClockwise as RotateCcw,
   CalendarDots as CalendarDays,
   User,
-  PencilLine as PenLine,
-  CheckCircle as CheckCircle2,
   CaretRight as ChevronRight,
   ArrowUpRight,
 } from "@phosphor-icons/react/ssr";
-import type { Icon } from "@phosphor-icons/react";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
+import ContractStatusPill from "./ContractStatusPill";
+import type { ContractStatus } from "@/lib/types";
 
-export type ContractStatus = "draft" | "sent" | "signed" | "void";
+export type { ContractStatus } from "@/lib/types";
 
 export interface ContractItem {
   id: number;
@@ -45,28 +44,6 @@ interface ContractsTableProps {
   onVoid: (id: number) => void;
   onGenerate?: (bookingId: number) => void;
 }
-
-const statusStyles: Record<ContractStatus, { bg: string; text: string }> = {
-  draft: { bg: "bg-amber-500/10", text: "text-amber-600 dark:text-amber-400" },
-  sent: { bg: "bg-blue-500/10", text: "text-blue-600 dark:text-blue-400" },
-  signed: { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" },
-  void: { bg: "bg-[var(--color-danger-bg)]", text: "text-[var(--color-danger-text)]" },
-};
-
-// ✅ Premium per-status icons for the pill
-const statusIcons: Record<ContractStatus, Icon> = {
-  draft: PenLine,
-  sent: Send,
-  signed: CheckCircle2,
-  void: Ban,
-};
-
-const statusLabels: Record<ContractStatus, string> = {
-  draft: "Draft",
-  sent: "Sent",
-  signed: "Signed",
-  void: "Void",
-};
 
 const formatDateShort = (dateStr?: string) => {
   if (!dateStr) return "—";
@@ -261,18 +238,7 @@ export default function ContractsTable({
 
                 {/* Status Pill */}
                 <div className="flex items-center justify-between mb-3">
-                  <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wide ${
-                    item.status === 'signed' ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]' :
-                    item.status === 'sent' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400' :
-                    item.status === 'draft' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' :
-                    'bg-[var(--color-danger-bg)] text-[var(--color-danger-text)]'
-                  } shadow-sm`}>
-                    {item.status === 'signed' && <CheckCircle2 size={9} className="flex-shrink-0 opacity-90" aria-hidden="true" />}
-                    {item.status === 'sent' && <Send size={9} className="flex-shrink-0 opacity-90" aria-hidden="true" />}
-                    {item.status === 'draft' && <PenLine size={9} className="flex-shrink-0 opacity-90" aria-hidden="true" />}
-                    {item.status === 'void' && <Ban size={9} className="flex-shrink-0 opacity-90" aria-hidden="true" />}
-                    {statusLabels[item.status]}
-                  </span>
+                  <ContractStatusPill status={item.status} />
                 </div>
 
                 {/* Premium Primary Action Button */}
@@ -353,17 +319,7 @@ export default function ContractsTable({
             {
               header: "Status",
               accessorKey: "status",
-              cell: ({ row }) => {
-                const c = row.original;
-                const style = statusStyles[c.status] || statusStyles.draft;
-                const StatusIcon = statusIcons[c.status] || FileText;
-                return (
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${style.bg} ${style.text}`}>
-                    <StatusIcon size={10} className="flex-shrink-0" aria-hidden="true" />
-                    {statusLabels[c.status] || c.status}
-                  </span>
-                );
-              },
+              cell: ({ row }) => <ContractStatusPill status={row.original.status} />,
             },
             {
               header: "Date Signed",
@@ -386,7 +342,6 @@ export default function ContractsTable({
             }
           }}
           loading={false}
-          emptyMessage="No contracts found"
           currentPage={1}
           totalPages={1}
           totalItems={data.length}

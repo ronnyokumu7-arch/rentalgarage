@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import {
   Car, Archive, Shield,
-  MagnifyingGlass as Search, Funnel as Filter, Prohibit as Ban, Wrench, CarProfile as CarFront,
-  User, Money as Banknote,
+  Funnel as Filter, Prohibit as Ban, Wrench, CarProfile as CarFront,
+  Money as Banknote,
 } from "@phosphor-icons/react/ssr";
-import FilterDropdown from "@/components/ui/FilterDropdown";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
+import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
+import VehicleStatusPill from "@/components/fleet/VehicleStatusPill";
 import type { Vehicle, VehicleStatus, Booking } from "@/lib/types";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -25,22 +26,6 @@ const FLEET_FILTER_OPTIONS: { value: VehicleStatus | ""; label: string }[] = [
   { value: "retired", label: "Retired" },
 ];
 
-const statusStyles: Record<VehicleStatus, { bg: string; text: string }> = {
-  pending_activation: { bg: "bg-amber-500/10", text: "text-amber-600 dark:text-amber-400" },
-  available: { bg: "bg-[var(--color-primary-muted)]", text: "text-[var(--color-primary-text)]" },
-  rented: { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" },
-  maintenance: { bg: "bg-[var(--color-warning-bg)]", text: "text-[var(--color-warning-text)]" },
-  retired: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
-};
-
-const statusLabels: Record<VehicleStatus, string> = {
-  pending_activation: "Pending",
-  available: "Available",
-  rented: "Rented",
-  maintenance: "Maintenance",
-  retired: "Retired",
-};
-
 const formatPlate = (plate: string) => plate.replace(/([A-Za-z])(\d)/, "$1 $2").toUpperCase();
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -51,8 +36,8 @@ interface DesktopFleetListProps {
   loading: boolean;
   search: string;
   setSearch: (v: string) => void;
-  statusFilter: VehicleStatus | "" | "mileage_due";
-  setStatusFilter: (v: VehicleStatus | "" | "mileage_due") => void;
+  statusFilter: VehicleStatus | "" | "mileage_due" | "needs_attention";
+  setStatusFilter: (v: VehicleStatus | "" | "mileage_due" | "needs_attention") => void;
   currentPage: number;
   setCurrentPage: (p: number) => void;
   pageSize: number;
@@ -105,6 +90,20 @@ export default function DesktopFleetList({
     () => filteredVehicles.filter((v) => v.mileage_due || v.status === "maintenance").length,
     [filteredVehicles]
   );
+
+  // ✅ Metrics for the shared ListToolbar
+  const metrics: ToolbarMetric[] = [
+    { label: "Available", value: availableVehicles, className: "text-blue-500" },
+    { label: "Rented", value: rentedVehicles, className: "text-emerald-500" },
+    { label: "Garage", value: garageVehiclesCount, className: "text-amber-500" },
+    ...(mileageDueCount > 0 ? [{ label: "Update Mileage", value: mileageDueCount, className: "text-orange-500" }] : []),
+  ];
+
+  // ✅ Filter options for the shared ListToolbar
+  const filterOptions = FLEET_FILTER_OPTIONS.filter((opt) => opt.value !== "").map((opt) => ({
+    ...opt,
+    count: filteredVehicles.filter((vehicle) => vehicle.status === opt.value).length,
+  }));
 
   const getVehicleActions = (vehicle: Vehicle): RowAction<Vehicle>[] => {
     const actions: RowAction<Vehicle>[] = [
@@ -204,62 +203,20 @@ export default function DesktopFleetList({
 
   return (
     <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
-      {/* Toolbar */}
-      <div className="flex p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-        <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="text-xs font-medium text-[var(--color-ink-muted)]">Available</span>
-            <span className="text-xs font-bold text-blue-500 tabular-nums">{availableVehicles}</span>
-          </div>
-          <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="text-xs font-medium text-[var(--color-ink-muted)]">Rented</span>
-            <span className="text-xs font-bold text-emerald-500 tabular-nums">{rentedVehicles}</span>
-          </div>
-          <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="text-xs font-medium text-[var(--color-ink-muted)]">Garage</span>
-            <span className="text-xs font-bold text-amber-500 tabular-nums">{garageVehiclesCount}</span>
-          </div>
-          {mileageDueCount > 0 && (
-            <>
-              <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-              <div className="flex items-center gap-2 whitespace-nowrap">
-                <span className="text-xs font-medium text-[var(--color-ink-muted)]">Update Mileage</span>
-                <span className="text-xs font-bold text-orange-500 tabular-nums">{mileageDueCount}</span>
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-          <div className="flex items-center gap-2 flex-1 sm:w-80">
-            <div className="relative flex-1">
-              <Search
-                size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true"
-              />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search make, model, plate..."
-                className="w-full pl-9 pr-4 py-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
-              />
-            </div>
-            <FilterDropdown
-              filterId="fleet-status"
-              label="Status"
-              options={FLEET_FILTER_OPTIONS.filter((opt) => opt.value !== "").map((opt) => ({
-                ...opt,
-                count: filteredVehicles.filter((vehicle) => vehicle.status === opt.value).length,
-              }))}
-              value={statusFilter || null}
-              onChange={(value) => setStatusFilter((value || "") as VehicleStatus | "")}
-              icon={Filter}
-            />
-          </div>
-
+      
+      {/* ✅ Shared ListToolbar replaces the inline toolbar */}
+      <ListToolbar
+        metrics={metrics}
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search make, model, plate..."
+        filterId="fleet-status"
+        filterLabel="Status"
+        filterValue={statusFilter || null}
+        onFilterChange={(value) => setStatusFilter((value || "") as VehicleStatus | "" | "mileage_due" | "needs_attention")}
+        filterOptions={filterOptions}
+        filterIcon={Filter}
+        action={
           <button
             onClick={onAddVehicle}
             className="h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0"
@@ -267,8 +224,8 @@ export default function DesktopFleetList({
             <CarFront size={14} weight="bold" aria-hidden="true" />
             Add Vehicle
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {filteredVehicles.length === 0 ? (
         <div className="p-12 text-center">
@@ -291,29 +248,30 @@ export default function DesktopFleetList({
               accessorKey: "make",
               cell: ({ row }) => {
                 const v = row.original;
+                const isInvestor = !!v.owner_id;
                 return (
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-subtle)] shrink-0">
+                    <div 
+                      className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                        isInvestor 
+                          ? "bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400" 
+                          : "bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]"
+                      }`}
+                      title={isInvestor ? "Investor Owned Vehicle" : undefined}
+                    >
                       <Car size={16} aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex flex-col">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            router.push(`/dashboard/fleet/${v.id}`);
-                          }}
-                          className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-                        >
-                          {v.make} {v.model}
-                        </button>
-                        {v.owner_id && (
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-purple-600 bg-purple-500/10 px-1.5 py-0.5 rounded-md border border-purple-500/20 flex items-center gap-1 whitespace-nowrap">
-                            <User size={8} aria-hidden="true" /> Investor
-                          </span>
-                        )}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          router.push(`/dashboard/fleet/${v.id}`);
+                        }}
+                        className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
+                      >
+                        {v.make} {v.model}
+                      </button>
                       <p className="text-xs text-[var(--color-ink-muted)] font-mono truncate">YOM-{v.year}</p>
                     </div>
                   </div>
@@ -343,22 +301,7 @@ export default function DesktopFleetList({
               accessorKey: "status",
               cell: ({ row }) => {
                 const v = row.original;
-                const isArchived = v.is_archived;
-                const displayStatus = isArchived
-                  ? "Archived"
-                  : statusLabels[v.status] || "Unknown";
-                const style = isArchived
-                  ? { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" }
-                  : statusStyles[v.status] || statusStyles.retired;
-
-                return (
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${style.bg} ${style.text}`}>
-                    {displayStatus}
-                    {v.mileage_due && v.status === "available" && (
-                      <span className="ml-1 text-orange-500"></span>
-                    )}
-                  </span>
-                );
+                return <VehicleStatusPill status={v.status} isArchived={v.is_archived} />;
               },
             },
             {
@@ -384,7 +327,6 @@ export default function DesktopFleetList({
           getRowId={(v) => v.id}
           onRowClick={(v) => router.push(`/dashboard/fleet/${v.id}`)}
           loading={loading}
-          emptyMessage="No vehicles found"
           currentPage={currentPage}
           totalPages={totalPages}
           totalItems={filteredVehicles.length}

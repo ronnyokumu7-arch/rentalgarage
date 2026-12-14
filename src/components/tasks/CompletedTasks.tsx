@@ -4,9 +4,10 @@
 import { useRouter } from "next/navigation";
 import {
   Calendar, Tag, CheckCircle as CheckCircle2, ArrowCounterClockwise as RotateCcw, Eye,
-  MagnifyingGlass as Search, Clock, Users, UserMinus as UserX, Wrench, Buildings as Building2, Briefcase, CurrencyDollar as DollarSign, Shield, Car,
+  Clock, Users, UserMinus as UserX, Wrench, Buildings as Building2, Briefcase, CurrencyDollar as DollarSign, Shield, Car,
   CaretRight as ChevronRight
 } from "@phosphor-icons/react/ssr";
+import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import FilterDropdown from "@/components/ui/FilterDropdown";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
@@ -89,8 +90,15 @@ export default function CompletedTasksTab({
 }: CompletedTasksTabProps) {
   const router = useRouter();
 
-  // Calculate total completed (all time)
   const totalCompleted = tasks.length;
+
+  const toolbarMetrics: ToolbarMetric[] = [
+    { label: "All", value: totalCompleted },
+    { label: "Today", value: metrics.completedToday, className: "text-[var(--color-success-text)]" },
+    { label: "This Week", value: metrics.completedThisWeek, className: "text-[var(--status-active)]" },
+  ];
+
+  const timeOptions = TIME_OPTIONS.filter((opt) => opt.id !== "").map((opt) => ({ label: opt.label, value: opt.id }));
 
   // ✅ Reusable row actions for both table and cards
   const getTaskActions = (task: Task): RowAction<Task>[] => [
@@ -118,65 +126,30 @@ export default function CompletedTasksTab({
   }
 
   return (
-    <div className="flex flex-col h-full">
-      {/* ✅ TOOLBAR: Metrics + Search + Filters */}
-      <div className="p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-        
-        {/* Metrics Counter Panel */}
-        <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="text-xs font-medium text-[var(--color-ink-muted)]">All</span>
-            <span className="text-xs font-bold text-[var(--color-ink)] tabular-nums">{totalCompleted}</span>
-          </div>
-          <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="text-xs font-medium text-[var(--color-ink-muted)]">Today</span>
-            <span className="text-xs font-bold text-[var(--color-success-text)] tabular-nums">{metrics.completedToday}</span>
-          </div>
-          <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="text-xs font-medium text-[var(--color-ink-muted)]">This Week</span>
-            <span className="text-xs font-bold text-[var(--status-active)] tabular-nums">{metrics.completedThisWeek}</span>
-          </div>
-        </div>
-
-        {/* Controls: Search + Filters */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-          <div className="flex items-center gap-2 flex-1 sm:w-80">
-            {/* Search Input */}
-            <div className="relative flex-1">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search completed..."
-                className="w-full pl-9 pr-4 py-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
-              />
-            </div>
-
-            {/* ✅ Reusable FilterDropdown - Time */}
-            <FilterDropdown
-              filterId="completed-time"
-              label="Time"
-              options={TIME_OPTIONS.filter((opt) => opt.id !== "").map((opt) => ({ label: opt.label, value: opt.id }))}
-              value={timeFilter || null}
-              onChange={(value) => setTimeFilter((value || "") as TimeFilter)}
-              icon={Clock}
-            />
-
-            {/* ✅ Reusable FilterDropdown - User (custom options) */}
-            <FilterDropdown
-              filterId="completed-user"
-              label="User"
-              options={users.map((user) => ({ label: user.full_name, value: user.id.toString() }))}
-              value={selectedUserId || null}
-              onChange={(value) => setSelectedUserId(value || "")}
-              icon={Users}
-            />
-          </div>
-        </div>
-      </div>
+    <div className="flex flex-col h-full bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+      {/* ✅ Shared ListToolbar with User filter in extraActions */}
+      <ListToolbar
+        metrics={toolbarMetrics}
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search completed..."
+        filterId="completed-time"
+        filterLabel="Time"
+        filterValue={timeFilter || null}
+        onFilterChange={(value) => setTimeFilter((value || "") as TimeFilter)}
+        filterOptions={timeOptions}
+        filterIcon={Clock}
+        extraActions={
+          <FilterDropdown
+            filterId="completed-user"
+            label="User"
+            options={users.map((user) => ({ label: user.full_name, value: user.id.toString() }))}
+            value={selectedUserId || null}
+            onChange={(value: string | null) => setSelectedUserId(value || "")}
+            icon={Users}
+          />
+        }
+      />
 
       {/* Content Area */}
       <>
@@ -383,7 +356,6 @@ export default function CompletedTasksTab({
             getRowId={(task) => task.id}
             onRowClick={(task) => router.push(`/dashboard/tasks/${task.id}`)}
             loading={loading}
-            emptyMessage="No completed tasks found"
             currentPage={currentPage}
             totalPages={totalPages}
             totalItems={filteredTasks.length}

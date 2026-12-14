@@ -1,105 +1,168 @@
+// src/components/ui/ListToolbar.tsx
 "use client";
-import React from "react";
-import { Funnel as Filter } from "@phosphor-icons/react/ssr";
-// Import your existing SearchInput component
-import SearchInput from "./SearchInput"; 
 
-interface FilterOption {
-  value: string;
+import React from "react";
+import { MagnifyingGlass as Search, X, Funnel as Filter } from "@phosphor-icons/react/ssr";
+import FilterDropdown, { FilterOption } from "./FilterDropdown";
+
+export interface ToolbarMetric {
   label: string;
+  value: string | number;
+  className?: string;
 }
 
 interface ListToolbarProps {
-  // View Toggle Props
-  viewMode: "active" | "archived";
-  onViewModeChange: (mode: "active" | "archived") => void;
-  activeCount: number;
-  archivedCount: number;
+  metrics?: ToolbarMetric[];
+  leading?: React.ReactNode;
+  viewMode?: "active" | "archived";
+  onViewModeChange?: (mode: "active" | "archived") => void;
+  activeCount?: number;
+  archivedCount?: number;
 
-  // Search Props
-  searchValue: string;
+  search: string;
   onSearchChange: (value: string) => void;
   searchPlaceholder?: string;
 
-  // Filter Props
+  filterId: string;
+  filterLabel: string;
   filterValue: string | null;
   onFilterChange: (value: string | null) => void;
-  filterOptions: FilterOption[];
-  filterPlaceholder?: string;
+  filterOptions?: FilterOption[];
+  filterIcon?: React.ElementType;
+  showFilter?: boolean;
+
+  action?: React.ReactNode;
+  extraActions?: React.ReactNode;
 }
 
 export default function ListToolbar({
+  metrics = [],
+  leading,
   viewMode,
   onViewModeChange,
   activeCount,
   archivedCount,
-  searchValue,
+  search,
   onSearchChange,
   searchPlaceholder = "Search...",
+  filterId,
+  filterLabel,
   filterValue,
   onFilterChange,
-  filterOptions,
-  filterPlaceholder = "All Statuses",
+  filterOptions = [],
+  filterIcon,
+  showFilter = true,
+  action,
+  extraActions,
 }: ListToolbarProps) {
+  const showToggle = viewMode !== undefined && onViewModeChange !== undefined;
+  const hasLeft = showToggle || metrics.length > 0 || !!leading;
+
   return (
-    <div className="p-4 border-b border-surface-border bg-surface-card">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        
-        {/* Left Side: Toggle + Search */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-1 w-full">
-          
-          {/* 1. View Toggle (Active/Archived) */}
-          <div className="inline-flex p-1 rounded-lg bg-surface-hover border border-surface-border flex-shrink-0">
-            <button
-              type="button"
-              onClick={() => onViewModeChange("active")}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 ${
-                viewMode === "active"
-                  ? "bg-surface-card text-ink shadow-sm"
-                  : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              Active <span className="ml-1 text-xs opacity-70">({activeCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onViewModeChange("archived")}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-200 ${
-                viewMode === "archived"
-                  ? "bg-surface-card text-ink shadow-sm"
-                  : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              Archived <span className="ml-1 text-xs opacity-70">({archivedCount})</span>
-            </button>
-          </div>
+    <div className="p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
+      {hasLeft && (
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 lg:flex-shrink-0">
+          {leading && <div className="flex-shrink-0">{leading}</div>}
 
-          {/* 2. Search Input (Using your existing component) */}
-          <div className="w-full sm:w-72 flex-shrink-0">
-            <SearchInput
-              value={searchValue}
-              onChange={onSearchChange}
-              placeholder={searchPlaceholder}
+          {showToggle && (
+            <div className="inline-flex p-1 rounded-xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => onViewModeChange!("active")}
+                className={`px-3 h-7 rounded-lg text-xs font-bold transition-all ${
+                  viewMode === "active"
+                    ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
+                    : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                }`}
+              >
+                Active
+                <span className="ml-1 tabular-nums opacity-70">({activeCount ?? 0})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onViewModeChange!("archived")}
+                className={`px-3 h-7 rounded-lg text-xs font-bold transition-all ${
+                  viewMode === "archived"
+                    ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
+                    : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                }`}
+              >
+                Archived
+                <span className="ml-1 tabular-nums opacity-70">({archivedCount ?? 0})</span>
+              </button>
+            </div>
+          )}
+
+          {metrics.length > 0 && (
+            <div className="hidden sm:flex items-center gap-3 sm:gap-4 py-1">
+              {metrics.map((metric, index) => (
+                <React.Fragment key={`${metric.label}-${index}`}>
+                  {index > 0 && (
+                    <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
+                  )}
+                  <div className="flex items-center gap-2 whitespace-nowrap">
+                    <span className="text-xs font-medium text-[var(--color-ink-muted)]">
+                      {metric.label}
+                    </span>
+                    <span
+                      className={`text-xs font-bold tabular-nums ${
+                        metric.className || "text-[var(--color-ink)]"
+                      }`}
+                    >
+                      {metric.value}
+                    </span>
+                  </div>
+                </React.Fragment>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:flex-1 lg:justify-end">
+        <div className="flex items-center gap-2 w-full sm:w-auto sm:flex-1 lg:max-w-xl">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none"
+              aria-hidden="true"
             />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder={searchPlaceholder}
+              className="w-full h-10 pl-9 pr-9 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => onSearchChange("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-md text-[var(--color-ink-subtle)] hover:text-[var(--color-ink)] transition-all"
+                aria-label="Clear search"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            )}
           </div>
+
+          {showFilter && (
+            <FilterDropdown
+              filterId={filterId}
+              label={filterLabel}
+              options={filterOptions}
+              value={filterValue}
+              onChange={onFilterChange}
+              icon={filterIcon || Filter}
+            />
+          )}
         </div>
 
-        {/* Right Side: Filter Dropdown */}
-        <div className="relative w-full sm:w-48 flex-shrink-0">
-          <Filter size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle pointer-events-none" aria-hidden="true" />
-          <select
-            value={filterValue || ""}
-            onChange={(e) => onFilterChange(e.target.value || null)}
-            className="input pl-9 pr-8 py-2 text-sm appearance-none cursor-pointer w-full bg-surface-card"
-          >
-            <option value="">{filterPlaceholder}</option>
-            {filterOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        {extraActions && (
+          <div className="flex items-center gap-2 flex-shrink-0">{extraActions}</div>
+        )}
+
+        {action && <div className="flex-shrink-0">{action}</div>}
       </div>
     </div>
   );

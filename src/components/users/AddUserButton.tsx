@@ -38,7 +38,7 @@ export default function AddUserButton({ onQuickAdd, onInvite }: AddUserButtonPro
     <div className="relative w-full md:w-auto" ref={menuRef}>
       <button
         onClick={() => setMenuOpen(!menuOpen)}
-        className="w-full md:w-auto h-10 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99] shrink-0"
+        className="w-full md:w-auto h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99] shrink-0"
       >
         <UserPlus size={16} weight="bold" aria-hidden="true" />
         Add Member

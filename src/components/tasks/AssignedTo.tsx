@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import {
   Calendar, Tag, Clock, Prohibit as Ban, CheckCircle as CheckCircle2,
   Users, UserMinus as UserX, Wrench, Buildings as Building2, Briefcase, CurrencyDollar as DollarSign, Shield, Car, Archive,
-  MagnifyingGlass as Search, Flag, CaretRight as ChevronRight
+  Flag, CaretRight as ChevronRight
 } from "@phosphor-icons/react/ssr";
-import FilterDropdown from "@/components/ui/FilterDropdown";
+import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
 import UserFilterSelector from "@/components/ui/UserFilterSelector";
@@ -113,6 +113,14 @@ export default function AssignedToTab({
 }: AssignedToTabProps) {
   const router = useRouter();
 
+  const priorityOptions = PRIORITIES.map((p) => ({ label: p.charAt(0).toUpperCase() + p.slice(1), value: p }));
+
+  const toolbarMetrics: ToolbarMetric[] = [
+    { label: "Total", value: metrics.user.total },
+    { label: "Overdue", value: metrics.user.overdue, className: "text-rose-500" },
+    { label: "Completed", value: metrics.user.completed, className: "text-emerald-500" },
+  ];
+
   // ✅ Reusable row actions for both table and cards
   const getTaskActions = (task: Task): RowAction<Task>[] => {
     const actions: RowAction<Task>[] = [];
@@ -157,64 +165,27 @@ export default function AssignedToTab({
   }
 
   return (
-    <div className="flex flex-col h-full">
-      {/* ✅ TOOLBAR: Metrics + Search + Filters + User Selector */}
-      <div className="p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-        
-        {/* Metrics Counter Panel */}
-        <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="text-xs font-medium text-[var(--color-ink-muted)]">Total</span>
-            <span className="text-xs font-bold text-[var(--color-ink)] tabular-nums">{metrics.user.total}</span>
-          </div>
-          <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="text-xs font-medium text-[var(--color-ink-muted)]">Overdue</span>
-            <span className="text-xs font-bold text-rose-500 tabular-nums">{metrics.user.overdue}</span>
-          </div>
-          <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="text-xs font-medium text-[var(--color-ink-muted)]">Completed</span>
-            <span className="text-xs font-bold text-emerald-500 tabular-nums">{metrics.user.completed}</span>
-          </div>
-        </div>
-
-        {/* Controls: Search + Filters + User Selector */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-          <div className="flex items-center gap-2 flex-1 sm:w-80">
-            {/* Search Input */}
-            <div className="relative flex-1">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search tasks..."
-                className="w-full pl-9 pr-4 py-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
-              />
-            </div>
-
-            {/* ✅ Reusable FilterDropdown - Priority */}
-            <FilterDropdown
-              filterId="assigned-priority"
-              label="Priority"
-              options={PRIORITIES.map((p) => ({ label: p.charAt(0).toUpperCase() + p.slice(1), value: p }))}
-              value={priorityFilter || null}
-              onChange={(value) => setPriorityFilter(value || "")}
-              icon={Flag}
-            />
-          </div>
-
-          {/* User Filter Selector - Custom component for this tab */}
-          <div className="flex-shrink-0">
-            <UserFilterSelector 
-              users={users} 
-              selectedUserId={selectedUserId} 
-              onChange={setSelectedUserId} 
-            />
-          </div>
-        </div>
-      </div>
+    <div className="flex flex-col h-full bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+      {/* ✅ Shared ListToolbar with UserFilterSelector as extraActions */}
+      <ListToolbar
+        metrics={toolbarMetrics}
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search tasks..."
+        filterId="assigned-priority"
+        filterLabel="Priority"
+        filterValue={priorityFilter || null}
+        onFilterChange={(value) => setPriorityFilter(value || "")}
+        filterOptions={priorityOptions}
+        filterIcon={Flag}
+        extraActions={
+          <UserFilterSelector 
+            users={users} 
+            selectedUserId={selectedUserId} 
+            onChange={setSelectedUserId} 
+          />
+        }
+      />
 
       {/* Content Area */}
       <>
@@ -467,7 +438,6 @@ export default function AssignedToTab({
             getRowId={(task) => task.id}
             onRowClick={(task) => router.push(`/dashboard/tasks/${task.id}`)}
             loading={loading}
-            emptyMessage="No tasks found"
             currentPage={currentPage}
             totalPages={Math.ceil(displayTasks.length / pageSize) || 1}
             totalItems={displayTasks.length}

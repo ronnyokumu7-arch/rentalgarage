@@ -382,7 +382,6 @@ export default function TenantSubscriptionVerification() {
                 rowActions={getActions}
                 getRowId={(req) => req.id}
                 loading={loading}
-                emptyMessage="No subscription requests found"
               />
             </div>
           </>

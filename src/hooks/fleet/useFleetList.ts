@@ -1,3 +1,4 @@
+// src/hooks/fleet/useFleetList.ts
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import { useState, useEffect, useMemo, useCallback } from "react";
@@ -7,11 +8,11 @@ import type { Vehicle, VehicleStatus } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 /**
- * ✅ Extend the filter type to include the pseudo-status `mileage_due`.
- * Backend never sends this — it's a client-side derived filter for
- * "vehicles that need a mileage log after a trip ended".
+ * ✅ Extend the filter type to include the pseudo-statuses `mileage_due` and `needs_attention`.
+ * Backend never sends these — they are client-side derived filters for
+ * "vehicles that need a mileage log after a trip ended" and "vehicles needing immediate action".
  */
-type FleetFilter = VehicleStatus | "" | "mileage_due";
+export type FleetFilter = VehicleStatus | "" | "mileage_due" | "needs_attention";
 
 export function useFleetList() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -64,7 +65,7 @@ export function useFleetList() {
     setCurrentPage(1);
   }, [search, statusFilter]);
 
-  // ✅ SINGLE SOURCE OF TRUTH: all filtering (search + status + mileage_due) happens once.
+  // ✅ SINGLE SOURCE OF TRUTH: all filtering (search + status + mileage_due + needs_attention) happens once.
   const filteredVehicles = useMemo(() => {
     return vehicles.filter((v) => {
       const searchLower = search.toLowerCase();
@@ -74,7 +75,10 @@ export function useFleetList() {
         v.plate_number.toLowerCase().includes(searchLower);
 
       let matchesStatus = true;
-      if (statusFilter === "mileage_due") {
+      if (statusFilter === "needs_attention") {
+        // ✅ Consolidated filter: Pending Activation OR Mileage Due
+        matchesStatus = v.status === "pending_activation" || v.mileage_due === true;
+      } else if (statusFilter === "mileage_due") {
         matchesStatus = v.mileage_due;
       } else if (statusFilter !== "") {
         matchesStatus = v.status === statusFilter;
@@ -195,6 +199,7 @@ export function useFleetList() {
   };
 
   return {
+	vehicles,  
     loading,
     search, setSearch,
     statusFilter, setStatusFilter,

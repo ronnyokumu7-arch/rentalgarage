@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import {
   Car, Archive, Shield, CircleNotch as Loader2,
   MagnifyingGlass as Search, Funnel as Filter, Prohibit as Ban, Wrench, CarProfile as CarFront, Gauge, Rectangle as RectangleHorizontal,
-  User, Money as Banknote,
+  Money as Banknote,
 } from "@phosphor-icons/react/ssr";
 import FilterDropdown from "@/components/ui/FilterDropdown";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
@@ -287,7 +287,7 @@ export default function FleetList({
 
   return (
     <>
-      {/* DESKTOP TOOLBAR — unchanged */}
+      {/* DESKTOP TOOLBAR */}
       <div className="hidden md:flex p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
         <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
           <div className="flex items-center gap-2 whitespace-nowrap">
@@ -383,6 +383,7 @@ export default function FleetList({
                 const isDueForService = kmToService !== null && kmToService <= 500;
                 const showWrench = item.status === "maintenance" || isDueForService || item.mileage_due;
                 const showOnTrip = item.status === "rented";
+                const isInvestor = !!item.owner_id;
 
                 return (
                   <div
@@ -391,11 +392,17 @@ export default function FleetList({
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="relative flex-shrink-0">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 flex items-center justify-center shadow-md">
-                          <Car size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
+                        <div 
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-md transition-colors ${
+                            isInvestor
+                              ? "bg-gradient-to-br from-purple-500/20 to-purple-500/5 border border-purple-500/20"
+                              : "bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20"
+                          }`}
+                          title={isInvestor ? "Investor Owned Vehicle" : undefined}
+                        >
+                          <Car size={16} className={isInvestor ? "text-purple-600 dark:text-purple-400" : "text-[var(--color-primary)]"} aria-hidden="true" />
                         </div>
 
-                        {/* Status dot — top-right corner of the icon tile */}
                         <div className="absolute -top-1 -right-1">
                           {showWrench ? (
                             <div className="w-4 h-4 rounded-full bg-amber-500 flex items-center justify-center shadow-md">
@@ -416,19 +423,12 @@ export default function FleetList({
                       </div>
 
                       <div className="min-w-0 flex-1 flex flex-col">
-                        {/* Line 1: Name + Investor tag */}
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-sm font-bold text-[var(--color-ink)] truncate tracking-tight">
                             {item.make} {item.model}
                           </span>
-                          {item.owner_id && (
-                            <div className="w-4 h-4 rounded-full bg-purple-500/10 flex items-center justify-center border border-purple-500/20 flex-shrink-0" title="Investor Owned">
-                              <User size={9} className="text-purple-600" weight="bold" aria-hidden="true" />
-                            </div>
-                          )}
                         </div>
 
-                        {/* Line 2: Plate + Mileage */}
                         <div className="flex items-center gap-2 mt-1">
                           <div className="flex items-center gap-1">
                             <RectangleHorizontal size={10} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
@@ -445,7 +445,6 @@ export default function FleetList({
                           </div>
                         </div>
 
-                        {/* ✅ Line 3: Price left, mileage/next-service right */}
                         <div className="flex items-center justify-between gap-2 mt-1">
                           <div className="flex items-center gap-1">
                             <Banknote size={11} className="text-[var(--color-primary)] shrink-0" aria-hidden="true" />
@@ -455,7 +454,6 @@ export default function FleetList({
                             </span>
                           </div>
 
-                          {/* Next-service indicator on the right, replacing the old "overdue" line */}
                           <div className="flex items-center gap-1 shrink-0">
                             <Wrench
                               size={10}
@@ -481,7 +479,6 @@ export default function FleetList({
                           </div>
                         </div>
 
-                        {/* ✅ Line 4: Colored status pill (replaces old grey line) */}
                         <div className="flex items-center justify-between gap-2 mt-1.5">
                           <MobileStatusPill vehicle={item} />
                           {showOnTrip && (() => {
@@ -571,7 +568,7 @@ export default function FleetList({
             />
           </div>
 
-          {/* DESKTOP: DataTable — unchanged */}
+          {/* DESKTOP: DataTable */}
           <div className="hidden md:block">
             <DataTable
               data={paginatedVehicles}
@@ -581,29 +578,30 @@ export default function FleetList({
                   accessorKey: "make",
                   cell: ({ row }) => {
                     const v = row.original;
+                    const isInvestor = !!v.owner_id;
                     return (
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-subtle)] shrink-0">
+                        <div 
+                          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                            isInvestor 
+                              ? "bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400" 
+                              : "bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]"
+                          }`}
+                          title={isInvestor ? "Investor Owned Vehicle" : undefined}
+                        >
                           <Car size={16} aria-hidden="true" />
                         </div>
                         <div className="min-w-0 flex flex-col">
-                          <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                router.push(`/dashboard/fleet/${v.id}`);
-                              }}
-                              className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-                            >
-                              {v.make} {v.model}
-                            </button>
-                            {v.owner_id && (
-                              <span className="text-[9px] font-bold uppercase tracking-wider text-purple-600 bg-purple-500/10 px-1.5 py-0.5 rounded-md border border-purple-500/20 flex items-center gap-1 whitespace-nowrap">
-                                <User size={8} aria-hidden="true" /> Investor
-                              </span>
-                            )}
-                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              router.push(`/dashboard/fleet/${v.id}`);
+                            }}
+                            className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
+                          >
+                            {v.make} {v.model}
+                          </button>
                           <p className="text-xs text-[var(--color-ink-muted)] font-mono truncate">
                             YOM-{v.year}
                           </p>
@@ -675,7 +673,6 @@ export default function FleetList({
               getRowId={(v) => v.id}
               onRowClick={(v) => router.push(`/dashboard/fleet/${v.id}`)}
               loading={loading}
-              emptyMessage="No vehicles found"
               currentPage={currentPage}
               totalPages={totalPages}
               totalItems={filteredVehicles.length}

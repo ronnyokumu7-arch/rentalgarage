@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { MagnifyingGlass as Search, FileText, Funnel as Filter, Signature as FileSignature } from "@phosphor-icons/react/ssr";
+import { FileText, Signature as FileSignature } from "@phosphor-icons/react/ssr";
 import { useSearchParams, useRouter } from "next/navigation";
-import FilterDropdown from "@/components/ui/FilterDropdown";
+import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import { useContracts } from "@/hooks/financials/useContracts";
 import ContractsTable from "./contracts/ContractsTable";
 import GenerateContractModal from "./contracts/GenerateContractModal";
@@ -15,8 +15,8 @@ export default function ContractsTab() {
   const searchParams = useSearchParams();
 
   const {
-    filteredContracts,   // ✅ Used for mobile and metrics
-    paginatedContracts,  // ✅ Used for desktop table
+    filteredContracts,
+    paginatedContracts,
     loading,
     search,
     setSearch,
@@ -30,13 +30,12 @@ export default function ContractsTab() {
     handleCopyLink,
     handleSend,
     handleVoid,
-    refetch,             // ✅ handleGenerate removed (was unused)
+    refetch,
   } = useContracts();
 
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [_generateForId, setGenerateForId] = useState<number | null>(null);
 
-  // ✅ Sync statusFilter with URL query parameter
   useEffect(() => {
     const statusFromUrl = searchParams.get("status");
     if (statusFromUrl && statusFromUrl !== statusFilter) {
@@ -45,7 +44,6 @@ export default function ContractsTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
-  // ✅ Sync search with URL query parameter (for deep-linking from notifications)
   const searchFromUrl = searchParams.get("search");
   useEffect(() => {
     if (searchFromUrl !== null && searchFromUrl !== search) {
@@ -54,7 +52,6 @@ export default function ContractsTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchFromUrl]);
 
-  // ✅ Update URL when statusFilter changes (preserving search)
   useEffect(() => {
     if ((searchParams.get("tab") || "overview") !== "contracts") return;
 
@@ -70,14 +67,12 @@ export default function ContractsTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, searchParams]);
 
-  // ✅ FRESHNESS: refetch on window focus
   useEffect(() => {
     const handleFocus = () => refetch();
     window.addEventListener("focus", handleFocus);
     return () => window.removeEventListener("focus", handleFocus);
   }, [refetch]);
 
-  // ✅ FRESHNESS: refetch when tab becomes visible
   useEffect(() => {
     const handleVisibility = () => {
       if (document.visibilityState === "visible") refetch();
@@ -102,64 +97,36 @@ export default function ContractsTab() {
     [handleVoid, refetch]
   );
 
-  // ✅ Metrics calculated from the fully filtered list (not paginated)
   const draftCount = filteredContracts.filter((c) => c.status === "draft").length;
   const sentCount = filteredContracts.filter((c) => c.status === "sent").length;
   const signedCount = filteredContracts.filter((c) => c.status === "signed").length;
 
+  const metrics: ToolbarMetric[] = [
+    { label: "Draft", value: draftCount },
+    { label: "Sent", value: sentCount, className: "text-[var(--color-primary-text)]" },
+    { label: "Signed", value: signedCount, className: "text-[var(--color-success-text)]" },
+  ];
+
   return (
     <>
       <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
-        {/* Toolbar */}
-        <div className="p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-          
-          {/* Metrics Breakdown Panel */}
-          <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
-            <div className="flex items-center gap-2 whitespace-nowrap flex-1 min-w-0">
-              <span className="text-xs font-medium text-[var(--color-ink-muted)]">Draft</span>
-              <span className="text-xs font-bold text-[var(--color-ink)] tabular-nums">{draftCount}</span>
-            </div>
-            <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-            <div className="flex items-center gap-2 whitespace-nowrap flex-1 min-w-0">
-              <span className="text-xs font-medium text-[var(--color-ink-muted)]">Sent</span>
-              <span className="text-xs font-bold text-[var(--color-primary-text)] tabular-nums">{sentCount}</span>
-            </div>
-            <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-            <div className="flex items-center gap-2 whitespace-nowrap flex-1 min-w-0">
-              <span className="text-xs font-medium text-[var(--color-ink-muted)]">Signed</span>
-              <span className="text-xs font-bold text-[var(--color-success-text)] tabular-nums">{signedCount}</span>
-            </div>
-          </div>
-
-          {/* Controls */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <div className="flex items-center gap-2 flex-1 sm:w-80">
-              <div className="relative flex-1">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search contract or booking..."
-                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
-                />
-              </div>
-
-              <FilterDropdown
-                filterId="contract-status"
-                label="Status"
-                options={[
-                  { label: "Draft", value: "draft", count: draftCount },
-                  { label: "Sent", value: "sent", count: sentCount },
-                  { label: "Signed", value: "signed", count: signedCount },
-                  { label: "Void", value: "void" },
-                ]}
-                value={statusFilter === "all" ? null : statusFilter}
-                onChange={(value) => setStatusFilter((value || "all") as ContractStatus | "all")}
-                icon={Filter}
-              />
-            </div>
-
+        
+        <ListToolbar
+          metrics={metrics}
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search contract or booking..."
+          filterId="contract-status"
+          filterLabel="Status"
+          filterValue={statusFilter === "all" ? null : statusFilter}
+          onFilterChange={(value) => setStatusFilter((value || "all") as ContractStatus | "all")}
+          filterOptions={[
+            { label: "Draft", value: "draft", count: draftCount },
+            { label: "Sent", value: "sent", count: sentCount },
+            { label: "Signed", value: "signed", count: signedCount },
+            { label: "Void", value: "void" },
+          ]}
+          action={
             <button
               type="button"
               onClick={() => {
@@ -171,10 +138,9 @@ export default function ContractsTab() {
               <FileSignature size={14} weight="bold" aria-hidden="true" />
               Generate Contract
             </button>
-          </div>
-        </div>
+          }
+        />
 
-        {/* Content Area */}
         {loading ? (
           <div className="p-12 text-center text-[var(--color-ink-muted)] flex items-center justify-center gap-2">
             <div className="w-5 h-5 rounded-full border-2 border-[var(--color-primary)] border-t-transparent animate-spin" />
@@ -194,7 +160,6 @@ export default function ContractsTab() {
           </div>
         ) : (
           <>
-            {/* ✅ MOBILE: Uses filteredContracts (ALL items, no pagination slicing) */}
             <ContractsTable
               data={paginatedContracts as any}
               allData={filteredContracts as any}
@@ -208,7 +173,6 @@ export default function ContractsTab() {
               }}
             />
 
-            {/* Desktop-only shared pagination; mobile renders all filtered contracts. */}
             {totalItems > 10 && (
               <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={totalItems} pageSize={10} onPageChange={setCurrentPage} viewMode="desktop" />
             )}

@@ -10,7 +10,7 @@ import {
   ColumnDef,
   SortingState,
 } from "@tanstack/react-table";
-import { ArrowsDownUp as ArrowUpDown, ArrowUp, ArrowDown, Tray as Inbox, DotsThreeVertical as MoreVertical } from "@phosphor-icons/react/ssr";
+import { ArrowsDownUp as ArrowUpDown, ArrowUp, ArrowDown, DotsThreeVertical as MoreVertical } from "@phosphor-icons/react/ssr";
 import Pagination from "./Pagination";
 import OverlayPortal from "./OverlayPortal";
 import OverlayBackdrop from "./OverlayBackdrop";
@@ -28,7 +28,6 @@ interface DataTableProps<T> {
   data: T[];
   columns: ColumnDef<T, any>[];
   loading?: boolean;
-  emptyMessage?: string;
   onRowClick?: (row: T) => void;
   enableSorting?: boolean;
   rowActions?: ((item: T) => RowAction<T>[]) | RowAction<T>[];
@@ -45,7 +44,6 @@ export default function DataTable<T>({
   data,
   columns,
   loading = false,
-  emptyMessage = "No data found",
   onRowClick,
   enableSorting = true,
   rowActions,
@@ -62,34 +60,26 @@ export default function DataTable<T>({
   const [dropdownPos, setDropdownPos] = useState<{ top: number; right: number } | null>(null);
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
     if (!openActionId) return;
-
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
       const isInsideTrigger = target.closest(`[data-row-actions="${openActionId}"]`);
       const isInsideMenu = target.closest(`[data-dropdown-menu="${openActionId}"]`);
-
       if (!isInsideTrigger && !isInsideMenu) {
         setOpenActionId(null);
         setDropdownPos(null);
       }
     };
-
     document.addEventListener("click", handleClickOutside);
     return () => document.removeEventListener("click", handleClickOutside);
   }, [openActionId]);
 
   useEffect(() => {
     if (openActionId === null) return;
-    const close = () => {
-      setOpenActionId(null);
-      setDropdownPos(null);
-    };
+    const close = () => { setOpenActionId(null); setDropdownPos(null); };
     window.addEventListener("scroll", close, true);
     window.addEventListener("resize", close);
     return () => {
@@ -98,45 +88,27 @@ export default function DataTable<T>({
     };
   }, [openActionId]);
 
-  // ✅ Auto-close the menu when its target disappears from the current data
-  //    (e.g. filter changes, pagination, refetch — row no longer present).
   useEffect(() => {
     if (openActionId === null) return;
     const stillPresent = data.some((d) => getRowId(d) === openActionId);
-    if (!stillPresent) {
-      setOpenActionId(null);
-      setDropdownPos(null);
-    }
+    if (!stillPresent) { setOpenActionId(null); setDropdownPos(null); }
   }, [data, openActionId, getRowId]);
 
   const handleToggleActions = (e: React.MouseEvent, item: T) => {
     e.stopPropagation();
     e.preventDefault();
-
     const id = getRowId(item);
-
-    if (openActionId === id) {
-      setOpenActionId(null);
-      setDropdownPos(null);
-      return;
-    }
-
+    if (openActionId === id) { setOpenActionId(null); setDropdownPos(null); return; }
+    
     const acts = typeof rowActions === "function" ? rowActions(item) : rowActions || [];
     const separators = acts.filter((a) => a.separator).length;
     const estHeight = acts.length * 41 + separators * 9 + 8;
-
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const spaceBelow = window.innerHeight - rect.bottom;
-    const top =
-      spaceBelow < estHeight + 12
-        ? Math.max(8, rect.top - estHeight - 8)
-        : rect.bottom + 8;
+    const top = spaceBelow < estHeight + 12 ? Math.max(8, rect.top - estHeight - 8) : rect.bottom + 8;
 
     setOpenActionId(id);
-    setDropdownPos({
-      top,
-      right: Math.max(8, window.innerWidth - rect.right),
-    });
+    setDropdownPos({ top, right: Math.max(8, window.innerWidth - rect.right) });
   };
 
   const table = useReactTable({
@@ -150,7 +122,6 @@ export default function DataTable<T>({
             cell: ({ row }) => {
               const item = row.original;
               const id = getRowId(item);
-
               return (
                 <div className="flex justify-end" onClick={(e) => e.stopPropagation()}>
                   <div className="relative" data-row-actions={id}>
@@ -190,17 +161,8 @@ export default function DataTable<T>({
     );
   }
 
-  if (data.length === 0) {
-    return (
-      <div className="border border-[var(--color-surface-border)] rounded-xl bg-[var(--color-surface)] p-12 flex flex-col items-center justify-center text-center">
-        <div className="w-12 h-12 rounded-full bg-[var(--color-surface-hover)] flex items-center justify-center mb-4">
-          <Inbox size={20} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-        </div>
-        <p className="text-sm font-semibold text-[var(--color-ink)] mb-1">{emptyMessage}</p>
-        <p className="text-xs text-[var(--color-ink-muted)]">Try adjusting your filters</p>
-      </div>
-    );
-  }
+  // ✅ GUARANTEE: There is NO empty state check here. This component ONLY renders the table.
+  // The parent component is the single source of truth for empty states.
 
   return (
     <>
@@ -238,13 +200,10 @@ export default function DataTable<T>({
             <tbody className="divide-y divide-[var(--color-surface-border)]">
               {table.getRowModel().rows.map((row) => {
                 const item = row.original;
-
                 return (
                   <tr
                     key={row.id}
-                    className={`transition-colors ${
-                      onRowClick ? "cursor-pointer hover:bg-[var(--color-surface-hover)]" : ""
-                    }`}
+                    className={`transition-colors ${onRowClick ? "cursor-pointer hover:bg-[var(--color-surface-hover)]" : ""}`}
                     onClick={() => onRowClick?.(item)}
                   >
                     {row.getVisibleCells().map((cell) => (
@@ -272,71 +231,50 @@ export default function DataTable<T>({
       </div>
 
       {mounted && openActionId !== null && dropdownPos && (
-        <OverlayPortal
-          onClose={() => {
-            setOpenActionId(null);
-            setDropdownPos(null);
-          }}
-          lockScroll={false}
-        >
-        <>
-          <OverlayBackdrop
-            onDismiss={() => {
-              setOpenActionId(null);
-              setDropdownPos(null);
-            }}
-            zIndexClassName="z-[9998]"
-          />
-
-          <div
-            data-dropdown-menu={openActionId}
-            className="fixed z-[9999] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
-            style={{ top: dropdownPos.top, right: dropdownPos.right }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {(() => {
-              const item = data.find((d) => getRowId(d) === openActionId);
-              if (!item) return null;
-
-              const actions = typeof rowActions === "function" ? rowActions(item) : rowActions || [];
-
-              return actions.map((action, index) => (
-                <Fragment key={`${action.label}-${index}`}>
-                  {action.separator && index > 0 && (
-                    <div className="h-px bg-[var(--color-surface-border)] my-1" />
-                  )}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      e.preventDefault();
-
-                      setOpenActionId(null);
-                      setDropdownPos(null);
-
-                      if (typeof action.onClick === "function") {
-                        action.onClick(item);
-                      }
-                    }}
-                    disabled={action.disabled}
-                    className={`w-full flex items-center gap-2 px-4 py-2.5 text-xs font-medium transition-colors ${
-                      action.disabled
-                        ? "text-[var(--color-ink-subtle)] cursor-not-allowed"
-                        : action.variant === "danger"
-                        ? "text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)]"
-                        : action.variant === "primary"
-                        ? "text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
-                        : "text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)]"
-                    }`}
-                  >
-                    {action.icon && <action.icon size={14} aria-hidden="true" />}
-                    {action.label}
-                  </button>
-                </Fragment>
-              ));
-            })()}
-          </div>
-        </>
+        <OverlayPortal onClose={() => { setOpenActionId(null); setDropdownPos(null); }} lockScroll={false}>
+          <>
+            <OverlayBackdrop onDismiss={() => { setOpenActionId(null); setDropdownPos(null); }} zIndexClassName="z-[9998]" />
+            <div
+              data-dropdown-menu={openActionId}
+              className="fixed z-[9999] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+              style={{ top: dropdownPos.top, right: dropdownPos.right }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {(() => {
+                const item = data.find((d) => getRowId(d) === openActionId);
+                if (!item) return null;
+                const actions = typeof rowActions === "function" ? rowActions(item) : rowActions || [];
+                return actions.map((action, index) => (
+                  <Fragment key={`${action.label}-${index}`}>
+                    {action.separator && index > 0 && <div className="h-px bg-[var(--color-surface-border)] my-1" />}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        setOpenActionId(null);
+                        setDropdownPos(null);
+                        if (typeof action.onClick === "function") action.onClick(item);
+                      }}
+                      disabled={action.disabled}
+                      className={`w-full flex items-center gap-2 px-4 py-2.5 text-xs font-medium transition-colors ${
+                        action.disabled
+                          ? "text-[var(--color-ink-subtle)] cursor-not-allowed"
+                          : action.variant === "danger"
+                          ? "text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)]"
+                          : action.variant === "primary"
+                          ? "text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
+                          : "text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)]"
+                      }`}
+                    >
+                      {action.icon && <action.icon size={14} aria-hidden="true" />}
+                      {action.label}
+                    </button>
+                  </Fragment>
+                ));
+              })()}
+            </div>
+          </>
         </OverlayPortal>
       )}
     </>

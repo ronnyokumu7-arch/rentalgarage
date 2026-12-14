@@ -14,7 +14,8 @@ export function useDrivers() {
   const [drivers, setDrivers] = useState<DriverListItem[]>([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<DriverStatus | ''>('');
-  const [includeArchived, setIncludeArchived] = useState(false);
+  
+  // ✅ REMOVED: includeArchived state
 
   const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -29,7 +30,7 @@ export function useDrivers() {
       };
       if (statusFilter) params.status = statusFilter;
       if (search) params.search = search;
-      if (includeArchived) params.include_archived = true;
+      // ✅ REMOVED: includeArchived param
 
       const data = await driversApi.list(params);
       setDrivers(data);
@@ -39,7 +40,7 @@ export function useDrivers() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, search, includeArchived]);
+  }, [statusFilter, search]); // ✅ REMOVED: includeArchived from deps
 
   // ✅ LIVE REFRESH: focus + visibility listeners for cross-tab changes
   useLiveRefresh(fetchDrivers);
@@ -211,8 +212,7 @@ export function useDrivers() {
     setSearch,
     statusFilter,
     setStatusFilter,
-    includeArchived,
-    setIncludeArchived,
+    // ✅ REMOVED: includeArchived, setIncludeArchived
     selectedDriver,
     detailLoading,
     loadDriverDetail,

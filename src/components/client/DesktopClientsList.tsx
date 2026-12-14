@@ -6,50 +6,30 @@ import {
   Users,
   Envelope as Mail,
   Phone,
-  User as UserIcon,
+  User,
   Archive,
   Funnel as Filter,
   Shield,
   ShieldWarning as ShieldAlert,
   CircleNotch as Loader2,
-  MagnifyingGlass as Search,
   ArrowRight,
-  Car,
   Clock,
   ChatCircle as MessageCircle,
   PhoneCall,
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
-import FilterDropdown from "@/components/ui/FilterDropdown";
+import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import AddClientButton from "@/components/client/AddClientButton";
 import ReviewVerificationModal from "@/components/client/ReviewVerificationModal";
 import VerifiedClientBadge from "@/components/client/VerifiedClientBadge";
+import ClientStatusPill from "@/components/client/ClientStatusPill";
+import DrivingArrangementPill from "@/components/client/DrivingArrangementPill";
 import { getClientDisplayName } from "@/lib/client-name";
 import { useState } from "react";
-
-const getClientInitials = (name?: string | null) => {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-};
 
 /* ──────────────────────────────────────────────────────────────────────
    Shared config
 ────────────────────────────────────────────────────────────────────── */
-
-const CLIENT_STATUS_STYLES: Record<string, { bg: string; text: string; dot: string; label: string }> = {
-  active:    { bg: "bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400", dot: "bg-emerald-500", label: "Active" },
-  pending:   { bg: "bg-amber-500/10",   text: "text-amber-600 dark:text-amber-400",     dot: "bg-amber-500",   label: "Pending" },
-  suspended: { bg: "bg-red-500/10",     text: "text-red-600 dark:text-red-400",         dot: "bg-red-500",     label: "Suspended" },
-  inactive:  { bg: "bg-gray-500/10",    text: "text-gray-600 dark:text-gray-400",       dot: "bg-gray-500",    label: "Inactive" },
-};
-
-const ARRANGEMENT_LABELS: Record<string, string> = {
-  self_drive: "Self Drive",
-  own_driver: "Own Driver",
-  chauffeur:  "Chauffeur",
-};
 
 const getWhatsAppNumber = (rawPhone?: string | null): string | null => {
   if (!rawPhone) return null;
@@ -84,7 +64,6 @@ interface DesktopClientsListProps {
   handleReactivate: (id: number) => void;
   handleArchive: (id: number) => void;
   refetch: () => void;
-  // ✅ NEW: caller provides the modal opener
   onAddClient: () => void;
 }
 
@@ -113,11 +92,17 @@ export default function DesktopClientsList({
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [reviewClientId, setReviewClientId] = useState<number | null>(null);
 
+  const metrics: ToolbarMetric[] = [
+    { label: "Clients", value: clientMetrics.total },
+    { label: "Active", value: clientMetrics.active, className: "text-[var(--color-success-text)]" },
+    { label: "Inactive", value: clientMetrics.inactive, className: "text-[var(--color-danger-text)]" },
+  ];
+
   const getClientActions = (client: any): RowAction<any>[] =>
     [
       {
         label: "View Full Profile",
-        icon: UserIcon,
+        icon: User,
         onClick: () => router.push(`/dashboard/clients/${client.id}`),
       },
       {
@@ -186,50 +171,20 @@ export default function DesktopClientsList({
   return (
     <>
       <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
-        {/* Toolbar */}
-        <div className="flex p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-          <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
-            <div className="flex items-center justify-center gap-1.5 min-w-0 text-center sm:flex-1">
-              <span className="text-xs font-medium text-[var(--color-ink-muted)]">Clients</span>
-              <span className="text-xs font-bold text-[var(--color-ink)] tabular-nums">{clientMetrics.total}</span>
-            </div>
-            <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-            <div className="flex items-center justify-center gap-1.5 min-w-0 text-center sm:flex-1">
-              <span className="text-xs font-medium text-[var(--color-ink-muted)]">Active</span>
-              <span className="text-xs font-bold text-[var(--color-success-text)] tabular-nums">{clientMetrics.active}</span>
-            </div>
-            <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-            <div className="flex items-center justify-center gap-1.5 min-w-0 text-center sm:flex-1">
-              <span className="text-xs font-medium text-[var(--color-ink-muted)]">Inactive</span>
-              <span className="text-xs font-bold text-[var(--color-danger-text)] tabular-nums">{clientMetrics.inactive}</span>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-            <div className="flex items-center gap-2 flex-1 sm:w-80">
-              <div className="relative flex-1">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true" />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search clients..."
-                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
-                />
-              </div>
-              <FilterDropdown
-                filterId="client-status"
-                label="Status"
-                options={statusOptions}
-                value={statusFilter}
-                onChange={setStatusFilter}
-                icon={Filter}
-              />
-            </div>
-            {/* ✅ Pass onClick through to the button */}
-            <AddClientButton onClick={onAddClient} />
-          </div>
-        </div>
+        
+        {/* ✅ Shared ListToolbar replaces the inline toolbar */}
+        <ListToolbar
+          metrics={metrics}
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search clients..."
+          filterId="client-status"
+          filterLabel="Status"
+          filterValue={statusFilter}
+          onFilterChange={setStatusFilter}
+          filterOptions={statusOptions}
+          action={<AddClientButton onClick={onAddClient} />}
+        />
 
         {/* Pending banner */}
         {!loading && pendingClients > 0 && statusFilter !== "pending" && (
@@ -285,8 +240,8 @@ export default function DesktopClientsList({
                   const client = row.original as any;
                   return (
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-subtle)] shrink-0 overflow-hidden">
-                        {getClientInitials(client.full_name)}
+                      <div className="w-9 h-9 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-subtle)] shrink-0">
+                        <User size={16} weight="regular" aria-hidden="true" />
                       </div>
                       <div className="min-w-0 flex flex-col">
                         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
@@ -348,13 +303,7 @@ export default function DesktopClientsList({
                 accessorKey: "driving_arrangement",
                 cell: ({ row }) => {
                   const client = row.original as any;
-                  const arr = client.driving_arrangement || "self_drive";
-                  return (
-                    <div className="flex items-center gap-1.5 text-sm text-[var(--color-ink)]">
-                      <Car size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                      <span className="font-medium">{ARRANGEMENT_LABELS[arr] || arr}</span>
-                    </div>
-                  );
+                  return <DrivingArrangementPill arrangement={client.driving_arrangement || "self_drive"} />;
                 },
               },
               {
@@ -374,12 +323,7 @@ export default function DesktopClientsList({
                 accessorKey: "status",
                 cell: ({ row }) => {
                   const client = row.original as any;
-                  const style = CLIENT_STATUS_STYLES[client.status] || CLIENT_STATUS_STYLES.inactive;
-                  return (
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${style.bg} ${style.text}`}>
-                      {style.label}
-                    </span>
-                  );
+                  return <ClientStatusPill status={client.status} />;
                 },
               },
             ]}
@@ -387,7 +331,6 @@ export default function DesktopClientsList({
             getRowId={(client: any) => client.id}
             onRowClick={(client: any) => router.push(`/dashboard/clients/${client.id}`)}
             loading={loading}
-            emptyMessage="No clients found"
             currentPage={currentPage}
             totalPages={totalPages}
             totalItems={filteredClients.length}

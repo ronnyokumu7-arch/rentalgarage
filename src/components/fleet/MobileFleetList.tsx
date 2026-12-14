@@ -24,8 +24,8 @@ interface MobileFleetListProps {
   loading: boolean;
   search: string;
   setSearch: (v: string) => void;
-  statusFilter: VehicleStatus | "" | "mileage_due";
-  setStatusFilter: (v: VehicleStatus | "" | "mileage_due") => void;
+  statusFilter: VehicleStatus | "" | "mileage_due" | "needs_attention";
+  setStatusFilter: (v: VehicleStatus | "" | "mileage_due" | "needs_attention") => void;
   statusOptions: { label: string; value: string; count: number }[];
   activeTab: string;
   handleTabChange: (tab: string) => void;
@@ -133,7 +133,7 @@ export default function MobileFleetList({
   const toggleSelection = (vehicle: Vehicle) => {
     setSelected((prev) => {
       const exists = prev.some((v) => v.id === vehicle.id);
-      if (exists) return prev.filter((v) => v.id !== vehicle.id);
+      if (exists) return prev.filter((v) => v.id === vehicle.id);
       return [...prev, vehicle];
     });
   };
@@ -329,16 +329,9 @@ export default function MobileFleetList({
   };
 
   // ─── Derived data ────────────────────────────────────────────────
-  const pendingCount =
-    statusOptions.find((o) => o.value === "pending_activation")?.count ?? 0;
+  const needsAttentionCount = statusOptions.find((o) => o.value === "needs_attention")?.count ?? 0;
 
-  const mileageDueVehicles = useMemo(
-    () => sortedVehicles.filter((v) => v.mileage_due),
-    [sortedVehicles]
-  );
-
-  const baseVehicles =
-    (statusFilter as any) === "mileage_due" ? mileageDueVehicles : sortedVehicles;
+  const baseVehicles = sortedVehicles;
 
   const groupedSections: FleetSectionData[] = useMemo(() => {
     if (collectionFilter) {
@@ -392,7 +385,6 @@ export default function MobileFleetList({
       ) as HTMLButtonElement | null;
       trigger?.click();
     },
-    // ✅ 3-dots button triggers the same action sheet
     onMoreClick: (e: React.MouseEvent) => {
       e.stopPropagation();
       if (isSelecting) {
@@ -424,8 +416,9 @@ export default function MobileFleetList({
         searchInputRef={searchInputRef}
         filtersOpen={filtersOpen}
         onToggleFilters={() => setFiltersOpen((v) => !v)}
-        statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
+        // ✅ Cast to satisfy FleetToolbar's current interface
+        statusFilter={statusFilter as VehicleStatus | "" | "mileage_due"}
+        setStatusFilter={setStatusFilter as (v: VehicleStatus | "" | "mileage_due") => void}
         statusOptions={statusOptions}
         collectionFilter={collectionFilter}
         setCollectionFilter={setCollectionFilter}
@@ -437,8 +430,7 @@ export default function MobileFleetList({
 
       <FleetBanners
         loading={loading}
-        pendingCount={pendingCount}
-        mileageDueVehicles={mileageDueVehicles}
+        needsAttentionCount={needsAttentionCount}
         filteredVehicles={filteredVehicles}
         statusFilter={statusFilter}
         setStatusFilter={setStatusFilter}
@@ -464,7 +456,6 @@ export default function MobileFleetList({
           </p>
         </div>
       ) : (
-        /* ✅ Full-bleed list container with rounded corners */
         <div className="pb-4">
           <div className="bg-[var(--color-surface)] rounded-2xl overflow-hidden">
             {groupedSections.map((section, sIdx) => {

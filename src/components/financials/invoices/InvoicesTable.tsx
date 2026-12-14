@@ -2,10 +2,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FileText, Download, Copy, CurrencyDollar as DollarSign, XCircle, ArrowSquareOut as ExternalLink, Money as Banknote, CalendarDots as CalendarDays, User, PencilLine as PenLine, PaperPlaneTilt as Send, CheckCircle as CheckCircle2, WarningCircle as AlertCircle, CaretRight as ChevronRight, Car } from "@phosphor-icons/react/ssr";
-import type { Icon } from "@phosphor-icons/react";
+import { FileText, Download, Copy, CurrencyDollar as DollarSign, XCircle, ArrowSquareOut as ExternalLink, CalendarDots as CalendarDays, User, CaretRight as ChevronRight, Car } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
+import InvoiceStatusPill from "./InvoiceStatusPill";
 import type { Invoice } from "@/lib/types";
 
 interface InvoicesTableProps {
@@ -17,34 +17,6 @@ interface InvoicesTableProps {
   onRecordPayment: (invoice: Invoice) => void;
   onCreate?: () => void;
 }
-
-const statusStyles: Record<string, { bg: string; text: string }> = {
-  draft: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
-  sent: { bg: "bg-[var(--color-primary-muted)]", text: "text-[var(--color-primary-text)]" },
-  partially_paid: { bg: "bg-[var(--color-warning-bg)]", text: "text-[var(--color-warning-text)]" },
-  paid: { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" },
-  overdue: { bg: "bg-[var(--color-danger-bg)]", text: "text-[var(--color-danger-text)]" },
-  void: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
-};
-
-// ✅ Premium per-status icons for the pill
-const statusIcons: Record<string, Icon> = {
-  draft: PenLine,
-  sent: Send,
-  partially_paid: Banknote,
-  paid: CheckCircle2,
-  overdue: AlertCircle,
-  void: XCircle,
-};
-
-const statusLabels: Record<string, string> = {
-  draft: "Draft",
-  sent: "Sent",
-  partially_paid: "Partially Paid",
-  paid: "Paid",
-  overdue: "Overdue",
-  void: "Void",
-};
 
 // ✅ Solid, saturated dot colors so the status pops
 const getStatusDotColor = (status: string) => {
@@ -205,8 +177,6 @@ export default function InvoicesTable({
           
           renderCardBody={({ item }) => {
             const bookingRef = (item as any).booking?.booking_number || (item as any).booking_number || (item as any).booking_ref || `#${(item as any).booking_id || "N/A"}`;
-            const style = statusStyles[item.status] || statusStyles.draft;
-            const StatusIcon = statusIcons[item.status] || FileText;
             const currency = item.currency_code || "KES";
             
             const amountDue = safeMoney(item.amount_due);
@@ -214,9 +184,9 @@ export default function InvoicesTable({
             const remaining = safeMoney(item.remaining_balance);
             const isPartiallyPaid = amountPaid > 0 && remaining > 0;
             
-            const statusLabel = isPartiallyPaid
+            const labelOverride = isPartiallyPaid
               ? `Paid: ${currency} ${amountPaid.toLocaleString()}`
-              : statusLabels[item.status];
+              : undefined;
 
             return (
               <div className="mt-3 pt-3 border-t border-[var(--color-surface-border)]/60">
@@ -259,10 +229,7 @@ export default function InvoicesTable({
                   </div>
 
                   {/* Status Pill */}
-                  <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wide ${style.bg} ${style.text} shadow-sm`}>
-                    <StatusIcon size={9} className="flex-shrink-0 opacity-90" aria-hidden="true" />
-                    {statusLabel}
-                  </span>
+                  <InvoiceStatusPill status={item.status} labelOverride={labelOverride} />
                 </div>
 
               </div>
@@ -367,22 +334,16 @@ export default function InvoicesTable({
               accessorKey: "status",
               cell: ({ row }) => {
                 const invoice = row.original;
-                const style = statusStyles[invoice.status] || statusStyles.draft;
-                const StatusIcon = statusIcons[invoice.status] || FileText;
                 const amountPaid = safeMoney(invoice.amount_paid);
                 const remaining = safeMoney(invoice.remaining_balance);
                 const isPartiallyPaid = amountPaid > 0 && remaining > 0;
-                
-                const label = isPartiallyPaid
-                  ? `Paid: ${invoice.currency_code || "KES"} ${amountPaid.toLocaleString()}`
-                  : statusLabels[invoice.status] || invoice.status.replace("_", " ");
+                const currency = invoice.currency_code || "KES";
 
-                return (
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${style.bg} ${style.text}`}>
-                    <StatusIcon size={10} className="flex-shrink-0 opacity-80" aria-hidden="true" />
-                    {label}
-                  </span>
-                );
+                const labelOverride = isPartiallyPaid
+                  ? `Paid: ${currency} ${amountPaid.toLocaleString()}`
+                  : undefined;
+
+                return <InvoiceStatusPill status={invoice.status} labelOverride={labelOverride} />;
               },
             },
             {
@@ -415,7 +376,6 @@ export default function InvoicesTable({
           rowActions={getInvoiceActions}
           getRowId={(invoice) => invoice.id}
           loading={false}
-          emptyMessage="No invoices found"
           currentPage={1}
           totalPages={1}
           totalItems={data.length}

@@ -412,7 +412,6 @@ export default function CommissionPaymentVerification() {
                 rowActions={getActions}
                 getRowId={(p) => p.id}
                 loading={loading}
-                emptyMessage="No payments found"
               />
             </div>
           </>

@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
+import UserStatusPill from "@/components/users/UserStatusPill"; // ✅ NEW
 import type { User } from "@/lib/types";
 
 // Helpers
@@ -219,36 +220,7 @@ export default function UsersTable({
             const isAgencyOwner = item.is_tenant_owner === true;
             const bothVerified = emailVerified && phoneVerified;
             const partiallyVerified = emailVerified || phoneVerified;
-
-            let statusBg = "bg-[var(--color-success-bg)]";
-            let statusText = "text-[var(--color-success-text)]";
-            let statusLabel = "Active";
-            let StatusIcon = CheckCircle;
             
-            if (isAgencyOwner) {
-              statusBg = "bg-amber-500/10";
-              statusText = "text-amber-600 dark:text-amber-400";
-              statusLabel = "Agency Owner";
-              StatusIcon = Star;
-            } else if (bothVerified) {
-              if (item.is_suspended) {
-                statusBg = "bg-[var(--color-danger-bg)]";
-                statusText = "text-[var(--color-danger-text)]";
-                statusLabel = "Suspended";
-                StatusIcon = ShieldAlert;
-              }
-            } else if (partiallyVerified) {
-              statusBg = "bg-amber-500/10";
-              statusText = "text-amber-600 dark:text-amber-400";
-              statusLabel = "Verify";
-              StatusIcon = Shield;
-            } else {
-              statusBg = "bg-gray-500/10";
-              statusText = "text-gray-600 dark:text-gray-400";
-              statusLabel = "Pending";
-              StatusIcon = Mail;
-            }
-
             const showMainAction = !isAgencyOwner && !(bothVerified && !partiallyVerified) && partiallyVerified;
             const isSuspended = item.is_suspended && bothVerified;
             
@@ -282,12 +254,9 @@ export default function UsersTable({
                   </div>
                 </div>
 
-                {/* Status + Actions */}
+                {/* ✅ UPDATED: Status + Actions using UserStatusPill */}
                 <div className="mt-1.5 pt-1.5 border-t border-[var(--color-surface-border)]/50 flex items-center justify-between">
-                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8px] font-bold uppercase ${statusBg} ${statusText}`}>
-                    <StatusIcon size={8} className="flex-shrink-0" aria-hidden="true" />
-                    {statusLabel}
-                  </span>
+                  <UserStatusPill user={item} />
                   
                   {showMainAction && (
                     <button
@@ -394,66 +363,17 @@ export default function UsersTable({
               },
             },
             {
+              // ✅ UPDATED: Uses the reusable UserStatusPill component
               header: "Status",
               accessorKey: "status",
               cell: ({ row }) => {
                 const user = row.original;
-                const emailVerified = user.email_verified === true;
-                const phoneVerified = user.phone_verified === true;
-                const isAgencyOwner = user.is_tenant_owner === true;
-                const bothVerified = emailVerified && phoneVerified;
-                const partiallyVerified = emailVerified || phoneVerified;
-
-                let statusBg = "bg-[var(--color-success-bg)]";
-                let statusText = "text-[var(--color-success-text)]";
-                let statusLabel = "Active";
-                let StatusIcon = CheckCircle;
-                let statusTooltip = "Fully verified and active";
-                
-                if (isAgencyOwner) {
-                  statusBg = "bg-amber-500/10";
-                  statusText = "text-amber-600 dark:text-amber-400";
-                  statusLabel = "Agency Owner";
-                  StatusIcon = Star;
-                  statusTooltip = "Primary owner of this tenant";
-                } else if (bothVerified) {
-                  if (user.is_suspended) {
-                    statusBg = "bg-[var(--color-danger-bg)]";
-                    statusText = "text-[var(--color-danger-text)]";
-                    statusLabel = "Suspended";
-                    StatusIcon = ShieldAlert;
-                    statusTooltip = "Account suspended by admin";
-                  }
-                } else if (partiallyVerified) {
-                  statusBg = "bg-amber-500/10";
-                  statusText = "text-amber-600 dark:text-amber-400";
-                  statusLabel = "Verify";
-                  StatusIcon = Shield;
-                  statusTooltip = emailVerified ? "Email verified, phone pending" : "Phone verified, email pending";
-                } else {
-                  statusBg = "bg-gray-500/10";
-                  statusText = "text-gray-600 dark:text-gray-400";
-                  statusLabel = "Pending";
-                  StatusIcon = Mail;
-                  statusTooltip = "Awaiting email and phone verification";
-                }
-                
-                return (
-                  <span 
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${statusBg} ${statusText}`}
-                    title={statusTooltip}
-                  >
-                    <StatusIcon size={10} aria-hidden="true" />
-                    {statusLabel}
-                  </span>
-                );
+                return <UserStatusPill user={user} />;
               },
             },
           ]}
           rowActions={getUserActions}
           getRowId={(user) => user.id}
-          loading={loading}
-          emptyMessage="No team members found"
           currentPage={currentPage}
           totalPages={totalPages}
           totalItems={totalItems}

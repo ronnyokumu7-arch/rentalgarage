@@ -333,7 +333,6 @@ export default function InvestorFleetList({
               getRowId={(v) => v.id}
               onRowClick={(v) => router.push(`/investor/fleet/${v.id}`)}
               loading={loading}
-              emptyMessage="No vehicles found"
               currentPage={currentPage}
               totalPages={totalPages}
               totalItems={filteredVehicles.length}

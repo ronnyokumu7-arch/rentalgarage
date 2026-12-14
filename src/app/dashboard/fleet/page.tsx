@@ -1,3 +1,4 @@
+// src/app/dashboard/fleet/page.tsx
 "use client";
 
 import { APP_MESSAGES } from "@/lib/app-messages";
@@ -6,7 +7,7 @@ import {
   Car, ChartBar as BarChart3, Wrench, CarProfile as CarFront, ChartLine as LineChart, Wrench as WrenchIcon,
 } from "@phosphor-icons/react/ssr";
 import { useState, useMemo, useEffect, useCallback } from "react";
-import { useFleetList } from "@/hooks/fleet/useFleetList"; // ✅ SINGLE HOOK
+import { useFleetList } from "@/hooks/fleet/useFleetList";
 import { useFleetTour } from "@/hooks/fleet/useFleetTour";
 import { useSetPageHeader } from "@/context/page-header-context";
 import QuickGarageModal from "@/components/ui/QuickGarageModal";
@@ -51,7 +52,6 @@ export default function FleetPage() {
   const [editVehicle, setEditVehicle] = useState<Vehicle | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
-  // ✅ SINGLE INSTANCE of the base hook (fixes double-fetch / out-of-sync bug)
   const fleet = useFleetList();
   const tour = useFleetTour();
 
@@ -91,20 +91,33 @@ export default function FleetPage() {
     fetchActiveRentals();
   }, []);
 
-  // ✅ Derived status options computed ONCE from the single filtered list
+  // ✅ Derived status options computed ONCE from the full vehicle list
   const statusOptions = useMemo(() => {
     const opts = [
+      { value: "needs_attention", label: "Needs Attention" },
       { value: "pending_activation", label: "Pending Activation" },
       { value: "available", label: "Available" },
       { value: "rented", label: "Rented" },
       { value: "maintenance", label: "Maintenance" },
       { value: "retired", label: "Retired" },
     ];
-    return opts.map((o) => ({
-      ...o,
-      count: fleet.filteredVehicles.filter((v) => v.status === o.value).length,
-    }));
-  }, [fleet.filteredVehicles]);
+    
+    const mappedOpts = opts.map((o) => {
+      let count = 0;
+      if (o.value === "needs_attention") {
+        // ✅ Counts vehicles awaiting activation OR mileage update
+        count = fleet.vehicles.filter((v) => 
+          v.status === "pending_activation" || v.mileage_due === true
+        ).length;
+      } else {
+        count = fleet.vehicles.filter((v) => v.status === o.value).length;
+      }
+      return { ...o, count };
+    });
+
+    // ✅ FILTER: Remove any option with 0 count so the pill disappears when empty
+    return mappedOpts.filter((o) => o.count > 0);
+  }, [fleet.vehicles]); // ✅ Depend on fleet.vehicles so counts remain stable during search
 
   const handleGarageSave = useCallback(
     async (payload: { current_mileage: number; next_service_km?: number | null }) => {
@@ -207,11 +220,11 @@ export default function FleetPage() {
             setSearch={fleet.setSearch}
             statusFilter={fleet.statusFilter}
             setStatusFilter={fleet.setStatusFilter}
-            statusOptions={statusOptions}
+            statusOptions={statusOptions} // ✅ Now automatically hides 0-count pills
             activeTab={activeTab}
             handleTabChange={handleTabChange}
             mobileTabs={MOBILE_TABS.map((t) => ({ id: t.id, label: t.label, icon: t.icon }))}
-            filteredVehicles={fleet.filteredVehicles} // ✅ Full list for mobile (no pagination)
+            filteredVehicles={fleet.filteredVehicles}
             setGarageVehicle={fleet.setGarageVehicle}
             setGarageModalOpen={fleet.setGarageModalOpen}
             setPricingVehicle={fleet.setPricingVehicle}
@@ -235,7 +248,7 @@ export default function FleetPage() {
             pageSize={fleet.pageSize}
             totalPages={fleet.totalPages}
             filteredVehicles={fleet.filteredVehicles}
-            paginatedVehicles={fleet.paginatedVehicles} // ✅ Sliced to 10 for desktop
+            paginatedVehicles={fleet.paginatedVehicles}
             totalVehicles={fleet.totalVehicles}
             availableVehicles={fleet.availableVehicles}
             rentedVehicles={fleet.rentedVehicles}

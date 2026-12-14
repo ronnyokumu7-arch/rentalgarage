@@ -1,9 +1,7 @@
 // src/hooks/fleet/useMobileFleet.ts
 import { useMemo } from "react";
 import { useFleetList } from "@/hooks/fleet/useFleetList";
-import type { VehicleStatus } from "@/lib/types";
-
-type FleetFilter = VehicleStatus | "" | "mileage_due";
+import type { FleetFilter } from "@/hooks/fleet/useFleetList";
 
 export interface UseMobileFleetResult {
   loading: boolean;

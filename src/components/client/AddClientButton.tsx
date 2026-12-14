@@ -28,7 +28,7 @@ export default function AddClientButton({ onClick }: AddClientButtonProps) {
       {/* 💻 DESKTOP: inline pill */}
       <button
         onClick={onClick}
-        className="hidden md:flex h-10 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.98] shrink-0"
+        className="hidden md:flex h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.98] shrink-0"
         aria-label="Add new client"
       >
         <UserPlus size={16} weight="bold" aria-hidden="true" />

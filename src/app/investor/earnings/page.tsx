@@ -372,7 +372,6 @@ export default function InvestorEarningsPage() {
                   },
                 ]}
                 getRowId={(e) => e.id}
-                emptyMessage="No earnings found"
                 viewMode="desktop"
               />
             </div>

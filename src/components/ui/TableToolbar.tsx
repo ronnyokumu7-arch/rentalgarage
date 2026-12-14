@@ -7,25 +7,17 @@ import FilterDropdown, { FilterOption } from "./FilterDropdown";
 import OverlayBackdrop from "./OverlayBackdrop";
 
 interface TableToolbarProps {
-  // View Toggle
-  viewMode: "active" | "vault";
-  onViewModeChange: (mode: "active" | "vault") => void;
+  // ✅ REMOVED: viewMode and onViewModeChange as they were unused in this component
   activeCount: number;
   vaultCount: number;
-
-  // Search
   searchValue: string;
   onSearchChange: (value: string) => void;
   searchPlaceholder?: string;
-
-  // Filter (now uses FilterDropdown)
-  filterId: string; // Unique ID for the filter dropdown
-  filterLabel: string; // Label for the filter (e.g., "Status")
+  filterId: string;
+  filterLabel: string;
   filterValue: string | null;
   onFilterChange: (value: string | null) => void;
   filterOptions: FilterOption[];
-
-  // Export
   onExport?: (format: "csv" | "excel") => void;
 }
 
@@ -47,23 +39,26 @@ export default function TableToolbar({
   return (
     <div className="p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
       
-      {/* Left: View Toggle + Metrics (matches Clients page counter pattern) */}
-        <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
-          <div className="flex items-center justify-center gap-1.5 min-w-0 text-center sm:flex-1">
+      {/* Left: Metrics */}
+      <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
+        <div className="flex items-center justify-center gap-1.5 min-w-0 text-center sm:flex-1">
           <span className="text-xs font-medium text-[var(--color-ink-muted)]">Active</span>
           <span className="text-xs font-bold text-[var(--color-ink)] tabular-nums">{activeCount}</span>
         </div>
         <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-          <div className="flex items-center justify-center gap-1.5 min-w-0 text-center sm:flex-1">
+        <div className="flex items-center justify-center gap-1.5 min-w-0 text-center sm:flex-1">
           <span className="text-xs font-medium text-[var(--color-ink-muted)]">Vault</span>
           <span className="text-xs font-bold text-[var(--color-ink-muted)] tabular-nums">{vaultCount}</span>
         </div>
       </div>
 
-      {/* Right: Search + Filter + Export (matches Clients page controls pattern) */}
+      {/* Right: Search + Filter + Export */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-        <div className="flex items-center gap-2 flex-1 sm:w-80">
-          {/* Search Input */}
+        
+        {/* ✅ flex-1 makes this container stretch to fill available space, max-w constraints keep it elegant on large screens */}
+        <div className="flex items-center gap-2 flex-1 sm:max-w-md lg:max-w-lg w-full">
+          
+          {/* ✅ Search Input: Strictly h-10 (40px), stretches with flex-1 */}
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true" />
             <input
@@ -71,20 +66,20 @@ export default function TableToolbar({
               value={searchValue}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={searchPlaceholder}
-              className="w-full pl-9 pr-4 py-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
+              className="w-full h-10 pl-9 pr-9 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
             />
             {searchValue && (
               <button
                 type="button"
                 onClick={() => onSearchChange("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-md text-[var(--color-ink-subtle)] hover:text-[var(--color-ink)] transition-all"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-md text-[var(--color-ink-subtle)] hover:text-[var(--color-ink)] transition-all"
               >
-                <X size={13} aria-hidden="true" />
+                <X size={14} aria-hidden="true" />
               </button>
             )}
           </div>
 
-          {/* ✅ Reusable FilterDropdown (replaces native select) */}
+          {/* ✅ FilterDropdown: Internally uses h-10 and shows labels on desktop */}
           <FilterDropdown
             filterId={filterId}
             label={filterLabel}
@@ -95,16 +90,17 @@ export default function TableToolbar({
           />
         </div>
 
-        {/* Export Button with Dropdown */}
+        {/* Export Button */}
         {onExport && (
           <div className="relative flex-shrink-0">
             <button
               type="button"
               onClick={() => setShowExportMenu(!showExportMenu)}
-              className="h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
+              // ✅ Strictly h-10 (40px) to perfectly match search and filter inputs
+              className="h-10 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
             >
               <Download size={14} aria-hidden="true" />
-              Export
+              <span className="hidden sm:inline">Export</span>
               <ChevronDown size={12} aria-hidden="true" />
             </button>
             

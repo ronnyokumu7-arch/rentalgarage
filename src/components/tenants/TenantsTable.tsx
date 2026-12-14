@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Buildings as Building2, Envelope as Mail, User, Phone, CreditCard, Archive, ArrowCounterClockwise as RotateCcw, ShieldWarning as ShieldAlert, Eye, Calendar, Clock, X } from "@phosphor-icons/react/ssr";
+import { Buildings as Building2, Envelope as Mail, User, Phone, CreditCard, Archive, ArrowCounterClockwise as RotateCcw, ShieldWarning as ShieldAlert, Eye, Calendar, Clock, X, MagnifyingGlass as Search, CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
 import type { Tenant } from "@/lib/types";
 import TenantCardGrid from "@/components/tenants/TenantCardGrid";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
@@ -201,6 +201,7 @@ export function TenantsTable({
 
   const isVaultView = showArchived === true;
   const isEmptyVault = isVaultView && filteredTenants.length === 0;
+  const isFiltering = searchQuery.trim() !== "" || statusFilter !== "all";
 
   return (
     <div className="space-y-4">
@@ -299,72 +300,99 @@ export function TenantsTable({
         )}
       </div>
 
-      {/* ✅ DESKTOP: DataTable */}
+      {/* ✅ DESKTOP: loading → empty → DataTable */}
       <div className="hidden md:block">
-        <DataTable
-          data={filteredTenants}
-          loading={loading}
-          emptyMessage={loading ? "Loading agencies..." : "No agencies found"}
-          columns={[
-            {
-              header: "Organization",
-              accessorKey: "name",
-              cell: ({ row }) => {
-                const tenant = row.original;
-                return (
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] flex-shrink-0 mt-0.5">
-                      <Building2 size={18} aria-hidden="true" />
-                    </div>
-                    <div>
-                      <div className="font-semibold text-[var(--color-ink)]">{tenant.name}</div>
-                      <div className="flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)] mt-0.5">
-                        <Mail size={12} aria-hidden="true" /> {tenant.email}
+        {loading ? (
+          <div className="border border-[var(--color-surface-border)] rounded-xl bg-[var(--color-surface)] p-12 flex items-center justify-center gap-2 text-[var(--color-ink-muted)]">
+            <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+            Loading agencies...
+          </div>
+        ) : filteredTenants.length === 0 ? (
+          <div className="border border-[var(--color-surface-border)] rounded-xl bg-[var(--color-surface)] p-12 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+              {isEmptyVault ? (
+                <Archive size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
+              ) : isFiltering ? (
+                <Search size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
+              ) : (
+                <Building2 size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
+              )}
+            </div>
+            <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">
+              {isEmptyVault ? "Vault is Empty" : isFiltering ? "No agencies found" : "No agencies yet"}
+            </h3>
+            <p className="text-sm text-[var(--color-ink-muted)] max-w-md mx-auto">
+              {isEmptyVault
+                ? "No agencies have been archived. Archived agencies will appear here and can be restored at any time."
+                : isFiltering
+                ? "Try adjusting your search query or filters."
+                : "Agencies will appear here once they are created."}
+            </p>
+          </div>
+        ) : (
+          <DataTable
+            data={filteredTenants}
+            columns={[
+              {
+                header: "Organization",
+                accessorKey: "name",
+                cell: ({ row }) => {
+                  const tenant = row.original;
+                  return (
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] flex-shrink-0 mt-0.5">
+                        <Building2 size={18} aria-hidden="true" />
                       </div>
-                      {tenant.profile?.tax_number && (
-                        <div className="text-[10px] text-[var(--color-ink-subtle)] font-mono mt-0.5">PIN: {tenant.profile.tax_number}</div>
-                      )}
+                      <div>
+                        <div className="font-semibold text-[var(--color-ink)]">{tenant.name}</div>
+                        <div className="flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)] mt-0.5">
+                          <Mail size={12} aria-hidden="true" /> {tenant.email}
+                        </div>
+                        {tenant.profile?.tax_number && (
+                          <div className="text-[10px] text-[var(--color-ink-subtle)] font-mono mt-0.5">PIN: {tenant.profile.tax_number}</div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                },
+              },
+              {
+                header: "Admin Contact",
+                accessorKey: "admin_name",
+                cell: ({ row }) => (
+                  <div className="space-y-1.5 text-xs text-[var(--color-ink-muted)]">
+                    <div className="flex items-center gap-1.5">
+                      <User size={12} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
+                      <span>{row.original.admin_name || "Not Set"}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Phone size={12} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
+                      <span>{row.original.admin_phone || "—"}</span>
                     </div>
                   </div>
-                );
+                ),
               },
-            },
-            {
-              header: "Admin Contact",
-              accessorKey: "admin_name",
-              cell: ({ row }) => (
-                <div className="space-y-1.5 text-xs text-[var(--color-ink-muted)]">
-                  <div className="flex items-center gap-1.5">
-                    <User size={12} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-                    <span>{row.original.admin_name || "Not Set"}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Phone size={12} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-                    <span>{row.original.admin_phone || "—"}</span>
-                  </div>
-                </div>
-              ),
-            },
-            {
-              header: "Plan",
-              accessorKey: "plan",
-              cell: ({ row }) => (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]">
-                  <CreditCard size={12} aria-hidden="true" />
-                  {row.original.plan || "Starter"}
-                </span>
-              ),
-            },
-            {
-              header: "Status",
-              accessorKey: "effective_status",
-              cell: ({ row }) => getStatusBadge(row.original),
-            },
-          ]}
-          rowActions={getActions}
-          getRowId={(tenant) => tenant.id}
-          onRowClick={(tenant) => router.push(`/super-admin/agencies/${tenant.id}`)}
-        />
+              {
+                header: "Plan",
+                accessorKey: "plan",
+                cell: ({ row }) => (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]">
+                    <CreditCard size={12} aria-hidden="true" />
+                    {row.original.plan || "Starter"}
+                  </span>
+                ),
+              },
+              {
+                header: "Status",
+                accessorKey: "effective_status",
+                cell: ({ row }) => getStatusBadge(row.original),
+              },
+            ]}
+            rowActions={getActions}
+            getRowId={(tenant) => tenant.id}
+            onRowClick={(tenant) => router.push(`/super-admin/agencies/${tenant.id}`)}
+          />
+        )}
       </div>
 
       {/* ✅ EXTEND TRIAL MODAL (per-tenant) */}

@@ -6,16 +6,14 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import dynamic from "next/dynamic";
 import toast from "@/lib/notifications";
 import { buildCurrentOriginUrl } from "@/lib/public-links";
-import { Briefcase, Funnel as Filter, Shield } from "@phosphor-icons/react/ssr";
 import { usersApi } from "@/lib/api/users";
 import type { User } from "@/lib/types";
 import { useAuth } from "@/context/auth-context";
 import { useUsersList } from "@/hooks/users/useUsersList";
 import { confirmAction } from "@/lib/utils/confirmAction";
 
-import UsersToolbar from "@/components/users/UsersToolbar";
-import UsersTable from "@/components/users/UsersTable";
-import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
+import DesktopRosterList from "@/components/users/manage/DesktopRosterList";
+import MobileRosterList from "@/components/users/manage/MobileRosterList";
 import AddUserButton from "@/components/users/AddUserButton";
 
 const QuickInviteModal = dynamic(() => import("@/components/users/QuickInviteModal"), {
@@ -68,36 +66,11 @@ export default function RosterTab() {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  // Display strategy:
-  // - Desktop (≥640px): Paginated list filtered by current Category tab
-  // - Mobile (<640px): Unpaginated, category-filtered list (Executive OR Staff), respecting search & department filter
+  // ✅ SIMPLIFIED: The hook already handles category, search, and department filtering.
+  // We just switch between paginated (desktop) and unpaginated filtered (mobile).
   const displayUsers = useMemo(() => {
-    if (!isMobile) return paginatedUsers;
-
-    return users.filter((u) => {
-      // Category filter — Executive vs Staff
-      const isExecutive = u.role === "tenant_admin" || u.role === "super_admin";
-      const isStaff = u.role === "tenant_staff";
-      if (category === "executive" && !isExecutive) return false;
-      if (category === "staff" && !isStaff) return false;
-
-      // Search filter
-      if (search) {
-        const q = search.toLowerCase();
-        const matchName = u.full_name?.toLowerCase().includes(q);
-        const matchEmail = u.email?.toLowerCase().includes(q);
-        const matchJob = u.job_title?.toLowerCase().includes(q);
-        if (!matchName && !matchEmail && !matchJob) return false;
-      }
-
-      // Department filter
-      if (departmentFilter) {
-        if (u.department !== departmentFilter) return false;
-      }
-
-      return true;
-    });
-  }, [isMobile, paginatedUsers, users, category, search, departmentFilter]);
+    return isMobile ? filteredUsers : paginatedUsers;
+  }, [isMobile, filteredUsers, paginatedUsers]);
 
   // Local Interaction State — Add Manually flow
   const [showAddManually, setShowAddManually] = useState(false);
@@ -290,107 +263,70 @@ export default function RosterTab() {
     }
   }, [removeUserLocally]);
 
-  // ✅ Toggle trigger icon — dynamic (destination-based)
-  // On Executive → shows Briefcase (destination: Staff)
-  // On Staff → shows Shield (destination: Executive)
-  const toggleTriggerIcon = category === "staff" ? Shield : Briefcase;
-
   return (
     <>
-      {/* ✅ MOBILE: single card — toolbar + list share ONE container */}
-      <div className="md:hidden bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
-        <div className="p-3 border-b border-[var(--color-surface-border)]">
-          <MobilePageToolbar
-            search={search}
-            onSearchChange={setSearch}
-            searchPlaceholder="Search users..."
-            segment={category}
-            onSegmentChange={(value) => setCategory(value as "executive" | "staff")}
-            segments={[
-              { id: "staff", label: "Staff", icon: Briefcase },
-              { id: "executive", label: "Executive", icon: Shield },
-            ]}
-            segmentMenuMode="toggle"
-            segmentTriggerIcon={toggleTriggerIcon}
-            filters={
-              departmentOptions.length > 0
-                ? [
-                    {
-                      id: "user-department",
-                      label: "Department",
-                      options: departmentOptions,
-                      value: departmentFilter,
-                      onChange: setDepartmentFilter,
-                      icon: Filter,
-                    },
-                  ]
-                : []
-            }
-            primaryAction={
-              <AddUserButton
-                onQuickAdd={() => setShowAddManually(true)}
-                onInvite={() => setShowInvite(true)}
-              />
-            }
+      <MobileRosterList
+        users={displayUsers}
+        loading={loading}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        totalPages={totalPages}
+        totalItems={displayUsers.length}
+        pageSize={7}
+        actionLoadingId={actionLoadingId}
+        openDropdownId={openDropdownId}
+        setOpenDropdownId={setOpenDropdownId}
+        onSuspend={handleSuspend}
+        onVerify={handleVerify}
+        onResetLink={handleResetLink}
+        onSendVerification={handleSendVerification}
+        onDelete={handleDelete}
+        currentUserRole={user?.role || "tenant_staff"}
+        search={search}
+        onSearchChange={setSearch}
+        category={category}
+        onCategoryChange={(v) => setCategory(v)}
+        departmentFilter={departmentFilter}
+        onDepartmentFilterChange={setDepartmentFilter}
+        departmentOptions={departmentOptions}
+        primaryAction={
+          <AddUserButton
+            onQuickAdd={() => setShowAddManually(true)}
+            onInvite={() => setShowInvite(true)}
           />
-        </div>
+        }
+      />
 
-        <UsersTable
-          users={displayUsers}
-          loading={loading}
-          currentPage={currentPage}
-          totalPages={totalPages}
-          setCurrentPage={setCurrentPage}
-          totalItems={isMobile ? displayUsers.length : filteredUsers.length}
-          pageSize={7}
-          actionLoadingId={actionLoadingId}
-          openDropdownId={openDropdownId}
-          setOpenDropdownId={setOpenDropdownId}
-          onSuspend={handleSuspend}
-          onVerify={handleVerify}
-          onResetLink={handleResetLink}
-          onSendVerification={handleSendVerification}
-          onDelete={handleDelete}
-          currentUserRole={user?.role || "tenant_staff"}
-        />
-      </div>
-
-      {/* ✅ DESKTOP: existing card structure */}
-      <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
-        <UsersToolbar
-          category={category}
-          setCategory={setCategory}
-          search={search}
-          setSearch={setSearch}
-          departmentFilter={departmentFilter}
-          setDepartmentFilter={setDepartmentFilter}
-          departmentOptions={departmentOptions}
-          totalUsers={totalUsers}
-          activeUsers={activeUsers}
-          inactiveUsers={inactiveUsers}
-          onQuickAdd={() => setShowAddManually(true)}
-          onInvite={() => setShowInvite(true)}
-        />
-
-        <UsersTable
-          users={displayUsers}
-          loading={loading}
-          currentPage={currentPage}
-          totalPages={totalPages}
-          setCurrentPage={setCurrentPage}
-          totalItems={isMobile ? displayUsers.length : filteredUsers.length}
-          pageSize={7}
-          actionLoadingId={actionLoadingId}
-          openDropdownId={openDropdownId}
-          setOpenDropdownId={setOpenDropdownId}
-          onSuspend={handleSuspend}
-          onVerify={handleVerify}
-          onResetLink={handleResetLink}
-          onSendVerification={handleSendVerification}
-          onDelete={handleDelete}
-          currentUserRole={user?.role || "tenant_staff"}
-        />
-      </div>
+      <DesktopRosterList
+        users={displayUsers}
+        loading={loading}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        totalPages={totalPages}
+        totalItems={filteredUsers.length}
+        pageSize={7}
+        actionLoadingId={actionLoadingId}
+        openDropdownId={openDropdownId}
+        setOpenDropdownId={setOpenDropdownId}
+        onSuspend={handleSuspend}
+        onVerify={handleVerify}
+        onResetLink={handleResetLink}
+        onSendVerification={handleSendVerification}
+        onDelete={handleDelete}
+        currentUserRole={user?.role || "tenant_staff"}
+        category={category}
+        setCategory={setCategory}
+        search={search}
+        setSearch={setSearch}
+        departmentFilter={departmentFilter}
+        setDepartmentFilter={setDepartmentFilter}
+        departmentOptions={departmentOptions}
+        totalUsers={totalUsers}
+        activeUsers={activeUsers}
+        inactiveUsers={inactiveUsers}
+        onQuickAdd={() => setShowAddManually(true)}
+        onInvite={() => setShowInvite(true)}
+      />
 
       {/* Add Manually Modal */}
       <QuickInviteModal

@@ -2,9 +2,29 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Receipt, CreditCard, Money as Banknote, Upload, FileText, ArrowCounterClockwise as RotateCcw, ArrowSquareOut as ExternalLink, Download, CalendarDots as CalendarDays, User, CaretRight as ChevronRight, CheckCircle as CheckCircle2, Car, User as UserRound } from "@phosphor-icons/react/ssr";
+import {
+  Receipt,
+  CreditCard,
+  DeviceMobile as Smartphone,
+  Bank,
+  PaypalLogo,
+  Money as Banknote,
+  Upload,
+  FileText,
+  ArrowCounterClockwise as RotateCcw,
+  ArrowSquareOut as ExternalLink,
+  Download,
+  CalendarDots as CalendarDays,
+  User,
+  CaretRight as ChevronRight,
+  CheckCircle as CheckCircle2,
+  Car,
+  User as UserRound,
+} from "@phosphor-icons/react/ssr";
+import type { Icon } from "@phosphor-icons/react";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
+import PaymentStatusPill from "./PaymentStatusPill";
 import type { Payment, PaymentMethod, PaymentStatus } from "@/lib/types";
 
 interface PaymentsTableProps {
@@ -16,28 +36,46 @@ interface PaymentsTableProps {
   confirmingPaymentId?: number | null;
 }
 
-const getMethodIcon = (method: PaymentMethod) => {
-  switch (method) {
-    case "mpesa": return CreditCard;
-    case "manual": return Banknote;
-    default: return Receipt;
-  }
+/* ──────────────────────────────────────────────────────────────────────
+   Payment method — icon + color per method (attribute pill, not status)
+────────────────────────────────────────────────────────────────────── */
+
+const methodIcons: Record<PaymentMethod, Icon> = {
+  mpesa: Smartphone,
+  airtel_money: Smartphone,
+  card: CreditCard,
+  paypal: PaypalLogo,
+  bank: Bank,
+  manual: Banknote,
 };
 
-const getMethodStyle = (method: PaymentMethod) => {
-  if (method === "mpesa") return { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" };
-  return { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" };
+const methodStyles: Record<PaymentMethod, { bg: string; text: string }> = {
+  mpesa: { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" },
+  airtel_money: { bg: "bg-pink-500/10", text: "text-pink-600 dark:text-pink-400" },
+  card: { bg: "bg-indigo-500/10", text: "text-indigo-600 dark:text-indigo-400" },
+  paypal: { bg: "bg-sky-500/10", text: "text-sky-600 dark:text-sky-400" },
+  bank: { bg: "bg-violet-500/10", text: "text-violet-600 dark:text-violet-400" },
+  manual: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
 };
 
-const getStatusStyle = (status: PaymentStatus) => {
-  switch (status) {
-    case "completed": return { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" };
-    case "failed": return { bg: "bg-[var(--color-danger-bg)]", text: "text-[var(--color-danger-text)]" };
-    case "pending": return { bg: "bg-[var(--color-warning-bg)]", text: "text-[var(--color-warning-text)]" };
-    case "void": return { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" };
-    default: return { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" };
-  }
-};
+/** Method pill — same chrome as StatusPill, but driven by the method maps (not status). */
+function MethodPill({ method }: { method: PaymentMethod }) {
+  const MethodIcon = methodIcons[method] || Receipt;
+  const style = methodStyles[method] || methodStyles.manual;
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${style.bg} ${style.text}`}
+    >
+      <MethodIcon size={12} weight="bold" aria-hidden="true" />
+      {method}
+    </span>
+  );
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+   Status dot (mobile card header) — dot, not a pill
+────────────────────────────────────────────────────────────────────── */
 
 const getStatusDotColor = (status: PaymentStatus) => {
   switch (status) {
@@ -49,21 +87,14 @@ const getStatusDotColor = (status: PaymentStatus) => {
   }
 };
 
-const statusLabels: Record<PaymentStatus, string> = {
-  completed: "Completed",
-  failed: "Failed",
-  pending: "Confirm Payment",
-  void: "Void",
-};
-
 const formatDate = (date: Date) => {
   return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getFullYear()).slice(-2)}`;
 };
 
-export default function PaymentsTable({ 
-  data, 
-  onExportCsv, 
-  onDownloadPdf, 
+export default function PaymentsTable({
+  data,
+  onExportCsv,
+  onDownloadPdf,
   onIssueRefund,
   onConfirmPayment,
   confirmingPaymentId,
@@ -139,8 +170,6 @@ export default function PaymentsTable({
             const invoiceRef = (item as any).invoice?.invoice_number || (item as any).invoice_number || `Invoice #${item.invoice_id || "N/A"}`;
             const clientName = (item as any).client?.full_name || (item as any).client_name || "Unknown Client";
             const date = item.paid_at ? new Date(item.paid_at) : new Date(item.created_at);
-            const methodStyle = getMethodStyle(item.method);
-            const MethodIcon = getMethodIcon(item.method);
             const dotColor = getStatusDotColor(item.status);
 
             return (
@@ -170,7 +199,7 @@ export default function PaymentsTable({
                         <div className={`w-3 h-3 rounded-full ${dotColor} ring-2 ring-[var(--color-surface)] shadow-sm`} />
                       </div>
                     </div>
-                    
+
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="text-sm font-bold text-[var(--color-ink)] truncate tracking-tight">
@@ -185,7 +214,7 @@ export default function PaymentsTable({
                       </div>
                     </div>
                   </div>
-                  
+
                   <ChevronRight size={16} className="text-[var(--color-ink-subtle)] flex-shrink-0 ml-1" aria-hidden="true" />
                 </div>
 
@@ -201,10 +230,7 @@ export default function PaymentsTable({
                   </div>
 
                   <div className="flex flex-col items-end gap-1.5">
-                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wide ${methodStyle.bg} ${methodStyle.text} shadow-sm`}>
-                      <MethodIcon size={10} className="flex-shrink-0 opacity-90" aria-hidden="true" />
-                      {item.method}
-                    </span>
+                    <MethodPill method={item.method} />
                     {item.reference && (
                       <span className="text-[9px] text-[var(--color-ink-muted)] font-mono truncate max-w-[120px]">
                         {item.reference}
@@ -222,14 +248,7 @@ export default function PaymentsTable({
                     </span>
                   </div>
 
-                  <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wide shadow-sm ${
-                    item.status === 'completed' ? 'bg-[var(--color-success-bg)] text-[var(--color-success-text)]' :
-                    item.status === 'failed' ? 'bg-[var(--color-danger-bg)] text-[var(--color-danger-text)]' :
-                    item.status === 'pending' ? 'bg-[var(--color-warning-bg)] text-[var(--color-warning-text)]' :
-                    'bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]'
-                  }`}>
-                    {statusLabels[item.status] || item.status}
-                  </span>
+                  <PaymentStatusPill status={item.status} />
                 </div>
 
               </div>
@@ -269,7 +288,7 @@ export default function PaymentsTable({
                 const payment = row.original;
                 const invoiceRef = (payment as any).invoice?.invoice_number || (payment as any).invoice_number || `Invoice #${payment.invoice_id || "N/A"}`;
                 const bookingId = payment.booking_id || (payment as any).invoice?.booking_id;
-                
+
                 return (
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center flex-shrink-0">
@@ -291,7 +310,7 @@ export default function PaymentsTable({
                       ) : (
                         <span className="text-sm font-bold text-[var(--color-ink)]">{invoiceRef}</span>
                       )}
-                      
+
                       {payment.reference && (
                         <p className="text-[11px] text-[var(--color-ink-muted)] truncate font-mono mt-0.5">
                           Ref: {payment.reference}
@@ -305,18 +324,7 @@ export default function PaymentsTable({
             {
               header: "Payment Method",
               accessorKey: "method",
-              cell: ({ row }) => {
-                const payment = row.original;
-                const methodStyle = getMethodStyle(payment.method);
-                const MethodIcon = getMethodIcon(payment.method);
-                
-                return (
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${methodStyle.bg} ${methodStyle.text}`}>
-                    <MethodIcon size={14} aria-hidden="true" />
-                    {payment.method}
-                  </span>
-                );
-              },
+              cell: ({ row }) => <MethodPill method={row.original.method} />,
             },
             {
               header: "Amount",
@@ -355,16 +363,7 @@ export default function PaymentsTable({
             {
               header: "Payment Status",
               accessorKey: "status",
-              cell: ({ row }) => {
-                const payment = row.original;
-                const statusStyle = getStatusStyle(payment.status);
-                
-                return (
-                  <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${statusStyle.bg} ${statusStyle.text}`}>
-                    {statusLabels[payment.status] || payment.status}
-                  </span>
-                );
-              },
+              cell: ({ row }) => <PaymentStatusPill status={row.original.status} />,
             },
             {
               header: "Date",
@@ -383,7 +382,6 @@ export default function PaymentsTable({
           rowActions={getPaymentActions}
           getRowId={(payment) => payment.id}
           loading={false}
-          emptyMessage="No payments found"
           currentPage={1}
           totalPages={1}
           totalItems={data.length}
