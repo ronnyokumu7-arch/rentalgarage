@@ -6,8 +6,6 @@ import { usersApi } from "@/lib/api/users";
 import type { User } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
-export type CategoryMode = "executive" | "staff";
-
 const isExecutive = (user: User) => {
   if (user.role === "super_admin" || user.role === "tenant_admin") return true;
   const execTitles = [
@@ -37,9 +35,9 @@ export function useUsersList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // ✅ UPDATED: Default category is now "staff"
-  const [category, setCategory] = useState<CategoryMode>("staff");
   const [search, setSearch] = useState("");
+  // ✅ Category filter — holds a department name, OR the pseudo-value "executive".
+  //    null = all users. "executive" = isExecutive only.
   const [departmentFilter, setDepartmentFilter] = useState<string | null>(null);
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -74,7 +72,7 @@ export function useUsersList() {
     const handleUserEvent = () => fetchUsers();
     window.addEventListener('user:created', handleUserEvent);
     window.addEventListener('user:updated', handleUserEvent);
-    
+
     return () => {
       window.removeEventListener('user:created', handleUserEvent);
       window.removeEventListener('user:updated', handleUserEvent);
@@ -90,20 +88,17 @@ export function useUsersList() {
   const filteredUsers = useMemo(() => {
     let result = users;
 
-    // 1. Category Filter (Executive vs Staff)
-    if (category === "executive") {
-      result = result.filter((u) => isExecutive(u));
-    } else {
-      result = result.filter((u) => !isExecutive(u));
-    }
-
-    // 2. Department Filter
+    // 1. Category / department filter
     if (departmentFilter) {
-      const targetDept = departmentFilter.toLowerCase().trim();
-      result = result.filter((u) => u.department?.toLowerCase().trim() === targetDept);
+      if (departmentFilter === "executive") {
+        result = result.filter(isExecutive);
+      } else {
+        const targetDept = departmentFilter.toLowerCase().trim();
+        result = result.filter((u) => u.department?.toLowerCase().trim() === targetDept);
+      }
     }
 
-    // 3. Search Filter
+    // 2. Search filter
     if (search.trim()) {
       const q = search.toLowerCase();
       result = result.filter(
@@ -116,24 +111,24 @@ export function useUsersList() {
       );
     }
 
-    // 4. Sort Priority
+    // 3. Sort Priority (executives first, then staff, then alphabetical)
     return [...result].sort((a, b) => {
       const priorityA = getSortPriority(a.role, a.job_title);
       const priorityB = getSortPriority(b.role, b.job_title);
       if (priorityA !== priorityB) return priorityA - priorityB;
       return a.full_name.localeCompare(b.full_name);
     });
-  }, [users, category, departmentFilter, search]);
+  }, [users, departmentFilter, search]);
 
   const totalPages = Math.ceil(filteredUsers.length / pageSize) || 1;
-  
+
   const paginatedUsers = useMemo(() => {
     return filteredUsers.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   }, [filteredUsers, currentPage, pageSize]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [category, departmentFilter, search]);
+  }, [departmentFilter, search]);
 
   // Updates user in state or prepends if newly generated (e.g. quick invite token creation)
   const updateUserLocally = useCallback((updatedUser: User) => {
@@ -154,7 +149,7 @@ export function useUsersList() {
     try {
       await usersApi.sendVerification(userId, { channel });
       toast.success(APP_MESSAGE_TEMPLATES.verificationSent(channel));
-      
+
       // ✅ AUTO-REFRESH: notify users list to refetch
       window.dispatchEvent(new CustomEvent('user:updated', { detail: { userId } }));
     } catch (error: any) {
@@ -167,7 +162,7 @@ export function useUsersList() {
       const updatedUser = await usersApi.markVerified(userId, { channel });
       updateUserLocally(updatedUser);
       toast.success(APP_MESSAGE_TEMPLATES.verifiedUserChannel(channel));
-      
+
       // ✅ AUTO-REFRESH: notify users list to refetch
       window.dispatchEvent(new CustomEvent('user:updated', { detail: { userId } }));
     } catch (error: any) {
@@ -184,8 +179,6 @@ export function useUsersList() {
     totalUsers,
     activeUsers,
     inactiveUsers,
-    category,
-    setCategory,
     search,
     setSearch,
     departmentFilter,

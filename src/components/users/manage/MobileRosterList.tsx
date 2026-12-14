@@ -1,7 +1,7 @@
 // src/components/users/manage/MobileRosterList.tsx
 "use client";
 
-import { Briefcase, Funnel as Filter, Shield } from "@phosphor-icons/react/ssr";
+import { Funnel as Filter } from "@phosphor-icons/react/ssr";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import UsersTable from "@/components/users/UsersTable";
 import type { User } from "@/lib/types";
@@ -26,8 +26,6 @@ interface MobileRosterListProps {
   currentUserRole: string;
   search: string;
   onSearchChange: (v: string) => void;
-  category: "staff" | "executive";
-  onCategoryChange: (v: "staff" | "executive") => void;
   departmentFilter: string | null;
   onDepartmentFilterChange: (v: string | null) => void;
   departmentOptions: { value: string; label: string }[];
@@ -53,14 +51,15 @@ export default function MobileRosterList({
   currentUserRole,
   search,
   onSearchChange,
-  category,
-  onCategoryChange,
   departmentFilter,
   onDepartmentFilterChange,
   departmentOptions,
   primaryAction,
 }: MobileRosterListProps) {
-  const toggleTriggerIcon = category === "staff" ? Shield : Briefcase;
+  const categoryOptions = [
+    { value: "executive", label: "Executive" },
+    ...departmentOptions,
+  ];
 
   return (
     <div className="md:hidden bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
@@ -69,23 +68,13 @@ export default function MobileRosterList({
           search={search}
           onSearchChange={onSearchChange}
           searchPlaceholder="Search users..."
-          segment={category}
-          onSegmentChange={(v) => {
-            if (v === "staff" || v === "executive") onCategoryChange(v);
-          }}
-          segments={[
-            { id: "staff", label: "Staff", icon: Briefcase },
-            { id: "executive", label: "Executive", icon: Shield },
-          ]}
-          segmentMenuMode="toggle"
-          segmentTriggerIcon={toggleTriggerIcon}
           filters={
-            departmentOptions.length > 0
+            categoryOptions.length > 0
               ? [
                   {
-                    id: "user-department",
-                    label: "Department",
-                    options: departmentOptions,
+                    id: "user-category",
+                    label: "Category",
+                    options: categoryOptions,
                     value: departmentFilter,
                     onChange: onDepartmentFilterChange,
                     icon: Filter,

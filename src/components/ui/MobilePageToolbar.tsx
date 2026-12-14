@@ -30,10 +30,10 @@ interface MobilePageToolbarProps {
   onSearchChange: (value: string) => void;
   searchPlaceholder?: string;
 
-  // Row 1 — segment control
-  segment: string;
-  onSegmentChange: (value: string) => void;
-  segments: ToolbarSegment[];
+  // Row 1 — segment control (optional — omit to render search + filters only)
+  segment?: string;
+  onSegmentChange?: (value: string) => void;
+  segments?: ToolbarSegment[];
   /**
    * How the segment control behaves.
    * - "select" (default): shows active segment's icon, lists ALL segments with active marked.
@@ -64,7 +64,7 @@ export default function MobilePageToolbar({
   searchPlaceholder = "Search...",
   segment,
   onSegmentChange,
-  segments,
+  segments = [],
   segmentMenuMode = "select",
   segmentTriggerIcon,
   segmentTriggerLabel,
@@ -83,7 +83,7 @@ export default function MobilePageToolbar({
     : undefined;
 
   const handleToggleClick = () => {
-    if (toggleTarget) onSegmentChange(toggleTarget.id);
+    if (toggleTarget && onSegmentChange) onSegmentChange(toggleTarget.id);
   };
 
   // ─── Select / Navigate modes (popover-based) ─────────────────────
@@ -106,6 +106,11 @@ export default function MobilePageToolbar({
     : segments.length > 1;
 
   const showToggleSegment = isToggle && !!toggleTarget && !!segmentTriggerIcon;
+
+  // ✅ The grouped cluster (segment + filters) only renders when there's
+  //    at least one control to put in it. When segment is omitted and there
+  //    are no filters, the search just takes the full row.
+  const showCluster = showToggleSegment || showPopoverSegment || filters.length > 0;
 
   return (
     <div className="space-y-2">
@@ -136,56 +141,58 @@ export default function MobilePageToolbar({
           )}
         </div>
 
-        {/* Grouped cluster — segment + filters */}
-        <div className="flex items-center h-10 px-1 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] flex-shrink-0">
-          {/* Toggle segment — direct-switch icon button (no popover) */}
-          {showToggleSegment && toggleTarget && segmentTriggerIcon && (
-            <>
-              <ToggleSegmentButton
-                icon={segmentTriggerIcon}
-                label={segmentTriggerLabel ?? `Switch to ${toggleTarget.label}`}
-                onClick={handleToggleClick}
-              />
-              {filters.length > 0 && <FadeSeparator />}
-            </>
-          )}
+        {/* Grouped cluster — segment + filters (omitted when neither is present) */}
+        {showCluster && (
+          <div className="flex items-center h-10 px-1 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] flex-shrink-0">
+            {/* Toggle segment — direct-switch icon button (no popover) */}
+            {showToggleSegment && toggleTarget && segmentTriggerIcon && (
+              <>
+                <ToggleSegmentButton
+                  icon={segmentTriggerIcon}
+                  label={segmentTriggerLabel ?? `Switch to ${toggleTarget.label}`}
+                  onClick={handleToggleClick}
+                />
+                {filters.length > 0 && <FadeSeparator />}
+              </>
+            )}
 
-          {/* Popover segment — navigate / select modes ONLY */}
-          {showPopoverSegment && (
-            <>
-              <FilterDropdown
-                filterId="segment"
-                label="View"
-                options={popoverOptions}
-                value={isNavigate ? null : segment}
-                onChange={(value) => {
-                  if (value) onSegmentChange(value);
-                }}
-                icon={popoverTriggerIcon}
-                allowClear={false}
-                variant="ghost"
-              />
-              {filters.length > 0 && <FadeSeparator />}
-            </>
-          )}
+            {/* Popover segment — navigate / select modes ONLY */}
+            {showPopoverSegment && (
+              <>
+                <FilterDropdown
+                  filterId="segment"
+                  label="View"
+                  options={popoverOptions}
+                  value={isNavigate ? null : segment ?? null}
+                  onChange={(value) => {
+                    if (value && onSegmentChange) onSegmentChange(value);
+                  }}
+                  icon={popoverTriggerIcon}
+                  allowClear={false}
+                  variant="ghost"
+                />
+                {filters.length > 0 && <FadeSeparator />}
+              </>
+            )}
 
-          {/* Filters */}
-          {filters.map((filter, index) => (
-            <div key={filter.id} className="flex items-center">
-              <FilterDropdown
-                filterId={filter.id}
-                label={filter.label}
-                options={filter.options}
-                value={filter.value}
-                onChange={filter.onChange}
-                icon={filter.icon}
-                allowClear={filter.allowClear ?? true}
-                variant="ghost"
-              />
-              {index < filters.length - 1 && <FadeSeparator />}
-            </div>
-          ))}
-        </div>
+            {/* Filters */}
+            {filters.map((filter, index) => (
+              <div key={filter.id} className="flex items-center">
+                <FilterDropdown
+                  filterId={filter.id}
+                  label={filter.label}
+                  options={filter.options}
+                  value={filter.value}
+                  onChange={filter.onChange}
+                  icon={filter.icon}
+                  allowClear={filter.allowClear ?? true}
+                  variant="ghost"
+                />
+                {index < filters.length - 1 && <FadeSeparator />}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* ── Row 2: Primary action — full width ──────────────────── */}

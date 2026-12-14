@@ -374,6 +374,7 @@ export default function UsersTable({
           ]}
           rowActions={getUserActions}
           getRowId={(user) => user.id}
+          onRowClick={(user) => router.push(`/dashboard/users/${user.id}`)}
           currentPage={currentPage}
           totalPages={totalPages}
           totalItems={totalItems}

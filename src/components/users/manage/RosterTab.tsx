@@ -49,7 +49,6 @@ export default function RosterTab() {
   const {
     users, paginatedUsers, filteredUsers, loading,
     totalUsers, activeUsers, inactiveUsers,
-    category, setCategory,
     search, setSearch,
     departmentFilter, setDepartmentFilter,
     currentPage, setCurrentPage, totalPages,
@@ -66,7 +65,7 @@ export default function RosterTab() {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  // ✅ SIMPLIFIED: The hook already handles category, search, and department filtering.
+  // ✅ SIMPLIFIED: The hook already handles search and department filtering.
   // We just switch between paginated (desktop) and unpaginated filtered (mobile).
   const displayUsers = useMemo(() => {
     return isMobile ? filteredUsers : paginatedUsers;
@@ -284,8 +283,6 @@ export default function RosterTab() {
         currentUserRole={user?.role || "tenant_staff"}
         search={search}
         onSearchChange={setSearch}
-        category={category}
-        onCategoryChange={(v) => setCategory(v)}
         departmentFilter={departmentFilter}
         onDepartmentFilterChange={setDepartmentFilter}
         departmentOptions={departmentOptions}
@@ -314,8 +311,6 @@ export default function RosterTab() {
         onSendVerification={handleSendVerification}
         onDelete={handleDelete}
         currentUserRole={user?.role || "tenant_staff"}
-        category={category}
-        setCategory={setCategory}
         search={search}
         setSearch={setSearch}
         departmentFilter={departmentFilter}

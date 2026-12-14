@@ -22,8 +22,6 @@ interface DesktopRosterListProps {
   onSendVerification: (userId: number, channel: "email" | "phone") => void;
   onDelete: (userId: number) => void;
   currentUserRole: string;
-  category: "staff" | "executive";
-  setCategory: (v: "staff" | "executive") => void;
   search: string;
   setSearch: (v: string) => void;
   departmentFilter: string | null;
@@ -53,8 +51,6 @@ export default function DesktopRosterList({
   onSendVerification,
   onDelete,
   currentUserRole,
-  category,
-  setCategory,
   search,
   setSearch,
   departmentFilter,
@@ -69,8 +65,6 @@ export default function DesktopRosterList({
   return (
     <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
       <UsersToolbar
-        category={category}
-        setCategory={setCategory}
         search={search}
         setSearch={setSearch}
         departmentFilter={departmentFilter}
