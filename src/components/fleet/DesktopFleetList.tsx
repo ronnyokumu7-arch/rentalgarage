@@ -30,10 +30,7 @@ const FLEET_FILTER_OPTIONS: { value: VehicleStatus | ""; label: string }[] = [
 /** Mileage — no comma, no space before unit: 125000 → "125000KM" */
 const formatMileage = (km: number) => `${km}KM`;
 
-/**
- * Premium currency badge — KES in a quiet chip, number bold, optional /unit.
- * Example: CurrencyAmount → [KES] 2,500/day  (no quotes, currency is a badge)
- */
+/** Rental cost — number + /unit, no currency badge. e.g. "2,500/day" */
 function CurrencyAmount({
   amount,
   per,
@@ -44,10 +41,7 @@ function CurrencyAmount({
   const n = typeof amount === "string" ? parseFloat(amount) : amount;
   const value = Number(n ?? 0);
   return (
-    <span className="inline-flex items-center justify-end gap-1.5 tabular-nums">
-      <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] font-bold tracking-wider text-[var(--color-ink-muted)] bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]/70">
-        KES
-      </span>
+    <span className="inline-flex items-center gap-1 tabular-nums">
       <span className="text-sm font-semibold text-[var(--color-ink)]">
         {value.toLocaleString()}
       </span>
@@ -283,15 +277,22 @@ export default function DesktopFleetList({
               cell: ({ row }) => {
                 const v = row.original;
                 const isInvestor = !!v.owner_id;
+
+                const tooltipParts = [
+                  v.plate_number ? `Plate: ${formatPlate(v.plate_number)}` : null,
+                  v.year ? `YOM: ${v.year}` : null,
+                  isInvestor ? "Investor-owned vehicle" : null,
+                ].filter(Boolean) as string[];
+                const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
+
                 return (
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0" title={tooltip}>
                     <div
                       className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                         isInvestor
                           ? "bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400"
                           : "bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]"
                       }`}
-                      title={isInvestor ? "Investor Owned Vehicle" : undefined}
                     >
                       <Car size={16} aria-hidden="true" />
                     </div>
@@ -306,13 +307,12 @@ export default function DesktopFleetList({
                       >
                         {v.make} {v.model}
                       </button>
-                      <p className="text-xs text-[var(--color-ink-muted)] font-mono truncate">YOM-{v.year}</p>
                     </div>
                   </div>
                 );
               },
             },
-            /* 2. Plate — flex (takes the remaining space) */
+            /* 2. Plate — flex */
             {
               header: "Plate Number",
               accessorKey: "plate_number",
@@ -323,45 +323,55 @@ export default function DesktopFleetList({
                 </span>
               ),
             },
-            /* 3. Mileage — 130px, right-aligned, no comma, no space before KM */
+            /* 3. Mileage — cell right-aligned (header left) */
             {
               header: "Current Mileage",
               accessorKey: "current_mileage",
-              meta: { width: 130, align: "right" } as ColumnMeta,
+              meta: { width: 130 } as ColumnMeta,
               cell: ({ row }) => (
-                <span className="font-mono text-sm text-[var(--color-ink)] tabular-nums">
-                  {formatMileage(row.original.current_mileage)}
-                </span>
+                <div className="flex justify-end">
+                  <span className="font-mono text-sm text-[var(--color-ink)] tabular-nums">
+                    {formatMileage(row.original.current_mileage)}
+                  </span>
+                </div>
               ),
             },
-            /* 4. Next Service — 130px, right-aligned, no comma, no space before KM */
+            /* 4. Next Service — cell right-aligned (header left) */
             {
               header: "Next Service Km",
               accessorKey: "next_service_km",
-              meta: { width: 130, align: "right" } as ColumnMeta,
+              meta: { width: 130 } as ColumnMeta,
               cell: ({ row }) => (
-                <span className="font-mono text-sm text-[var(--color-ink-muted)] tabular-nums">
-                  {row.original.next_service_km ? formatMileage(row.original.next_service_km) : "—"}
-                </span>
+                <div className="flex justify-end">
+                  <span className="font-mono text-sm text-[var(--color-ink-muted)] tabular-nums">
+                    {row.original.next_service_km ? formatMileage(row.original.next_service_km) : "—"}
+                  </span>
+                </div>
               ),
             },
-            /* 5. Status — 130px (2nd-last), icon + text (no pill) */
+            /* 5. Status — cell right-aligned (header left) — icon + text (no pill) */
             {
               header: "Vehicle Status",
               accessorKey: "status",
               meta: { width: 130 } as ColumnMeta,
               cell: ({ row }) => {
                 const v = row.original;
-                return <VehicleStatusPill status={v.status} isArchived={v.is_archived} />;
+                return (
+                  <div className="flex justify-end">
+                    <VehicleStatusPill status={v.status} isArchived={v.is_archived} />
+                  </div>
+                );
               },
             },
-            /* 6. Rate — 140px, right-aligned (last column) — [KES] 2,500/day */
+            /* 6. Rate — cell right-aligned (header left) — 2,500/day (no KES) */
             {
               header: "Rental Cost",
               accessorKey: "daily_rate",
-              meta: { width: 140, align: "right" } as ColumnMeta,
+              meta: { width: 140 } as ColumnMeta,
               cell: ({ row }) => (
-                <CurrencyAmount amount={row.original.daily_rate} per="day" />
+                <div className="flex justify-end">
+                  <CurrencyAmount amount={row.original.daily_rate} per="day" />
+                </div>
               ),
             },
           ]}
