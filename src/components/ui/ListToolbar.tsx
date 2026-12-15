@@ -59,7 +59,7 @@ export default function ListToolbar({
   const hasLeft = showToggle || metrics.length > 0 || !!leading;
 
   return (
-    <div className="p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
+    <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between px-5 pt-4 pb-3">
       {hasLeft && (
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 lg:flex-shrink-0">
           {leading && <div className="flex-shrink-0">{leading}</div>}

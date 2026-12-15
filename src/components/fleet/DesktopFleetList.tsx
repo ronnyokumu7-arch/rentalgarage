@@ -8,7 +8,7 @@ import {
   Funnel as Filter, Prohibit as Ban, Wrench, CarProfile as CarFront,
   Money as Banknote,
 } from "@phosphor-icons/react/ssr";
-import DataTable, { RowAction } from "@/components/ui/DataTable";
+import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import VehicleStatusPill from "@/components/fleet/VehicleStatusPill";
 import type { Vehicle, VehicleStatus, Booking } from "@/lib/types";
@@ -203,7 +203,7 @@ export default function DesktopFleetList({
 
   return (
     <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
-      
+
       {/* ✅ Shared ListToolbar replaces the inline toolbar */}
       <ListToolbar
         metrics={metrics}
@@ -219,7 +219,7 @@ export default function DesktopFleetList({
         action={
           <button
             onClick={onAddVehicle}
-            className="h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0"
+            className="h-10 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0"
           >
             <CarFront size={14} weight="bold" aria-hidden="true" />
             Add Vehicle
@@ -246,15 +246,17 @@ export default function DesktopFleetList({
             {
               header: "Vehicle",
               accessorKey: "make",
+              // ✅ Primary column — takes the remaining space (Vercel-style flex column)
+              meta: { flex: true, minWidth: 260 } as ColumnMeta,
               cell: ({ row }) => {
                 const v = row.original;
                 const isInvestor = !!v.owner_id;
                 return (
                   <div className="flex items-center gap-3 min-w-0">
-                    <div 
+                    <div
                       className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                        isInvestor 
-                          ? "bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400" 
+                        isInvestor
+                          ? "bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400"
                           : "bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]"
                       }`}
                       title={isInvestor ? "Investor Owned Vehicle" : undefined}
@@ -262,6 +264,7 @@ export default function DesktopFleetList({
                       <Car size={16} aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex flex-col">
+                      {/* Inline link kept — a name click still navigates without opening the menu */}
                       <button
                         type="button"
                         onClick={(e) => {
@@ -281,6 +284,7 @@ export default function DesktopFleetList({
             {
               header: "Plate",
               accessorKey: "plate_number",
+              meta: { width: 130 } as ColumnMeta,
               cell: ({ row }) => (
                 <span className="text-sm font-semibold text-[var(--color-ink)] font-mono">
                   {formatPlate(row.original.plate_number)}
@@ -290,8 +294,9 @@ export default function DesktopFleetList({
             {
               header: "Rate",
               accessorKey: "daily_rate",
+              meta: { width: 130, align: "right" } as ColumnMeta,
               cell: ({ row }) => (
-                <span className="text-sm font-semibold text-[var(--color-ink)]">
+                <span className="text-sm font-semibold text-[var(--color-ink)] tabular-nums">
                   KES {Number(row.original.daily_rate).toLocaleString()}
                 </span>
               ),
@@ -299,6 +304,7 @@ export default function DesktopFleetList({
             {
               header: "Status",
               accessorKey: "status",
+              meta: { width: 130 } as ColumnMeta,
               cell: ({ row }) => {
                 const v = row.original;
                 return <VehicleStatusPill status={v.status} isArchived={v.is_archived} />;
@@ -307,25 +313,26 @@ export default function DesktopFleetList({
             {
               header: "Mileage",
               accessorKey: "current_mileage",
+              meta: { width: 130, align: "right" } as ColumnMeta,
               cell: ({ row }) => (
-                <span className="font-mono text-sm text-[var(--color-ink)]">
-                  {row.original.current_mileage} KM
+                <span className="font-mono text-sm text-[var(--color-ink)] tabular-nums">
+                  {row.original.current_mileage.toLocaleString()} KM
                 </span>
               ),
             },
             {
               header: "Next Service",
               accessorKey: "next_service_km",
+              meta: { width: 130, align: "right" } as ColumnMeta,
               cell: ({ row }) => (
-                <span className="font-mono text-sm text-[var(--color-ink-muted)]">
-                  {row.original.next_service_km ? `${row.original.next_service_km} KM` : "—"}
+                <span className="font-mono text-sm text-[var(--color-ink-muted)] tabular-nums">
+                  {row.original.next_service_km ? `${row.original.next_service_km.toLocaleString()} KM` : "—"}
                 </span>
               ),
             },
           ]}
           rowActions={getVehicleActions}
           getRowId={(v) => v.id}
-          onRowClick={(v) => router.push(`/dashboard/fleet/${v.id}`)}
           loading={loading}
           currentPage={currentPage}
           totalPages={totalPages}

@@ -7,7 +7,6 @@ import FilterDropdown, { FilterOption } from "./FilterDropdown";
 import OverlayBackdrop from "./OverlayBackdrop";
 
 interface TableToolbarProps {
-  // ✅ REMOVED: viewMode and onViewModeChange as they were unused in this component
   activeCount: number;
   vaultCount: number;
   searchValue: string;
@@ -37,8 +36,8 @@ export default function TableToolbar({
   const [showExportMenu, setShowExportMenu] = useState(false);
 
   return (
-    <div className="p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
-      
+    <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between px-5 pt-4 pb-3">
+
       {/* Left: Metrics */}
       <div className="hidden sm:flex lg:flex-shrink-0 items-center gap-3 sm:gap-4 py-1">
         <div className="flex items-center justify-center gap-1.5 min-w-0 text-center sm:flex-1">
@@ -54,11 +53,9 @@ export default function TableToolbar({
 
       {/* Right: Search + Filter + Export */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-        
-        {/* ✅ flex-1 makes this container stretch to fill available space, max-w constraints keep it elegant on large screens */}
+
         <div className="flex items-center gap-2 flex-1 sm:max-w-md lg:max-w-lg w-full">
-          
-          {/* ✅ Search Input: Strictly h-10 (40px), stretches with flex-1 */}
+
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true" />
             <input
@@ -79,7 +76,6 @@ export default function TableToolbar({
             )}
           </div>
 
-          {/* ✅ FilterDropdown: Internally uses h-10 and shows labels on desktop */}
           <FilterDropdown
             filterId={filterId}
             label={filterLabel}
@@ -90,20 +86,18 @@ export default function TableToolbar({
           />
         </div>
 
-        {/* Export Button */}
         {onExport && (
           <div className="relative flex-shrink-0">
             <button
               type="button"
               onClick={() => setShowExportMenu(!showExportMenu)}
-              // ✅ Strictly h-10 (40px) to perfectly match search and filter inputs
               className="h-10 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
             >
               <Download size={14} aria-hidden="true" />
               <span className="hidden sm:inline">Export</span>
               <ChevronDown size={12} aria-hidden="true" />
             </button>
-            
+
             {showExportMenu && (
               <>
                 <OverlayBackdrop onDismiss={() => setShowExportMenu(false)} />
