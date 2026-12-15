@@ -8,10 +8,10 @@ import {
   Archive,
   Car,
 } from "@phosphor-icons/react/ssr";
+import type { Icon } from "@phosphor-icons/react";
 import type { VehicleStatus } from "@/lib/types";
-import StatusPill from "@/components/ui/StatusPill";
 
-const statusIcons: Record<VehicleStatus, typeof CheckCircle> = {
+const statusIcons: Record<VehicleStatus, Icon> = {
   pending_activation: Clock,
   available: CheckCircle,
   rented: Car,
@@ -27,40 +27,39 @@ const statusLabels: Record<VehicleStatus, string> = {
   retired: "Retired",
 };
 
-const statusStyles: Record<VehicleStatus, { bg: string; text: string }> = {
-  pending_activation: { bg: "bg-amber-500/10", text: "text-amber-600 dark:text-amber-400" },
-  available: { bg: "bg-[var(--color-primary-muted)]", text: "text-[var(--color-primary-text)]" },
-  rented: { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" },
-  maintenance: { bg: "bg-[var(--color-warning-bg)]", text: "text-[var(--color-warning-text)]" },
-  retired: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
+// ✅ Text color only — no bg, no border, no pill chrome
+const statusTextColors: Record<VehicleStatus, string> = {
+  pending_activation: "text-amber-600 dark:text-amber-400",
+  available: "text-[var(--color-primary-text)]",
+  rented: "text-[var(--color-success-text)]",
+  maintenance: "text-[var(--color-warning-text)]",
+  retired: "text-[var(--color-ink-muted)]",
 };
 
-export default function VehicleStatusPill({ 
-  status, 
-  isArchived 
-}: { 
+export default function VehicleStatusPill({
+  status,
+  isArchived,
+}: {
   status: VehicleStatus;
   isArchived?: boolean;
 }) {
   if (isArchived) {
     return (
-      <StatusPill
-        label="Archived"
-        icon={Archive}
-        className="bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
-      />
+      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--color-ink-muted)]">
+        <Archive size={12} weight="bold" aria-hidden="true" />
+        Archived
+      </span>
     );
   }
 
   const Icon = statusIcons[status] || CheckCircle;
-  const style = statusStyles[status] || statusStyles.available;
+  const color = statusTextColors[status] || statusTextColors.available;
   const label = statusLabels[status] || status;
 
   return (
-    <StatusPill
-      label={label}
-      icon={Icon}
-      className={`${style.bg} ${style.text}`}
-    />
+    <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${color}`}>
+      <Icon size={12} weight="bold" aria-hidden="true" />
+      {label}
+    </span>
   );
 }

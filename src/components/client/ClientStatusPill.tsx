@@ -8,7 +8,6 @@ import {
   XCircle,
 } from "@phosphor-icons/react/ssr";
 import type { Icon } from "@phosphor-icons/react";
-import StatusPill from "@/components/ui/StatusPill";
 
 type ClientStatus = "active" | "pending" | "suspended" | "inactive";
 
@@ -26,23 +25,23 @@ const statusLabels: Record<ClientStatus, string> = {
   inactive: "Inactive",
 };
 
-const statusStyles: Record<ClientStatus, { bg: string; text: string }> = {
-  active: { bg: "bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400" },
-  pending: { bg: "bg-amber-500/10", text: "text-amber-600 dark:text-amber-400" },
-  suspended: { bg: "bg-red-500/10", text: "text-red-600 dark:text-red-400" },
-  inactive: { bg: "bg-gray-500/10", text: "text-gray-600 dark:text-gray-400" },
+// ✅ Text color only — no bg, no border, no pill chrome
+const statusTextColors: Record<ClientStatus, string> = {
+  active: "text-emerald-600 dark:text-emerald-400",
+  pending: "text-amber-600 dark:text-amber-400",
+  suspended: "text-red-600 dark:text-red-400",
+  inactive: "text-gray-600 dark:text-gray-400",
 };
 
 export default function ClientStatusPill({ status }: { status: ClientStatus }) {
   const Icon = statusIcons[status] || XCircle;
-  const style = statusStyles[status] || statusStyles.inactive;
+  const color = statusTextColors[status] || statusTextColors.inactive;
   const label = statusLabels[status] || status;
 
   return (
-    <StatusPill
-      label={label}
-      icon={Icon}
-      className={`${style.bg} ${style.text}`}
-    />
+    <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${color}`}>
+      <Icon size={12} weight="bold" aria-hidden="true" />
+      {label}
+    </span>
   );
 }

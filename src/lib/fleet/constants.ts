@@ -1,3 +1,4 @@
+// src/lib/fleet/constants.ts
 import type { VehicleStatus } from "@/lib/types";
 
 export const STATUS_LABELS: Record<VehicleStatus, string> = {
@@ -47,9 +48,10 @@ export const STATUS_TONE: Record<
   },
 };
 
+/** Plate — no space, uppercase: "KDT 002A" → "KDT002A" */
 export function formatPlate(plate?: string | null): string {
   if (!plate) return "—";
-  return plate.replace(/([A-Za-z])(\d)/, "$1 $2").toUpperCase();
+  return plate.replace(/\s+/g, "").toUpperCase();
 }
 
 export function formatMoney(amount: number | string | null | undefined, currency = "KES"): string {

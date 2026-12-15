@@ -17,13 +17,12 @@ import {
   ChatCircle as MessageCircle,
   PhoneCall,
 } from "@phosphor-icons/react/ssr";
-import DataTable, { RowAction } from "@/components/ui/DataTable";
+import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import AddClientButton from "@/components/client/AddClientButton";
 import ReviewVerificationModal from "@/components/client/ReviewVerificationModal";
 import VerifiedClientBadge from "@/components/client/VerifiedClientBadge";
 import ClientStatusPill from "@/components/client/ClientStatusPill";
-import DrivingArrangementPill from "@/components/client/DrivingArrangementPill";
 import { getClientDisplayName } from "@/lib/client-name";
 import { useState } from "react";
 
@@ -39,6 +38,52 @@ const getWhatsAppNumber = (rawPhone?: string | null): string | null => {
   if (digits.startsWith("0")) return `254${digits.slice(1)}`;
   if (digits.startsWith("7") || digits.startsWith("1")) return `254${digits}`;
   return digits;
+};
+
+/** Avatar color + tooltip — suspended beats arrangement (red); otherwise arrangement-based. */
+const getAvatarByArrangement = (arrangement?: string | null, status?: string | null) => {
+  if (status === "suspended") {
+    return {
+      cls: "bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400",
+      tooltip: "Suspended. Archive or reactivate client.",
+    };
+  }
+  if (arrangement === "chauffeur") {
+    return {
+      cls: "bg-purple-500/10 border-purple-500/20 text-purple-600 dark:text-purple-400",
+      tooltip: "Chauffeur",
+    };
+  }
+  if (arrangement === "own_driver") {
+    return {
+      cls: "bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400",
+      tooltip: "Own Driver",
+    };
+  }
+  if (arrangement === "self_drive") {
+    return {
+      cls: "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400",
+      tooltip: "Self Drive",
+    };
+  }
+  return {
+    cls: "bg-[var(--color-surface-hover)] border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]",
+    tooltip: "Waiting for arrangement",
+  };
+};
+
+/** Licence state — classified from dl_expiry; falls back to n/a vs Not provided. */
+const licenseState = (client: any) => {
+  if (client.dl_expiry) {
+    const days = Math.ceil((new Date(client.dl_expiry).getTime() - Date.now()) / 86400000);
+    if (days < 0) return { label: "Expired", cls: "text-rose-600 dark:text-rose-400" };
+    if (days <= 30) return { label: `Expires in ${days}d`, cls: "text-amber-600 dark:text-amber-400" };
+    return { label: "Valid", cls: "text-emerald-600 dark:text-emerald-400" };
+  }
+  // No DL on file:
+  const isNonDrive = client.driving_arrangement === "own_driver" || client.driving_arrangement === "chauffeur";
+  if (isNonDrive) return { label: "—", cls: "text-[var(--color-ink-subtle)]" };
+  return { label: "Not provided", cls: "text-[var(--color-ink-subtle)] italic" };
 };
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -115,6 +160,14 @@ export default function DesktopClientsList({
         disabled: !client.phone,
       },
       {
+        label: "Send Email",
+        icon: Mail,
+        onClick: () => {
+          if (client.email) window.location.href = `mailto:${client.email}`;
+        },
+        disabled: !client.email,
+      },
+      {
         label: "WhatsApp Chat",
         icon: MessageCircle,
         onClick: () => {
@@ -171,7 +224,7 @@ export default function DesktopClientsList({
   return (
     <>
       <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
-        
+
         {/* ✅ Shared ListToolbar replaces the inline toolbar */}
         <ListToolbar
           metrics={metrics}
@@ -233,14 +286,20 @@ export default function DesktopClientsList({
           <DataTable
             data={paginatedClients}
             columns={[
+              /* 1. Client — fixed 300px — avatar color reflects arrangement (suspended → red) (+ tooltip) */
               {
-                header: "Client",
+                header: "Full Name",
                 accessorKey: "full_name",
+                meta: { width: 300 } as ColumnMeta,
                 cell: ({ row }) => {
                   const client = row.original as any;
+                  const avatar = getAvatarByArrangement(client.driving_arrangement, client.status);
                   return (
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-subtle)] shrink-0">
+                      <div
+                        className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors ${avatar.cls}`}
+                        title={avatar.tooltip}
+                      >
                         <User size={16} weight="regular" aria-hidden="true" />
                       </div>
                       <div className="min-w-0 flex flex-col">
@@ -259,26 +318,16 @@ export default function DesktopClientsList({
                             <VerifiedClientBadge />
                           )}
                         </div>
-                        {client.email ? (
-                          <a
-                            href={`mailto:${client.email}`}
-                            onClick={(e) => e.stopPropagation()}
-                            className="flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)] hover:text-[var(--color-primary)] transition-colors truncate mt-0.5"
-                          >
-                            <Mail size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                            <span className="truncate">{client.email}</span>
-                          </a>
-                        ) : (
-                          <p className="text-xs text-[var(--color-ink-muted)] truncate mt-0.5">No email</p>
-                        )}
                       </div>
                     </div>
                   );
                 },
               },
+              /* 2. Contact — flex (takes the remaining space) */
               {
-                header: "Contact",
+                header: "Phone Number",
                 accessorKey: "phone",
+                meta: { flex: true, minWidth: 150 } as ColumnMeta,
                 cell: ({ row }) => (
                   <div className="flex items-center gap-2 text-sm text-[var(--color-ink)]">
                     <Phone size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
@@ -286,9 +335,28 @@ export default function DesktopClientsList({
                   </div>
                 ),
               },
+              /* 3. Email — 200px — plain text, no link */
               {
-                header: "National ID",
+                header: "Email Address",
+                accessorKey: "email",
+                meta: { width: 200 } as ColumnMeta,
+                cell: ({ row }) => {
+                  const client = row.original as any;
+                  return client.email ? (
+                    <span className="flex items-center gap-1.5 text-sm text-[var(--color-ink)] truncate">
+                      <Mail size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
+                      <span className="truncate">{client.email}</span>
+                    </span>
+                  ) : (
+                    <span className="text-sm text-[var(--color-ink-subtle)] italic">No email</span>
+                  );
+                },
+              },
+              /* 4. National ID — 140px */
+              {
+                header: "ID Number",
                 accessorKey: "id_number",
+                meta: { width: 140 } as ColumnMeta,
                 cell: ({ row }) =>
                   row.original.id_number ? (
                     <span className="text-sm font-semibold text-[var(--color-ink)] tracking-wide font-mono">
@@ -298,29 +366,26 @@ export default function DesktopClientsList({
                     <span className="text-sm text-[var(--color-ink-subtle)] italic">Not provided</span>
                   ),
               },
-              {
-                header: "Arrangement",
-                accessorKey: "driving_arrangement",
-                cell: ({ row }) => {
-                  const client = row.original as any;
-                  return <DrivingArrangementPill arrangement={client.driving_arrangement || "self_drive"} />;
-                },
-              },
+              /* 5. License — 140px — status only, no number: valid/expiring/expired/—/Not provided */
               {
                 header: "Driving License",
-                accessorKey: "dl_number",
-                cell: ({ row }) =>
-                  row.original.dl_number ? (
-                    <span className="text-sm font-semibold text-[var(--color-ink)] tracking-wide font-mono">
-                      {row.original.dl_number}
+                accessorKey: "dl_expiry",
+                meta: { width: 140 } as ColumnMeta,
+                cell: ({ row }) => {
+                  const client = row.original as any;
+                  const state = licenseState(client);
+                  return (
+                    <span className={`text-sm font-semibold ${state.cls}`}>
+                      {state.label}
                     </span>
-                  ) : (
-                    <span className="text-sm text-[var(--color-ink-subtle)] italic">Not provided</span>
-                  ),
+                  );
+                },
               },
+              /* 6. Status — 120px — icon + text (no pill) */
               {
                 header: "Status",
                 accessorKey: "status",
+                meta: { width: 120 } as ColumnMeta,
                 cell: ({ row }) => {
                   const client = row.original as any;
                   return <ClientStatusPill status={client.status} />;
@@ -329,7 +394,6 @@ export default function DesktopClientsList({
             ]}
             rowActions={getClientActions}
             getRowId={(client: any) => client.id}
-            onRowClick={(client: any) => router.push(`/dashboard/clients/${client.id}`)}
             loading={loading}
             currentPage={currentPage}
             totalPages={totalPages}

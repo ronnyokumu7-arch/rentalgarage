@@ -11,6 +11,7 @@ import {
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import VehicleStatusPill from "@/components/fleet/VehicleStatusPill";
+import { formatPlate } from "@/lib/fleet/constants";
 import type { Vehicle, VehicleStatus, Booking } from "@/lib/types";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -26,7 +27,38 @@ const FLEET_FILTER_OPTIONS: { value: VehicleStatus | ""; label: string }[] = [
   { value: "retired", label: "Retired" },
 ];
 
-const formatPlate = (plate: string) => plate.replace(/([A-Za-z])(\d)/, "$1 $2").toUpperCase();
+/** Mileage — no comma, no space before unit: 125000 → "125000KM" */
+const formatMileage = (km: number) => `${km}KM`;
+
+/**
+ * Premium currency badge — KES in a quiet chip, number bold, optional /unit.
+ * Example: CurrencyAmount → [KES] 2,500/day  (no quotes, currency is a badge)
+ */
+function CurrencyAmount({
+  amount,
+  per,
+}: {
+  amount: number | string | null | undefined;
+  per?: string;
+}) {
+  const n = typeof amount === "string" ? parseFloat(amount) : amount;
+  const value = Number(n ?? 0);
+  return (
+    <span className="inline-flex items-center justify-end gap-1.5 tabular-nums">
+      <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[10px] font-bold tracking-wider text-[var(--color-ink-muted)] bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]/70">
+        KES
+      </span>
+      <span className="text-sm font-semibold text-[var(--color-ink)]">
+        {value.toLocaleString()}
+      </span>
+      {per && (
+        <span className="text-[11px] font-medium text-[var(--color-ink-muted)]">
+          /{per}
+        </span>
+      )}
+    </span>
+  );
+}
 
 /* ──────────────────────────────────────────────────────────────────────
    Props
@@ -243,11 +275,11 @@ export default function DesktopFleetList({
         <DataTable
           data={paginatedVehicles}
           columns={[
+            /* 1. Vehicle — fixed 260px */
             {
-              header: "Vehicle",
+              header: "Vehicle Type",
               accessorKey: "make",
-              // ✅ Primary column — takes the remaining space (Vercel-style flex column)
-              meta: { flex: true, minWidth: 260 } as ColumnMeta,
+              meta: { width: 260 } as ColumnMeta,
               cell: ({ row }) => {
                 const v = row.original;
                 const isInvestor = !!v.owner_id;
@@ -264,7 +296,6 @@ export default function DesktopFleetList({
                       <Car size={16} aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex flex-col">
-                      {/* Inline link kept — a name click still navigates without opening the menu */}
                       <button
                         type="button"
                         onClick={(e) => {
@@ -281,28 +312,42 @@ export default function DesktopFleetList({
                 );
               },
             },
+            /* 2. Plate — flex (takes the remaining space) */
             {
-              header: "Plate",
+              header: "Plate Number",
               accessorKey: "plate_number",
-              meta: { width: 130 } as ColumnMeta,
+              meta: { flex: true, minWidth: 130 } as ColumnMeta,
               cell: ({ row }) => (
                 <span className="text-sm font-semibold text-[var(--color-ink)] font-mono">
                   {formatPlate(row.original.plate_number)}
                 </span>
               ),
             },
+            /* 3. Mileage — 130px, right-aligned, no comma, no space before KM */
             {
-              header: "Rate",
-              accessorKey: "daily_rate",
+              header: "Current Mileage",
+              accessorKey: "current_mileage",
               meta: { width: 130, align: "right" } as ColumnMeta,
               cell: ({ row }) => (
-                <span className="text-sm font-semibold text-[var(--color-ink)] tabular-nums">
-                  KES {Number(row.original.daily_rate).toLocaleString()}
+                <span className="font-mono text-sm text-[var(--color-ink)] tabular-nums">
+                  {formatMileage(row.original.current_mileage)}
                 </span>
               ),
             },
+            /* 4. Next Service — 130px, right-aligned, no comma, no space before KM */
             {
-              header: "Status",
+              header: "Next Service Km",
+              accessorKey: "next_service_km",
+              meta: { width: 130, align: "right" } as ColumnMeta,
+              cell: ({ row }) => (
+                <span className="font-mono text-sm text-[var(--color-ink-muted)] tabular-nums">
+                  {row.original.next_service_km ? formatMileage(row.original.next_service_km) : "—"}
+                </span>
+              ),
+            },
+            /* 5. Status — 130px (2nd-last), icon + text (no pill) */
+            {
+              header: "Vehicle Status",
               accessorKey: "status",
               meta: { width: 130 } as ColumnMeta,
               cell: ({ row }) => {
@@ -310,24 +355,13 @@ export default function DesktopFleetList({
                 return <VehicleStatusPill status={v.status} isArchived={v.is_archived} />;
               },
             },
+            /* 6. Rate — 140px, right-aligned (last column) — [KES] 2,500/day */
             {
-              header: "Mileage",
-              accessorKey: "current_mileage",
-              meta: { width: 130, align: "right" } as ColumnMeta,
+              header: "Rental Cost",
+              accessorKey: "daily_rate",
+              meta: { width: 140, align: "right" } as ColumnMeta,
               cell: ({ row }) => (
-                <span className="font-mono text-sm text-[var(--color-ink)] tabular-nums">
-                  {row.original.current_mileage.toLocaleString()} KM
-                </span>
-              ),
-            },
-            {
-              header: "Next Service",
-              accessorKey: "next_service_km",
-              meta: { width: 130, align: "right" } as ColumnMeta,
-              cell: ({ row }) => (
-                <span className="font-mono text-sm text-[var(--color-ink-muted)] tabular-nums">
-                  {row.original.next_service_km ? `${row.original.next_service_km.toLocaleString()} KM` : "—"}
-                </span>
+                <CurrencyAmount amount={row.original.daily_rate} per="day" />
               ),
             },
           ]}
