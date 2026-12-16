@@ -7,11 +7,6 @@ import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle, VehicleStatus } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
-/**
- * ✅ Extend the filter type to include the pseudo-statuses `mileage_due` and `needs_attention`.
- * Backend never sends these — they are client-side derived filters for
- * "vehicles that need a mileage log after a trip ended" and "vehicles needing immediate action".
- */
 export type FleetFilter = VehicleStatus | "" | "mileage_due" | "needs_attention";
 
 export function useFleetList() {
@@ -21,7 +16,6 @@ export function useFleetList() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<FleetFilter>("");
   const [currentPage, setCurrentPage] = useState(1);
-  // ✅ MODEL A: Desktop gets 10 rows. Mobile will consume the un-sliced filteredVehicles.
   const pageSize = 10;
 
   const [garageVehicle, setGarageVehicle] = useState<Vehicle | null>(null);
@@ -32,26 +26,33 @@ export function useFleetList() {
   const [pricingVehicle, setPricingVehicle] = useState<Vehicle | null>(null);
   const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
 
-  const fetchVehicles = useCallback(async () => {
-    setLoading(true);
+  // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
+  const fetchVehicles = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const data = await vehiclesApi.list();
       setVehicles(data);
     } catch {
-      toast.error(APP_MESSAGES.toastFailedToLoadFleetData);
+      // Only show error toasts on manual fetches, not silent background polls
+      if (!silent) {
+        toast.error(APP_MESSAGES.toastFailedToLoadFleetData);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
+  // ✅ Background polling (SILENT) - useLiveRefresh passes silent=true
   useLiveRefresh(fetchVehicles);
 
+  // Initial load (LOUD)
   useEffect(() => {
-    fetchVehicles();
+    fetchVehicles(false);
   }, [fetchVehicles]);
 
+  // ✅ Event listeners (SILENT) - vehicle events from other tabs/modals
   useEffect(() => {
-    const handleVehicleEvent = () => fetchVehicles();
+    const handleVehicleEvent = () => fetchVehicles(true);
     window.addEventListener("vehicle:created", handleVehicleEvent);
     window.addEventListener("vehicle:updated", handleVehicleEvent);
 
@@ -65,8 +66,6 @@ export function useFleetList() {
     setCurrentPage(1);
   }, [search, statusFilter]);
 
-  // ✅ SINGLE SOURCE OF TRUTH: all filtering (search + status + mileage_due + needs_attention) happens once,
-  // then a stable sort pushes retired vehicles to the bottom.
   const filteredVehicles = useMemo(() => {
     const filtered = vehicles.filter((v) => {
       const searchLower = search.toLowerCase();
@@ -77,7 +76,6 @@ export function useFleetList() {
 
       let matchesStatus = true;
       if (statusFilter === "needs_attention") {
-        // ✅ Consolidated filter: Pending Activation OR Mileage Due
         matchesStatus = v.status === "pending_activation" || v.mileage_due === true;
       } else if (statusFilter === "mileage_due") {
         matchesStatus = v.mileage_due;
@@ -88,7 +86,6 @@ export function useFleetList() {
       return matchesSearch && matchesStatus;
     });
 
-    // ✅ Retired vehicles always sort to the bottom; otherwise keep original order.
     return [...filtered].sort((a, b) => {
       const aRetired = a.status === "retired" ? 1 : 0;
       const bRetired = b.status === "retired" ? 1 : 0;
@@ -96,13 +93,11 @@ export function useFleetList() {
     });
   }, [vehicles, search, statusFilter]);
 
-  // ✅ Desktop slicing (mobile ignores this and uses filteredVehicles directly).
   const paginatedVehicles = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return filteredVehicles.slice(start, start + pageSize);
   }, [filteredVehicles, currentPage, pageSize]);
 
-  // ✅ Guard against 0/0 on empty results.
   const totalPages = Math.max(1, Math.ceil(filteredVehicles.length / pageSize));
 
   const totalVehicles = vehicles.length;
@@ -140,7 +135,8 @@ export function useFleetList() {
         toast.error(APP_MESSAGES.toastActionNotSupported);
         return;
       }
-      await fetchVehicles();
+      // Manual action -> Loud refetch is fine here
+      await fetchVehicles(false);
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       const errorMsg = err.response?.data?.detail || "Failed to update vehicle";
@@ -157,7 +153,7 @@ export function useFleetList() {
     try {
       await vehiclesApi.archive(id);
       toast.success(APP_MESSAGES.vehicleArchived);
-      await fetchVehicles();
+      await fetchVehicles(false);
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToArchiveVehicle);
@@ -173,7 +169,7 @@ export function useFleetList() {
     try {
       await vehiclesApi.retire(id);
       toast.success(APP_MESSAGES.toastVehicleRetired);
-      await fetchVehicles();
+      await fetchVehicles(false);
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToRetireVehicle);
@@ -196,7 +192,7 @@ export function useFleetList() {
       }
       setGarageModalOpen(false);
       setGarageVehicle(null);
-      await fetchVehicles();
+      await fetchVehicles(false);
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string; message?: string } } };
       toast.error(err.response?.data?.message || err.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateMileage);
@@ -207,7 +203,7 @@ export function useFleetList() {
   };
 
   return {
-	vehicles,
+    vehicles,
     loading,
     search, setSearch,
     statusFilter, setStatusFilter,
@@ -221,14 +217,14 @@ export function useFleetList() {
     handleArchive,
     handleRetire,
     handleGarageSave,
-    filteredVehicles,    // ✅ full filtered list → mobile + dropdown counts
-    paginatedVehicles,   // ✅ sliced to 10 → desktop table
+    filteredVehicles,
+    paginatedVehicles,
     totalPages,
     totalVehicles,
     availableVehicles,
     rentedVehicles,
     mileageDueCount,
-    refetch: fetchVehicles,
+    refetch: () => fetchVehicles(false), // Manual refetch is loud
     pricingVehicle,
     setPricingVehicle,
     isPricingModalOpen,

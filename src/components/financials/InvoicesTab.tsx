@@ -44,31 +44,19 @@ export default function InvoicesTab() {
 
   useEffect(() => { void refetchQuotations(); }, [refetchQuotations]);
 
+  // ✅ Quotations polling (Local state only, doesn't trigger main table loading)
   useEffect(() => {
     const refresh = () => { if (document.visibilityState === "visible") void refetchQuotations(); };
     const interval = window.setInterval(refresh, 30000);
-    window.addEventListener("focus", refresh);
     window.addEventListener("quotation:created", refresh);
     return () => {
       window.clearInterval(interval);
-      window.removeEventListener("focus", refresh);
       window.removeEventListener("quotation:created", refresh);
     };
   }, [refetchQuotations]);
 
-  useEffect(() => {
-    const handleFocus = () => refetch();
-    window.addEventListener("focus", handleFocus);
-    return () => window.removeEventListener("focus", handleFocus);
-  }, [refetch]);
-
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (document.visibilityState === "visible") refetch();
-    };
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, [refetch]);
+  // ❌ REMOVED: Manual focus/visibility listeners that were causing the "loud" refresh.
+  // TanStack Query's staleTime (60s) handles background freshness silently.
 
   const voidAndRefetch = useCallback(
     async (invoiceId: number) => {

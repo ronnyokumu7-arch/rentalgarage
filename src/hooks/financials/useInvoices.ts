@@ -13,14 +13,14 @@ export function useInvoices() {
   const [statusFilter, setStatusFilter] = useState<InvoiceStatus | "all">("all");
   const [currentPage, setCurrentPage] = useState(1);
   
-  // ✅ MODEL A: Desktop gets 10 rows. Mobile will use the un-sliced filtered list.
   const pageSize = 10;
 
-  const fetchInvoices = useCallback(async () => {
-    setLoading(true);
+  // ✅ FIX: Added 'silent' parameter. Background polls skip loading state.
+  const fetchInvoices = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const params = {
-        page_size: 200, // Fetch enough to cover client-side filtering
+        page_size: 200,
         ...(statusFilter !== "all" && { status: statusFilter })
       };
       
@@ -28,20 +28,23 @@ export function useInvoices() {
       setInvoices(data || []);
     } catch (error) {
       console.error("Failed to load invoices", error);
-      toast.error(APP_MESSAGES.toastFailedToLoadInvoices);
+      // Only show error toasts on manual fetches, not silent background polls
+      if (!silent) {
+        toast.error(APP_MESSAGES.toastFailedToLoadInvoices);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [statusFilter]);
 
+  // Initial load (LOUD)
   useEffect(() => {
-    fetchInvoices();
+    fetchInvoices(false);
   }, [fetchInvoices]);
 
-  // Payment confirmation and quotation lifecycle changes can happen elsewhere.
+  // ✅ Background polling (SILENT) - useLiveRefresh now passes silent=true
   useLiveRefresh(fetchInvoices, true, 60_000);
 
-  // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
   const filteredInvoices = useMemo(() => {
     let result = invoices;
     
@@ -63,19 +66,16 @@ export function useInvoices() {
     return result;
   }, [invoices, search, statusFilter]);
 
-  // ✅ Desktop pagination slicing
   const totalPages = Math.max(1, Math.ceil(filteredInvoices.length / pageSize));
   const paginatedInvoices = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return filteredInvoices.slice(start, start + pageSize);
   }, [filteredInvoices, currentPage, pageSize]);
 
-  // Reset to page 1 when filters change
   useEffect(() => { 
     setCurrentPage(1); 
   }, [search, statusFilter]);
 
-  // Actions
   const handleDownload = async (id: number) => {
     let loadingToastId: string | undefined;
     try {
@@ -127,9 +127,8 @@ export function useInvoices() {
   };
 
   return {
-    // ✅ Return BOTH lists so the component can choose based on screen size
-    filteredInvoices,    // For mobile cards and metric counts
-    paginatedInvoices,   // For desktop table (sliced to 10)
+    filteredInvoices,
+    paginatedInvoices,
     loading,
     search, 
     setSearch,
@@ -142,6 +141,6 @@ export function useInvoices() {
     handleDownload,
     handleCopyLink,
     handleVoid,
-    refetch: fetchInvoices,
+    refetch: () => fetchInvoices(false), // Manual refetch is loud
   };
 }

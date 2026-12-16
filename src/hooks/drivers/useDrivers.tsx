@@ -15,43 +15,44 @@ export function useDrivers() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<DriverStatus | ''>('');
   
-  // ✅ REMOVED: includeArchived state
-
   const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
 
-  // ✅ STABLE REF: wrapped in useCallback for useLiveRefresh + event listeners
-  const fetchDrivers = useCallback(async () => {
-    setLoading(true);
+  // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
+  const fetchDrivers = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const params: any = {
         page: 1,
-        page_size: 200, // Load all for now; add pagination later if needed
+        page_size: 200,
       };
       if (statusFilter) params.status = statusFilter;
       if (search) params.search = search;
-      // ✅ REMOVED: includeArchived param
 
       const data = await driversApi.list(params);
       setDrivers(data);
     } catch (error: any) {
       console.error('Failed to load drivers:', error);
-      toast.error(APP_MESSAGES.toastFailedToLoadDrivers);
+      // Only show error toasts on manual fetches, not silent background polls
+      if (!silent) {
+        toast.error(APP_MESSAGES.toastFailedToLoadDrivers);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  }, [statusFilter, search]); // ✅ REMOVED: includeArchived from deps
+  }, [statusFilter, search]);
 
-  // ✅ LIVE REFRESH: focus + visibility listeners for cross-tab changes
+  // ✅ Background polling (SILENT) - useLiveRefresh passes silent=true
   useLiveRefresh(fetchDrivers);
 
+  // Initial load (LOUD)
   useEffect(() => {
-    fetchDrivers();
+    fetchDrivers(false);
   }, [fetchDrivers]);
 
-  // ✅ AUTO-REFRESH: listen for driver creation + updates from modals / inline contexts
+  // ✅ Event listeners (SILENT) - Driver events from other tabs/modals
   useEffect(() => {
-    const handleDriverEvent = () => fetchDrivers();
+    const handleDriverEvent = () => fetchDrivers(true);
     window.addEventListener('driver:created', handleDriverEvent);
     window.addEventListener('driver:updated', handleDriverEvent);
     
@@ -93,10 +94,10 @@ export function useDrivers() {
       await driversApi.create(payload);
       toast.success(APP_MESSAGES.toastDriverCreatedSuccessfully);
       
-      // ✅ AUTO-REFRESH: notify drivers list to refetch (new driver appears instantly)
       window.dispatchEvent(new CustomEvent('driver:created'));
       
-      await fetchDrivers();
+      // Manual action -> Loud refetch
+      await fetchDrivers(false);
       return true;
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToCreateDriver);
@@ -109,10 +110,10 @@ export function useDrivers() {
       await driversApi.update(id, payload);
       toast.success(APP_MESSAGES.toastDriverUpdatedSuccessfully);
       
-      // ✅ AUTO-REFRESH: notify drivers list to refetch (cross-context update)
       window.dispatchEvent(new CustomEvent('driver:updated', { detail: { driverId: id } }));
       
-      await fetchDrivers();
+      // Manual action -> Loud refetch
+      await fetchDrivers(false);
       setSelectedDriver(null);
       return true;
     } catch (error: any) {
@@ -126,10 +127,10 @@ export function useDrivers() {
       await driversApi.archive(id);
       toast.success(APP_MESSAGES.toastDriverArchived);
       
-      // ✅ AUTO-REFRESH: notify drivers list to refetch
       window.dispatchEvent(new CustomEvent('driver:updated', { detail: { driverId: id } }));
       
-      await fetchDrivers();
+      // Manual action -> Loud refetch
+      await fetchDrivers(false);
       setSelectedDriver(null);
       return true;
     } catch (error: any) {
@@ -143,10 +144,10 @@ export function useDrivers() {
       await driversApi.restore(id);
       toast.success(APP_MESSAGES.toastDriverRestored);
       
-      // ✅ AUTO-REFRESH: notify drivers list to refetch
       window.dispatchEvent(new CustomEvent('driver:updated', { detail: { driverId: id } }));
       
-      await fetchDrivers();
+      // Manual action -> Loud refetch
+      await fetchDrivers(false);
       return true;
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToRestoreDriver);
@@ -154,7 +155,6 @@ export function useDrivers() {
     }
   };
 
-  // ✅ NEW: Vetting Actions
   const startVerification = async (id: number) => {
     try {
       const res = await driversApi.startVerification(id);
@@ -191,9 +191,10 @@ export function useDrivers() {
     try {
       await driversApi.reviewDriver(id, data);
       
-      // ✅ AUTO-REFRESH: notify drivers list to refetch after review
       window.dispatchEvent(new CustomEvent('driver:updated', { detail: { driverId: id } }));
-      await fetchDrivers();
+      
+      // Manual action -> Loud refetch
+      await fetchDrivers(false);
       
       return true;
     } catch (error: any) {
@@ -212,7 +213,6 @@ export function useDrivers() {
     setSearch,
     statusFilter,
     setStatusFilter,
-    // ✅ REMOVED: includeArchived, setIncludeArchived
     selectedDriver,
     detailLoading,
     loadDriverDetail,
@@ -221,9 +221,9 @@ export function useDrivers() {
     updateDriver,
     archiveDriver,
     restoreDriver,
-    startVerification, // ✅ Exported
-    reviewDriver,      // ✅ Exported
-    refresh: fetchDrivers,
-    refetch: fetchDrivers,
+    startVerification,
+    reviewDriver,
+    refresh: () => fetchDrivers(false), // Manual refresh is loud
+    refetch: () => fetchDrivers(false), // Manual refetch is loud
   };
 }

@@ -5,32 +5,46 @@ const makeQueryClient = () => {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 60 * 1000, // 1 minute
+        // ✅ Data stays fresh for 1 minute (prevents immediate refetches)
+        staleTime: 60 * 1000,
+
+        // ✅ Keep data in cache for 5 minutes even if not actively used
+        gcTime: 5 * 60 * 1000,
+
+        // ✅ Stop the "refetch on window focus" storm
         refetchOnWindowFocus: false,
-        
-        // ✅ THE FIX: Prevent retry storms on auth/config errors AND rate limits
-        retry: (failureCount, error) => {
-          // Never retry 401 (Unauthorized) — the axios interceptor handles refresh/logout
-          if (error instanceof AxiosError && error.response?.status === 401) {
-            return false;
+
+        // ✅ Smart retry: skip auth errors, retry network errors up to 3 times
+        retry: (failureCount, error: unknown) => {
+          if (error instanceof AxiosError) {
+            const status = error.response?.status;
+
+            // Never retry auth/permission errors
+            if (status === 401 || status === 403 || status === 404) {
+              return false;
+            }
+
+            // Never retry rate limits
+            if (status === 429) {
+              return false;
+            }
           }
-          // Never retry 403 (Forbidden) or 404 (Not Found)
-          if (error instanceof AxiosError && (error.response?.status === 403 || error.response?.status === 404)) {
-            return false;
-          }
-          // ✅ NEW: Never retry 429 (Too Many Requests) — backing off prevents cascading storms
-          if (error instanceof AxiosError && error.response?.status === 429) {
-            return false;
-          }
-          // Otherwise use default retry (3 attempts max)
+
+          // Retry other errors (network, 5xx) up to 3 times
           return failureCount < 3;
         },
+
+        // ✅ Retry delay: exponential backoff (1s, 2s, 4s)
+        retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
       },
       mutations: {
-        retry: (failureCount, error) => {
-          // Never retry auth errors or rate limits on mutations either
-          if (error instanceof AxiosError && [401, 403, 404, 429].includes(error.response?.status ?? 0)) {
-            return false;
+        // Mutations (POST/PUT/DELETE) also respect the same retry logic
+        retry: (failureCount, error: unknown) => {
+          if (error instanceof AxiosError) {
+            const status = error.response?.status;
+            if (status === 401 || status === 403 || status === 404 || status === 429) {
+              return false;
+            }
           }
           return failureCount < 3;
         },

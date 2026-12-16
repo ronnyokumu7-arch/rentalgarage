@@ -23,37 +23,44 @@ export function useClientsList() {
   const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
   const pathname = usePathname();
 
-  // ✅ MODEL A: Desktop gets 10 rows. Mobile will use the un-sliced filtered list.
   const pageSize = 10;
 
-  const fetchClients = useCallback(async () => {
-    setLoading(true);
+  // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
+  const fetchClients = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const data = view === "active" ? await clientsApi.list() : await clientsApi.listArchived();
       setClients(data);
     } catch {
-      toast.error(APP_MESSAGES.toastFailedToLoadClients);
+      // Only show error toasts on manual fetches, not silent background polls
+      if (!silent) {
+        toast.error(APP_MESSAGES.toastFailedToLoadClients);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [view]);
 
+  // ✅ Background polling (SILENT) - useLiveRefresh passes silent=true
   useLiveRefresh(fetchClients, pathname === "/dashboard/clients", 30_000);
 
+  // Initial load (LOUD)
   useEffect(() => {
-    fetchClients();
+    fetchClients(false);
   }, [fetchClients]);
 
+  // ✅ Pathname change (SILENT) - Refreshes data when navigating to the clients page
   useEffect(() => {
     if (pathname === "/dashboard/clients") {
-      fetchClients();
+      fetchClients(true);
     }
   }, [pathname, fetchClients]);
 
+  // ✅ Event listeners (SILENT) - Client events from other tabs/modals
   useEffect(() => {
     const handleClientEvent = () => {
       if (pathname === "/dashboard/clients") {
-        fetchClients();
+        fetchClients(true);
       }
     };
     
@@ -130,7 +137,8 @@ export function useClientsList() {
         ),
         { duration: 6000 }
       );
-      await fetchClients();
+      // Manual action -> Loud refetch
+      await fetchClients(false);
     } catch (error: any) {
       toast.error(error.response?.data?.message || error.response?.data?.detail || APP_MESSAGES.toastFailedToStartVerification);
     } finally {
@@ -144,7 +152,7 @@ export function useClientsList() {
     try {
       await clientsApi.suspend(clientId);
       toast.success(APP_MESSAGES.toastClientSuspendedSuccessfully);
-      await fetchClients();
+      await fetchClients(false);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToSuspendClient);
     } finally {
@@ -166,7 +174,7 @@ export function useClientsList() {
     try {
       await clientsApi.reactivate(clientId);
       toast.success(APP_MESSAGES.toastClientReactivatedSuccessfully);
-      await fetchClients();
+      await fetchClients(false);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToReactivateClient);
     } finally {
@@ -181,7 +189,7 @@ export function useClientsList() {
     try {
       await clientsApi.archive(clientId);
       toast.success(APP_MESSAGES.toastClientArchivedSuccessfully);
-      await fetchClients();
+      await fetchClients(false);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToArchiveClient);
     } finally {
@@ -202,8 +210,8 @@ export function useClientsList() {
     currentPage,
     setCurrentPage,
     pageSize,
-    filteredClients,    // ✅ Full filtered list (for mobile & metrics)
-    paginatedClients,   // ✅ Sliced to 10 (for desktop)
+    filteredClients,
+    paginatedClients,
     totalPages,
     totalClients,
     activeClients,
@@ -217,6 +225,6 @@ export function useClientsList() {
     handleReactivate,
     handleArchive,
     fetchClients,
-    refetch: fetchClients,
+    refetch: () => fetchClients(false), // Manual refetch is loud
   };
 }

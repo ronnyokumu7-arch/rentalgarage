@@ -1,6 +1,5 @@
-// src/hooks/useCommission.ts
 import { APP_MESSAGES } from "@/lib/app-messages";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { commissionApi, CommissionSummary } from "@/lib/api/commission";
 import toast from "@/lib/notifications";
 
@@ -8,7 +7,9 @@ export function useCommission() {
   const [summary, setSummary] = useState<CommissionSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchSummary = async () => {
+  // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
+  const fetchSummary = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const res = await commissionApi.getSummary();
       setSummary(res.data);
@@ -20,18 +21,27 @@ export function useCommission() {
         return;
       }
       console.error("[useCommission] Failed to fetch summary:", err);
-      toast.error(APP_MESSAGES.toastFailedToLoadCommissionData);
+      
+      // Only show error toasts on manual fetches, not silent background polls
+      if (!silent) {
+        toast.error(APP_MESSAGES.toastFailedToLoadCommissionData);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchSummary();
-    // Refresh every 5 minutes to catch new activations
-    const interval = setInterval(fetchSummary, 5 * 60 * 1000);
-    return () => clearInterval(interval);
   }, []);
 
-  return { summary, loading, refetch: fetchSummary };
+  useEffect(() => {
+    fetchSummary(false); // Initial load (LOUD)
+    
+    // ✅ Background polling (SILENT) - Refresh every 5 minutes to catch new activations
+    const interval = setInterval(() => fetchSummary(true), 5 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, [fetchSummary]);
+
+  return { 
+    summary, 
+    loading, 
+    refetch: () => fetchSummary(false) // Manual refetch is loud
+  };
 }

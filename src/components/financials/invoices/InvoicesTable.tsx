@@ -2,8 +2,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FileText, Download, Copy, CurrencyDollar as DollarSign, XCircle, ArrowSquareOut as ExternalLink, CalendarDots as CalendarDays, User, CaretRight as ChevronRight, Car } from "@phosphor-icons/react/ssr";
-import DataTable, { RowAction } from "@/components/ui/DataTable";
+import { FileText, Download, Copy, CurrencyDollar as DollarSign, XCircle, CalendarDots as CalendarDays, User, CaretRight as ChevronRight, Car } from "@phosphor-icons/react/ssr";
+import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
 import InvoiceStatusPill from "./InvoiceStatusPill";
 import type { Invoice } from "@/lib/types";
@@ -18,7 +18,6 @@ interface InvoicesTableProps {
   onCreate?: () => void;
 }
 
-// ✅ Solid, saturated dot colors so the status pops
 const getStatusDotColor = (status: string) => {
   switch (status) {
     case "paid": return "bg-emerald-500";
@@ -31,14 +30,21 @@ const getStatusDotColor = (status: string) => {
   }
 };
 
-const formatDate = (dateStr: string | null) => {
+const formatDateShort = (dateStr: string | null) => {
   if (!dateStr) return "—";
   const d = new Date(dateStr);
   if (isNaN(d.getTime())) return "—";
   return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getFullYear()).slice(-2)}`;
 };
 
-// ✅ Helper: safely extract Decimal-string money fields as numbers
+/** Date — 13 Mar 2026 (en-GB day-first — matches the rest of the app) */
+const formatDate = (dateStr?: string | null) => {
+  if (!dateStr) return "—";
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+};
+
 const safeMoney = (value: any): number => {
   if (value === null || value === undefined) return 0;
   const num = Number(value);
@@ -111,13 +117,13 @@ export default function InvoicesTable({
 
   return (
     <div className="w-full">
-      {/* ✅ MOBILE: Premium Money-Magnet CardGrid */}
+      {/* ✅ MOBILE: Premium Money-Magnet CardGrid — unchanged */}
       <div className="block md:hidden">
         <CardGrid
           data={allData || data}
           getCardId={(invoice) => invoice.id}
           compact={true}
-          showGlassEffect={true} // ✅ Enable the premium glass effect
+          showGlassEffect={true}
           cardClassName="!p-3 hover:!border-[var(--color-primary)]/40 hover:shadow-[0_12px_40px_rgba(0,0,0,0.1)] transition-all duration-300"
           containerClassName="px-2 pb-4"
           maxHeight="calc(100vh - 160px)"
@@ -127,27 +133,21 @@ export default function InvoicesTable({
             ) as HTMLButtonElement | null;
             trigger?.click();
           }}
-          
+
           renderCardHeader={({ item }) => {
             const clientName = (item as any).client?.full_name || (item as any).client_name || "Unknown Client";
             const dotColor = getStatusDotColor(item.status);
-            
             return (
-              <div 
-                className="flex items-center justify-between w-full"
-              >
+              <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  {/* Premium Icon Container with Glow */}
                   <div className="relative flex-shrink-0">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 flex items-center justify-center shadow-md">
                       <FileText size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
                     </div>
-                    {/* Live Status Indicator */}
                     <div className="absolute -top-0.5 -right-0.5">
                       <div className={`w-3 h-3 rounded-full ${dotColor} ring-2 ring-[var(--color-surface)] shadow-sm`} />
                     </div>
                   </div>
-                  
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-[var(--color-ink)] truncate tracking-tight">
@@ -167,31 +167,26 @@ export default function InvoicesTable({
                     </div>
                   </div>
                 </div>
-                
                 <div className="flex items-center gap-1 flex-shrink-0">
                   <ChevronRight size={16} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
                 </div>
               </div>
             );
           }}
-          
+
           renderCardBody={({ item }) => {
             const bookingRef = (item as any).booking?.booking_number || (item as any).booking_number || (item as any).booking_ref || `#${(item as any).booking_id || "N/A"}`;
             const currency = item.currency_code || "KES";
-            
             const amountDue = safeMoney(item.amount_due);
             const amountPaid = safeMoney(item.amount_paid);
             const remaining = safeMoney(item.remaining_balance);
             const isPartiallyPaid = amountPaid > 0 && remaining > 0;
-            
             const labelOverride = isPartiallyPaid
               ? `Paid: ${currency} ${amountPaid.toLocaleString()}`
               : undefined;
 
             return (
               <div className="mt-3 pt-3 border-t border-[var(--color-surface-border)]/60">
-                
-                {/* Big Money Section */}
                 <div className="flex items-center justify-between mb-2">
                   <div className="min-w-0">
                     <p className="text-[9px] font-semibold text-[var(--color-ink-subtle)] uppercase tracking-wider mb-0.5">
@@ -206,8 +201,6 @@ export default function InvoicesTable({
                       </p>
                     )}
                   </div>
-
-                  {/* Booking Reference Pill */}
                   <div className="flex flex-col items-end gap-1">
                     <div className="flex items-center gap-1.5 bg-[var(--color-surface-hover)] px-2.5 py-1 rounded-full border border-[var(--color-surface-border)]/50">
                       <span className="text-[9px] font-bold text-[var(--color-ink-muted)]">BK</span>
@@ -217,25 +210,19 @@ export default function InvoicesTable({
                     </div>
                   </div>
                 </div>
-
-                {/* Due Date & Status Row */}
                 <div className="flex items-center justify-between mt-2">
-                  {/* Due Date */}
                   <div className="flex items-center gap-1.5">
                     <CalendarDays size={11} className={item.status === 'overdue' ? 'text-[var(--color-danger-text)]' : 'text-[var(--color-ink-subtle)]'} aria-hidden="true" />
                     <span className={`text-[10px] font-medium ${item.status === 'overdue' ? 'text-[var(--color-danger-text)] font-bold' : 'text-[var(--color-ink-muted)]'}`}>
-                      {formatDate(item.due_date)}
+                      {formatDateShort(item.due_date)}
                     </span>
                   </div>
-
-                  {/* Status Pill */}
                   <InvoiceStatusPill status={item.status} labelOverride={labelOverride} />
                 </div>
-
               </div>
             );
           }}
-          
+
           rowActions={getInvoiceActions}
         />
       </div>
@@ -245,110 +232,42 @@ export default function InvoicesTable({
         <DataTable
           data={data}
           columns={[
-            {
-              header: "Invoice #",
-              accessorKey: "invoice_number",
-              cell: ({ row }) => {
-                const invoice = row.original;
-                return (
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-subtle)] shrink-0">
-                      <FileText size={16} aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[var(--color-ink)] truncate">{invoice.invoice_number}</p>
-                      {invoice.invoice_kind === "extension" && (
-                        <span className="text-[9px] font-bold uppercase text-[var(--color-primary-text)]">
-                          Extension invoice
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              },
-            },
+            /* 1. Booking Ref — flex */
             {
               header: "Booking Ref",
               accessorKey: "booking_ref",
+              meta: { flex: true, minWidth: 140 } as ColumnMeta,
               cell: ({ row }) => {
                 const invoice = row.original;
-                const bookingRef = (invoice as any).booking?.booking_number || (invoice as any).booking_number || (invoice as any).booking_ref || `#${(invoice as any).booking_id || "N/A"}`;
+                const bookingRef = (invoice as any).booking?.booking_number || (invoice as any).booking_number || (invoice as any).booking_ref || null;
                 const bookingId = (invoice as any).booking?.id || (invoice as any).booking_id;
-
-                return bookingId ? (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      router.push(`/dashboard/bookings/${bookingId}`);
-                    }}
-                    className="group flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)] hover:text-[var(--color-ink)] hover:underline transition-all text-left font-mono"
-                    title="View Booking Details"
-                  >
-                    {bookingRef}
-                    <ExternalLink size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
-                  </button>
-                ) : (
-                  <span className="text-sm text-[var(--color-ink-muted)] italic">Orphaned</span>
-                );
-              },
-            },
-            {
-              header: "Amount",
-              accessorKey: "amount_due",
-              cell: ({ row }) => {
-                const invoice = row.original;
-                const currency = invoice.currency_code || "KES";
-                const amountDue = safeMoney(invoice.amount_due);
-                const amountPaid = safeMoney(invoice.amount_paid);
-                const remaining = safeMoney(invoice.remaining_balance);
-                const isPartiallyPaid = amountPaid > 0 && remaining > 0;
+                const tooltip = invoice.invoice_number ? `Invoice ${invoice.invoice_number}` : undefined;
 
                 return (
-                  <div>
-                    <p className="text-sm font-bold text-[var(--color-ink)] tabular-nums">
-                      {currency} {amountDue.toLocaleString()}
-                    </p>
-                    {isPartiallyPaid && (
-                      <p className="text-[10px] font-bold text-[var(--color-warning-text)] mt-0.5 tabular-nums">
-                        Balance due: {remaining.toLocaleString()}
-                      </p>
+                  <div className="min-w-0" title={tooltip}>
+                    {bookingId ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          router.push(`/dashboard/bookings/${bookingId}`);
+                        }}
+                        className="text-sm font-semibold text-[var(--color-ink)] font-mono truncate hover:text-[var(--color-primary)] transition-colors text-left"
+                      >
+                        {bookingRef ? `#${bookingRef}` : `#${bookingId}`}
+                      </button>
+                    ) : (
+                      <span className="text-sm text-[var(--color-ink-muted)] italic">Orphaned</span>
                     )}
                   </div>
                 );
               },
             },
-            {
-              header: "Due Date",
-              accessorKey: "due_date",
-              cell: ({ row }) => {
-                const invoice = row.original;
-                return (
-                  <p className={`text-sm tabular-nums ${invoice.status === 'overdue' ? 'font-semibold text-[var(--color-danger-text)]' : 'text-[var(--color-ink-muted)]'}`}>
-                    {formatDate(invoice.due_date)}
-                  </p>
-                );
-              },
-            },
-            {
-              header: "Payment Status",
-              accessorKey: "status",
-              cell: ({ row }) => {
-                const invoice = row.original;
-                const amountPaid = safeMoney(invoice.amount_paid);
-                const remaining = safeMoney(invoice.remaining_balance);
-                const isPartiallyPaid = amountPaid > 0 && remaining > 0;
-                const currency = invoice.currency_code || "KES";
-
-                const labelOverride = isPartiallyPaid
-                  ? `Paid: ${currency} ${amountPaid.toLocaleString()}`
-                  : undefined;
-
-                return <InvoiceStatusPill status={invoice.status} labelOverride={labelOverride} />;
-              },
-            },
+            /* 2. Client — 220px */
             {
               header: "Client",
               accessorKey: "client_name",
+              meta: { width: 220 } as ColumnMeta,
               cell: ({ row }) => {
                 const invoice = row.original;
                 const clientName = (invoice as any).client?.full_name || (invoice as any).client_name || "Unknown Client";
@@ -360,15 +279,72 @@ export default function InvoicesTable({
                       e.stopPropagation();
                       router.push(`/dashboard/clients/${clientId}`);
                     }}
-                    className="group flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)] hover:text-[var(--color-ink)] hover:underline transition-all text-left"
+                    className="flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
                     title="View Client Profile"
                   >
                     <User size={12} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-                    {clientName}
-                    <ExternalLink size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                    <span className="truncate">{clientName}</span>
                   </button>
                 ) : (
                   <span className="text-sm text-[var(--color-ink-muted)] italic">Unknown</span>
+                );
+              },
+            },
+            /* 3. Amount — 180px — right-aligned */
+            {
+              header: "Amount",
+              accessorKey: "amount_due",
+              meta: { width: 180 } as ColumnMeta,
+              cell: ({ row }) => {
+                const invoice = row.original;
+                const currency = invoice.currency_code || "KES";
+                const amountDue = safeMoney(invoice.amount_due);
+                const amountPaid = safeMoney(invoice.amount_paid);
+                const remaining = safeMoney(invoice.remaining_balance);
+                const isPartiallyPaid = amountPaid > 0 && remaining > 0;
+
+                return (
+                  <div className="flex flex-col items-end">
+                    <p className="text-sm font-bold text-[var(--color-ink)] tabular-nums whitespace-nowrap">
+                      {currency} {amountDue.toLocaleString()}
+                    </p>
+                    {isPartiallyPaid && (
+                      <p className="text-[10px] font-bold text-[var(--color-warning-text)] mt-0.5 tabular-nums whitespace-nowrap">
+                        Balance due: {remaining.toLocaleString()}
+                      </p>
+                    )}
+                  </div>
+                );
+              },
+            },
+            /* 4. Payment Status — 170px — moved 4th (was 5th) */
+            {
+              header: "Payment Status",
+              accessorKey: "status",
+              meta: { width: 170 } as ColumnMeta,
+              cell: ({ row }) => {
+                const invoice = row.original;
+                const amountPaid = safeMoney(invoice.amount_paid);
+                const remaining = safeMoney(invoice.remaining_balance);
+                const isPartiallyPaid = amountPaid > 0 && remaining > 0;
+                const currency = invoice.currency_code || "KES";
+                const labelOverride = isPartiallyPaid
+                  ? `Paid: ${currency} ${amountPaid.toLocaleString()}`
+                  : undefined;
+                return <InvoiceStatusPill status={invoice.status} labelOverride={labelOverride} />;
+              },
+            },
+            /* 5. Due Date — 130px — moved 5th (was 4th) */
+            {
+              header: "Due Date",
+              accessorKey: "due_date",
+              meta: { width: 130 } as ColumnMeta,
+              cell: ({ row }) => {
+                const invoice = row.original;
+                return (
+                  <p className={`text-[13px] tabular-nums whitespace-nowrap ${invoice.status === 'overdue' ? 'font-semibold text-[var(--color-danger-text)]' : 'text-[var(--color-ink-muted)]'}`}>
+                    {formatDate(invoice.due_date)}
+                  </p>
                 );
               },
             },

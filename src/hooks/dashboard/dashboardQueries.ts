@@ -56,6 +56,8 @@ async function loadDashboardData<T>(
   }
 }
 
+// ✅ FIX: Removed staleTime: 0 and refetchInterval: 60_000.
+// Now inherits global settings: staleTime: 60s, no forced polling.
 export function useDashboardBookings(identity: DashboardIdentity) {
   return useQuery({
     queryKey: dashboardQueryKeys.bookings(identity),
@@ -64,13 +66,11 @@ export function useDashboardBookings(identity: DashboardIdentity) {
         bookingsApi.list({ page_size: DASHBOARD_SHARED_PAGE_SIZE }),
       ),
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
-    staleTime: 0,
     retry: false,
-    // Keep dashboard return cards aligned with the server-side auto-end job.
-    refetchInterval: 60_000,
   });
 }
 
+// ✅ FIX: Removed staleTime: 0.
 export function useDashboardClients(identity: DashboardIdentity) {
   return useQuery({
     queryKey: dashboardQueryKeys.clients(identity),
@@ -79,11 +79,11 @@ export function useDashboardClients(identity: DashboardIdentity) {
         clientsApi.list({ page_size: DASHBOARD_SHARED_PAGE_SIZE }),
       ),
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
-    staleTime: 0,
     retry: false,
   });
 }
 
+// ✅ FIX: Removed staleTime: 0.
 export function useDashboardVehicles(identity: DashboardIdentity) {
   return useQuery({
     queryKey: dashboardQueryKeys.vehicles(identity),
@@ -92,7 +92,6 @@ export function useDashboardVehicles(identity: DashboardIdentity) {
         vehiclesApi.list({ page_size: DASHBOARD_SHARED_PAGE_SIZE }),
       ),
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
-    staleTime: 0,
     retry: false,
   });
 }

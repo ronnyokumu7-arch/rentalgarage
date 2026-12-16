@@ -1,4 +1,3 @@
-// src/hooks/financials/useFinancialOverview.ts
 import { useState, useEffect, useCallback } from "react";
 import apiClient from "@/lib/api-client"; 
 import { activityLogsApi, type ActivityLog } from "@/lib/api/activityLogs"; 
@@ -39,7 +38,6 @@ export interface ContractHealth {
   total_active: number;
 }
 
-// ✅ CHANGED: Use raw ActivityLog (ActivityFeed will map them)
 export type ActivityItem = ActivityLog;
 
 export interface FinancialOverviewData {
@@ -58,9 +56,12 @@ export function useFinancialOverview() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error clearing.
+  const fetchData = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       // ✅ 1. Fetch main financial overview
       const response = await apiClient.get<FinancialOverviewData>("/financials/overview", { skipToast: true });
@@ -81,20 +82,26 @@ export function useFinancialOverview() {
       });
     } catch (err: any) {
       console.error("Failed to fetch financial overview:", err);
-      setError(err.response?.data?.detail || "Failed to load dashboard data");
+      // Only update error state on manual fetches to prevent clearing valid errors during background polls
+      if (!silent) {
+        setError(err.response?.data?.detail || "Failed to load dashboard data");
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, []);
 
+  // Initial load (LOUD)
   useEffect(() => {
-    fetchData();
+    fetchData(false);
   }, [fetchData]);
 
   return {
     data,
     loading,
     error,
-    refetch: fetchData,
+    refetch: () => fetchData(false), // Manual refetch is loud
   };
 }

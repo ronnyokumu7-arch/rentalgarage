@@ -2,11 +2,9 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
-// ✅ FIXED: Removed unused toast import
 
 interface UseEntitySelectorOptions<T> {
   fetcher: () => Promise<T[]>;
-  // ✅ FIXED: Changed from (keyof T)[] to string[] to allow nested keys
   searchKeys: string[];
   initialData?: T[];
 }
@@ -17,30 +15,38 @@ export function useEntitySelector<T>({ fetcher, searchKeys, initialData = [] }: 
   const [hasError, setHasError] = useState(false);
   const [search, setSearch] = useState("");
 
-  // ✅ FIXED: Use a ref to store the latest fetcher (avoids infinite loop)
+  // ✅ Use a ref to store the latest fetcher (avoids infinite loop)
   const fetcherRef = useRef(fetcher);
   useEffect(() => {
     fetcherRef.current = fetcher;
   }, [fetcher]);
 
-  // ✅ FIXED: Only run on mount (and when explicitly refetched), NOT on every render
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setHasError(false);
+  // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error clearing.
+  const fetchData = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setHasError(false);
+    }
     try {
       const result = await fetcherRef.current();
       setData(result);
     } catch (error) {
       console.error("Failed to fetch entities:", error);
-      setData([]);
-      setHasError(true);
+      if (!silent) {
+        setData([]);
+        setHasError(true);
+      }
+      // In silent mode, we keep the old data so the dropdown remains usable
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
-  }, []); // ✅ Empty dependency array = runs once on mount
+  }, []);
 
+  // Initial load (LOUD)
   useEffect(() => {
-    fetchData();
+    fetchData(false);
   }, [fetchData]);
 
   const filteredData = useMemo(() => {
@@ -77,7 +83,8 @@ export function useEntitySelector<T>({ fetcher, searchKeys, initialData = [] }: 
     search,
     setSearch,
     filteredData,
-    refetch: fetchData,
+    refetch: () => fetchData(false),       // Manual refetch is loud
+    refetchSilent: () => fetchData(true),  // Explicit silent refetch for background events
     getById,
   };
 }

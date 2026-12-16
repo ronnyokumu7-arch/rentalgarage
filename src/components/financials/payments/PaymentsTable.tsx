@@ -22,7 +22,7 @@ import {
   User as UserRound,
 } from "@phosphor-icons/react/ssr";
 import type { Icon } from "@phosphor-icons/react";
-import DataTable, { RowAction } from "@/components/ui/DataTable";
+import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
 import PaymentStatusPill from "./PaymentStatusPill";
 import type { Payment, PaymentMethod, PaymentStatus } from "@/lib/types";
@@ -58,14 +58,14 @@ const methodStyles: Record<PaymentMethod, { bg: string; text: string }> = {
   manual: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
 };
 
-/** Method pill — same chrome as StatusPill, but driven by the method maps (not status). */
-function MethodPill({ method }: { method: PaymentMethod }) {
+/** Method — colored icon + text, no pill chrome (matches Fleet/Clients/Bookings statuses). */
+function MethodLabel({ method }: { method: PaymentMethod }) {
   const MethodIcon = methodIcons[method] || Receipt;
   const style = methodStyles[method] || methodStyles.manual;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${style.bg} ${style.text}`}
+      className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${style.text}`}
     >
       <MethodIcon size={12} weight="bold" aria-hidden="true" />
       {method}
@@ -87,8 +87,17 @@ const getStatusDotColor = (status: PaymentStatus) => {
   }
 };
 
-const formatDate = (date: Date) => {
+/** dd/mm/yy — kept for the mobile card */
+const formatDateShort = (date: Date) => {
   return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getFullYear()).slice(-2)}`;
+};
+
+/** Date — 13 Mar 2026 (en-GB day-first — matches the rest of the app) */
+const formatDate = (date: Date | string | null | undefined) => {
+  if (!date) return "—";
+  const d = typeof date === "string" ? new Date(date) : date;
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 };
 
 export default function PaymentsTable({
@@ -183,12 +192,10 @@ export default function PaymentsTable({
                   trigger?.click();
                 }}
               >
-                {/* Premium fade border - 80% width, very thin, fades at sides */}
                 {index !== data.length - 1 && (
                   <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-px bg-gradient-to-r from-transparent via-[var(--color-surface-border)] to-transparent" />
                 )}
 
-                {/* Header Section */}
                 <div className="flex items-center justify-between w-full mb-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="relative flex-shrink-0">
@@ -218,7 +225,6 @@ export default function PaymentsTable({
                   <ChevronRight size={16} className="text-[var(--color-ink-subtle)] flex-shrink-0 ml-1" aria-hidden="true" />
                 </div>
 
-                {/* Body Section */}
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="min-w-0">
                     <p className="text-[9px] font-semibold text-[var(--color-ink-subtle)] uppercase tracking-wider mb-0.5">
@@ -230,7 +236,7 @@ export default function PaymentsTable({
                   </div>
 
                   <div className="flex flex-col items-end gap-1.5">
-                    <MethodPill method={item.method} />
+                    <MethodLabel method={item.method} />
                     {item.reference && (
                       <span className="text-[9px] text-[var(--color-ink-muted)] font-mono truncate max-w-[120px]">
                         {item.reference}
@@ -239,18 +245,16 @@ export default function PaymentsTable({
                   </div>
                 </div>
 
-                {/* Date & Status Row */}
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-1.5">
                     <CalendarDays size={11} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
                     <span className="text-[10px] font-medium text-[var(--color-ink-muted)]">
-                      {formatDate(date)}
+                      {formatDateShort(date)}
                     </span>
                   </div>
 
                   <PaymentStatusPill status={item.status} />
                 </div>
-
               </div>
             );
           })}
@@ -281,9 +285,11 @@ export default function PaymentsTable({
         <DataTable
           data={data}
           columns={[
+            /* 1. Invoice Ref — flex — invoice number only */
             {
               header: "Invoice Ref",
               accessorKey: "invoice_number",
+              meta: { flex: true, minWidth: 180 } as ColumnMeta,
               cell: ({ row }) => {
                 const payment = row.original;
                 const invoiceRef = (payment as any).invoice?.invoice_number || (payment as any).invoice_number || `Invoice #${payment.invoice_id || "N/A"}`;
@@ -301,7 +307,7 @@ export default function PaymentsTable({
                             e.stopPropagation();
                             router.push(`/dashboard/bookings/${bookingId}`);
                           }}
-                          className="group flex items-center gap-1.5 text-sm font-bold text-[var(--color-ink)] hover:text-[var(--color-ink)] hover:underline transition-all text-left"
+                          className="group flex items-center gap-1.5 text-sm font-bold text-[var(--color-ink)] hover:text-[var(--color-primary)] transition-all text-left"
                           title="View Booking Profile"
                         >
                           {invoiceRef}
@@ -310,34 +316,16 @@ export default function PaymentsTable({
                       ) : (
                         <span className="text-sm font-bold text-[var(--color-ink)]">{invoiceRef}</span>
                       )}
-
-                      {payment.reference && (
-                        <p className="text-[11px] text-[var(--color-ink-muted)] truncate font-mono mt-0.5">
-                          Ref: {payment.reference}
-                        </p>
-                      )}
                     </div>
                   </div>
                 );
               },
             },
+            /* 2. Client / Renter — 200px */
             {
-              header: "Payment Method",
-              accessorKey: "method",
-              cell: ({ row }) => <MethodPill method={row.original.method} />,
-            },
-            {
-              header: "Amount",
-              accessorKey: "amount",
-              cell: ({ row }) => (
-                <span className="text-sm font-bold text-[var(--color-ink)] tabular-nums">
-                  {row.original.currency_code || "KES"} {Number(row.original.amount).toLocaleString()}
-                </span>
-              ),
-            },
-            {
-              header: "Client",
+              header: "Client / Renter",
               accessorKey: "client_name",
+              meta: { width: 200 } as ColumnMeta,
               cell: ({ row }) => {
                 const payment = row.original;
                 const clientName = (payment as any).client?.full_name || (payment as any).client_name || "Unknown Client";
@@ -349,10 +337,10 @@ export default function PaymentsTable({
                       e.stopPropagation();
                       router.push(`/dashboard/clients/${clientId}`);
                     }}
-                    className="group flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)] hover:text-[var(--color-ink)] hover:underline transition-all text-left"
+                    className="group flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)] hover:text-[var(--color-primary)] transition-all text-left"
                     title="View Client Profile"
                   >
-                    {clientName}
+                    <span className="truncate">{clientName}</span>
                     <ExternalLink size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
                   </button>
                 ) : (
@@ -360,19 +348,59 @@ export default function PaymentsTable({
                 );
               },
             },
+            /* 3. Invoice Total — 150px — right-aligned */
+            {
+              header: "Invoice Total",
+              accessorKey: "amount",
+              meta: { width: 150 } as ColumnMeta,
+              cell: ({ row }) => (
+                <div className="flex justify-end">
+                  <span className="text-sm font-bold text-[var(--color-ink)] tabular-nums whitespace-nowrap">
+                    {row.original.currency_code || "KES"} {Number(row.original.amount).toLocaleString()}
+                  </span>
+                </div>
+              ),
+            },
+            /* 4. Paid By — 130px — icon + text (no pill) */
+            {
+              header: "Paid By",
+              accessorKey: "method",
+              meta: { width: 130 } as ColumnMeta,
+              cell: ({ row }) => <MethodLabel method={row.original.method} />,
+            },
+            /* 5. Payment Ref — 180px — payment reference */
+            {
+              header: "Payment Ref",
+              accessorKey: "reference",
+              meta: { width: 180 } as ColumnMeta,
+              cell: ({ row }) => {
+                const ref = row.original.reference;
+                return ref ? (
+                  <span className="text-[13px] font-mono text-[var(--color-ink)] truncate">
+                    {ref}
+                  </span>
+                ) : (
+                  <span className="text-[13px] text-[var(--color-ink-subtle)]">—</span>
+                );
+              },
+            },
+            /* 6. Payment Status — 160px — PaymentStatusPill */
             {
               header: "Payment Status",
               accessorKey: "status",
+              meta: { width: 160 } as ColumnMeta,
               cell: ({ row }) => <PaymentStatusPill status={row.original.status} />,
             },
+            /* 7. Date Received — 120px — last */
             {
-              header: "Date",
+              header: "Date Received",
               accessorKey: "paid_at",
+              meta: { width: 120 } as ColumnMeta,
               cell: ({ row }) => {
                 const payment = row.original;
                 const date = payment.paid_at ? new Date(payment.paid_at) : new Date(payment.created_at);
                 return (
-                  <span className="text-sm text-[var(--color-ink-muted)]">
+                  <span className="text-[13px] text-[var(--color-ink-muted)] whitespace-nowrap">
                     {formatDate(date)}
                   </span>
                 );

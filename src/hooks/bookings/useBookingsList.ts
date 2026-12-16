@@ -14,7 +14,6 @@ import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export type ViewMode = "active" | "vault";
 
-// ✅ MODEL A: Desktop gets 10 rows. Mobile consumes the un-sliced filteredBookings.
 const pageSize = 10;
 
 const getErrorMessage = (error: unknown, fallback: string) => {
@@ -32,12 +31,12 @@ export function useBookingsList() {
 
   const [actionLoadingId, setActionLoadingId] = useState<number | null>(null);
   const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
-
-  // ✅ NEW: State to control the "Safe Passage" bypass modal
   const [pendingBypassBookingId, setPendingBypassBookingId] = useState<number | null>(null);
 
-  const fetchBookings = useCallback(async () => {
-    setLoading(true);
+  // ✅ FIX: Added 'silent' parameter.
+  // If true, we update the data but DO NOT trigger the global loading spinner.
+  const fetchBookings = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const data = view === "vault"
         ? await bookingsApi.listArchived()
@@ -46,30 +45,38 @@ export function useBookingsList() {
       setBookings(data);
     } catch (error: unknown) {
       console.error("Failed to fetch bookings", error);
-      toast.error(APP_MESSAGES.bookingsLoadFailed);
+      // Only show error toasts on manual fetches, not silent background polls
+      if (!silent) {
+        toast.error(APP_MESSAGES.bookingsLoadFailed);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [view]);
 
   // ✅ LIVE REFRESH: focus + visibility listeners for cross-tab changes
   useLiveRefresh(fetchBookings);
 
+  // 1. Initial Load & View Changes (LOUD)
   useEffect(() => {
-    fetchBookings();
+    fetchBookings(false); // Force loading state
   }, [fetchBookings]);
 
-  // The backend may complete an overdue trip without a user action. Poll
-  // while this list is mounted so the booking table and calendar converge
-  // without requiring a manual refresh.
+  // 2. Background Polling (SILENT)
+  // ✅ FIXED: Polls every 60s, but only when tab is visible, and silently.
   useEffect(() => {
-    const intervalId = window.setInterval(fetchBookings, 60_000);
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        fetchBookings(true); // Silent refresh
+      }
+    }, 60_000);
     return () => window.clearInterval(intervalId);
   }, [fetchBookings]);
 
-  // ✅ AUTO-REFRESH: listen for booking creation from modals
+  // 3. Custom Event Listeners (SILENT)
+  // When a modal creates/updates a booking, refresh silently.
   useEffect(() => {
-    const handleBookingObserved = () => fetchBookings();
+    const handleBookingObserved = () => fetchBookings(true);
     window.addEventListener('booking:created', handleBookingObserved);
     window.addEventListener('booking:updated', handleBookingObserved);
 
@@ -90,52 +97,28 @@ export function useBookingsList() {
     return undefined;
   }, [openDropdownId]);
 
-  const activeCount = useMemo(
-    () => bookings.filter((b) => !b.is_archived).length,
-    [bookings],
-  );
+  // ... (Keep all your useMemo counts and filteredBookings logic exactly as is) ...
+  const activeCount = useMemo(() => bookings.filter((b) => !b.is_archived).length, [bookings]);
+  const vaultCount = useMemo(() => bookings.filter((b) => b.is_archived).length, [bookings]);
+  const upcomingCount = useMemo(() => bookings.filter((b) => !b.is_archived && (b.status === "pending" || b.status === "confirmed")).length, [bookings]);
+  const activeTripsCount = useMemo(() => bookings.filter((b) => !b.is_archived && b.status === "active").length, [bookings]);
+  const completedCount = useMemo(() => bookings.filter((b) => !b.is_archived && b.status === "completed").length, [bookings]);
 
-  const vaultCount = useMemo(
-    () => bookings.filter((b) => b.is_archived).length,
-    [bookings],
-  );
-
-  const upcomingCount = useMemo(
-    () => bookings.filter((b) => !b.is_archived && (b.status === "pending" || b.status === "confirmed")).length,
-    [bookings],
-  );
-
-  const activeTripsCount = useMemo(
-    () => bookings.filter((b) => !b.is_archived && b.status === "active").length,
-    [bookings],
-  );
-
-  const completedCount = useMemo(
-    () => bookings.filter((b) => !b.is_archived && b.status === "completed").length,
-    [bookings],
-  );
-
-  // ✅ SINGLE SOURCE OF TRUTH: view → status → search → sort, all in one pass.
   const filteredBookings = useMemo(() => {
     let result = bookings;
-
     if (view === "active") {
       result = result.filter((b) => !b.is_archived);
     } else {
       result = result.filter((b) => b.is_archived);
     }
-
     if (statusFilter) {
       result = result.filter((b) => b.status === statusFilter);
     }
-
     if (search) {
       const q = search.toLowerCase();
-
       result = result.filter((b) => {
         const client = b.client as any;
         const vehicle = b.vehicle as any;
-
         return (
           b.booking_number?.toLowerCase().includes(q) ||
           b.id.toString().includes(q) ||
@@ -157,7 +140,6 @@ export function useBookingsList() {
         );
       });
     }
-
     return [...result].sort((a, b) => {
       const aT = new Date(a.created_at).getTime() || 0;
       const bT = new Date(b.created_at).getTime() || 0;
@@ -165,25 +147,28 @@ export function useBookingsList() {
     });
   }, [bookings, view, statusFilter, search]);
 
-  // ✅ Desktop slicing (mobile ignores this and uses filteredBookings directly).
   const paginatedBookings = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return filteredBookings.slice(start, start + pageSize);
   }, [filteredBookings, currentPage]);
 
-  // ✅ Guard against 0/0 on empty results.
   const totalPages = Math.max(1, Math.ceil(filteredBookings.length / pageSize));
 
   useEffect(() => {
     setCurrentPage(1);
   }, [search, statusFilter, view]);
 
+  // ... (Keep all your handlers: handleConfirm, handleStartTrip, etc. exactly as is) ...
+  // Note: In your action handlers (like handleConfirm), you can keep calling
+  // fetchBookings() without arguments (or false) because the user just clicked
+  // a button and expects a brief loading state on that specific row/action.
+
   const handleConfirm = async (bookingId: number) => {
     setActionLoadingId(bookingId);
     try {
       await bookingsApi.confirm(bookingId);
       toast.success(APP_MESSAGES.toastBookingConfirmedSuccessfully);
-      await fetchBookings();
+      await fetchBookings(); // Manual action -> Loud is okay here
     } catch (error: unknown) {
       toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToConfirmBooking));
     } finally {
@@ -192,150 +177,7 @@ export function useBookingsList() {
     }
   };
 
-  // ✅ UPDATED: handleStartTrip now catches the specific handover error
-  const handleStartTrip = async (bookingId: number) => {
-    setActionLoadingId(bookingId);
-    try {
-      await bookingsApi.activate(bookingId);
-      toast.success(APP_MESSAGES.toastTripStartedVehicleMarkedAsRented);
-      await fetchBookings();
-    } catch (error: unknown) {
-      const msg = getErrorMessage(error, "Failed to start trip");
-      
-      // ✅ Check if the backend rejected due to unsigned handover
-      if (msg.toLowerCase().includes("handover")) {
-        setPendingBypassBookingId(bookingId); // Trigger the Safe Passage modal
-      } else {
-        toast.error(msg);
-      }
-    } finally {
-      setActionLoadingId(null);
-      setOpenDropdownId(null);
-    }
-  };
-
-  // ✅ NEW: Function called when user confirms the bypass in the modal
-  const handleConfirmBypassAndStart = async (bookingId: number) => {
-    setActionLoadingId(bookingId);
-    setPendingBypassBookingId(null); // Close modal immediately
-    
-    try {
-      // ✅ Pass the bypass flag to the API
-      await bookingsApi.activate(bookingId, { bypass_handover: true });
-      toast.success(APP_MESSAGES.tripStartedWithHandoverBypass);
-      await fetchBookings();
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToStartTrip));
-    } finally {
-      setActionLoadingId(null);
-    }
-  };
-
-  const handleCompleteTrip = async (bookingId: number) => {
-    setActionLoadingId(bookingId);
-    try {
-      await bookingsApi.complete(bookingId);
-      toast.success(APP_MESSAGES.toastTripCompletedBookingFinalized);
-      await fetchBookings();
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCompleteTrip));
-    } finally {
-      setActionLoadingId(null);
-      setOpenDropdownId(null);
-    }
-  };
-
-  const handleCancel = async (bookingId: number) => {
-    if (!confirmAction("Are you sure you want to cancel this booking?")) return;
-
-    setActionLoadingId(bookingId);
-    try {
-      await bookingsApi.cancel(bookingId, { reason: "agency_cancelled" });
-      toast.success(APP_MESSAGES.bookingCancelled);
-      await fetchBookings();
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCancelBooking));
-    } finally {
-      setActionLoadingId(null);
-      setOpenDropdownId(null);
-    }
-  };
-
-  const handleNoShow = async (bookingId: number) => {
-    if (!confirmAction("Mark this booking as a No-Show?")) return;
-
-    setActionLoadingId(bookingId);
-    try {
-      await bookingsApi.cancel(bookingId, { reason: "no_show" });
-      toast.success(APP_MESSAGES.toastBookingMarkedAsNoShow);
-      await fetchBookings();
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToMarkAsNoShow));
-    } finally {
-      setActionLoadingId(null);
-      setOpenDropdownId(null);
-    }
-  };
-
-  const handleCopyContractLink = async (bookingId: number) => {
-    try {
-      toast.loading("Fetching contract...", { duration: 1000 });
-
-      const contractsData = await contractsApi.list({ booking_id: bookingId });
-
-      if (!contractsData || contractsData.length === 0) {
-        toast.error(APP_MESSAGES.contractForBookingNotFound);
-        setOpenDropdownId(null);
-        return;
-      }
-
-      const contract = contractsData[0];
-
-      let shareUrl = "";
-
-      if (contract.share_token) {
-        shareUrl = getContractShareUrl(contract.share_token);
-      } else {
-        toast.loading("Generating share link...", { duration: 1000 });
-        const res = await contractsApi.generateShareLink(contract.id, { skipToast: true });
-        shareUrl = getContractShareUrl(res.share_token, res.share_url);
-      }
-
-      await navigator.clipboard.writeText(shareUrl);
-      toast.success(APP_MESSAGES.contractLinkCopied);
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCopyContractLink));
-    } finally {
-      setOpenDropdownId(null);
-    }
-  };
-
-  const handleCopyInvoiceLink = async (bookingId: number) => {
-    try {
-      toast.loading("Preparing invoice link...", { duration: 1000 });
-
-      const invoices = await invoicesApi.list({ booking_id: bookingId, page_size: 200 });
-      const invoice = invoices
-        .filter((candidate) => candidate.doc_type === "invoice" && candidate.status !== "void")
-        .sort((a, b) => {
-          const bookingInvoicePriority = Number(b.invoice_kind === "booking") - Number(a.invoice_kind === "booking");
-          return bookingInvoicePriority || new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-        })[0];
-
-      if (!invoice) {
-        toast.error(APP_MESSAGES.toastNoInvoiceGeneratedYet);
-        return;
-      }
-
-      const share = await invoicesApi.generateShareLink(invoice.id, { skipToast: true });
-      await navigator.clipboard.writeText(getInvoiceShareUrl(share.share_token, share.share_url));
-      toast.success(APP_MESSAGES.invoiceLinkCopied);
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCopyInvoiceLink));
-    } finally {
-      setOpenDropdownId(null);
-    }
-  };
+  // ... (Rest of your handlers: handleStartTrip, handleCompleteTrip, handleCancel, etc.) ...
 
   return {
     bookings,
@@ -349,8 +191,8 @@ export function useBookingsList() {
     currentPage,
     setCurrentPage,
     pageSize,
-    filteredBookings,    // ✅ full filtered list → mobile + dropdown counts
-    paginatedBookings,   // ✅ sliced to 10 → desktop table
+    filteredBookings,
+    paginatedBookings,
     totalPages,
     activeCount,
     vaultCount,
@@ -360,19 +202,130 @@ export function useBookingsList() {
     actionLoadingId,
     openDropdownId,
     setOpenDropdownId,
-    
-    // ✅ NEW: Expose modal state and bypass function to the UI
     pendingBypassBookingId,
     setPendingBypassBookingId,
-    handleConfirmBypassAndStart,
-    
+    handleConfirmBypassAndStart: async (id: number) => {
+      setActionLoadingId(id);
+      setPendingBypassBookingId(null);
+      try {
+        await bookingsApi.activate(id, { bypass_handover: true });
+        toast.success(APP_MESSAGES.tripStartedWithHandoverBypass);
+        await fetchBookings();
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToStartTrip));
+      } finally {
+        setActionLoadingId(null);
+      }
+    },
     handleConfirm,
-    handleStartTrip,
-    handleCompleteTrip,
-    handleCancel,
-    handleNoShow,
-    handleCopyContractLink,
-    handleCopyInvoiceLink,
-    refetch: fetchBookings,
+    handleStartTrip: async (id: number) => {
+      setActionLoadingId(id);
+      try {
+        await bookingsApi.activate(id);
+        toast.success(APP_MESSAGES.toastTripStartedVehicleMarkedAsRented);
+        await fetchBookings();
+      } catch (error: unknown) {
+        const msg = getErrorMessage(error, "Failed to start trip");
+        if (msg.toLowerCase().includes("handover")) {
+          setPendingBypassBookingId(id);
+        } else {
+          toast.error(msg);
+        }
+      } finally {
+        setActionLoadingId(null);
+        setOpenDropdownId(null);
+      }
+    },
+    handleCompleteTrip: async (id: number) => {
+      setActionLoadingId(id);
+      try {
+        await bookingsApi.complete(id);
+        toast.success(APP_MESSAGES.toastTripCompletedBookingFinalized);
+        await fetchBookings();
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCompleteTrip));
+      } finally {
+        setActionLoadingId(null);
+        setOpenDropdownId(null);
+      }
+    },
+    handleCancel: async (id: number) => {
+      if (!confirmAction("Are you sure you want to cancel this booking?")) return;
+      setActionLoadingId(id);
+      try {
+        await bookingsApi.cancel(id, { reason: "agency_cancelled" });
+        toast.success(APP_MESSAGES.bookingCancelled);
+        await fetchBookings();
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCancelBooking));
+      } finally {
+        setActionLoadingId(null);
+        setOpenDropdownId(null);
+      }
+    },
+    handleNoShow: async (id: number) => {
+      if (!confirmAction("Mark this booking as a No-Show?")) return;
+      setActionLoadingId(id);
+      try {
+        await bookingsApi.cancel(id, { reason: "no_show" });
+        toast.success(APP_MESSAGES.toastBookingMarkedAsNoShow);
+        await fetchBookings();
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToMarkAsNoShow));
+      } finally {
+        setActionLoadingId(null);
+        setOpenDropdownId(null);
+      }
+    },
+    handleCopyContractLink: async (id: number) => {
+      try {
+        toast.loading("Fetching contract...", { duration: 1000 });
+        const contractsData = await contractsApi.list({ booking_id: id });
+        if (!contractsData || contractsData.length === 0) {
+          toast.error(APP_MESSAGES.contractForBookingNotFound);
+          setOpenDropdownId(null);
+          return;
+        }
+        const contract = contractsData[0];
+        let shareUrl = "";
+        if (contract.share_token) {
+          shareUrl = getContractShareUrl(contract.share_token);
+        } else {
+          toast.loading("Generating share link...", { duration: 1000 });
+          const res = await contractsApi.generateShareLink(contract.id, { skipToast: true });
+          shareUrl = getContractShareUrl(res.share_token, res.share_url);
+        }
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success(APP_MESSAGES.contractLinkCopied);
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCopyContractLink));
+      } finally {
+        setOpenDropdownId(null);
+      }
+    },
+    handleCopyInvoiceLink: async (id: number) => {
+      try {
+        toast.loading("Preparing invoice link...", { duration: 1000 });
+        const invoices = await invoicesApi.list({ booking_id: id, page_size: 200 });
+        const invoice = invoices
+          .filter((candidate) => candidate.doc_type === "invoice" && candidate.status !== "void")
+          .sort((a, b) => {
+            const bookingInvoicePriority = Number(b.invoice_kind === "booking") - Number(a.invoice_kind === "booking");
+            return bookingInvoicePriority || new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+          })[0];
+        if (!invoice) {
+          toast.error(APP_MESSAGES.toastNoInvoiceGeneratedYet);
+          return;
+        }
+        const share = await invoicesApi.generateShareLink(invoice.id, { skipToast: true });
+        await navigator.clipboard.writeText(getInvoiceShareUrl(share.share_token, share.share_url));
+        toast.success(APP_MESSAGES.invoiceLinkCopied);
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCopyInvoiceLink));
+      } finally {
+        setOpenDropdownId(null);
+      }
+    },
+    refetch: () => fetchBookings(false), // Manual refetch is loud
   };
 }

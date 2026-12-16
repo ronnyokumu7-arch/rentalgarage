@@ -18,11 +18,11 @@ export function usePayments() {
   const [dateFilter, setDateFilter] = useState<DateRange>("all");
   const [currentPage, setCurrentPage] = useState(1);
   
-  // ✅ MODEL A: Desktop gets 10 rows. Mobile will use the un-sliced filtered list.
   const pageSize = 10;
 
-  const fetchPayments = useCallback(async () => {
-    setLoading(true);
+  // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
+  const fetchPayments = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const params = {
         page_size: 200,
@@ -34,20 +34,26 @@ export function usePayments() {
       setPayments(data || []);
     } catch (error) {
       console.error("Failed to load payments", error);
-      toast.error(APP_MESSAGES.toastFailedToLoadPayments);
+      // Only show error toasts on manual fetches, not silent background polls
+      if (!silent) {
+        toast.error(APP_MESSAGES.toastFailedToLoadPayments);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [statusFilter, methodFilter]);
 
+  // ✅ Background polling (SILENT) - useLiveRefresh passes silent=true
   useLiveRefresh(fetchPayments);
 
+  // Initial load (LOUD)
   useEffect(() => {
-    fetchPayments();
+    fetchPayments(false);
   }, [fetchPayments]);
 
+  // ✅ Event listeners (SILENT) - payment events from other tabs/modals
   useEffect(() => {
-    const handlePaymentEvent = () => fetchPayments();
+    const handlePaymentEvent = () => fetchPayments(true);
     window.addEventListener('payment:created', handlePaymentEvent);
     window.addEventListener('payment:updated', handlePaymentEvent);
     
@@ -57,7 +63,7 @@ export function usePayments() {
     };
   }, [fetchPayments]);
 
-  // ✅ Date range calculation (moved from component)
+  // ✅ Date range calculation
   const getDateRange = useMemo(() => {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -148,9 +154,8 @@ export function usePayments() {
   }, [search, methodFilter, statusFilter, dateFilter]);
 
   return {
-    // ✅ Return BOTH lists so the component can choose based on screen size
-    filteredPayments,    // For mobile cards, metrics, and CSV export
-    paginatedPayments,   // For desktop table (sliced to 10)
+    filteredPayments,
+    paginatedPayments,
     loading,
     search, 
     setSearch,
@@ -164,6 +169,6 @@ export function usePayments() {
     setCurrentPage,
     totalPages,
     totalItems: filteredPayments.length,
-    refetch: fetchPayments,
+    refetch: () => fetchPayments(false), // Manual refetch is loud
   };
 }

@@ -7,24 +7,27 @@ import { useEffect, useCallback } from "react";
  * Covers: cross-tab changes, browser tab switching, window focus regain.
  * An optional interval keeps long-lived pages current while visible.
  * 
- * @param refetch - Function to call when the app regains focus/visibility
+ * ✅ SILENT MODE: Passes `true` to the refetch function so it knows to
+ * skip the global loading spinner (e.g., fetchBookings(silent = true)).
+ * 
+ * @param refetch - Function to call. Should accept a `silent?: boolean` argument.
  * @param enabled - Whether to enable the listeners (default: true)
  * @param intervalMs - Optional visible-page polling interval
  */
 export function useLiveRefresh(
-  refetch: () => void | Promise<void>,
+  refetch: (silent?: boolean) => void | Promise<void>,
   enabled = true,
   intervalMs?: number,
 ) {
   const handleFocus = useCallback(() => {
     if (enabled) {
-      refetch();
+      refetch(true); // ✅ Trigger silent refresh
     }
   }, [refetch, enabled]);
 
   const handleVisibilityChange = useCallback(() => {
     if (enabled && document.visibilityState === "visible") {
-      refetch();
+      refetch(true); // ✅ Trigger silent refresh
     }
   }, [refetch, enabled]);
 
@@ -37,7 +40,7 @@ export function useLiveRefresh(
     const intervalId = intervalMs && intervalMs > 0
       ? window.setInterval(() => {
           if (document.visibilityState === "visible") {
-            void refetch();
+            void refetch(true); // ✅ Trigger silent refresh
           }
         }, intervalMs)
       : undefined;

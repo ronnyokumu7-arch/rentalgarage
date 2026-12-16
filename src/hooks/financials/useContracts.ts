@@ -13,14 +13,14 @@ export function useContracts() {
   const [statusFilter, setStatusFilter] = useState<ContractStatus | "all">("all");
   const [currentPage, setCurrentPage] = useState(1);
   
-  // ✅ MODEL A: Desktop gets 10 rows. Mobile will use the un-sliced filtered list.
   const pageSize = 10; 
 
-  const fetchContracts = useCallback(async () => {
-    setLoading(true);
+  // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
+  const fetchContracts = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const params = {
-        page_size: 200, // Fetch enough to cover client-side filtering
+        page_size: 200,
         ...(statusFilter !== "all" && { contract_status: statusFilter })
       };
       
@@ -36,17 +36,21 @@ export function useContracts() {
       
       setContracts(normalizedData);
     } catch {
-      toast.error(APP_MESSAGES.contractsLoadFailed);
+      // Only show error toasts on manual fetches, not silent background polls
+      if (!silent) {
+        toast.error(APP_MESSAGES.contractsLoadFailed);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [statusFilter]);
 
+  // Initial load (LOUD)
   useEffect(() => {
-    fetchContracts();
+    fetchContracts(false);
   }, [fetchContracts]);
 
-  // Contract signatures and agency actions can happen in another tab or portal.
+  // ✅ Background polling (SILENT) - useLiveRefresh passes silent=true
   useLiveRefresh(fetchContracts, true, 60_000);
 
   // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
@@ -185,7 +189,8 @@ export function useContracts() {
       
       toast.dismiss(loadingToastId);
       toast.success(APP_MESSAGES.contractGenerated);
-      await fetchContracts();
+      // Manual action -> Loud refetch is fine here
+      await fetchContracts(false); 
       return true;
     } catch (error: any) {
       if (loadingToastId) toast.dismiss(loadingToastId);
@@ -195,9 +200,8 @@ export function useContracts() {
   };
 
   return {
-    // ✅ Return BOTH lists so the component can choose based on screen size
-    filteredContracts,   // For mobile cards and metric counts
-    paginatedContracts,  // For desktop table (sliced to 10)
+    filteredContracts,
+    paginatedContracts,
     loading,
     search, 
     setSearch,
@@ -212,6 +216,6 @@ export function useContracts() {
     handleSend,
     handleVoid,
     handleGenerate,
-    refetch: fetchContracts,
+    refetch: () => fetchContracts(false), // Manual refetch is loud
   };
 }

@@ -23,9 +23,12 @@ export function useDashboard() {
     }),
     [user?.id, user?.tenant_id],
   );
+
   const bookingsQuery = useDashboardBookings(identity);
   const clientsQuery = useDashboardClients(identity);
   const vehiclesQuery = useDashboardVehicles(identity);
+
+  // ✅ FIX: Removed staleTime: 0. Inherits global 60s staleTime.
   const tasksQuery = useQuery({
     queryKey: dashboardQueryKeys.tasks(identity),
     queryFn: () =>
@@ -33,22 +36,23 @@ export function useDashboard() {
         tasksApi.getMyTasks({ page_size: 50 }),
       ),
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
-    staleTime: 0,
     retry: false,
   });
+
+  // ✅ FIX: Removed staleTime: 0 AND refetchInterval: 60_000.
+  // Data stays fresh for 60s (global default), no aggressive polling.
   const invoicesQuery = useQuery({
     queryKey: dashboardQueryKeys.invoices(identity),
     queryFn: () => loadDashboardQuery("invoices", () => invoicesApi.list()),
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
-    staleTime: 0,
     retry: false,
-    refetchInterval: 60_000,
   });
+
+  // ✅ FIX: Removed staleTime: 0.
   const paymentsQuery = useQuery({
     queryKey: dashboardQueryKeys.payments(identity),
     queryFn: () => loadDashboardQuery("payments", () => paymentsApi.list()),
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
-    staleTime: 0,
     retry: false,
   });
 
@@ -64,9 +68,13 @@ export function useDashboard() {
     () => (vehiclesQuery.data ?? []).slice(0, DASHBOARD_VISIBLE_PAGE_SIZE),
     [vehiclesQuery.data],
   );
+
   const tasks = tasksQuery.data ?? [];
   const invoices = useMemo(() => invoicesQuery.data ?? [], [invoicesQuery.data]);
   const payments = useMemo(() => paymentsQuery.data ?? [], [paymentsQuery.data]);
+
+  // ✅ isLoading is true ONLY when there is no cached data (initial load).
+  // It will NOT be true during background refetches, preventing spinner flashes.
   const loading = [
     bookingsQuery,
     clientsQuery,
@@ -144,7 +152,6 @@ export function useDashboard() {
       .slice(0, 5);
   }, [bookings]);
 
-  // ✅ EXPOSE RAW DATA for useDashboardStats to compute Today/Year metrics
   return {
     loading,
     stats,
