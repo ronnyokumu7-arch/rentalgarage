@@ -23,6 +23,7 @@ import AddClientButton from "@/components/client/AddClientButton";
 import ReviewVerificationModal from "@/components/client/ReviewVerificationModal";
 import VerifiedClientBadge from "@/components/client/VerifiedClientBadge";
 import ClientStatusPill from "@/components/client/ClientStatusPill";
+import DrivingArrangementPill from "@/components/client/DrivingArrangementPill";
 import { getClientDisplayName } from "@/lib/client-name";
 import { useState } from "react";
 
@@ -38,6 +39,14 @@ const getWhatsAppNumber = (rawPhone?: string | null): string | null => {
   if (digits.startsWith("0")) return `254${digits.slice(1)}`;
   if (digits.startsWith("7") || digits.startsWith("1")) return `254${digits}`;
   return digits;
+};
+
+/** Date — 13 Mar 2026 (en-GB day-first, matches Fleet / Investors / Bookings) */
+const formatDate = (s?: string | null) => {
+  if (!s) return "—";
+  const d = new Date(s);
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 };
 
 /** Avatar color + tooltip — suspended beats arrangement (red); otherwise arrangement-based. */
@@ -286,7 +295,7 @@ export default function DesktopClientsList({
           <DataTable
             data={paginatedClients}
             columns={[
-              /* 1. Client — fixed 300px — avatar color reflects arrangement (suspended → red) (+ tooltip) */
+              /* 1. Client — fixed 300px — avatar color reflects arrangement (suspended → red) + tooltip */
               {
                 header: "Full Name",
                 accessorKey: "full_name",
@@ -294,8 +303,13 @@ export default function DesktopClientsList({
                 cell: ({ row }) => {
                   const client = row.original as any;
                   const avatar = getAvatarByArrangement(client.driving_arrangement, client.status);
+
+                  // Tooltip — full name + email (email column removed; surfaced here so it's not lost)
+                  const tooltipParts = [client.full_name, client.email].filter(Boolean) as string[];
+                  const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
+
                   return (
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-3 min-w-0" title={tooltip}>
                       <div
                         className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors ${avatar.cls}`}
                         title={avatar.tooltip}
@@ -323,7 +337,7 @@ export default function DesktopClientsList({
                   );
                 },
               },
-              /* 2. Contact — flex (takes the remaining space) */
+              /* 2. Phone — flex (takes the remaining space) */
               {
                 header: "Phone Number",
                 accessorKey: "phone",
@@ -335,21 +349,14 @@ export default function DesktopClientsList({
                   </div>
                 ),
               },
-              /* 3. Email — 200px — plain text, no link */
+              /* 3. Arrangement — 150px — icon + text (no pill); replaces Email */
               {
-                header: "Email Address",
-                accessorKey: "email",
-                meta: { width: 200 } as ColumnMeta,
+                header: "Arrangement",
+                accessorKey: "driving_arrangement",
+                meta: { width: 150 } as ColumnMeta,
                 cell: ({ row }) => {
                   const client = row.original as any;
-                  return client.email ? (
-                    <span className="flex items-center gap-1.5 text-sm text-[var(--color-ink)] truncate">
-                      <Mail size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                      <span className="truncate">{client.email}</span>
-                    </span>
-                  ) : (
-                    <span className="text-sm text-[var(--color-ink-subtle)] italic">No email</span>
-                  );
+                  return <DrivingArrangementPill arrangement={client.driving_arrangement} />;
                 },
               },
               /* 4. National ID — 140px */
@@ -366,7 +373,7 @@ export default function DesktopClientsList({
                     <span className="text-sm text-[var(--color-ink-subtle)] italic">Not provided</span>
                   ),
               },
-              /* 5. License — 140px — status only, no number: valid/expiring/expired/—/Not provided */
+              /* 5. License — 140px — status only: valid/expiring/expired/—/Not provided */
               {
                 header: "Driving License",
                 accessorKey: "dl_expiry",
@@ -390,6 +397,17 @@ export default function DesktopClientsList({
                   const client = row.original as any;
                   return <ClientStatusPill status={client.status} />;
                 },
+              },
+              /* 7. Date Joined — 130px — 13 Mar 2026 (last column) */
+              {
+                header: "Date Joined",
+                accessorKey: "created_at",
+                meta: { width: 130 } as ColumnMeta,
+                cell: ({ row }) => (
+                  <span className="text-[13px] text-[var(--color-ink-muted)] whitespace-nowrap">
+                    {formatDate(row.original.created_at)}
+                  </span>
+                ),
               },
             ]}
             rowActions={getClientActions}

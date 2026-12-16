@@ -14,7 +14,7 @@ import {
   CaretRight as ChevronRight,
   ArrowUpRight,
 } from "@phosphor-icons/react/ssr";
-import DataTable, { RowAction } from "@/components/ui/DataTable";
+import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
 import ContractStatusPill from "./ContractStatusPill";
 import type { ContractStatus } from "@/lib/types";
@@ -52,6 +52,14 @@ const formatDateShort = (dateStr?: string) => {
   return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getFullYear()).slice(-2)}`;
 };
 
+/** Date — 13 Mar 2026 (en-GB day-first — matches Fleet / Bookings / Clients / Investors) */
+const formatDate = (dateStr?: string | null) => {
+  if (!dateStr) return "—";
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+};
+
 export default function ContractsTable({
   data,
   allData,
@@ -69,7 +77,6 @@ export default function ContractsTable({
     const actions: RowAction<ContractItem>[] = [];
     const isVoid = contract.status === "void";
 
-    // ✅ Void contracts: only show "Regenerate Contract"
     if (isVoid) {
       if (onGenerate && contract.booking_id) {
         actions.push({
@@ -82,7 +89,6 @@ export default function ContractsTable({
       return actions;
     }
 
-    // ✅ Non-void contracts: show normal actions
     actions.push(
       {
         label: "Download PDF",
@@ -119,36 +125,22 @@ export default function ContractsTable({
     return actions;
   };
 
-  // ✅ Helper to get the Primary Action Button based on status
   const getPrimaryAction = (contract: ContractItem) => {
     if (contract.status === "draft") {
-      return {
-        label: "Send Contract",
-        icon: Send,
-        onClick: () => onSend(contract.id),
-      };
+      return { label: "Send Contract", icon: Send, onClick: () => onSend(contract.id) };
     }
     if (contract.status === "sent") {
-      return {
-        label: "Download PDF",
-        icon: Download,
-        onClick: () => onDownload(contract.id),
-      };
+      return { label: "Download PDF", icon: Download, onClick: () => onDownload(contract.id) };
     }
     if (contract.status === "void") {
       return null;
     }
-    // Signed
-    return {
-      label: "Download PDF",
-      icon: Download,
-      onClick: () => onDownload(contract.id),
-    };
+    return { label: "Download PDF", icon: Download, onClick: () => onDownload(contract.id) };
   };
 
   return (
     <div className="w-full">
-      {/* ✅ MOBILE: Premium Contract CardGrid with Glass Effect */}
+      {/* ✅ MOBILE: Premium Contract CardGrid with Glass Effect — unchanged */}
       <div className="block md:hidden">
         <CardGrid
           data={mobileItems}
@@ -158,10 +150,10 @@ export default function ContractsTable({
           cardClassName="!p-3 hover:!border-[var(--color-primary)]/40 hover:shadow-[0_12px_40px_rgba(0,0,0,0.1)] transition-all duration-300"
           containerClassName="px-2 pb-4"
           maxHeight="calc(100vh - 160px)"
-          
+
           renderCardHeader={({ item }) => {
             return (
-              <div 
+              <div
                 className="flex items-center justify-between w-full cursor-pointer"
                 onClick={() => {
                   if (item.booking_id) {
@@ -170,12 +162,10 @@ export default function ContractsTable({
                 }}
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  {/* Premium Icon Container with Glow */}
                   <div className="relative flex-shrink-0">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 flex items-center justify-center shadow-md">
                       <FileText size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
                     </div>
-                    {/* Live Status Indicator */}
                     <div className="absolute -top-0.5 -right-0.5">
                       <div className={`w-3 h-3 rounded-full ${
                         item.status === 'signed' ? 'bg-emerald-500' :
@@ -185,7 +175,7 @@ export default function ContractsTable({
                       } ring-2 ring-[var(--color-surface)] shadow-sm`} />
                     </div>
                   </div>
-                  
+
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <span className="text-sm font-bold text-[var(--color-ink)] truncate tracking-tight">
@@ -200,21 +190,18 @@ export default function ContractsTable({
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center gap-1 flex-shrink-0">
                   <ChevronRight size={16} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
                 </div>
               </div>
             );
           }}
-          
+
           renderCardBody={({ item }) => {
             const primaryAction = getPrimaryAction(item);
-            
             return (
               <div className="mt-3 pt-3 border-t border-[var(--color-surface-border)]/60">
-                
-                {/* Key Details Section */}
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2 min-w-0 flex-1">
                     <span className="text-[9px] font-semibold text-[var(--color-ink-subtle)] uppercase tracking-wider mb-0.5">
@@ -236,17 +223,15 @@ export default function ContractsTable({
                   </div>
                 </div>
 
-                {/* Status Pill */}
                 <div className="flex items-center justify-between mb-3">
                   <ContractStatusPill status={item.status} />
                 </div>
 
-                {/* Premium Primary Action Button */}
                 {primaryAction && (
                   <button
-                    onClick={(e) => { 
-                      e.stopPropagation(); 
-                      primaryAction.onClick(); 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      primaryAction.onClick();
                     }}
                     className="w-full mt-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/20 border border-[var(--color-primary)]/20 text-[var(--color-primary-text)] transition-all active:scale-[0.98] text-[11px] font-bold"
                   >
@@ -258,56 +243,51 @@ export default function ContractsTable({
               </div>
             );
           }}
-          
+
           rowActions={getContractActions}
         />
       </div>
 
-      {/* ✅ DESKTOP: Reusable DataTable */}
+      {/* ✅ DESKTOP: Reusable DataTable — Booking Ref first, contract # in tooltip */}
       <div className="hidden md:block">
         <DataTable
           data={data}
           columns={[
+            /* 1. Booking Ref — flex — replaces the old Contract # column */
             {
-              header: "Contract",
-              accessorKey: "contract_number",
+              header: "Booking Ref",
+              accessorKey: "booking_number",
+              meta: { flex: true, minWidth: 140 } as ColumnMeta,
               cell: ({ row }) => {
                 const c = row.original;
+                const tooltip = c.contract_number ? `Contract ${c.contract_number}` : undefined;
+                const bookingRef = c.booking_number ? `#${c.booking_number}` : "—";
+
                 return (
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-subtle)] shrink-0">
-                      <FileText size={16} aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
+                  <div className="min-w-0" title={tooltip}>
+                    {c.booking_id ? (
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (c.booking_id) {
-                            router.push(`/dashboard/bookings/${c.booking_id}`);
-                          }
+                          router.push(`/dashboard/bookings/${c.booking_id}`);
                         }}
-                        className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
+                        className="text-sm font-semibold text-[var(--color-ink)] font-mono truncate hover:text-[var(--color-primary)] transition-colors text-left"
                       >
-                        {c.contract_number || `C20260${c.id}`}
+                        {bookingRef}
                       </button>
-                    </div>
+                    ) : (
+                      <span className="text-sm text-[var(--color-ink-muted)] font-mono">—</span>
+                    )}
                   </div>
                 );
               },
             },
-            {
-              header: "Booking Ref",
-              accessorKey: "booking_number",
-              cell: ({ row }) => (
-                <span className="text-sm font-medium text-[var(--color-ink)] font-mono">
-                  {row.original.booking_number ? `#${row.original.booking_number}` : "—"}
-                </span>
-              ),
-            },
+            /* 2. Client — 220px */
             {
               header: "Client",
               accessorKey: "client_name",
+              meta: { width: 220 } as ColumnMeta,
               cell: ({ row }) => (
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-[var(--color-ink)] truncate">
@@ -316,31 +296,45 @@ export default function ContractsTable({
                 </div>
               ),
             },
+            /* 3. Status — 130px — ContractStatusPill (icon + text) */
             {
               header: "Status",
               accessorKey: "status",
+              meta: { width: 130 } as ColumnMeta,
               cell: ({ row }) => <ContractStatusPill status={row.original.status} />,
             },
+            /* 4. Date Sent — 130px — sent_at if present (backend future), else created_at */
+            {
+              header: "Date Sent",
+              id: "date_sent",
+              meta: { width: 130 } as ColumnMeta,
+              cell: ({ row }) => {
+                const c = row.original as any;
+                const sent = c.sent_at ?? c.created_at;
+                return (
+                  <span className="text-[13px] text-[var(--color-ink-muted)] whitespace-nowrap">
+                    {formatDate(sent)}
+                  </span>
+                );
+              },
+            },
+            /* 5. Date Signed — 130px — signed_at || created_at */
             {
               header: "Date Signed",
               accessorKey: "signed_at",
+              meta: { width: 130 } as ColumnMeta,
               cell: ({ row }) => {
                 const c = row.original;
                 return (
-                  <p className="text-sm font-medium text-[var(--color-ink-muted)] truncate whitespace-nowrap">
-                    {formatDateShort(c.signed_at || c.created_at)}
-                  </p>
+                  <span className="text-[13px] text-[var(--color-ink-muted)] whitespace-nowrap">
+                    {formatDate(c.signed_at || c.created_at)}
+                  </span>
                 );
               },
             },
           ]}
           rowActions={getContractActions}
           getRowId={(c) => c.id}
-          onRowClick={(c) => {
-            if (c.booking_id) {
-              router.push(`/dashboard/bookings/${c.booking_id}`);
-            }
-          }}
           loading={false}
           currentPage={1}
           totalPages={1}

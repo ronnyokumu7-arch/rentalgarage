@@ -3,7 +3,6 @@
 
 import { CheckCircle, Clock } from "@phosphor-icons/react/ssr";
 import type { Icon } from "@phosphor-icons/react";
-import StatusPill from "@/components/ui/StatusPill";
 
 type InvestorStatus = "active" | "pending";
 
@@ -17,21 +16,21 @@ const statusLabels: Record<InvestorStatus, string> = {
   pending: "Pending",
 };
 
-const statusStyles: Record<InvestorStatus, { bg: string; text: string }> = {
-  active: { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" },
-  pending: { bg: "bg-status-pending", text: "text-status-pending" },
+// ✅ Text color only — no bg, no border, no pill chrome
+const statusTextColors: Record<InvestorStatus, string> = {
+  active: "text-[var(--color-success-text)]",
+  pending: "text-amber-600 dark:text-amber-400",
 };
 
 export default function InvestorStatusPill({ status }: { status: InvestorStatus }) {
   const Icon = statusIcons[status] || CheckCircle;
-  const style = statusStyles[status] || statusStyles.active;
+  const color = statusTextColors[status] || statusTextColors.active;
   const label = statusLabels[status] || status;
 
   return (
-    <StatusPill
-      label={label}
-      icon={Icon}
-      className={`${style.bg} ${style.text}`}
-    />
+    <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${color}`}>
+      <Icon size={12} weight="bold" aria-hidden="true" />
+      {label}
+    </span>
   );
 }

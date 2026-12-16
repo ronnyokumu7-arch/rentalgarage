@@ -65,9 +65,10 @@ export function useFleetList() {
     setCurrentPage(1);
   }, [search, statusFilter]);
 
-  // ✅ SINGLE SOURCE OF TRUTH: all filtering (search + status + mileage_due + needs_attention) happens once.
+  // ✅ SINGLE SOURCE OF TRUTH: all filtering (search + status + mileage_due + needs_attention) happens once,
+  // then a stable sort pushes retired vehicles to the bottom.
   const filteredVehicles = useMemo(() => {
-    return vehicles.filter((v) => {
+    const filtered = vehicles.filter((v) => {
       const searchLower = search.toLowerCase();
       const matchesSearch =
         v.make.toLowerCase().includes(searchLower) ||
@@ -85,6 +86,13 @@ export function useFleetList() {
       }
 
       return matchesSearch && matchesStatus;
+    });
+
+    // ✅ Retired vehicles always sort to the bottom; otherwise keep original order.
+    return [...filtered].sort((a, b) => {
+      const aRetired = a.status === "retired" ? 1 : 0;
+      const bRetired = b.status === "retired" ? 1 : 0;
+      return aRetired - bRetired;
     });
   }, [vehicles, search, statusFilter]);
 
@@ -199,7 +207,7 @@ export function useFleetList() {
   };
 
   return {
-	vehicles,  
+	vehicles,
     loading,
     search, setSearch,
     statusFilter, setStatusFilter,
