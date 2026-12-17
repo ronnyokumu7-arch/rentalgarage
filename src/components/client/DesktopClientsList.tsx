@@ -41,12 +41,21 @@ const getWhatsAppNumber = (rawPhone?: string | null): string | null => {
   return digits;
 };
 
-/** Date — 13 Mar 2026 (en-GB day-first, matches Fleet / Investors / Bookings) */
+/** Date — 13 Mar 2026 (en-GB day-first) */
 const formatDate = (s?: string | null) => {
   if (!s) return "—";
   const d = new Date(s);
   if (isNaN(d.getTime())) return "—";
   return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+};
+
+/** Mask an ID — keep the last 3 characters, prefix with ***. */
+const maskId = (id?: string | null): string | null => {
+  if (!id) return null;
+  const s = String(id).trim();
+  if (!s) return null;
+  if (s.length <= 4) return s;
+  return `***${s.slice(-3)}`;
 };
 
 /** Avatar color + tooltip — suspended beats arrangement (red); otherwise arrangement-based. */
@@ -89,7 +98,6 @@ const licenseState = (client: any) => {
     if (days <= 30) return { label: `Expires in ${days}d`, cls: "text-amber-600 dark:text-amber-400" };
     return { label: "Valid", cls: "text-emerald-600 dark:text-emerald-400" };
   }
-  // No DL on file:
   const isNonDrive = client.driving_arrangement === "own_driver" || client.driving_arrangement === "chauffeur";
   if (isNonDrive) return { label: "—", cls: "text-[var(--color-ink-subtle)]" };
   return { label: "Not provided", cls: "text-[var(--color-ink-subtle)] italic" };
@@ -232,9 +240,8 @@ export default function DesktopClientsList({
 
   return (
     <>
-      <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
+      <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
 
-        {/* ✅ Shared ListToolbar replaces the inline toolbar */}
         <ListToolbar
           metrics={metrics}
           search={search}
@@ -248,7 +255,6 @@ export default function DesktopClientsList({
           action={<AddClientButton onClick={onAddClient} />}
         />
 
-        {/* Pending banner */}
         {!loading && pendingClients > 0 && statusFilter !== "pending" && (
           <button
             type="button"
@@ -292,134 +298,137 @@ export default function DesktopClientsList({
             </p>
           </div>
         ) : (
-          <DataTable
-            data={paginatedClients}
-            columns={[
-              /* 1. Client — fixed 300px — avatar color reflects arrangement (suspended → red) + tooltip */
-              {
-                header: "Full Name",
-                accessorKey: "full_name",
-                meta: { width: 300 } as ColumnMeta,
-                cell: ({ row }) => {
-                  const client = row.original as any;
-                  const avatar = getAvatarByArrangement(client.driving_arrangement, client.status);
+          <div className="rounded-b-2xl overflow-hidden">
+            <DataTable
+              data={paginatedClients}
+              columns={[
+                /* 1. Client — fixed 300px */
+                {
+                  header: "Full Name",
+                  accessorKey: "full_name",
+                  meta: { width: 300 } as ColumnMeta,
+                  cell: ({ row }) => {
+                    const client = row.original as any;
+                    const avatar = getAvatarByArrangement(client.driving_arrangement, client.status);
+                    const tooltipParts = [client.full_name, client.email].filter(Boolean) as string[];
+                    const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
 
-                  // Tooltip — full name + email (email column removed; surfaced here so it's not lost)
-                  const tooltipParts = [client.full_name, client.email].filter(Boolean) as string[];
-                  const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
-
-                  return (
-                    <div className="flex items-center gap-3 min-w-0" title={tooltip}>
-                      <div
-                        className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors ${avatar.cls}`}
-                        title={avatar.tooltip}
-                      >
-                        <User size={16} weight="regular" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0 flex flex-col">
-                        <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              router.push(`/dashboard/clients/${client.id}`);
-                            }}
-                            className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-                          >
-                            {getClientDisplayName(client.full_name)}
-                          </button>
-                          {client.verification_status === "verified" && (
-                            <VerifiedClientBadge />
-                          )}
+                    return (
+                      <div className="flex items-center gap-3 min-w-0" title={tooltip}>
+                        <div
+                          className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors ${avatar.cls}`}
+                          title={avatar.tooltip}
+                        >
+                          <User size={16} weight="regular" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0 flex flex-col">
+                          <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                router.push(`/dashboard/clients/${client.id}`);
+                              }}
+                              className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
+                            >
+                              {getClientDisplayName(client.full_name)}
+                            </button>
+                            {client.verification_status === "verified" && (
+                              <VerifiedClientBadge />
+                            )}
+                          </div>
                         </div>
                       </div>
+                    );
+                  },
+                },
+                /* 2. Phone — flex */
+                {
+                  header: "Phone Number",
+                  accessorKey: "phone",
+                  meta: { flex: true, minWidth: 150 } as ColumnMeta,
+                  cell: ({ row }) => (
+                    <div className="flex items-center gap-2 text-sm text-[var(--color-ink)]">
+                      <Phone size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
+                      <span className="font-medium">{row.original.phone}</span>
                     </div>
-                  );
-                },
-              },
-              /* 2. Phone — flex (takes the remaining space) */
-              {
-                header: "Phone Number",
-                accessorKey: "phone",
-                meta: { flex: true, minWidth: 150 } as ColumnMeta,
-                cell: ({ row }) => (
-                  <div className="flex items-center gap-2 text-sm text-[var(--color-ink)]">
-                    <Phone size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                    <span className="font-medium">{row.original.phone}</span>
-                  </div>
-                ),
-              },
-              /* 3. Arrangement — 150px — icon + text (no pill); replaces Email */
-              {
-                header: "Arrangement",
-                accessorKey: "driving_arrangement",
-                meta: { width: 150 } as ColumnMeta,
-                cell: ({ row }) => {
-                  const client = row.original as any;
-                  return <DrivingArrangementPill arrangement={client.driving_arrangement} />;
-                },
-              },
-              /* 4. National ID — 140px */
-              {
-                header: "ID Number",
-                accessorKey: "id_number",
-                meta: { width: 140 } as ColumnMeta,
-                cell: ({ row }) =>
-                  row.original.id_number ? (
-                    <span className="text-sm font-semibold text-[var(--color-ink)] tracking-wide font-mono">
-                      {row.original.id_number}
-                    </span>
-                  ) : (
-                    <span className="text-sm text-[var(--color-ink-subtle)] italic">Not provided</span>
                   ),
-              },
-              /* 5. License — 140px — status only: valid/expiring/expired/—/Not provided */
-              {
-                header: "Driving License",
-                accessorKey: "dl_expiry",
-                meta: { width: 140 } as ColumnMeta,
-                cell: ({ row }) => {
-                  const client = row.original as any;
-                  const state = licenseState(client);
-                  return (
-                    <span className={`text-sm font-semibold ${state.cls}`}>
-                      {state.label}
+                },
+                /* 3. Arrangement — 150px */
+                {
+                  header: "Arrangement",
+                  accessorKey: "driving_arrangement",
+                  meta: { width: 150 } as ColumnMeta,
+                  cell: ({ row }) => {
+                    const client = row.original as any;
+                    return <DrivingArrangementPill arrangement={client.driving_arrangement} />;
+                  },
+                },
+                /* 4. National ID — 140px — MASKED — prefer backend masked field, else client-side mask */
+                {
+                  header: "ID Number",
+                  accessorKey: "id_number",
+                  meta: { width: 140 } as ColumnMeta,
+                  cell: ({ row }) => {
+                    const client = row.original as any;
+                    const masked = client.id_number_masked ?? maskId(client.id_number);
+                    return masked ? (
+                      <span className="text-[13px] font-semibold text-[var(--color-ink)] tracking-wide font-mono">
+                        {masked}
+                      </span>
+                    ) : (
+                      <span className="text-[13px] text-[var(--color-ink-subtle)] italic">Not provided</span>
+                    );
+                  },
+                },
+                /* 5. License — 140px — status only */
+                {
+                  header: "Driving License",
+                  accessorKey: "dl_expiry",
+                  meta: { width: 140 } as ColumnMeta,
+                  cell: ({ row }) => {
+                    const client = row.original as any;
+                    const state = licenseState(client);
+                    return (
+                      <span className={`text-[13px] font-semibold ${state.cls}`}>
+                        {state.label}
+                      </span>
+                    );
+                  },
+                },
+                /* 6. Status — 120px */
+                {
+                  header: "Status",
+                  accessorKey: "status",
+                  meta: { width: 120 } as ColumnMeta,
+                  cell: ({ row }) => {
+                    const client = row.original as any;
+                    return <ClientStatusPill status={client.status} />;
+                  },
+                },
+                /* 7. Date Joined — 130px */
+                {
+                  header: "Date Joined",
+                  accessorKey: "created_at",
+                  meta: { width: 130 } as ColumnMeta,
+                  cell: ({ row }) => (
+                    <span className="text-[13px] text-[var(--color-ink-muted)] whitespace-nowrap">
+                      {formatDate(row.original.created_at)}
                     </span>
-                  );
+                  ),
                 },
-              },
-              /* 6. Status — 120px — icon + text (no pill) */
-              {
-                header: "Status",
-                accessorKey: "status",
-                meta: { width: 120 } as ColumnMeta,
-                cell: ({ row }) => {
-                  const client = row.original as any;
-                  return <ClientStatusPill status={client.status} />;
-                },
-              },
-              /* 7. Date Joined — 130px — 13 Mar 2026 (last column) */
-              {
-                header: "Date Joined",
-                accessorKey: "created_at",
-                meta: { width: 130 } as ColumnMeta,
-                cell: ({ row }) => (
-                  <span className="text-[13px] text-[var(--color-ink-muted)] whitespace-nowrap">
-                    {formatDate(row.original.created_at)}
-                  </span>
-                ),
-              },
-            ]}
-            rowActions={getClientActions}
-            getRowId={(client: any) => client.id}
-            loading={loading}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={filteredClients.length}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            viewMode="desktop"
-          />
+              ]}
+              rowActions={getClientActions}
+              getRowId={(client: any) => client.id}
+              loading={loading}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={filteredClients.length}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              viewMode="desktop"
+            />
+          </div>
         )}
       </div>
 

@@ -10,12 +10,11 @@ interface AddClientModalProps {
 
 export default function AddClientModal({ isOpen, onClose }: AddClientModalProps) {
   return (
-    <Modal 
-      open={isOpen} 
-      onClose={onClose} 
-      title="New Client" 
-      subtitle="Invite new clients or add them manually"
-      size="xl"
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      title="New Client"
+      size="wide"
     >
       <AddClientWorkspace onSuccess={onClose} onCancel={onClose} />
     </Modal>

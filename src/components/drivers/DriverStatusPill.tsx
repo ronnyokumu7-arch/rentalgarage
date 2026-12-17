@@ -8,7 +8,6 @@ import {
   Prohibit,
 } from "@phosphor-icons/react/ssr";
 import type { Icon } from "@phosphor-icons/react";
-import StatusPill from "@/components/ui/StatusPill";
 import type { DriverStatus } from "@/lib/types";
 
 const statusIcons: Record<DriverStatus, Icon> = {
@@ -25,23 +24,23 @@ const statusLabels: Record<DriverStatus, string> = {
   suspended: "Suspended",
 };
 
-const statusStyles: Record<DriverStatus, { bg: string; text: string }> = {
-  available: { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" },
-  on_trip: { bg: "bg-[var(--color-primary-muted)]", text: "text-[var(--color-primary-text)]" },
-  on_leave: { bg: "bg-[var(--color-warning-bg)]", text: "text-[var(--color-warning-text)]" },
-  suspended: { bg: "bg-[var(--color-danger-bg)]", text: "text-[var(--color-danger-text)]" },
+// ✅ Text color only — no bg, no border, no pill chrome
+const statusTextColors: Record<DriverStatus, string> = {
+  available: "text-[var(--color-success-text)]",
+  on_trip: "text-[var(--color-primary-text)]",
+  on_leave: "text-[var(--color-warning-text)]",
+  suspended: "text-[var(--color-danger-text)]",
 };
 
 export default function DriverStatusPill({ status }: { status: DriverStatus }) {
   const Icon = statusIcons[status] || CheckCircle;
-  const style = statusStyles[status] || statusStyles.available;
+  const color = statusTextColors[status] || statusTextColors.available;
   const label = statusLabels[status] || status;
 
   return (
-    <StatusPill
-      label={label}
-      icon={Icon}
-      className={`${style.bg} ${style.text}`}
-    />
+    <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${color}`}>
+      <Icon size={12} weight="bold" aria-hidden="true" />
+      {label}
+    </span>
   );
 }

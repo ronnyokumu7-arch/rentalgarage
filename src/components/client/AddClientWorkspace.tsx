@@ -29,6 +29,13 @@ const EMPTY_CLIENT_FORM: Record<string, string> = {
   driver_dl_number: "", driver_dl_expiry: "", driver_dl_issued_date: "",
 };
 
+const TTL_OPTIONS: { value: number; label: string }[] = [
+  { value: 1, label: "1 day" },
+  { value: 7, label: "7 days" },
+  { value: 14, label: "14 days" },
+  { value: 30, label: "30 days" },
+];
+
 interface AddClientWorkspaceProps {
   onSuccess?: () => void;
   onCancel?: () => void;
@@ -283,46 +290,51 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {clientDraft.ready && activeTab === "manual" && (formData.first_name || formData.last_name || formData.phone || formData.id_number || pendingClientId) && (
         <div className="flex items-center justify-between gap-3 rounded-lg bg-[var(--color-surface-hover)] px-3 py-2 text-[11px] text-[var(--color-ink-muted)]">
           <span>{pendingClientId ? `Client #${pendingClientId} is saved; continue uploading any remaining documents.` : clientDraft.storageAvailable ? "Your progress is saved in this browser tab for 24 hours. Select files again if needed." : "Your browser could not save this draft. Keep this page open until you finish."}</span>
           {!pendingClientId && <button type="button" onClick={discardManualDraft} className="shrink-0 font-semibold text-[var(--color-danger)] hover:underline">Discard draft</button>}
         </div>
       )}
-      {/* Tab Switcher */}
-      <div className="flex border-b border-[var(--color-surface-border)]">
-        <button
-          onClick={() => {
-            setActiveTab("invite");
-            setInvite(null);
-          }}
-          className={`flex-1 py-3 text-sm font-bold flex items-center justify-center gap-2 transition-all border-b-2 ${
-            activeTab === "invite"
-              ? "text-[var(--color-primary)] border-[var(--color-primary)] bg-[var(--color-primary)]/5 rounded-t-lg"
-              : "text-[var(--color-ink-muted)] border-transparent hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] rounded-t-lg"
-          }`}
-        >
-          <Link2 size={16} aria-hidden="true" /> Invite Client
-        </button>
-        <button
-          onClick={() => setActiveTab("manual")}
-          className={`flex-1 py-3 text-sm font-bold flex items-center justify-center gap-2 transition-all border-b-2 ${
-            activeTab === "manual"
-              ? "text-[var(--color-primary)] border-[var(--color-primary)] bg-[var(--color-primary)]/5 rounded-t-lg"
-              : "text-[var(--color-ink-muted)] border-transparent hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] rounded-t-lg"
-          }`}
-        >
-          <User size={16} aria-hidden="true" /> Manual Entry
-        </button>
+
+      {/* Centered segmented tab control */}
+      <div className="flex justify-center">
+        <div className="inline-flex p-1 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("invite");
+              setInvite(null);
+            }}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+              activeTab === "invite"
+                ? "bg-[var(--color-primary)] text-white shadow-sm"
+                : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+            }`}
+          >
+            <Link2 size={15} aria-hidden="true" /> Invite Client
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("manual")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${
+              activeTab === "manual"
+                ? "bg-[var(--color-primary)] text-white shadow-sm"
+                : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+            }`}
+          >
+            <User size={15} aria-hidden="true" /> Manual Entry
+          </button>
+        </div>
       </div>
 
       {/* Content Area */}
-      <div className="min-h-[300px]">
+      <div>
         {activeTab === "invite" ? (
           !invite ? (
-            <form onSubmit={handleInviteSubmit} className="space-y-5 max-w-lg mx-auto">
-              <div className="flex items-center gap-3 mb-2">
+            <form onSubmit={handleInviteSubmit} className="space-y-4 max-w-lg mx-auto">
+              <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] shrink-0">
                   <Link2 size={20} aria-hidden="true" />
                 </div>
@@ -336,7 +348,6 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
                 </div>
               </div>
 
-              {/* ✅ Tappable live-invite banner */}
               {liveCount !== null && liveCount > 0 && (
                 <button
                   type="button"
@@ -353,7 +364,8 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
                 </button>
               )}
 
-              <div className="p-4 rounded-xl bg-[var(--color-surface-hover)]/50 border border-[var(--color-surface-border)] space-y-3">
+              {/* Optional — who is being invited — no outer box */}
+              <div className="space-y-2">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
                   Who are you inviting?{" "}
                   <span className="text-[9px] font-normal normal-case">(optional)</span>
@@ -362,7 +374,8 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
                   <div className="relative">
                     <User
                       size={14}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none"
+                      aria-hidden="true"
                     />
                     <input
                       type="text"
@@ -376,7 +389,8 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
                   <div className="relative">
                     <Phone
                       size={14}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none"
+                      aria-hidden="true"
                     />
                     <input
                       type="tel"
@@ -390,35 +404,42 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-[var(--color-ink-muted)] mb-1.5">
+              {/* Link validity — pills */}
+              <div className="space-y-2">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
                   Link Validity
-                </label>
-                <select
-                  required
-                  className="w-full px-3 py-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] text-sm text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] transition-all appearance-none"
-                  value={ttl}
-                  onChange={(e) => setTtl(Number(e.target.value))}
-                >
-                  <option value={1}>1 day</option>
-                  <option value={7}>7 days</option>
-                  <option value={14}>14 days</option>
-                  <option value={30}>30 days</option>
-                </select>
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {TTL_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setTtl(opt.value)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+                        ttl === opt.value
+                          ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)] border-[var(--color-primary)]/30"
+                          : "text-[var(--color-ink-muted)] border-[var(--color-surface-border)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-2">
+              {/* Footer — right-aligned pair */}
+              <div className="flex items-center justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="w-full sm:flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-[var(--color-ink)] bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-hover)]/80 transition-all active:scale-[0.98]"
+                  className="px-4 py-2 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] transition-all active:scale-[0.98]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={inviteLoading}
-                  className="w-full sm:flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+                  className="px-5 py-2 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   {inviteLoading ? (
                     <>
@@ -433,25 +454,25 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
               </div>
             </form>
           ) : (
-            <div className="space-y-6 max-w-lg mx-auto">
+            <div className="space-y-5 max-w-lg mx-auto">
               <div className="text-center">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400 mb-3">
-                  <Check size={32} aria-hidden="true" />
+                <div className="w-14 h-14 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400 mb-2">
+                  <Check size={28} aria-hidden="true" />
                 </div>
-                <h3 className="text-lg font-bold text-[var(--color-ink)]">
-                  Invite Link Ready!
+                <h3 className="text-base font-bold text-[var(--color-ink)]">
+                  Invite Link Ready
                 </h3>
-                <p className="text-sm text-[var(--color-ink-muted)] mt-1">
+                <p className="text-xs text-[var(--color-ink-muted)] mt-1">
                   {invite.expected_name
                     ? `For ${invite.expected_name}`
                     : "Share this link with your client."}
                 </p>
               </div>
 
-              <div className="flex flex-col items-center gap-3 p-4 rounded-xl bg-white border border-[var(--color-surface-border)]">
+              <div className="flex flex-col items-center gap-2 p-4 rounded-xl bg-white border border-[var(--color-surface-border)]">
                 <QRCodeSVG
                   value={linkFor(invite)}
-                  size={160}
+                  size={140}
                   bgColor="#ffffff"
                   fgColor="#0f172a"
                   level="M"
@@ -461,20 +482,20 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]">
-                <code className="block text-xs text-[var(--color-ink)] break-all text-center font-mono bg-[var(--color-surface)] p-3 rounded-lg border border-[var(--color-surface-border)]">
+              <div className="p-3 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]">
+                <code className="block text-[11px] text-[var(--color-ink)] break-all text-center font-mono bg-[var(--color-surface)] p-3 rounded-lg border border-[var(--color-surface-border)]">
                   {linkFor(invite)}
                 </code>
-                <p className="text-[10px] text-[var(--color-ink-subtle)] mt-3 flex items-center justify-center gap-1.5">
+                <p className="text-[10px] text-[var(--color-ink-subtle)] mt-2 flex items-center justify-center gap-1.5">
                   <Clock size={10} aria-hidden="true" /> Single-use · expires{" "}
                   {new Date(invite.expires_at).toLocaleDateString()}
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <button
                   onClick={handleCopy}
-                  className="flex flex-col items-center gap-2 p-3 rounded-xl border border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/50 hover:bg-[var(--color-primary)]/5 transition-all active:scale-95"
+                  className="flex flex-col items-center gap-1.5 p-3 rounded-xl border border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/50 hover:bg-[var(--color-primary)]/5 transition-all active:scale-95"
                 >
                   {copied ? (
                     <Check size={18} className="text-emerald-500" aria-hidden="true" />
@@ -487,7 +508,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
                 </button>
                 <button
                   onClick={shareWhatsApp}
-                  className="flex flex-col items-center gap-2 p-3 rounded-xl border border-[var(--color-surface-border)] hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all active:scale-95"
+                  className="flex flex-col items-center gap-1.5 p-3 rounded-xl border border-[var(--color-surface-border)] hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all active:scale-95"
                 >
                   <MessageCircle size={18} className="text-emerald-500" aria-hidden="true" />
                   <span className="text-[10px] font-bold text-[var(--color-ink)]">
@@ -496,7 +517,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
                 </button>
                 <button
                   onClick={shareSms}
-                  className="flex flex-col items-center gap-2 p-3 rounded-xl border border-[var(--color-surface-border)] hover:border-amber-500/50 hover:bg-amber-500/5 transition-all active:scale-95"
+                  className="flex flex-col items-center gap-1.5 p-3 rounded-xl border border-[var(--color-surface-border)] hover:border-amber-500/50 hover:bg-amber-500/5 transition-all active:scale-95"
                 >
                   <MessageSquare size={18} className="text-amber-500" aria-hidden="true" />
                   <span className="text-[10px] font-bold text-[var(--color-ink)]">
@@ -505,7 +526,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
                 </button>
                 <button
                   onClick={shareEmail}
-                  className="flex flex-col items-center gap-2 p-3 rounded-xl border border-[var(--color-surface-border)] hover:border-blue-500/50 hover:bg-blue-500/5 transition-all active:scale-95"
+                  className="flex flex-col items-center gap-1.5 p-3 rounded-xl border border-[var(--color-surface-border)] hover:border-blue-500/50 hover:bg-blue-500/5 transition-all active:scale-95"
                 >
                   <Mail size={18} className="text-blue-500" aria-hidden="true" />
                   <span className="text-[10px] font-bold text-[var(--color-ink)]">
@@ -516,7 +537,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
 
               <button
                 onClick={() => setInvite(null)}
-                className="w-full px-4 py-2.5 rounded-xl text-sm font-bold text-[var(--color-ink)] bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-hover)]/80 transition-all active:scale-[0.98]"
+                className="w-full px-4 py-2 text-sm font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] rounded-xl transition-all"
               >
                 Generate Another Link
               </button>

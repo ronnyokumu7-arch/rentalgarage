@@ -50,7 +50,8 @@ const getAvatarColor = (user: User): string => {
   const phoneV = user.phone_verified === true;
   if (!(emailV && phoneV))
     return "bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400";
-  return "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400";
+  // ✅ Fully verified + active → default grey (no color — the "everything's fine" state)
+  return "bg-[var(--color-surface-hover)] border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]";
 };
 
 interface UsersTableProps {

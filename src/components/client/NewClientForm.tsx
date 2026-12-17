@@ -202,18 +202,20 @@ export default function NewClientForm({
         </div>
 
         {/* RIGHT COLUMN */}
-        <aside className="lg:sticky lg:top-4 space-y-6">
-          <EmergencyContactSection {...sectionProps} />
+<aside className="lg:sticky lg:top-4 space-y-6">
+  <EmergencyContactSection {...sectionProps} />
 
-          <PreviewCard
-            formData={formData}
-            avatarFile={avatarFile}
-            existingAvatar={existingAvatar}
-            totalDocsUploaded={totalDocsUploaded}
-          />
+  {mode !== "create" && (
+    <PreviewCard
+      formData={formData}
+      avatarFile={avatarFile}
+      existingAvatar={existingAvatar}
+      totalDocsUploaded={totalDocsUploaded}
+    />
+  )}
 
-          <SubmitCard loading={loading} mode={mode} />
-        </aside>
+  <SubmitCard loading={loading} mode={mode} />
+</aside>
       </form>
 
       <SecureLightbox
