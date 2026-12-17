@@ -9,12 +9,7 @@ import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 const isExecutive = (user: User) => {
   if (user.role === "super_admin" || user.role === "tenant_admin") return true;
   const execTitles = [
-    "CEO",
-    "Director",
-    "General Manager",
-    "Founder",
-    "Founder & CEO",
-    "Managing Director",
+    "CEO", "Director", "General Manager", "Founder", "Founder & CEO", "Managing Director",
   ];
   return execTitles.includes(user.job_title || "");
 };
@@ -36,40 +31,37 @@ export function useUsersList() {
   const [error, setError] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
-  // ✅ Category filter — holds a department name, OR the pseudo-value "executive".
-  //    null = all users. "executive" = isExecutive only.
   const [departmentFilter, setDepartmentFilter] = useState<string | null>(null);
 
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 7;
 
-  // Fetch users from API
-  const fetchUsers = useCallback(async () => {
-    setLoading(true);
+  // ✅ SILENT-AWARE FETCH — `silent = true` skips the loading spinner.
+  //    useLiveRefresh calls fetchUsers(true) → no flash on focus/visibility/interval.
+  const fetchUsers = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const data = await usersApi.list();
-      // ✅ FIXED: Added safe fallback to guarantee 'users' state is always an array
       setUsers(data || []);
     } catch (err: any) {
       console.error("Failed to load team members:", err);
       setError(err.response?.data?.detail || "Failed to load team members");
       toast.error(APP_MESSAGES.teamMembersLoadFailed);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
-  // ✅ LIVE REFRESH: focus + visibility listeners for cross-tab changes
   useLiveRefresh(fetchUsers, true, 30_000);
 
   useEffect(() => {
-    fetchUsers();
+    fetchUsers();   // initial load → silent=false → spinner shown
   }, [fetchUsers]);
 
-  // ✅ AUTO-REFRESH: listen for user creation + updates from modals / inline contexts
   useEffect(() => {
-    const handleUserEvent = () => fetchUsers();
+    // ✅ user created / updated events → silent refresh (no spinner flash)
+    const handleUserEvent = () => fetchUsers(true);
     window.addEventListener('user:created', handleUserEvent);
     window.addEventListener('user:updated', handleUserEvent);
 
@@ -79,16 +71,13 @@ export function useUsersList() {
     };
   }, [fetchUsers]);
 
-  // Counters for Toolbar UI
   const totalUsers = users.length;
   const activeUsers = users.filter((u) => u.is_active && !u.is_suspended).length;
   const inactiveUsers = users.filter((u) => !u.is_active || u.is_suspended).length;
 
-  // Memoized filter and sort pipeline
   const filteredUsers = useMemo(() => {
     let result = users;
 
-    // 1. Category / department filter
     if (departmentFilter) {
       if (departmentFilter === "executive") {
         result = result.filter(isExecutive);
@@ -98,7 +87,6 @@ export function useUsersList() {
       }
     }
 
-    // 2. Search filter
     if (search.trim()) {
       const q = search.toLowerCase();
       result = result.filter(
@@ -111,7 +99,6 @@ export function useUsersList() {
       );
     }
 
-    // 3. Sort Priority (executives first, then staff, then alphabetical)
     return [...result].sort((a, b) => {
       const priorityA = getSortPriority(a.role, a.job_title);
       const priorityB = getSortPriority(b.role, b.job_title);
@@ -130,7 +117,6 @@ export function useUsersList() {
     setCurrentPage(1);
   }, [departmentFilter, search]);
 
-  // Updates user in state or prepends if newly generated (e.g. quick invite token creation)
   const updateUserLocally = useCallback((updatedUser: User) => {
     setUsers((prev) => {
       const exists = prev.some((u) => u.id === updatedUser.id);
@@ -149,8 +135,6 @@ export function useUsersList() {
     try {
       await usersApi.sendVerification(userId, { channel });
       toast.success(APP_MESSAGE_TEMPLATES.verificationSent(channel));
-
-      // ✅ AUTO-REFRESH: notify users list to refetch
       window.dispatchEvent(new CustomEvent('user:updated', { detail: { userId } }));
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.verificationSendFailed(channel));
@@ -162,8 +146,6 @@ export function useUsersList() {
       const updatedUser = await usersApi.markVerified(userId, { channel });
       updateUserLocally(updatedUser);
       toast.success(APP_MESSAGE_TEMPLATES.verifiedUserChannel(channel));
-
-      // ✅ AUTO-REFRESH: notify users list to refetch
       window.dispatchEvent(new CustomEvent('user:updated', { detail: { userId } }));
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.verificationChannelMarkedFailed(channel));

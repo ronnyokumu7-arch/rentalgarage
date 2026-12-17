@@ -31,6 +31,10 @@ export interface ContractItem {
   status: ContractStatus;
   created_at?: string;
   signed_at?: string;
+  /** Distinguishes signed sub-states (see ContractStatusPill). */
+  signed_by_client?: boolean;
+  /** Handover second-signature timestamp — null until the handover step is done. */
+  handover_signed_at?: string | null;
   pdf_url?: string;
   public_token?: string;
 }
@@ -140,7 +144,7 @@ export default function ContractsTable({
 
   return (
     <div className="w-full">
-      {/* ✅ MOBILE: Premium Contract CardGrid with Glass Effect — unchanged */}
+      {/* ✅ MOBILE: Premium Contract CardGrid with Glass Effect */}
       <div className="block md:hidden">
         <CardGrid
           data={mobileItems}
@@ -168,10 +172,11 @@ export default function ContractsTable({
                     </div>
                     <div className="absolute -top-0.5 -right-0.5">
                       <div className={`w-3 h-3 rounded-full ${
-                        item.status === 'signed' ? 'bg-emerald-500' :
-                        item.status === 'sent' ? 'bg-blue-500' :
-                        item.status === 'draft' ? 'bg-amber-500' :
-                        'bg-red-500'
+                        item.status === 'signed'
+                          ? (!!item.signed_by_client && !!item.handover_signed_at ? 'bg-emerald-500' : 'bg-amber-500')
+                          : item.status === 'sent' ? 'bg-blue-500'
+                          : item.status === 'draft' ? 'bg-amber-500'
+                          : 'bg-red-500'
                       } ring-2 ring-[var(--color-surface)] shadow-sm`} />
                     </div>
                   </div>
@@ -224,7 +229,11 @@ export default function ContractsTable({
                 </div>
 
                 <div className="flex items-center justify-between mb-3">
-                  <ContractStatusPill status={item.status} />
+                  <ContractStatusPill
+                    status={item.status}
+                    signedByClient={item.signed_by_client}
+                    handoverSignedAt={item.handover_signed_at}
+                  />
                 </div>
 
                 {primaryAction && (
@@ -248,12 +257,12 @@ export default function ContractsTable({
         />
       </div>
 
-      {/* ✅ DESKTOP: Reusable DataTable — Booking Ref first, contract # in tooltip */}
+      {/* ✅ DESKTOP: Reusable DataTable */}
       <div className="hidden md:block">
         <DataTable
           data={data}
           columns={[
-            /* 1. Booking Ref — flex — replaces the old Contract # column */
+            /* 1. Booking Ref — flex */
             {
               header: "Booking Ref",
               accessorKey: "booking_number",
@@ -296,14 +305,20 @@ export default function ContractsTable({
                 </div>
               ),
             },
-            /* 3. Status — 130px — ContractStatusPill (icon + text) */
+            /* 3. Status — 130px — ContractStatusPill with signed sub-states */
             {
               header: "Status",
               accessorKey: "status",
               meta: { width: 130 } as ColumnMeta,
-              cell: ({ row }) => <ContractStatusPill status={row.original.status} />,
+              cell: ({ row }) => (
+                <ContractStatusPill
+                  status={row.original.status}
+                  signedByClient={row.original.signed_by_client}
+                  handoverSignedAt={row.original.handover_signed_at}
+                />
+              ),
             },
-            /* 4. Date Sent — 130px — sent_at if present (backend future), else created_at */
+            /* 4. Date Sent — 130px */
             {
               header: "Date Sent",
               id: "date_sent",
@@ -318,7 +333,7 @@ export default function ContractsTable({
                 );
               },
             },
-            /* 5. Date Signed — 130px — signed_at || created_at */
+            /* 5. Date Signed — 130px */
             {
               header: "Date Signed",
               accessorKey: "signed_at",
