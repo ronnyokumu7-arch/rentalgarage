@@ -2,6 +2,55 @@
 
 @import "tailwindcss";
 
+/* Brand tokens -> Tailwind utilities (bg-*, text-*, border-*, ring-*, with hover:/focus:/opacity).
+   "reference": no variables are emitted here; values come from the :root / .dark blocks below,
+   so dark mode keeps working and no new colours can be introduced. */
+@theme inline reference {
+  --color-bg: var(--color-bg);
+  --color-bg-elevated: var(--color-bg-elevated);
+  --color-danger: var(--color-danger);
+  --color-danger-bg: var(--color-danger-bg);
+  --color-danger-border: var(--color-danger-border);
+  --color-danger-text: var(--color-danger-text);
+  --color-info: var(--color-info);
+  --color-info-bg: var(--color-info-bg);
+  --color-info-border: var(--color-info-border);
+  --color-info-text: var(--color-info-text);
+  --color-ink-faint: var(--color-ink-faint);
+  --color-ink-inverse: var(--color-ink-inverse);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-ink-primary: var(--color-ink-primary);
+  --color-ink-secondary: var(--color-ink-secondary);
+  --color-ink-subtle: var(--color-ink-subtle);
+  --color-primary: var(--color-primary);
+  --color-primary-active: var(--color-primary-active);
+  --color-primary-glow: var(--color-primary-glow);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-muted: var(--color-primary-muted);
+  --color-primary-subtle: var(--color-primary-subtle);
+  --color-primary-text: var(--color-primary-text);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-hover: var(--color-secondary-hover);
+  --color-secondary-light: var(--color-secondary-light);
+  --color-secondary-muted: var(--color-secondary-muted);
+  --color-success: var(--color-success);
+  --color-success-bg: var(--color-success-bg);
+  --color-success-border: var(--color-success-border);
+  --color-success-text: var(--color-success-text);
+  --color-surface: var(--color-surface);
+  --color-surface-active: var(--color-surface-active);
+  --color-surface-border: var(--color-surface-border);
+  --color-surface-border-strong: var(--color-surface-border-strong);
+  --color-surface-border-subtle: var(--color-surface-border-subtle);
+  --color-surface-hover: var(--color-surface-hover);
+  --color-surface-sunken: var(--color-surface-sunken);
+  --color-surface-warm: var(--color-surface-warm);
+  --color-warning: var(--color-warning);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-warning-border: var(--color-warning-border);
+  --color-warning-text: var(--color-warning-text);
+}
+
 /* ══════════════════════════════════════════════════════════
    🎨 APP DESIGN SYSTEM
    For authenticated dashboard & internal tools

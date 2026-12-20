@@ -1,0 +1,53 @@
+// src/lib/api/partnerAuth.ts
+// Partner portal authentication endpoints (/api/v1/partner/auth/*).
+// Auth screens show their own inline messages, so toasts are skipped here.
+import partnerApi from "@/lib/partner/api-client";
+import { getPartnerRefreshToken } from "@/lib/partner/session";
+import type {
+  Partner,
+  PartnerChangePasswordInput,
+  PartnerLoginInput,
+  PartnerResetPasswordInput,
+  PartnerSetupInput,
+  PartnerTokens,
+} from "@/lib/partner/types";
+
+const quiet = { skipToast: true } as const;
+
+export interface PartnerNotice {
+  type: "success" | "info" | "warning" | "error";
+  title: string;
+  message: string;
+}
+
+export const partnerAuthApi = {
+  login: (input: PartnerLoginInput) =>
+    partnerApi.post<PartnerTokens>("/partner/auth/login", input, quiet).then((r) => r.data),
+
+  /** Accept an invite: choose a password and sign in. */
+  acceptInvite: (input: PartnerSetupInput) =>
+    partnerApi.post<PartnerTokens>("/partner/auth/setup", input, quiet).then((r) => r.data),
+
+  logout: () => {
+    const refresh_token = getPartnerRefreshToken();
+    return partnerApi.post("/partner/auth/logout", refresh_token ? { refresh_token } : {}, quiet);
+  },
+
+  forgotPassword: (email: string) =>
+    partnerApi
+      .post<PartnerNotice>("/partner/auth/forgot-password", { email }, quiet)
+      .then((r) => r.data),
+
+  resetPassword: (input: PartnerResetPasswordInput) =>
+    partnerApi
+      .post<PartnerNotice>("/partner/auth/reset-password", input, quiet)
+      .then((r) => r.data),
+
+  /** Signs out every other device; returns fresh tokens for this one. */
+  changePassword: (input: PartnerChangePasswordInput) =>
+    partnerApi
+      .post<PartnerTokens>("/partner/auth/change-password", input, quiet)
+      .then((r) => r.data),
+
+  me: () => partnerApi.get<Partner>("/partner/me", quiet).then((r) => r.data),
+};
