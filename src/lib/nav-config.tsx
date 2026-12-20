@@ -126,8 +126,7 @@ export const tenantAdminNav: NavItem[] = [
   { label: "Clients", href: "/dashboard/clients", icon: PremiumContactIcon },
   { label: "Fleet", href: "/dashboard/fleet", icon: PremiumFleetIcon },
   { label: "Drivers", href: "/dashboard/drivers", icon: PremiumDriversIcon },
-  // ✅ RENAMED: "Investors" → "Partners" (route remains /dashboard/investors to preserve deep links)
-  { label: "Partners", href: "/dashboard/investors", icon: PremiumContactIcon },
+  { label: "Partners", href: "/dashboard/partners", icon: PremiumContactIcon },
   { label: "Team", href: "/dashboard/users", icon: PremiumTeamIcon },
   { label: "Financials", href: "/dashboard/financials", icon: PremiumWalletIcon },
   { label: "Reports", href: "/dashboard/reports", icon: PremiumBarChartIcon },

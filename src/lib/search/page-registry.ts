@@ -259,17 +259,17 @@ export const PAGE_REGISTRY: PageEntry[] = [
     isDesktopBrowseOnly: true,
   },
 
-  /* ── Investors ─────────────────────────────────────────────────── */
+  /* ── Partners (car owners) ─────────────────────────────────────── */
   {
-    id: "investors",
-    label: "Investors",
-    description: "Manage host investors, vehicles, and lease agreements",
-    href: "/dashboard/investors",
+    id: "partners",
+    label: "Partners",
+    description: "Car owners: agreements, their cars, payouts",
+    href: "/dashboard/partners",
     icon: TrendingUp,
     section: "investors",
     roles: ["tenant_admin"],
     aliases: [
-      "investor", "investors", "host investor", "host", "leases",
+      "partner", "partners", "investor", "investors", "car owner", "host", "agreement",
       "lease agreement", "partnership", "vehicle owner", "vehicle owners",
       "commission", "payout", "payouts",
     ],

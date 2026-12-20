@@ -1,0 +1,61 @@
+// src/app/dashboard/partners/[id]/page.tsx
+// One partner: account, agreement, cars, this cycle's statement and money history.
+"use client";
+
+import { useParams } from "next/navigation";
+import SkeletonCard from "@/components/ui/SkeletonCard";
+import AgreementCard from "@/components/agency-partners/detail/AgreementCard";
+import LedgerCard from "@/components/agency-partners/detail/LedgerCard";
+import PartnerDetailHeader from "@/components/agency-partners/detail/PartnerDetailHeader";
+import PartnerProfileCard from "@/components/agency-partners/detail/PartnerProfileCard";
+import PartnerVehiclesCard from "@/components/agency-partners/detail/PartnerVehiclesCard";
+import StatementCard from "@/components/agency-partners/detail/StatementCard";
+import PartnerDialogs from "@/components/agency-partners/dialogs/PartnerDialogs";
+import PartnersGate from "@/components/agency-partners/shared/PartnersGate";
+import { useSetPageHeader } from "@/context/page-header-context";
+import { useAgencyPartner } from "@/hooks/agency-partners/useAgencyPartner";
+import { usePartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
+
+export default function PartnerDetailPage() {
+  const params = useParams<{ id: string }>();
+  const partnerId = Number(params.id);
+  const { detail, loading, notFound, failed, retry, isAdmin, ready } = useAgencyPartner(partnerId);
+  const dialogs = usePartnerDialogs();
+
+  useSetPageHeader(detail?.partner.full_name ?? "Partner", "Agreement, cars and payouts");
+
+  if (ready && !isAdmin) return <PartnersGate reason="not-admin" />;
+  if (notFound) return <PartnersGate reason="not-found" />;
+  if (failed) return <PartnersGate reason="failed" onRetry={() => retry()} />;
+  if (loading || !detail) {
+    return (
+      <div className="space-y-6">
+        <SkeletonCard variant="profile" />
+        <div className="grid gap-6 lg:grid-cols-3">
+          <SkeletonCard variant="card" rows={5} className="lg:col-span-2" />
+          <SkeletonCard variant="card" rows={4} />
+        </div>
+      </div>
+    );
+  }
+
+  const { partner, agreement, vehicles, statement } = detail;
+
+  return (
+    <div className="space-y-6">
+      <PartnerDetailHeader partner={partner} dialogs={dialogs} />
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <StatementCard statement={statement} dialogs={dialogs} />
+          <PartnerVehiclesCard vehicles={vehicles} canAssign={agreement?.status === "active"} dialogs={dialogs} />
+          <LedgerCard partnerId={partner.id} dialogs={dialogs} />
+        </div>
+        <div className="space-y-6">
+          <AgreementCard partnerId={partner.id} agreement={agreement} dialogs={dialogs} />
+          <PartnerProfileCard partner={partner} onEdit={() => dialogs.open({ kind: "edit" })} />
+        </div>
+      </div>
+      <PartnerDialogs detail={detail} dialogs={dialogs} />
+    </div>
+  );
+}

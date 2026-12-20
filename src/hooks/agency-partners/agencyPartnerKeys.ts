@@ -1,0 +1,24 @@
+// src/hooks/agency-partners/agencyPartnerKeys.ts
+// Query keys carry the signed-in user and agency, so one admin's cached
+// partners can never be shown to another account on the same browser.
+"use client";
+
+import { useAuth } from "@/context/auth-context";
+
+export function useAgencyPartnerScope() {
+  const { user } = useAuth();
+  const scope = ["agency-partners", user?.id ?? null, user?.tenant_id ?? null] as const;
+  const isAdmin = user?.role === "tenant_admin" && Boolean(user?.tenant_id);
+  return { scope, isAdmin, ready: Boolean(user) };
+}
+
+export type AgencyPartnerScope = ReturnType<typeof useAgencyPartnerScope>["scope"];
+
+export const agencyPartnerKeys = {
+  all: (scope: AgencyPartnerScope) => scope,
+  list: (scope: AgencyPartnerScope) => [...scope, "list"] as const,
+  partner: (scope: AgencyPartnerScope, id: number) => [...scope, "partner", id] as const,
+  detail: (scope: AgencyPartnerScope, id: number) => [...scope, "partner", id, "detail"] as const,
+  ledger: (scope: AgencyPartnerScope, id: number) => [...scope, "partner", id, "ledger"] as const,
+  assignable: (scope: AgencyPartnerScope) => [...scope, "assignable-vehicles"] as const,
+};

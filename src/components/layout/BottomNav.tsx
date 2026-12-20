@@ -30,7 +30,7 @@ const ROUTE_ACCENT: Array<{ match: string; color: string }> = [
   // ✅ PullUp nav pages — still tint the border so users know something is active
   { match: "/dashboard/users",     color: "var(--color-primary)" },
   { match: "/dashboard/drivers",   color: "var(--color-primary)" },
-  { match: "/dashboard/investors", color: "var(--color-primary)" },
+  { match: "/dashboard/partners", color: "var(--color-primary)" },
   { match: "/dashboard/tasks",     color: "var(--color-primary)" },
   { match: "/dashboard/settings",  color: "var(--color-primary)" },
   { match: "/dashboard/reports",   color: "var(--color-primary)" },

@@ -38,8 +38,8 @@ const variantConfig: Record<
   },
   info: {
     icon: Info,
-    iconBg: "bg-accent-bg",
-    iconColor: "text-accent-dark",
+    iconBg: "bg-info-bg",
+    iconColor: "text-info",
     confirmClass: "btn btn-primary",
   },
   neutral: {

@@ -23,17 +23,17 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`empty-state ${compact ? "py-10" : ""} ${className}`}
+      className={`flex flex-col items-center justify-center text-center ${compact ? "px-6 py-10" : "p-12"} ${className}`}
     >
       <div
-        className={`empty-state-icon ${
-          compact ? "w-12 h-12 mb-3" : ""
+        className={`flex items-center justify-center rounded-2xl border border-surface-border bg-surface-hover ${
+          compact ? "w-12 h-12 mb-3" : "w-16 h-16 mb-4"
         }`}
       >
         <Icon
           size={compact ? 22 : 28}
           weight="light"
-          className="text-accent-dark" aria-hidden="true"
+          className="text-primary-text" aria-hidden="true"
         />
       </div>
 

@@ -34,7 +34,11 @@ export default function ActionMenu({ items, align = "right" }: ActionMenuProps) 
   return (
     <div className="relative" ref={menuRef}>
       <button
+        type="button"
         onClick={() => setOpen(!open)}
+        aria-label="More actions"
+        aria-haspopup="menu"
+        aria-expanded={open}
         className="w-8 h-8 rounded-lg flex items-center justify-center
           text-ink-muted hover:bg-surface-hover hover:text-ink transition-colors"
       >

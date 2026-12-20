@@ -1,0 +1,59 @@
+// src/components/agency-partners/list/partnerColumns.tsx
+// Desktop table columns for the partners list.
+import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnMeta } from "@/components/ui/DataTable";
+import PartnerAvatar from "@/components/agency-partners/shared/PartnerAvatar";
+import PartnerStatusBadge from "@/components/agency-partners/shared/PartnerStatusBadge";
+import { formatDay } from "@/lib/agency-partners/format";
+import type { PartnerListItem } from "@/lib/agency-partners/types";
+
+function agreementText(p: PartnerListItem): string {
+  if (p.agreement_status === "active") return `Since ${formatDay(p.agreement_starts_on)}`;
+  if (p.agreement_status === "ended") return "Ended";
+  return "Not signed";
+}
+
+export const partnerColumns: ColumnDef<PartnerListItem, unknown>[] = [
+  {
+    header: "Partner",
+    accessorKey: "full_name",
+    meta: { width: 280 } as ColumnMeta,
+    cell: ({ row }) => (
+      <div className="flex items-center gap-3 min-w-0">
+        <PartnerAvatar name={row.original.full_name} size="sm" />
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-ink-primary truncate">{row.original.full_name}</p>
+          <p className="text-xs text-ink-muted truncate">{row.original.email}</p>
+        </div>
+      </div>
+    ),
+  },
+  {
+    header: "Account",
+    accessorKey: "account_status",
+    meta: { width: 140 } as ColumnMeta,
+    cell: ({ row }) => <PartnerStatusBadge status={row.original.account_status} />,
+  },
+  {
+    header: "Agreement",
+    id: "agreement",
+    meta: { flex: true, minWidth: 160 } as ColumnMeta,
+    cell: ({ row }) => (
+      <span className={`text-sm ${row.original.agreement_status === "active" ? "text-ink-primary" : "text-ink-muted"}`}>
+        {agreementText(row.original)}
+      </span>
+    ),
+  },
+  {
+    header: "Cars",
+    accessorKey: "vehicle_count",
+    meta: { width: 100, align: "right" } as ColumnMeta,
+    cell: ({ row }) => <span className="text-sm font-semibold text-ink-primary">{row.original.vehicle_count}</span>,
+  },
+  {
+    header: "Phone",
+    accessorKey: "phone_number",
+    meta: { width: 160 } as ColumnMeta,
+    cell: ({ row }) => <span className="text-sm text-ink-secondary">{row.original.phone_number || "—"}</span>,
+  },
+];

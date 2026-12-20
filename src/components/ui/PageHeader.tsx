@@ -47,7 +47,7 @@ export default function PageHeader({
               {crumb.href ? (
                 <a
                   href={crumb.href}
-                  className="text-xs text-ink-muted hover:text-accent-dark transition-colors"
+                  className="text-xs text-ink-muted hover:text-primary transition-colors"
                 >
                   {crumb.label}
                 </a>
@@ -65,13 +65,13 @@ export default function PageHeader({
         <div className="flex items-center gap-3 min-w-0">
           {Icon && (
             <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-accent-bg"
+              className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary-muted"
             >
-              <Icon size={20} className="text-accent-dark" weight="light" aria-hidden="true" />
+              <Icon size={20} className="text-primary-text" weight="light" aria-hidden="true" />
             </div>
           )}
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-ink leading-tight truncate">
+            <h1 className="text-2xl font-bold text-ink-primary leading-tight truncate">
               {title}
             </h1>
             {subtitle && (

@@ -1,0 +1,97 @@
+// src/lib/api/agencyPartners.ts
+// Agency-side partner management (backend: app/partners/agency, /partners/*).
+// The staff api-client shows the backend's title/message toast for every call.
+import apiClient from "@/lib/api-client";
+import type {
+  AssignableVehicle,
+  AssignedVehicle,
+  DeductionInput,
+  LedgerEntry,
+  MoneyResult,
+  PartnerAgreement,
+  PartnerDetail,
+  PartnerInviteInput,
+  PartnerListItem,
+  PartnerResult,
+  PartnerUpdateInput,
+  PayoutInput,
+} from "@/lib/agency-partners/types";
+
+const base = (id: number) => `/partners/${id}`;
+
+export const LEDGER_PAGE_SIZE = 50;
+
+export const agencyPartnersApi = {
+  // ── Partners ────────────────────────────────────────────────────────────
+  list: () => apiClient.get<PartnerListItem[]>("/partners").then((r) => r.data),
+
+  get: (id: number) => apiClient.get<PartnerDetail>(base(id)).then((r) => r.data),
+
+  invite: (data: PartnerInviteInput) =>
+    apiClient.post<PartnerResult>("/partners", data).then((r) => r.data),
+
+  update: (id: number, data: PartnerUpdateInput) =>
+    apiClient.patch<PartnerResult>(base(id), data).then((r) => r.data),
+
+  changeEmail: (id: number, email: string) =>
+    apiClient.post<PartnerResult>(`${base(id)}/email`, { email }).then((r) => r.data),
+
+  suspend: (id: number, reason: string) =>
+    apiClient.post<PartnerResult>(`${base(id)}/suspend`, { reason }).then((r) => r.data),
+
+  reactivate: (id: number) =>
+    apiClient.post<PartnerResult>(`${base(id)}/reactivate`).then((r) => r.data),
+
+  /** Re-sends the invite, or emails a sign-in link to a partner who lost access. */
+  sendAccessLink: (id: number) =>
+    apiClient.post<PartnerResult>(`${base(id)}/access-link`).then((r) => r.data),
+
+  // ── Agreement ───────────────────────────────────────────────────────────
+  activateAgreement: (id: number, data: { starts_on: string; notes?: string }) =>
+    apiClient.post<{ agreement: PartnerAgreement }>(`${base(id)}/agreement`, data).then((r) => r.data),
+
+  endAgreement: (id: number, data: { ended_on: string; reason: string }) =>
+    apiClient.post<{ agreement: PartnerAgreement }>(`${base(id)}/agreement/end`, data).then((r) => r.data),
+
+  uploadAgreementDocument: (id: number, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return apiClient
+      .post<{ agreement: PartnerAgreement }>(`${base(id)}/agreement/document`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+
+  // ── Cars ────────────────────────────────────────────────────────────────
+  assignableVehicles: () =>
+    apiClient.get<AssignableVehicle[]>("/partners/vehicles/assignable").then((r) => r.data),
+
+  assignVehicle: (id: number, data: { vehicle_id: number; daily_rate: string }) =>
+    apiClient.post<{ vehicle: AssignedVehicle }>(`${base(id)}/vehicles`, data).then((r) => r.data),
+
+  changeVehicleRate: (id: number, vehicleId: number, daily_rate: string) =>
+    apiClient
+      .patch<{ vehicle: AssignedVehicle }>(`${base(id)}/vehicles/${vehicleId}`, { daily_rate })
+      .then((r) => r.data),
+
+  removeVehicle: (id: number, vehicleId: number) =>
+    apiClient.delete<{ vehicle_id: number }>(`${base(id)}/vehicles/${vehicleId}`).then((r) => r.data),
+
+  // ── Money (append-only: corrections are reversals) ─────────────────────
+  ledger: (id: number, beforeId?: number) =>
+    apiClient
+      .get<LedgerEntry[]>(`${base(id)}/ledger`, {
+        params: { limit: LEDGER_PAGE_SIZE, ...(beforeId ? { before_id: beforeId } : {}) },
+      })
+      .then((r) => r.data),
+
+  recordPayout: (id: number, data: PayoutInput) =>
+    apiClient.post<MoneyResult>(`${base(id)}/payouts`, data).then((r) => r.data),
+
+  recordDeduction: (id: number, data: DeductionInput) =>
+    apiClient.post<MoneyResult>(`${base(id)}/deductions`, data).then((r) => r.data),
+
+  reverseEntry: (id: number, entryId: number, reason: string) =>
+    apiClient.post<MoneyResult>(`${base(id)}/ledger/${entryId}/reverse`, { reason }).then((r) => r.data),
+};

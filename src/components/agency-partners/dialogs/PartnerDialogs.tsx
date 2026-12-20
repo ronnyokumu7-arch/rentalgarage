@@ -1,0 +1,54 @@
+// src/components/agency-partners/dialogs/PartnerDialogs.tsx
+// Renders whichever dialog is open on the partner page.
+"use client";
+
+import AccessLinkDialog from "@/components/agency-partners/dialogs/AccessLinkDialog";
+import ActivateAgreementModal from "@/components/agency-partners/dialogs/ActivateAgreementModal";
+import AssignVehicleModal from "@/components/agency-partners/dialogs/AssignVehicleModal";
+import ChangeEmailModal from "@/components/agency-partners/dialogs/ChangeEmailModal";
+import ChangeRateModal from "@/components/agency-partners/dialogs/ChangeRateModal";
+import EditPartnerModal from "@/components/agency-partners/dialogs/EditPartnerModal";
+import EndAgreementModal from "@/components/agency-partners/dialogs/EndAgreementModal";
+import ReactivateDialog from "@/components/agency-partners/dialogs/ReactivateDialog";
+import RecordDeductionModal from "@/components/agency-partners/dialogs/RecordDeductionModal";
+import RecordPayoutModal from "@/components/agency-partners/dialogs/RecordPayoutModal";
+import RemoveVehicleDialog from "@/components/agency-partners/dialogs/RemoveVehicleDialog";
+import ReverseEntryModal from "@/components/agency-partners/dialogs/ReverseEntryModal";
+import SuspendPartnerModal from "@/components/agency-partners/dialogs/SuspendPartnerModal";
+import type { PartnerDialogs as Dialogs } from "@/hooks/agency-partners/usePartnerDialogs";
+import type { PartnerDetail } from "@/lib/agency-partners/types";
+
+export default function PartnerDialogs({ detail, dialogs }: { detail: PartnerDetail; dialogs: Dialogs }) {
+  const { dialog, close } = dialogs;
+  const { partner } = detail;
+  if (!dialog) return null;
+
+  switch (dialog.kind) {
+    case "edit":
+      return <EditPartnerModal partner={partner} onClose={close} />;
+    case "email":
+      return <ChangeEmailModal partner={partner} onClose={close} />;
+    case "suspend":
+      return <SuspendPartnerModal partner={partner} onClose={close} />;
+    case "reactivate":
+      return <ReactivateDialog partner={partner} onClose={close} />;
+    case "access":
+      return <AccessLinkDialog partner={partner} onClose={close} />;
+    case "activate":
+      return <ActivateAgreementModal partner={partner} onClose={close} />;
+    case "end":
+      return <EndAgreementModal detail={detail} onClose={close} />;
+    case "assign":
+      return <AssignVehicleModal partner={partner} onClose={close} />;
+    case "rate":
+      return <ChangeRateModal partner={partner} vehicle={dialog.vehicle} onClose={close} />;
+    case "remove":
+      return <RemoveVehicleDialog partner={partner} vehicle={dialog.vehicle} onClose={close} />;
+    case "payout":
+      return <RecordPayoutModal detail={detail} onClose={close} />;
+    case "deduction":
+      return <RecordDeductionModal detail={detail} onClose={close} />;
+    case "reverse":
+      return <ReverseEntryModal partnerId={partner.id} entry={dialog.entry} onClose={close} />;
+  }
+}

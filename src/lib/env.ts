@@ -2,7 +2,7 @@
 import { z } from "zod";
 
 const envSchema = z.object({
-  // Validates that it&apos;s a proper URL, falls back to localhost if missing
+  // Must be a proper URL; falls back to the live backend if unset
   NEXT_PUBLIC_API_URL: z
     .string()
     .url()
@@ -13,7 +13,14 @@ const envSchema = z.object({
     .default("development"),
 });
 
-const parsed = envSchema.safeParse(process.env);
+// Next.js only puts NEXT_PUBLIC_* values into browser code when they are
+// written out in full like this; reading the whole process.env object
+// gives the browser nothing, so it would always fall back to the default.
+// An empty value counts as unset so it can't break the app on load.
+const parsed = envSchema.safeParse({
+  NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || undefined,
+  NODE_ENV: process.env.NODE_ENV,
+});
 
 if (!parsed.success) {
   console.error(
