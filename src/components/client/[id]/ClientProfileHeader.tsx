@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   PencilSimple as Pencil,
   Check,
+  CheckCircle,
   Phone,
   ChatCircle as MessageCircle,
   ShieldCheck,
@@ -12,6 +13,7 @@ import {
   DotsThreeVertical as MoreVertical,
   Archive,
   Prohibit as Ban,
+  UserPlus,
 } from "@phosphor-icons/react/ssr";
 import type { Client } from "@/lib/types";
 
@@ -156,6 +158,7 @@ interface ClientProfileHeaderProps {
   onEditIdentity: () => void;
   onEditDriving: () => void;
   onReviewVerification: () => void;
+  onInvitePortal?: () => void; // ✅ NEW
   onSuspend: () => void;
   onReactivate: () => void;
   onArchive: () => void;
@@ -167,6 +170,7 @@ export default function ClientProfileHeader({
   onEditIdentity,
   onEditDriving,
   onReviewVerification,
+  onInvitePortal,
   onSuspend,
   onReactivate,
   onArchive,
@@ -174,6 +178,7 @@ export default function ClientProfileHeader({
   const isPending = client.status === "pending";
   const isUnderReview = client.verification_status === "under_review";
   const isSuspended = client.status === "suspended";
+  const isPortalUser = client.is_portal_user; // ✅ NEW
 
   const phoneDigits = (client.phone || "").replace(/[^\d+]/g, "");
   const compactActions: CompactAction[] = [];
@@ -209,6 +214,15 @@ export default function ClientProfileHeader({
       icon: Car,
       label: "Edit Driving Details",
       onClick: onEditDriving,
+    },
+    // ✅ NEW: Invite to Portal Action
+    {
+      icon: isPortalUser ? CheckCircle : UserPlus,
+      label: isPortalUser ? "Portal Activated" : "Invite to Portal",
+      onClick: onInvitePortal || (() => {}),
+      tone: isPortalUser ? "success" : "primary",
+      disabled: isPortalUser || actionLoading,
+      hidden: !onInvitePortal, // Only show if the parent page provides the handler
     },
     {
       icon: isSuspended ? Check : Ban,

@@ -1,0 +1,195 @@
+// src/context/ClientAuthProvider.tsx
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  ReactNode,
+} from "react";
+import { useRouter } from "next/navigation";
+import apiClient from "@/lib/api-client";
+import { clientsApi, type PortalClient } from "@/lib/api/clients";
+
+const CLIENT_TOKEN_KEY = "rm_client_token";
+
+interface ClientAuthState {
+  client: PortalClient | null;
+  token: string | null;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  /** True when the profile couldn't be loaded for a temporary reason
+   *  (network/server). The session is kept; call retry(). */
+  loadError: boolean;
+}
+
+interface ClientAuthContextType extends ClientAuthState {
+  login: (tenant_id: number, identifier: string, password: string) => Promise<void>;
+  logout: () => void;
+  changePassword: (current_password: string, new_password: string) => Promise<void>;
+  /** Replace the client in state (e.g. after a profile edit). */
+  updateClient: (client: PortalClient) => void;
+  /** Re-load the profile after a temporary failure. */
+  retry: () => Promise<void>;
+}
+
+const ClientAuthContext = createContext<ClientAuthContextType | null>(null);
+
+const getToken = (): string | null => {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(CLIENT_TOKEN_KEY);
+};
+
+const setToken = (token: string) => {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(CLIENT_TOKEN_KEY, token);
+  const isSecure = window.location.protocol === "https:";
+  const expires = new Date(Date.now() + 60 * 60 * 1000).toUTCString();
+  document.cookie = `${CLIENT_TOKEN_KEY}=${encodeURIComponent(token)}; expires=${expires}; path=/; SameSite=Lax${isSecure ? "; Secure" : ""}`;
+};
+
+const removeToken = () => {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(CLIENT_TOKEN_KEY);
+  document.cookie = `${CLIENT_TOKEN_KEY}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+};
+
+// ─── Keep ONLY portal-safe fields in app state ───────────────────────────────
+// The login response may carry more than the portal needs; never store it.
+const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
+
+function toPortalClient(raw: Record<string, unknown>): PortalClient {
+  return {
+    id: Number(raw.id),
+    tenant_id: Number(raw.tenant_id),
+    first_name: str(raw.first_name),
+    last_name: str(raw.last_name),
+    full_name: str(raw.full_name),
+    email: str(raw.email),
+    phone: str(raw.phone),
+    id_type: str(raw.id_type),
+    id_number: str(raw.id_number),
+    driving_arrangement: str(raw.driving_arrangement),
+    status: str(raw.status),
+    verification_status: str(raw.verification_status),
+    residential_address: str(raw.residential_address),
+    work_address: str(raw.work_address),
+    next_of_kin_name: str(raw.next_of_kin_name),
+    next_of_kin_phone: str(raw.next_of_kin_phone),
+    avatar_image: str(raw.avatar_image),
+    is_portal_user: Boolean(raw.is_portal_user),
+    last_login_at: str(raw.last_login_at),
+    created_at: str(raw.created_at),
+  };
+}
+
+export function ClientAuthProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const [state, setState] = useState<ClientAuthState>({
+    client: null,
+    token: null,
+    isLoading: true,
+    isAuthenticated: false,
+    loadError: false,
+  });
+
+  const bootstrap = useCallback(async () => {
+    const token = getToken();
+    if (!token) {
+      setState((s) => ({ ...s, isLoading: false }));
+      return;
+    }
+
+    setState((s) => ({ ...s, isLoading: true, loadError: false }));
+    try {
+      const profile = await clientsApi.getMyProfile();
+      setState({
+        client: toPortalClient(profile as unknown as Record<string, unknown>),
+        token,
+        isLoading: false,
+        isAuthenticated: true,
+        loadError: false,
+      });
+    } catch (err: any) {
+      const status = err?.response?.status;
+      if (status === 401 || status === 403) {
+        // Session is genuinely dead (expired, suspended, portal access removed).
+        removeToken();
+        setState({
+          client: null,
+          token: null,
+          isLoading: false,
+          isAuthenticated: false,
+          loadError: false,
+        });
+        router.replace("/client/login");
+      } else {
+        // Network blip or server error: keep the session, let the user retry.
+        setState({
+          client: null,
+          token,
+          isLoading: false,
+          isAuthenticated: false,
+          loadError: true,
+        });
+      }
+    }
+  }, [router]);
+
+  useEffect(() => {
+    void bootstrap();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const login = async (tenant_id: number, identifier: string, password: string) => {
+    const res = await clientsApi.login({ tenant_id, login_identifier: identifier, password });
+    const { access_token, client } = res;
+
+    setToken(access_token);
+    setState({
+      client: toPortalClient(client as unknown as Record<string, unknown>),
+      token: access_token,
+      isLoading: false,
+      isAuthenticated: true,
+      loadError: false,
+    });
+
+    router.push("/client/dashboard");
+  };
+
+  const logout = () => {
+    removeToken();
+    setState({
+      client: null,
+      token: null,
+      isLoading: false,
+      isAuthenticated: false,
+      loadError: false,
+    });
+    router.push("/client/login");
+  };
+
+  const changePassword = async (current_password: string, new_password: string) => {
+    await apiClient.patch("/clients/me/password", { current_password, new_password });
+  };
+
+  const updateClient = useCallback((next: PortalClient) => {
+    setState((s) => ({ ...s, client: next }));
+  }, []);
+
+  return (
+    <ClientAuthContext.Provider
+      value={{ ...state, login, logout, changePassword, updateClient, retry: bootstrap }}
+    >
+      {children}
+    </ClientAuthContext.Provider>
+  );
+}
+
+export function useClientAuth() {
+  const ctx = useContext(ClientAuthContext);
+  if (!ctx) throw new Error("useClientAuth must be used inside ClientAuthProvider");
+  return ctx;
+}

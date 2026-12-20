@@ -16,6 +16,9 @@ import {
   Clock,
   ChatCircle as MessageCircle,
   PhoneCall,
+  UserPlus,
+  Copy,
+  CheckCircle,
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
@@ -24,6 +27,8 @@ import ReviewVerificationModal from "@/components/client/ReviewVerificationModal
 import VerifiedClientBadge from "@/components/client/VerifiedClientBadge";
 import ClientStatusPill from "@/components/client/ClientStatusPill";
 import DrivingArrangementPill from "@/components/client/DrivingArrangementPill";
+import Modal from "@/components/ui/Modal";
+import { clientsApi } from "@/lib/api/clients";
 import { getClientDisplayName } from "@/lib/client-name";
 import { useState } from "react";
 
@@ -153,12 +158,41 @@ export default function DesktopClientsList({
   const router = useRouter();
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [reviewClientId, setReviewClientId] = useState<number | null>(null);
+  
+  // ✅ Portal Invite State
+  const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [inviteLink, setInviteLink] = useState("");
+  const [isInviting, setIsInviting] = useState(false);
+  const [copySuccess, setCopySuccess] = useState(false);
 
   const metrics: ToolbarMetric[] = [
     { label: "Clients", value: clientMetrics.total },
     { label: "Active", value: clientMetrics.active, className: "text-[var(--color-success-text)]" },
     { label: "Inactive", value: clientMetrics.inactive, className: "text-[var(--color-danger-text)]" },
   ];
+
+  // ✅ Portal Invite Handler
+  const handleInvitePortal = async (clientId: number) => {
+    setIsInviting(true);
+    setCopySuccess(false);
+    try {
+      const res = await clientsApi.inviteToPortal({ client_id: clientId, channel: "sms" });
+      setInviteLink(res.setup_url);
+      setInviteModalOpen(true);
+    } catch (err) {
+      console.error("Failed to generate portal invite:", err);
+    } finally {
+      setIsInviting(false);
+    }
+  };
+
+  const handleCopyLink = () => {
+    if (inviteLink) {
+      navigator.clipboard.writeText(inviteLink);
+      setCopySuccess(true);
+      setTimeout(() => setCopySuccess(false), 2000);
+    }
+  };
 
   const getClientActions = (client: any): RowAction<any>[] =>
     [
@@ -192,6 +226,14 @@ export default function DesktopClientsList({
           if (wa) window.open(`https://wa.me/${wa}`, "_blank", "noopener,noreferrer");
         },
         disabled: !getWhatsAppNumber(client.phone),
+      },
+      // ✅ NEW: Invite to Portal Action
+      {
+        label: client.is_portal_user ? "Portal Activated" : "Invite to Portal",
+        icon: client.is_portal_user ? CheckCircle : UserPlus,
+        variant: client.is_portal_user ? "default" : "primary",
+        onClick: () => !client.is_portal_user && handleInvitePortal(client.id),
+        disabled: client.is_portal_user,
       },
       {
         label:
@@ -442,6 +484,40 @@ export default function DesktopClientsList({
         personType="client"
         onSuccess={() => refetch()}
       />
+
+      {/* ✅ Portal Invite Modal */}
+      <Modal
+        open={inviteModalOpen}
+        onClose={() => {
+          setInviteModalOpen(false);
+          setInviteLink("");
+          setCopySuccess(false);
+        }}
+        title="Portal Invite Link"
+        subtitle="Send this secure link to the client via WhatsApp or SMS. It expires in 48 hours."
+        size="sm"
+      >
+        <div className="space-y-4">
+          <div className="p-3 rounded-lg bg-[var(--color-bg)] border border-[var(--color-surface-border)] break-all text-xs font-mono text-[var(--color-ink)] max-h-32 overflow-y-auto">
+            {inviteLink || "Generating link..."}
+          </div>
+          <button
+            onClick={handleCopyLink}
+            disabled={!inviteLink || isInviting}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {copySuccess ? (
+              <>
+                <CheckCircle size={16} weight="bold" /> Copied!
+              </>
+            ) : (
+              <>
+                <Copy size={16} weight="bold" /> Copy Link
+              </>
+            )}
+          </button>
+        </div>
+      </Modal>
     </>
   );
 }

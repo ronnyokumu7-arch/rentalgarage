@@ -5,6 +5,8 @@ export const driversApi = {
   // ── Core CRUD ──────────────────────────────────────────────────────────────
   list: (params?: {
     status?: string;
+    employment_type?: string; // ✅ NEW: Filter by in_house, contracted, or client
+    client_id?: number;       // ✅ NEW: Filter by linked client
     include_archived?: boolean;
     search?: string;
     page?: number;

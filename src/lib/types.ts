@@ -83,6 +83,7 @@ export interface MessageResponse {
 }
 
 // ── Clients ─────────────────────────────────────────────────────────────────
+// Driver (used by Client.drivers below) is defined later in this file.
 export type ClientStatus = "pending" | "active" | "inactive" | "suspended";
 export type ClientVerificationStatus = "unverified" | "sent" | "under_review" | "verified" | "rejected";
 export type DrivingArrangement = "pending" | "self_drive" | "own_driver" | "chauffeur";
@@ -110,8 +111,16 @@ export interface Client {
   
   // ✅ Driving Arrangement
   driving_arrangement: DrivingArrangement;
-  // ✅ NEW: client-owned driver block (returned by backend when own_driver)
-  driver: ClientDriverBlock | null;
+  
+  // ✅ PORTAL AUTHENTICATION
+  is_portal_user: boolean;
+  last_login_at: string | null;
+
+  // ✅ DRIVER LINKING
+  // Legacy block (backend currently returns this via computed field)
+  driver?: ClientDriverBlock | null; 
+  // Future unified list (for the "My Drivers" portal view)
+  drivers?: Driver[] | null; 
   
   status: ClientStatus;
   
@@ -144,7 +153,7 @@ export interface Client {
   updated_at: string;
 }
 
-// ✅ Client-owned driver block (own_driver arrangement only)
+// ✅ Client-owned driver block (used for onboarding payload only)
 export interface ClientDriverBlock {
   full_name: string;
   phone: string;
@@ -152,7 +161,6 @@ export interface ClientDriverBlock {
   dl_number: string;
   dl_expiry?: string | null;
   dl_issued_date?: string | null;
-  // ✅ NEW: driver document image URLs (populated via upload endpoints)
   id_image_front?: string | null;
   dl_image_front?: string | null;
 }
@@ -172,9 +180,15 @@ export type ClientCreate = {
   next_of_kin_name?: string | null;
   next_of_kin_phone?: string | null;
   driving_arrangement?: DrivingArrangement;
-  driver?: ClientDriverBlock | null;
+  driver?: ClientDriverBlock | null; 
+  
+  // ✅ PORTAL AUTHENTICATION
+  is_portal_user?: boolean;
+  password?: string;
 };
 
+// ✅ ClientUpdate: All fields are optional. 
+// We use Partial<> to ensure we don't have to send the whole object on PATCH.
 export type ClientUpdate = Partial<{
   first_name: string;
   last_name: string;
@@ -191,8 +205,11 @@ export type ClientUpdate = Partial<{
   next_of_kin_name: string | null;
   next_of_kin_phone: string | null;
   driving_arrangement: DrivingArrangement;
-  // ✅ NEW: allow editing client-owned driver details
   driver: ClientDriverBlock | null;
+  
+  // ✅ PORTAL AUTHENTICATION
+  is_portal_user: boolean;
+  password: string;
 }>;
 
 // ── Vehicles ────────────────────────────────────────────────────────────────
@@ -353,7 +370,7 @@ export interface InvestorLedgerResponse {
 }
 
 // ─── Drivers ───────────────────────────────────────────────────────────────
-export type DriverEmploymentType = "in_house" | "contracted";
+export type DriverEmploymentType = "in_house" | "contracted" | "client"; // ✅ UPDATED: Added "client"
 export type DriverStatus = "available" | "on_trip" | "on_leave" | "suspended";
 export type DriverPayMode = "commission" | "fixed_per_job" | "payroll";
 
@@ -374,6 +391,8 @@ export interface DriverCreate extends DriverBase {
   employment_type?: DriverEmploymentType;
   status?: DriverStatus;
   pay_mode?: DriverPayMode;
+  client_id?: number | null; // ✅ NEW: Link to client for client drivers
+  
   daily_fee?: number | string | null;
   overtime_hourly_fee?: number | string | null;
   night_accommodation_fee?: number | string | null;
@@ -395,6 +414,8 @@ export interface DriverUpdate {
   employment_type?: DriverEmploymentType;
   status?: DriverStatus;
   pay_mode?: DriverPayMode;
+  client_id?: number | null; // ✅ NEW: Link to client for client drivers
+  
   daily_fee?: number | string | null;
   overtime_hourly_fee?: number | string | null;
   night_accommodation_fee?: number | string | null;
@@ -450,6 +471,8 @@ export interface DriverListItem {
   status: DriverStatus;
   employment_type: DriverEmploymentType;
   pay_mode: DriverPayMode;
+  client_id?: number | null; // ✅ NEW: Expose client link in list view
+  
   dl_expiry?: string | null;
   daily_fee?: number | string | null;
   delivery_commission?: number | string | null;
@@ -603,7 +626,7 @@ export interface Booking {
   // Joined Relations
   client?: BookingClientRelation | null;
   vehicle?: BookingVehicleRelation | null;
-  driver?: Driver | null;
+  driver?: Driver | null; // ✅ Inherits updated Driver type (employment_type, client_id)
 
   contract?: Contract | null;
   invoices?: Invoice[];
@@ -677,6 +700,7 @@ export interface BookingQuote {
   pickup_at: string;
   return_at: string;
   driver_id?: number | null;
+  client_id?: number | null; // ✅ NEW: Required for backend to validate client-driver linkage
   distance_km?: number;
   route_key?: string;
   stops?: number;

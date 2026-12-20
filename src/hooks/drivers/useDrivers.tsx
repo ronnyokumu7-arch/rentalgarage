@@ -42,8 +42,8 @@ export function useDrivers() {
     }
   }, [statusFilter, search]);
 
-  // ✅ Background polling (SILENT) - useLiveRefresh passes silent=true
-  useLiveRefresh(fetchDrivers);
+  // ✅ Background polling (SILENT) - Explicitly pass silent=true
+  useLiveRefresh(() => fetchDrivers(true));
 
   // Initial load (LOUD)
   useEffect(() => {
@@ -55,10 +55,16 @@ export function useDrivers() {
     const handleDriverEvent = () => fetchDrivers(true);
     window.addEventListener('driver:created', handleDriverEvent);
     window.addEventListener('driver:updated', handleDriverEvent);
+    window.addEventListener('driver:archived', handleDriverEvent);
+    window.addEventListener('driver:restored', handleDriverEvent);
+    window.addEventListener('driver:verified', handleDriverEvent);
     
     return () => {
       window.removeEventListener('driver:created', handleDriverEvent);
       window.removeEventListener('driver:updated', handleDriverEvent);
+      window.removeEventListener('driver:archived', handleDriverEvent);
+      window.removeEventListener('driver:restored', handleDriverEvent);
+      window.removeEventListener('driver:verified', handleDriverEvent);
     };
   }, [fetchDrivers]);
 
@@ -127,7 +133,7 @@ export function useDrivers() {
       await driversApi.archive(id);
       toast.success(APP_MESSAGES.toastDriverArchived);
       
-      window.dispatchEvent(new CustomEvent('driver:updated', { detail: { driverId: id } }));
+      window.dispatchEvent(new CustomEvent('driver:archived', { detail: { driverId: id } }));
       
       // Manual action -> Loud refetch
       await fetchDrivers(false);
@@ -144,7 +150,7 @@ export function useDrivers() {
       await driversApi.restore(id);
       toast.success(APP_MESSAGES.toastDriverRestored);
       
-      window.dispatchEvent(new CustomEvent('driver:updated', { detail: { driverId: id } }));
+      window.dispatchEvent(new CustomEvent('driver:restored', { detail: { driverId: id } }));
       
       // Manual action -> Loud refetch
       await fetchDrivers(false);
@@ -191,7 +197,7 @@ export function useDrivers() {
     try {
       await driversApi.reviewDriver(id, data);
       
-      window.dispatchEvent(new CustomEvent('driver:updated', { detail: { driverId: id } }));
+      window.dispatchEvent(new CustomEvent('driver:verified', { detail: { driverId: id } }));
       
       // Manual action -> Loud refetch
       await fetchDrivers(false);
@@ -225,5 +231,6 @@ export function useDrivers() {
     reviewDriver,
     refresh: () => fetchDrivers(false), // Manual refresh is loud
     refetch: () => fetchDrivers(false), // Manual refetch is loud
+    refetchSilent: () => fetchDrivers(true), // Silent refetch for internal use
   };
 }

@@ -15,7 +15,8 @@ import {
 import Modal from "@/components/ui/Modal";
 import type { RowAction } from "@/components/ui/DataTable";
 import { useDrivers } from "@/hooks/drivers/useDrivers";
-import type { DriverListItem, DriverStatus, DriverPayMode } from "@/lib/types";
+import { clientsApi } from "@/lib/api/clients";
+import type { DriverListItem, DriverStatus, DriverPayMode, DriverEmploymentType, Client } from "@/lib/types";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import DesktopDriversList from "@/components/drivers/DesktopDriversList";
 import MobileDriversList from "@/components/drivers/MobileDriversList";
@@ -52,6 +53,8 @@ const labelClass =
 
 const emptyForm = {
   full_name: "", phone: "", email: "", id_number: "", dl_number: "", dl_expiry: "", dl_issued_date: "",
+  employment_type: "in_house" as DriverEmploymentType,
+  client_id: "", // Keep as string for select input, convert to number in submit
   status: "available" as DriverStatus,
   pay_mode: "commission" as DriverPayMode,
   daily_fee: "", overtime_hourly_fee: "", night_accommodation_fee: "", delivery_commission: "",
@@ -102,6 +105,20 @@ export default function DriversPage() {
     startVerification,
     refetch,
   } = useDrivers();
+
+  // ✅ Fetch clients for the dropdown
+  const [clients, setClients] = useState<Client[]>([]);
+  useEffect(() => {
+const fetchClients = async () => {
+  try {
+    const data = await clientsApi.list({ page: 1, page_size: 200 });
+    setClients(data);
+  } catch (e) {
+    console.error("Failed to load clients", e);
+  }
+};
+    fetchClients();
+  }, []);
 
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
@@ -156,6 +173,8 @@ export default function DriversPage() {
         dl_issued_date: (selectedDriver as any).dl_issued_date
           ? (selectedDriver as any).dl_issued_date.split("T")[0]
           : "",
+        employment_type: selectedDriver.employment_type || "in_house",
+        client_id: selectedDriver.client_id ? String(selectedDriver.client_id) : "",
         status: selectedDriver.status,
         pay_mode: selectedDriver.pay_mode,
         daily_fee: selectedDriver.daily_fee !== null ? String(selectedDriver.daily_fee) : "",
@@ -200,6 +219,9 @@ export default function DriversPage() {
       dl_number: form.dl_number,
       dl_expiry: form.dl_expiry || undefined,
       dl_issued_date: form.dl_issued_date || undefined,
+      employment_type: form.employment_type,
+      // ✅ Enforce client_id only for client drivers
+      client_id: form.employment_type === "client" && form.client_id ? Number(form.client_id) : null,
       status: form.status,
       pay_mode: form.pay_mode,
       daily_fee: num(form.daily_fee),
@@ -279,6 +301,12 @@ export default function DriversPage() {
     [activeTab],
   );
 
+  const getModalSubtitle = () => {
+    if (form.employment_type === "client") return "Personal driver linked to a specific client account.";
+    if (form.employment_type === "contracted") return "External freelance or contract driver configuration.";
+    return "In-house staff driver — compliance & pay configuration.";
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -355,7 +383,7 @@ export default function DriversPage() {
         open={modalOpen}
         onClose={closeModal}
         title={editingId ? "Edit Driver" : "Add Driver"}
-        subtitle="In-house staff driver — compliance & pay configuration"
+        subtitle={getModalSubtitle()}
         size="md"
       >
         {editingId && detailLoading ? (
@@ -364,6 +392,42 @@ export default function DriversPage() {
           </div>
         ) : (
           <div className="space-y-4">
+            {/* ✅ NEW: Employment Type & Client Link */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className={labelClass}>Employment Type <span className="text-[var(--color-danger)]">*</span></label>
+                <select 
+                  className={inputClass} 
+                  value={form.employment_type} 
+                  onChange={(e) => {
+                    const val = e.target.value as DriverEmploymentType;
+                    set("employment_type", val);
+                    if (val !== "client") set("client_id", "");
+                  }}
+                >
+                  <option value="in_house">In-House (Staff)</option>
+                  <option value="contracted">Contracted (Freelance)</option>
+                  <option value="client">Client's Personal Driver</option>
+                </select>
+              </div>
+              
+              {form.employment_type === "client" && (
+                <div>
+                  <label className={labelClass}>Linked Client <span className="text-[var(--color-danger)]">*</span></label>
+                  <select 
+                    className={inputClass} 
+                    value={form.client_id} 
+                    onChange={(e) => set("client_id", e.target.value)}
+                  >
+                    <option value="">Select a client...</option>
+                    {clients.map((c) => (
+                      <option key={c.id} value={c.id}>{c.full_name || `${c.first_name} ${c.last_name}`}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className={labelClass}>Full Name <span className="text-[var(--color-danger)]">*</span></label>
@@ -415,6 +479,7 @@ export default function DriversPage() {
                 <select className={inputClass} value={form.pay_mode} onChange={(e) => set("pay_mode", e.target.value)}>
                   <option value="commission">Commission</option>
                   <option value="fixed_per_job">Fixed / Job</option>
+                  <option value="payroll">Payroll</option>
                 </select>
               </div>
             </div>
@@ -448,7 +513,7 @@ export default function DriversPage() {
               </button>
               <button
                 onClick={handleSubmit}
-                disabled={saving || !form.full_name || !form.phone || !form.id_number || !form.dl_number}
+                disabled={saving || !form.full_name || !form.phone || !form.id_number || !form.dl_number || (form.employment_type === "client" && !form.client_id)}
                 className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? "Saving..." : editingId ? "Save Changes" : "Create Driver"}

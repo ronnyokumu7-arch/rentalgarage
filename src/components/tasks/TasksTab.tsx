@@ -1,16 +1,22 @@
 // src/app/dashboard/tasks/TasksTab.tsx
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Calendar, Tag, Clock, Prohibit as Ban, CheckCircle as CheckCircle2,
-  User as UserIcon, Users, UserMinus as UserX, Wrench, Buildings as Building2, Briefcase, CurrencyDollar as DollarSign, Shield, Car, Archive,
-  Flag, Plus, PencilSimple as Pencil, CaretRight as ChevronRight
+  Calendar, Tag, Clock, CheckCircle as CheckCircle2,
+  User as UserIcon, Users, Wrench, Buildings as Building2, Briefcase,
+  CurrencyDollar as DollarSign, Shield, Car, Archive, Flag, Plus, PencilSimple as Pencil,
+  CaretRight, ArrowSquareOut as ExternalLink, UserPlus, Check,
 } from "@phosphor-icons/react/ssr";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import FilterDropdown from "@/components/ui/FilterDropdown";
-import DataTable, { RowAction } from "@/components/ui/DataTable";
+import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
+import OverlayPortal from "@/components/ui/OverlayPortal";
+import OverlayBackdrop from "@/components/ui/OverlayBackdrop";
+import TaskStatusPill from "@/components/tasks/TaskStatusPill";
+import { getDueDateState } from "@/components/tasks/dueDateState";
 import type { Task, User } from "@/lib/types";
 
 interface TasksTabProps {
@@ -18,23 +24,17 @@ interface TasksTabProps {
   users: User[];
   loading: boolean;
   metrics: { totalActive: number; overdue: number; unassigned: number };
-  
-  // Filters
   search: string;
   setSearch: (val: string) => void;
   priorityFilter: string;
   setPriorityFilter: (val: string) => void;
   categoryFilter: string;
   setCategoryFilter: (val: string) => void;
-  
-  // Pagination
   currentPage: number;
   setCurrentPage: (page: number | ((prev: number) => number)) => void;
   pageSize: number;
   totalPages: number;
   filteredTasks: Task[];
-
-  // Dropdown & Actions
   openDropdownId: number | null;
   dropdownPos: { top: number; right: number } | null;
   onToggleDropdown: (e: React.MouseEvent, taskId: number) => void;
@@ -42,8 +42,6 @@ interface TasksTabProps {
   onClaim: (taskId: number) => void;
   onStatusChange: (taskId: number, status: Task["status"]) => void;
   onArchive: (taskId: number) => void;
-  
-  // Modal
   onOpenCreateModal: () => void;
   onEdit: (task: Task) => void;
 }
@@ -53,28 +51,11 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = {
   hr: Users, operations: Building2, maintenance: Wrench, other: Tag,
 };
 
-const STATUS_STYLES: Record<string, { bg: string; text: string }> = {
-  pending: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
-  in_progress: { bg: "bg-status-active", text: "text-status-active" },
-  in_review: { bg: "bg-[var(--color-primary-muted)]", text: "text-[var(--color-primary-text)]" },
-  blocked: { bg: "bg-status-cancelled", text: "text-status-cancelled" },
-  unassigned: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
-};
-
 const PRIORITY_COLORS: Record<string, string> = {
   urgent: "bg-[var(--color-danger)]",
   high: "bg-[var(--color-warning)]",
   medium: "bg-[var(--status-active)]",
   low: "bg-[var(--color-ink-subtle)]",
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  pending: "Pending",
-  in_progress: "In Progress",
-  in_review: "In Review",
-  blocked: "Blocked",
-  unassigned: "Unassigned",
-  completed: "Completed",
 };
 
 const CATEGORIES = ["fleet", "finance", "hr", "booking", "compliance", "maintenance", "operations", "other"];
@@ -84,9 +65,9 @@ const formatDate = (dateStr: string | null) => {
   if (!dateStr) return { text: "No date", isOverdue: false };
   const date = new Date(dateStr);
   const isOverdue = date < new Date();
-  return { 
-    text: date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }), 
-    isOverdue 
+  return {
+    text: date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+    isOverdue,
   };
 };
 
@@ -109,12 +90,58 @@ export default function TasksTab({
   openDropdownId: _openDropdownId,
   dropdownPos: _dropdownPos,
   onToggleDropdown: _onToggleDropdown,
-  onAssign: _onAssign,
+  onAssign,
   onClaim, onStatusChange, onArchive,
   onOpenCreateModal,
   onEdit,
 }: TasksTabProps) {
   const router = useRouter();
+
+  // ── Inline assign picker state ──────────────────────────────────────────
+  const [assignTaskId, setAssignTaskId] = useState<number | null>(null);
+  const [assignPos, setAssignPos] = useState<{ top: number; right: number } | null>(null);
+
+  useEffect(() => {
+    if (assignTaskId === null) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest(`[data-assign-picker="${assignTaskId}"]`)) {
+        setAssignTaskId(null);
+        setAssignPos(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [assignTaskId]);
+
+  useEffect(() => {
+    if (assignTaskId === null) return;
+    const close = () => { setAssignTaskId(null); setAssignPos(null); };
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [assignTaskId]);
+
+  const openAssignPicker = (e: React.MouseEvent, taskId: number) => {
+    e.stopPropagation();
+    if (assignTaskId === taskId) {
+      setAssignTaskId(null);
+      setAssignPos(null);
+      return;
+    }
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    setAssignPos({ top: rect.bottom + 8, right: Math.max(8, window.innerWidth - rect.right) });
+    setAssignTaskId(taskId);
+  };
+
+  const handlePickAssignee = (taskId: number, userId: number) => {
+    onAssign(taskId, userId);
+    setAssignTaskId(null);
+    setAssignPos(null);
+  };
 
   const priorityOptions = PRIORITIES.map((p) => ({ label: p.charAt(0).toUpperCase() + p.slice(1), value: p }));
   const categoryOptions = CATEGORIES.map((c) => ({ label: c.charAt(0).toUpperCase() + c.slice(1), value: c }));
@@ -125,19 +152,34 @@ export default function TasksTab({
     { label: "Unassigned", value: metrics.unassigned, className: "text-[var(--color-warning-text)]" },
   ];
 
-  // ✅ Reusable row actions for both table and cards
   const getTaskActions = (task: Task): RowAction<Task>[] => {
-    const isUnassigned = task.status === "unassigned" || task.user_id === null;
-    
+    const isUnassigned = task.user_id === null;
     const actions: RowAction<Task>[] = [];
 
     if (isUnassigned) {
-      actions.push({
-        label: "Claim Task",
-        icon: UserIcon,
-        variant: "primary",
-        onClick: () => onClaim(task.id),
-      });
+      actions.push(
+        {
+          label: "Claim Task",
+          icon: UserIcon,
+          variant: "primary",
+          onClick: () => onClaim(task.id),
+        },
+        {
+          label: "Assign Task",
+          icon: UserPlus,
+          variant: "default",
+          onClick: (t) => {
+            // Row-action handlers receive the item; open the picker anchored
+            // to the row-action trigger via a synthetic click target.
+            const el = document.querySelector(`[data-task-row="${t.id}"]`) as HTMLElement | null;
+            const rect = el?.getBoundingClientRect();
+            if (rect) {
+              setAssignPos({ top: rect.bottom + 8, right: Math.max(8, window.innerWidth - rect.right) });
+            }
+            setAssignTaskId(t.id);
+          },
+        }
+      );
     } else if (task.status !== "completed") {
       actions.push(
         {
@@ -195,8 +237,7 @@ export default function TasksTab({
   }
 
   return (
-    <div className="flex flex-col h-full bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
-      {/* ✅ Shared ListToolbar with Category filter in extraActions */}
+    <div className="flex flex-col h-full bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
       <ListToolbar
         metrics={toolbarMetrics}
         search={search}
@@ -221,7 +262,7 @@ export default function TasksTab({
         action={
           <button
             onClick={onOpenCreateModal}
-            className="h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
+            className="h-10 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
           >
             <Plus size={14} weight="bold" aria-hidden="true" />
             New Task
@@ -229,9 +270,8 @@ export default function TasksTab({
         }
       />
 
-      {/* Content Area */}
       <>
-        {/* ✅ MOBILE: Premium Task CardGrid */}
+        {/* ✅ MOBILE — unchanged */}
         <div className="block md:hidden">
           <CardGrid
             data={filteredTasks}
@@ -240,13 +280,12 @@ export default function TasksTab({
             cardClassName="!p-2.5 hover:!border-[var(--color-primary)]/30 hover:shadow-md transition-all duration-200"
             containerClassName="px-2 pb-2"
             maxHeight="calc(100vh - 160px)"
-            
+
             renderCardHeader={({ item }) => {
               const CategoryIcon = CATEGORY_ICONS[item.category] || Tag;
               const priorityColor = PRIORITY_COLORS[item.priority] || "bg-[var(--color-ink-subtle)]";
-              
               return (
-                <div 
+                <div
                   className="flex items-center justify-between w-full cursor-pointer"
                   onClick={() => router.push(`/dashboard/tasks/${item.id}`)}
                 >
@@ -259,7 +298,7 @@ export default function TasksTab({
                         <div className={`w-2 h-2 rounded-full ${priorityColor} ring-1 ring-[var(--color-surface)]`} />
                       </div>
                     </div>
-                    
+
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-bold text-[var(--color-ink)] truncate">
@@ -277,22 +316,20 @@ export default function TasksTab({
                       </div>
                     </div>
                   </div>
-                  
-                  <ChevronRight size={14} className="text-[var(--color-ink-subtle)] flex-shrink-0 ml-1" aria-hidden="true" />
+
+                  <CaretRight size={14} className="text-[var(--color-ink-subtle)] flex-shrink-0 ml-1" aria-hidden="true" />
                 </div>
               );
             }}
-            
+
             renderCardBody={({ item }) => {
               const assigneeName = getAssigneeName(item.user_id, users);
               const dateInfo = formatDate(item.due_date);
-              const isUnassigned = item.status === "unassigned" || item.user_id === null;
-              const style = STATUS_STYLES[item.status] || STATUS_STYLES.pending;
-              
+              const isUnassigned = item.user_id === null;
+
               return (
                 <div className="mt-1.5 pt-1.5 border-t border-[var(--color-surface-border)]/50">
                   <div className="flex items-center gap-2">
-                    {/* Assignee */}
                     <div className="flex items-center gap-1.5 min-w-0 flex-1">
                       {assigneeName ? (
                         <>
@@ -320,7 +357,6 @@ export default function TasksTab({
                       )}
                     </div>
 
-                    {/* Due Date */}
                     <div className="flex items-center gap-1.5 min-w-0 flex-1">
                       <Calendar size={10} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
                       <div className="min-w-0">
@@ -336,31 +372,29 @@ export default function TasksTab({
                     </div>
                   </div>
 
-                  {/* Status + Actions */}
                   <div className="mt-1.5 pt-1.5 border-t border-[var(--color-surface-border)]/50 flex items-center justify-between">
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8px] font-bold uppercase ${style.bg} ${style.text}`}>
-                      {item.status === 'in_progress' && <Clock size={8} aria-hidden="true" />}
-                      {item.status === 'blocked' && <Ban size={8} aria-hidden="true" />}
-                      {STATUS_LABELS[item.status] || item.status}
-                    </span>
-                    
+                    <TaskStatusPill status={item.status} />
+
                     {isUnassigned ? (
-                      <button
-                        onClick={(e) => { 
-                          e.stopPropagation(); 
-                          onClaim(item.id); 
-                        }}
-                        className="text-[10px] font-semibold text-[var(--color-primary)] hover:underline flex items-center gap-1"
-                      >
-                        <UserIcon size={11} aria-hidden="true" />
-                        Claim
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={(e) => { e.stopPropagation(); onClaim(item.id); }}
+                          className="text-[10px] font-semibold text-[var(--color-primary)] hover:underline flex items-center gap-1"
+                        >
+                          <UserIcon size={11} aria-hidden="true" />
+                          Claim
+                        </button>
+                        <button
+                          onClick={(e) => openAssignPicker(e, item.id)}
+                          className="text-[10px] font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:underline flex items-center gap-1"
+                        >
+                          <UserPlus size={11} aria-hidden="true" />
+                          Assign
+                        </button>
+                      </div>
                     ) : item.status !== "completed" ? (
                       <button
-                        onClick={(e) => { 
-                          e.stopPropagation(); 
-                          onStatusChange(item.id, "completed"); 
-                        }}
+                        onClick={(e) => { e.stopPropagation(); onStatusChange(item.id, "completed"); }}
                         className="text-[10px] font-semibold text-[var(--color-success-text)] hover:underline flex items-center gap-1"
                       >
                         <CheckCircle2 size={11} aria-hidden="true" />
@@ -371,123 +405,173 @@ export default function TasksTab({
                 </div>
               );
             }}
-            
+
             rowActions={getTaskActions}
           />
         </div>
 
-        {/* ✅ DESKTOP: Reusable DataTable */}
+        {/* ✅ DESKTOP — Task fixed 260, Description flex + line-clamp-2, Assigned To removed */}
         <div className="hidden md:block">
-          <DataTable
-            data={filteredTasks}
-            columns={[
-              {
-                header: "Task",
-                accessorKey: "title",
-                cell: ({ row }) => {
-                  const task = row.original;
-                  const CategoryIcon = CATEGORY_ICONS[task.category] || Tag;
-                  return (
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-lg bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-subtle)] flex-shrink-0">
-                        <CategoryIcon size={16} aria-hidden="true" />
+          <div className="rounded-b-2xl overflow-hidden">
+            <DataTable
+              data={filteredTasks}
+              columns={[
+                /* 1. Task — FIXED 260 — icon + title link (hover-↗) + category */
+                {
+                  header: "Task",
+                  accessorKey: "title",
+                  meta: { width: 260 } as ColumnMeta,
+                  cell: ({ row }) => {
+                    const task = row.original;
+                    const CategoryIcon = CATEGORY_ICONS[task.category] || Tag;
+                    return (
+                      <div
+                        className="flex items-center gap-3 min-w-0 pr-4"
+                        data-task-row={task.id}
+                      >
+                        <div className="w-9 h-9 rounded-lg bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-subtle)] flex-shrink-0">
+                          <CategoryIcon size={16} aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); router.push(`/dashboard/tasks/${task.id}`); }}
+                            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
+                          >
+                            <span className="truncate">{task.title}</span>
+                            <ExternalLink size={12} className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" aria-hidden="true" />
+                          </button>
+                          <p className="text-xs text-[var(--color-ink-muted)] truncate capitalize flex items-center gap-1 mt-0.5">
+                            <Tag size={10} aria-hidden="true" /> {task.category}
+                          </p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            router.push(`/dashboard/tasks/${task.id}`);
-                          }}
-                          className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-                        >
-                          {task.title}
-                        </button>
-                        <p className="text-xs text-[var(--color-ink-muted)] truncate capitalize flex items-center gap-1 mt-0.5">
-                          <Tag size={10} aria-hidden="true" /> {task.category}
-                        </p>
-                      </div>
-                    </div>
-                  );
+                    );
+                  },
                 },
-              },
-              {
-                header: "Assigned To",
-                accessorKey: "user_id",
-                cell: ({ row }) => {
-                  const task = row.original;
-                  const assigneeName = getAssigneeName(task.user_id, users);
-                  const isUnassigned = task.status === "unassigned" || task.user_id === null;
-                  
-                  return isUnassigned ? (
-                    <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-bold uppercase bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]">
-                      <UserX size={10} aria-hidden="true" /> Unassigned
-                    </span>
-                  ) : (
-                    <div className="flex items-center gap-2 text-sm text-[var(--color-ink)]">
-                      <div className="w-6 h-6 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-[10px] font-bold text-[var(--color-primary)] flex-shrink-0">
-                        {getAssigneeInitials(task.user_id, users)}
-                      </div>
-                      <span className="font-medium truncate max-w-[120px]">{assigneeName}</span>
-                    </div>
-                  );
-                },
-              },
-              {
-                header: "Priority",
-                accessorKey: "priority",
-                cell: ({ row }) => (
-                  <div className="flex items-center gap-2">
-                    <div className={`w-2 h-2 rounded-full ${PRIORITY_COLORS[row.original.priority] || "bg-[var(--color-ink-subtle)]"}`} />
-                    <span className="text-xs font-semibold capitalize text-[var(--color-ink)]">{row.original.priority}</span>
-                  </div>
-                ),
-              },
-              {
-                header: "Status",
-                accessorKey: "status",
-                cell: ({ row }) => {
-                  const task = row.original;
-                  const style = STATUS_STYLES[task.status] || STATUS_STYLES.pending;
-                  return (
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${style.bg} ${style.text}`}>
-                      {task.status === 'in_progress' && <Clock size={10} aria-hidden="true" />}
-                      {task.status === 'blocked' && <Ban size={10} aria-hidden="true" />}
-                      {STATUS_LABELS[task.status] || task.status}
-                    </span>
-                  );
-                },
-              },
-              {
-                header: "Due Date",
-                accessorKey: "due_date",
-                cell: ({ row }) => {
-                  const dateInfo = formatDate(row.original.due_date);
-                  return (
-                    <div className="flex items-center gap-2">
-                      <Calendar size={12} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-                      <span className={`text-xs font-medium ${dateInfo.isOverdue ? "text-[var(--color-danger-text)] font-bold" : "text-[var(--color-ink)]"}`}>
-                        {dateInfo.text}
+                /* 2. Description — FLEX — wraps to max 2 lines */
+                {
+                  header: "Description",
+                  accessorKey: "description",
+                  meta: { flex: true, minWidth: 260 } as ColumnMeta,
+                  cell: ({ row }) => {
+                    const desc = row.original.description;
+                    return desc ? (
+                      <span
+                        className="text-[13px] text-[var(--color-ink-muted)] line-clamp-2 whitespace-normal break-words block pl-2 pr-4"
+                        title={desc}
+                      >
+                        {desc}
                       </span>
-                      {dateInfo.isOverdue && <span className="px-1.5 py-0.5 rounded bg-[var(--color-danger-bg)] text-[9px] font-extrabold text-[var(--color-danger-text)]">OVERDUE</span>}
-                    </div>
-                  );
+                    ) : (
+                      <span className="text-[13px] text-[var(--color-ink-subtle)] block pl-2 pr-4">—</span>
+                    );
+                  },
                 },
-              },
-            ]}
-            rowActions={getTaskActions}
-            getRowId={(task) => task.id}
-            onRowClick={(task) => router.push(`/dashboard/tasks/${task.id}`)}
-            loading={loading}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={filteredTasks.length}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            viewMode="desktop"
-          />
+                /* 3. Priority — 130px */
+                {
+                  header: "Priority",
+                  accessorKey: "priority",
+                  meta: { width: 130 } as ColumnMeta,
+                  cell: ({ row }) => (
+                    <div className="flex items-center gap-2">
+                      <div className={`w-2 h-2 rounded-full ${PRIORITY_COLORS[row.original.priority] || "bg-[var(--color-ink-subtle)]"}`} />
+                      <span className="text-[13px] font-semibold capitalize text-[var(--color-ink)]">{row.original.priority}</span>
+                    </div>
+                  ),
+                },
+                /* 4. Status — 140px — TaskStatusPill (lifecycle: pending / in_progress / …) */
+                {
+                  header: "Status",
+                  accessorKey: "status",
+                  meta: { width: 140 } as ColumnMeta,
+                  cell: ({ row }) => <TaskStatusPill status={row.original.status} />,
+                },
+                /* 5. Due Date — 150px — colored date, tooltip explains overdue/due-soon */
+                {
+                  header: "Due Date",
+                  accessorKey: "due_date",
+                  meta: { width: 150 } as ColumnMeta,
+                  cell: ({ row }) => {
+                    const state = getDueDateState(row.original.due_date, row.original.status === "completed");
+                    return (
+                      <span
+                        className={`text-[13px] whitespace-nowrap ${state.cls}`}
+                        title={state.tooltip}
+                      >
+                        {state.text}
+                      </span>
+                    );
+                  },
+                },
+              ]}
+              rowActions={getTaskActions}
+              getRowId={(task) => task.id}
+              loading={loading}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={filteredTasks.length}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              viewMode="desktop"
+            />
+          </div>
         </div>
       </>
+
+      {/* ✅ Inline Assign Picker — portaled, fixed, never clipped */}
+      {assignTaskId !== null && assignPos && (
+        <OverlayPortal
+          onClose={() => { setAssignTaskId(null); setAssignPos(null); }}
+          lockScroll={false}
+        >
+          <>
+            <OverlayBackdrop
+              onDismiss={() => { setAssignTaskId(null); setAssignPos(null); }}
+              zIndexClassName="z-[9998]"
+            />
+            <div
+              data-assign-picker={assignTaskId}
+              className="fixed z-[9999] w-64 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+              style={{ top: assignPos.top, right: assignPos.right }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-4 py-2.5 border-b border-[var(--color-surface-border)]">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--color-ink-muted)]">
+                  Assign to
+                </p>
+              </div>
+              <div className="py-1 max-h-64 overflow-y-auto">
+                {users.length === 0 ? (
+                  <div className="px-4 py-6 text-center text-xs text-[var(--color-ink-muted)]">
+                    No team members found.
+                  </div>
+                ) : (
+                  users.map((u) => (
+                    <button
+                      key={u.id}
+                      type="button"
+                      onClick={() => handlePickAssignee(assignTaskId, u.id)}
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-xs font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] transition-colors"
+                    >
+                      <div className="w-6 h-6 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-[10px] font-bold text-[var(--color-primary)] flex-shrink-0">
+                        {u.full_name.split(" ").map((n) => n[0]).join("").substring(0, 2).toUpperCase()}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold truncate">{u.full_name}</p>
+                        <p className="text-[10px] text-[var(--color-ink-muted)] truncate">
+                          {u.job_title || u.role}
+                        </p>
+                      </div>
+                      <Check size={12} className="opacity-0 text-[var(--color-primary)] flex-shrink-0" aria-hidden="true" />
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+          </>
+        </OverlayPortal>
+      )}
     </div>
   );
 }

@@ -3,6 +3,129 @@ import { normalizePersonName } from "@/lib/client-name";
 import type { AxiosRequestConfig } from "axios";
 import type { Client, ClientCreate, ClientUpdate, Booking, PaginatedResponse } from "@/lib/types";
 
+// ─── Portal-safe client shape (GET/PATCH /clients/me) ────────────────────────
+// Mirrors the backend PortalClientOut: no risk flags, no review notes, no
+// licence details, no document images.
+export interface PortalClient {
+  id: number;
+  tenant_id: number;
+
+  first_name: string | null;
+  last_name: string | null;
+  full_name: string | null;
+  email: string | null;
+  phone: string | null;
+
+  id_type: string | null;
+  id_number: string | null;
+
+  driving_arrangement: string | null;
+  status: string | null;
+  verification_status: string | null;
+
+  residential_address: string | null;
+  work_address: string | null;
+  next_of_kin_name: string | null;
+  next_of_kin_phone: string | null;
+  avatar_image: string | null;
+
+  is_portal_user: boolean;
+  last_login_at: string | null;
+  created_at: string | null;
+}
+
+// The ONLY fields a client may change themselves (backend rejects the rest).
+// Send null/"" to clear a value.
+export interface PortalProfileUpdate {
+  email?: string | null;
+  residential_address?: string | null;
+  work_address?: string | null;
+  next_of_kin_name?: string | null;
+  next_of_kin_phone?: string | null;
+}
+
+// ─── Portal drivers (GET/POST/PATCH/DELETE /clients/me/drivers) ──────────────
+export type DriverVerificationStatus =
+  | "unverified"
+  | "sent"
+  | "under_review"
+  | "verified"
+  | "rejected";
+
+// Mirrors the backend PortalDriverOut. ID/licence numbers arrive masked.
+export interface PortalDriver {
+  id: number;
+  full_name: string;
+  phone: string;
+  email: string | null;
+  id_number_masked: string | null;
+  dl_number_masked: string | null;
+  dl_expiry: string | null; // YYYY-MM-DD
+  dl_issued_date: string | null; // YYYY-MM-DD
+  verification_status: DriverVerificationStatus;
+  rejection_notes: string | null; // agency's reason after a rejection
+  has_id_photo: boolean;
+  has_dl_photo: boolean;
+  has_selfie: boolean;
+  created_at: string;
+}
+
+export interface PortalDriverCreate {
+  full_name: string;
+  phone: string;
+  email?: string | null;
+  id_number: string;
+  dl_number: string;
+  dl_expiry?: string | null; // YYYY-MM-DD, must be in the future
+  dl_issued_date?: string | null; // YYYY-MM-DD, must be in the past
+}
+
+// All optional; send only what changed.
+export type PortalDriverUpdate = Partial<PortalDriverCreate>;
+
+export interface PortalVerificationLink {
+  verification_link: string;
+  expires_at: string;
+}
+
+// ─── Portal-safe booking shape (GET /clients/me/bookings) ────────────────────
+// Mirrors the backend PortalBookingOut: no driver ID/licence numbers, no
+// tenant_id, no internal pricing fields. Money arrives as strings from the API.
+export interface PortalBooking {
+  id: number;
+  booking_number: string | null;
+  client_id: number;
+  status: string;
+  service_type: string;
+
+  vehicle_name: string | null;
+  vehicle_plate: string | null;
+
+  destination: string | null;
+  pickup_location: string | null;
+  return_location: string | null;
+
+  start_date: string;
+  end_date: string;
+  pickup_at: string | null;
+  scheduled_return_at: string | null;
+  actual_return_at: string | null;
+
+  currency_code: string;
+  daily_rate: number | string | null;
+  billable_days: number | null;
+  total_amount: number | string;
+  toll_fees: number | string;
+  parking_fees: number | string;
+  delivery_fee: number | string;
+
+  cancellation_reason: string | null;
+  cancelled_at: string | null;
+
+  driver: { full_name: string; phone: string | null } | null;
+  created_at: string;
+}
+
 const normalizeClientNames = (data: ClientCreate | ClientUpdate) => ({
   ...data,
   ...("first_name" in data && typeof data.first_name === "string"
@@ -61,7 +184,7 @@ export const clientsApi = {
   restore: (id: number) =>
     apiClient.post<Client>(`/clients/${id}/restore`).then((r) => r.data), 
 
-  // ── Vetting & Verification (NEW) ───────────────────────────────────────────
+  // ── Vetting & Verification ─────────────────────────────────────────────────
   startVerification: (id: number) =>
     apiClient.post<{ verification_link: string; channels_sent: string[]; expires_at: string }>(`/clients/${id}/start-verification`).then((r) => r.data),
 
@@ -97,7 +220,6 @@ export const clientsApi = {
       .then((r) => r.data);
   },
 
-  // ✅ Client-owned personal driver document uploads (own_driver only)
   uploadDriverIdFront: (id: number, file: File) => {
     const formData = new FormData();
     formData.append("file", file);
@@ -117,9 +239,111 @@ export const clientsApi = {
       .then((r) => r.data);
   },
 
-  // ── Related Data ───────────────────────────────────────────────────────────
+  // ── Related Data (STAFF dashboard only) ────────────────────────────────────
   getBookings: (clientId: number) =>
     apiClient
       .get<PaginatedResponse<Booking>>("/bookings", { params: { client_id: clientId } })
       .then((r) => r.data.items),
+
+  // ── ✅ CLIENT PORTAL: self-service (client token only) ─────────────────────
+  // The server derives the client + tenant from the token. Never pass an ID.
+
+  /** The logged-in client's own profile (portal-safe fields only). */
+  getMyProfile: () =>
+    apiClient.get<PortalClient>("/clients/me").then((r) => r.data),
+
+  /** Update the fields a client may change themselves. Returns the new profile. */
+  updateMyProfile: (data: PortalProfileUpdate) =>
+    apiClient.patch<PortalClient>("/clients/me", data).then((r) => r.data),
+
+  /** The logged-in client's own bookings. */
+  getMyBookings: (params?: { page?: number; page_size?: number }) =>
+    apiClient
+      .get<PaginatedResponse<PortalBooking>>("/clients/me/bookings", { params })
+      .then((r) => r.data.items),
+
+  /** One of the logged-in client's bookings (404 if it isn't theirs). */
+  getMyBooking: (bookingId: number) =>
+    apiClient
+      .get<PortalBooking>(`/clients/me/bookings/${bookingId}`)
+      .then((r) => r.data),
+
+  // ── ✅ CLIENT PORTAL: my drivers ───────────────────────────────────────────
+
+  /** The logged-in client's own drivers (never the agency's pool). */
+  getMyDrivers: () =>
+    apiClient.get<PortalDriver[]>("/clients/me/drivers").then((r) => r.data),
+
+  /** Add a personal driver. Starts unverified. */
+  createMyDriver: (data: PortalDriverCreate) =>
+    apiClient.post<PortalDriver>("/clients/me/drivers", data).then((r) => r.data),
+
+  /** Edit one of my drivers. Send only the fields that changed. */
+  updateMyDriver: (driverId: number, data: PortalDriverUpdate) =>
+    apiClient.patch<PortalDriver>(`/clients/me/drivers/${driverId}`, data).then((r) => r.data),
+
+  /** Remove one of my drivers (archived by the server). */
+  removeMyDriver: (driverId: number) =>
+    apiClient.delete(`/clients/me/drivers/${driverId}`),
+
+  /** Create the 72-hour link the driver opens to take their ID selfie and submit. */
+  requestMyDriverVerification: (driverId: number) =>
+    apiClient
+      .post<PortalVerificationLink>(`/clients/me/drivers/${driverId}/request-verification`)
+      .then((r) => r.data),
+
+  // ── ✅ Portal Auth & Driver Linking ────────────────────────────────────────
+  
+  /**
+   * Authenticate a client for the portal.
+   * Strictly requires tenant_id to ensure clients only log into their specific agency.
+   */
+  login: (data: { tenant_id: number; login_identifier: string; password: string }) =>
+    apiClient.post<{ 
+      access_token: string; 
+      token_type: string; 
+      client: Client;
+    }>("/clients/login", data).then((r) => r.data),
+
+  /**
+   * Complete the portal setup for an existing client using an invite token.
+   */
+  setupPortal: (data: { 
+    token: string; 
+    client_id: number; 
+    tenant_id: number; 
+    identifier: string; 
+    password: string;
+  }) =>
+    apiClient.post<{ 
+      access_token: string; 
+      token_type: string; 
+      client: Client;
+    }>("/clients/setup-portal", data).then((r) => r.data),
+
+  /**
+   * Staff endpoint: Generate a secure setup link for an existing client.
+   */
+  inviteToPortal: (data: { client_id: number; channel?: "sms" | "email" }) =>
+    apiClient.post<{ 
+      type: string; 
+      title: string; 
+      message: string;
+      setup_url: string;
+      channel: string;
+    }>("/clients/invite-portal", data).then((r) => r.data),
+
+  /**
+   * STAFF ONLY: link an existing agency driver to a client
+   * (sets employment_type='client'). Not used by the client portal.
+   */
+  linkDriver: (clientId: number, driverId: number) =>
+    apiClient.post<Client>(`/clients/${clientId}/link-driver`, { driver_id: driverId }).then((r) => r.data),
+
+  /**
+   * STAFF ONLY: unlink a driver from a client (reverts driver to 'contracted').
+   * Not used by the client portal.
+   */
+  unlinkDriver: (clientId: number, driverId: number) =>
+    apiClient.post<Client>(`/clients/${clientId}/unlink-driver`, { driver_id: driverId }).then((r) => r.data),
 };
