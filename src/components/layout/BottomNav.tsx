@@ -122,7 +122,7 @@ export default function BottomNav({ navItems }: BottomNavProps) {
                     : "text-[var(--color-ink-muted)]"
                 }`}
               >
-                <Icon size={22} weight={active ? "regular" : "light"} aria-hidden="true" />
+                <Icon size={22} weight={active ? "fill" : "regular"} aria-hidden="true" />
               </div>
 
               <span

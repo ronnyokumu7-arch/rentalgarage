@@ -104,6 +104,8 @@ export default function Sidebar({ navItems, isMobile = false, onClose }: Sidebar
 
   const openGroupItem = navItems.find((i) => i.label === openGroup);
   const settingsItem = navItems.find((item) => item.label === "Settings");
+  // The menu's own Settings icon, so it matches everywhere else it appears.
+  const SettingsIcon = (settingsItem?.icon as Icon | undefined) ?? Settings;
   
   const regularNavItems = navItems.filter((item) => {
     if (item.label === "Settings") return false;
@@ -227,7 +229,7 @@ export default function Sidebar({ navItems, isMobile = false, onClose }: Sidebar
                     {Icon && (
                       <Icon
                         size={20}
-                        weight={active ? "regular" : "light"}
+                        weight={active ? "fill" : "regular"}
                         className={`transition-all duration-200 ${
                           isMobile ? 'flex-shrink-0' : ''
                         } ${active ? 'text-[var(--color-primary)]' : ''}`} aria-hidden="true"
@@ -268,7 +270,7 @@ export default function Sidebar({ navItems, isMobile = false, onClose }: Sidebar
                     {Icon && (
                       <Icon
                         size={20}
-                        weight={isGroupOpen || active ? "regular" : "light"}
+                        weight={isGroupOpen || active ? "fill" : "regular"}
                         className={`transition-all duration-200 ${
                           isMobile ? 'flex-shrink-0' : ''
                         } ${isGroupOpen || active ? 'text-[var(--color-primary)]' : ''}`} aria-hidden="true"
@@ -323,9 +325,9 @@ export default function Sidebar({ navItems, isMobile = false, onClose }: Sidebar
                   : "text-[var(--color-ink-subtle)] hover:text-[var(--color-ink-primary)] hover:bg-[var(--color-surface-hover)]"
               }`}
             >
-              <Settings
+              <SettingsIcon
                 size={18}
-                weight={isActive(settingsItem.href) ? "regular" : "light"}
+                weight={isActive(settingsItem.href) ? "fill" : "regular"}
                 className={`transition-all duration-500 ${
                   isActive(settingsItem.href) ? 'text-[var(--color-primary)]' : ''
                 } ${!isMobile && 'group-hover/btn:rotate-[180deg] group-hover/btn:scale-110'}`} aria-hidden="true"
@@ -349,7 +351,7 @@ export default function Sidebar({ navItems, isMobile = false, onClose }: Sidebar
           >
             <LogOut 
               size={18} 
-              weight="light"
+              weight="regular"
               className={`relative z-10 transition-transform duration-300 ${
                 !isMobile && 'group-hover/logout:translate-x-0.5'
               }`} aria-hidden="true"
@@ -406,7 +408,7 @@ export default function Sidebar({ navItems, isMobile = false, onClose }: Sidebar
                     } else {
                       Icon = openGroupItem.icon as Icon;
                     }
-                    return Icon ? <Icon size={16} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" /> : null;
+                    return Icon ? <Icon size={16} weight="fill" className="text-[var(--color-primary)]" aria-hidden="true" /> : null;
                   })()}
                 </div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[var(--color-primary)]">
@@ -438,7 +440,7 @@ export default function Sidebar({ navItems, isMobile = false, onClose }: Sidebar
                       {ChildIcon && (
                         <ChildIcon
                           size={16}
-                          weight="light"
+                          weight={childActive ? "fill" : "regular"}
                           className={`flex-shrink-0 ${
                             childActive ? "text-[var(--color-primary)]" : "text-[var(--color-ink-subtle)]"
                           }`} aria-hidden="true"

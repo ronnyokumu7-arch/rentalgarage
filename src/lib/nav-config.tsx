@@ -2,21 +2,23 @@
 "use client";
 
 import {
-  House,
+  SquaresFour,
   Buildings,
   CreditCard,
-  ChartBar,
-  Gear,
-  Calendar,
-  Users,
+  ChartLineUp,
+  GearSix,
+  CalendarCheck,
+  AddressBook,
   UsersThree,
-  Car,
+  CarProfile,
+  SteeringWheel,
+  Handshake,
   Wallet,
   HardDrives,
   Lifebuoy,
-  Checks,
-  UserCircle,
+  ListChecks,
 } from "@phosphor-icons/react/ssr";
+import type { Icon, IconProps } from "@phosphor-icons/react";
 
 export interface NavChild {
   label: string;
@@ -32,63 +34,37 @@ export interface NavItem {
   hiddenOnMobile?: boolean;
 }
 
-// ── PREMIUM PHOSPHOR ICON COMPONENTS ─────────────────────────────────────────
+// ── NAV ICONS ─────────────────────────────────────────────────────────────────
+// One Phosphor icon per section. Menus pick the weight: "regular" normally,
+// "fill" when the section is selected (same as the partner and client portals).
+const navIcon = (Glyph: Icon) => {
+  const NavIcon = ({ size = 20, weight = "regular", className = "" }: IconProps) => (
+    <Glyph
+      size={size}
+      weight={weight}
+      className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`}
+      aria-hidden="true"
+    />
+  );
+  NavIcon.displayName = `NavIcon(${Glyph.displayName ?? "Icon"})`;
+  return NavIcon;
+};
 
-const PremiumDashboardIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <House size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumCalendarIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <Calendar size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumContactIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <Users size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumTeamIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <UsersThree size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumWalletIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <Wallet size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumBarChartIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <ChartBar size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumSettingsIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <Gear size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumBuildingIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <Buildings size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumCreditCardIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <CreditCard size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumServerIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <HardDrives size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumLifeBuoyIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <Lifebuoy size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumTasksIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <Checks size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumDriversIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <UserCircle size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
-
-const PremiumFleetIcon = ({ size = 20, weight = "regular", className = "" }: any) => (
-  <Car size={size} weight={weight} className={`transition-transform duration-200 group-hover/nav:scale-110 ${className}`} aria-hidden="true" />
-);
+const PremiumDashboardIcon = navIcon(SquaresFour);
+const PremiumCalendarIcon = navIcon(CalendarCheck);
+const PremiumContactIcon = navIcon(AddressBook);
+const PremiumPartnersIcon = navIcon(Handshake);
+const PremiumTeamIcon = navIcon(UsersThree);
+const PremiumWalletIcon = navIcon(Wallet);
+const PremiumBarChartIcon = navIcon(ChartLineUp);
+const PremiumSettingsIcon = navIcon(GearSix);
+const PremiumBuildingIcon = navIcon(Buildings);
+const PremiumCreditCardIcon = navIcon(CreditCard);
+const PremiumServerIcon = navIcon(HardDrives);
+const PremiumLifeBuoyIcon = navIcon(Lifebuoy);
+const PremiumTasksIcon = navIcon(ListChecks);
+const PremiumDriversIcon = navIcon(SteeringWheel);
+const PremiumFleetIcon = navIcon(CarProfile);
 
 // ─── EXPORTABLE ICON MAP ──────────────────────────────────────────────────────
 export const navIconMap: Record<string, React.ElementType> = {
@@ -99,6 +75,7 @@ export const navIconMap: Record<string, React.ElementType> = {
   Financials: PremiumWalletIcon,
   Reports: PremiumBarChartIcon,
   Settings: PremiumSettingsIcon,
+  Partners: PremiumPartnersIcon,
   Team: PremiumTeamIcon,
   Drivers: PremiumDriversIcon,
   Tasks: PremiumTasksIcon,
@@ -126,7 +103,7 @@ export const tenantAdminNav: NavItem[] = [
   { label: "Clients", href: "/dashboard/clients", icon: PremiumContactIcon },
   { label: "Fleet", href: "/dashboard/fleet", icon: PremiumFleetIcon },
   { label: "Drivers", href: "/dashboard/drivers", icon: PremiumDriversIcon },
-  { label: "Partners", href: "/dashboard/partners", icon: PremiumContactIcon },
+  { label: "Partners", href: "/dashboard/partners", icon: PremiumPartnersIcon },
   { label: "Team", href: "/dashboard/users", icon: PremiumTeamIcon },
   { label: "Financials", href: "/dashboard/financials", icon: PremiumWalletIcon },
   { label: "Reports", href: "/dashboard/reports", icon: PremiumBarChartIcon },

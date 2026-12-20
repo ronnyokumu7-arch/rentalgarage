@@ -224,7 +224,7 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
                 <div className="relative">
                   <Icon
                     size={22}
-                    weight={active ? "regular" : "light"}
+                    weight={active ? "fill" : "regular"}
                     className={`transition-colors ${
                       active
                         ? "text-[var(--color-primary)]"
@@ -255,7 +255,7 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
           >
             <LogOut
               size={22}
-              weight="light"
+              weight="regular"
               className="text-[var(--color-ink-muted)] group-hover:text-[var(--color-danger)] transition-colors" aria-hidden="true"
             />
             <span className="text-[11px] font-semibold leading-tight text-center truncate max-w-full text-[var(--color-ink-muted)] group-hover:text-[var(--color-danger)] transition-colors">
