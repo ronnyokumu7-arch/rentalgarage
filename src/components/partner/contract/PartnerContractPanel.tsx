@@ -53,7 +53,7 @@ export default function PartnerContractPanel(p: Props) {
         ) : (
           <div className="space-y-4">
             <ContractSignForm
-              defaultName={p.partnerName}
+              signerName={p.partnerName}
               agreeText="I have read this contract, I understand it, and I agree to it."
               submitLabel="Sign contract"
               submitting={p.signing}

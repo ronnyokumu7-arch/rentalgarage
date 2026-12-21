@@ -46,7 +46,6 @@ export interface PartnerContract {
 }
 
 export interface ContractSignInput {
-  signer_name: string;
   /** PNG data URL from the signature pad. */
   signature: string;
   agree: boolean;

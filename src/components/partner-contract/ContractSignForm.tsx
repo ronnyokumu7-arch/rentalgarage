@@ -1,35 +1,33 @@
 // src/components/partner-contract/ContractSignForm.tsx
-// Sign a contract: full name, a drawn signature, and an explicit "I agree".
+// Sign a contract: a drawn signature and an explicit "I agree". The name is the signed-in account's.
 "use client";
 
 import { ArrowCounterClockwise, PenNib, UserCircle } from "@phosphor-icons/react";
 import SubmitButton from "@/components/auth/SubmitButton";
-import TextField from "@/components/forms/TextField";
 import SignaturePad from "@/components/public-docs/SignaturePad";
 import { useSignForm } from "@/hooks/partner-contract/useSignForm";
 import type { ContractSignInput } from "@/lib/partner-contract/types";
 
 interface Props {
-  defaultName: string;
+  /** Who is signing, from their account. Shown, not editable. */
+  signerName: string;
   agreeText: string;
   submitLabel: string;
   submitting: boolean;
   onSign: (input: ContractSignInput) => Promise<unknown>;
 }
 
-export default function ContractSignForm({ defaultName, agreeText, submitLabel, submitting, onSign }: Props) {
-  const form = useSignForm(defaultName, onSign);
+export default function ContractSignForm({ signerName, agreeText, submitLabel, submitting, onSign }: Props) {
+  const form = useSignForm(onSign);
   return (
     <form onSubmit={form.onSubmit} className="space-y-5">
-      <TextField
-        label="Your full name"
-        icon={UserCircle}
-        value={form.name}
-        onChange={(e) => form.setName(e.target.value)}
-        maxLength={255}
-        autoComplete="name"
-        required
-      />
+      <div className="flex items-center gap-3 rounded-xl border border-surface-border bg-surface-hover px-4 py-3">
+        <UserCircle size={22} weight="duotone" aria-hidden="true" className="shrink-0 text-primary" />
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Signing as</p>
+          <p className="truncate font-semibold text-ink-primary">{signerName}</p>
+        </div>
+      </div>
       <div>
         <div className="mb-1.5 flex items-center justify-between">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Your signature</span>

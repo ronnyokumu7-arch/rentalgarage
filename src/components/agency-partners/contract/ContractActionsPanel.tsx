@@ -69,7 +69,7 @@ export default function ContractActionsPanel(p: Props) {
           </p>
           {p.error && <FormAlert tone="error">{p.error}</FormAlert>}
           <ContractSignForm
-            defaultName={p.signerName}
+            signerName={p.signerName}
             agreeText={`I have read this contract and agree to it on behalf of the agency.`}
             submitLabel="Countersign"
             submitting={p.submitting}
