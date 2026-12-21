@@ -10,6 +10,7 @@ import type { Vehicle, Task } from "@/lib/types";
 import Badge from "@/components/ui/Badge";
 import TaskContextBar from "../TaskContextBar";
 import OverlayPortal from "@/components/ui/OverlayPortal";
+import CarMakeModelFields from "@/components/forms/CarMakeModelFields";
 
 interface InlineVehicleViewerProps {
   vehicle: Vehicle;
@@ -32,7 +33,7 @@ export default function InlineVehicleViewer({ vehicle, task, onRefresh }: Inline
     formData, setFormData, isInsuranceExpired,
     insuranceRef, serviceRef, inspectionRef,
     handleSave, handleStatusAction, handleDocUpload,
-  } = useInlineVehicle(vehicle);
+  } = useInlineVehicle(vehicle, onRefresh);
 
   // ✅ BRAND TOKENS: Responsive form styling for mobile & desktop
   const inputClass = "w-full px-3 py-2 sm:py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-xs sm:text-sm";
@@ -210,9 +211,13 @@ export default function InlineVehicleViewer({ vehicle, task, onRefresh }: Inline
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 sm:gap-x-8 gap-y-3 sm:gap-y-4">
               <div className="space-y-3 sm:space-y-4">
+                <CarMakeModelFields
+                  make={formData.make}
+                  model={formData.model}
+                  onMakeChange={(make) => setFormData({ ...formData, make, model: "" })}
+                  onModelChange={(model) => setFormData({ ...formData, model })}
+                />
                 {[
-                  { key: 'make', label: 'Make', type: 'text' },
-                  { key: 'model', label: 'Model', type: 'text' },
                   { key: 'plate_number', label: 'Plate Number', type: 'text' },
                   { key: 'vin', label: 'VIN (Chassis Number)', type: 'text' },
                   { key: 'year', label: 'Year', type: 'number' },
@@ -262,13 +267,13 @@ export default function InlineVehicleViewer({ vehicle, task, onRefresh }: Inline
           </h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             <DocumentCard title="Insurance" imageUrl={vehicle.insurance_doc} isUploading={uploadingDoc === 'insurance'} onUpload={() => insuranceRef.current?.click()} onView={() => vehicle.insurance_doc && setViewingImage(vehicle.insurance_doc)} />
-            <input ref={insuranceRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && handleDocUpload('insurance', e.target.files[0])} />
+            <input ref={insuranceRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) handleDocUpload('insurance', f); }} />
             
             <DocumentCard title="Inspection" imageUrl={vehicle.inspection_doc} isUploading={uploadingDoc === 'inspection'} onUpload={() => inspectionRef.current?.click()} onView={() => vehicle.inspection_doc && setViewingImage(vehicle.inspection_doc)} />
-            <input ref={inspectionRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && handleDocUpload('inspection', e.target.files[0])} />
+            <input ref={inspectionRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) handleDocUpload('inspection', f); }} />
 
             <DocumentCard title="Service record" imageUrl={vehicle.service_doc ?? null} isUploading={uploadingDoc === 'service'} onUpload={() => serviceRef.current?.click()} onView={() => vehicle.service_doc && setViewingImage(vehicle.service_doc)} />
-            <input ref={serviceRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && handleDocUpload('service', e.target.files[0])} />
+            <input ref={serviceRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) handleDocUpload('service', f); }} />
           </div>
         </div>
       </div>

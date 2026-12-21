@@ -6,7 +6,9 @@ import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle } from "@/lib/types";
 import toast from "@/lib/notifications";
 
-export function useInlineVehicle(vehicle: Vehicle) {
+const DOC_LABEL = { insurance: "Insurance", inspection: "Inspection report", service: "Service record" } as const;
+
+export function useInlineVehicle(vehicle: Vehicle, onRefresh?: () => void) {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isActionLoading, setIsActionLoading] = useState(false);
@@ -100,14 +102,18 @@ export function useInlineVehicle(vehicle: Vehicle) {
     }
   };
 
-  const handleDocUpload = async (docType: "insurance" | "inspection" | "service", _file: File) => {
+  const handleDocUpload = async (docType: "insurance" | "inspection" | "service", file: File) => {
     setUploadingDoc(docType);
     try {
-      // Note: Backend endpoints for document uploads may need to be added
-      // For now, this is a placeholder structure
-      toast.success(APP_MESSAGE_TEMPLATES.vehicleDocumentUploadSucceeded(docType));
-    } catch {
-      toast.error(APP_MESSAGE_TEMPLATES.vehicleDocumentUploadFailed(docType));
+      if (docType === "insurance") await vehiclesApi.uploadInsuranceDoc(vehicle.id, file);
+      if (docType === "inspection") await vehiclesApi.uploadInspectionDoc(vehicle.id, file);
+      if (docType === "service") await vehiclesApi.uploadServiceDoc(vehicle.id, file);
+      toast.success(APP_MESSAGE_TEMPLATES.vehicleDocumentUploaded(DOC_LABEL[docType]));
+      onRefresh?.();
+      window.dispatchEvent(new CustomEvent("vehicle:updated", { detail: { vehicleId: vehicle.id } }));
+    } catch (error: unknown) {
+      const detail = (error as { response?: { data?: { detail?: string } } }).response?.data?.detail;
+      toast.error(detail || APP_MESSAGE_TEMPLATES.vehicleDocumentUploadFailed(docType));
     } finally {
       setUploadingDoc(null);
     }

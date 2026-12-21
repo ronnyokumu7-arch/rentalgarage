@@ -17,7 +17,8 @@ import {
   Note as StickyNote,
   Wrench,
 } from "@phosphor-icons/react/ssr";
-import { CAR_DATA, YEARS } from "@/hooks/fleet/useNewVehicleForm";
+import { YEARS } from "@/hooks/fleet/useNewVehicleForm";
+import CarMakeModelFields from "@/components/forms/CarMakeModelFields";
 
 interface NewVehicleFormProps {
   loading: boolean;
@@ -127,57 +128,12 @@ export default function NewVehicleForm({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className={labelClass}>
-                Make <span className="text-[var(--color-danger)]">*</span>
-              </label>
-              <div className="relative">
-                <select
-                  value={formData.make}
-                  onChange={(e) => updateField("make", e.target.value)}
-                  className={`${selectClass} pr-8`}
-                  required
-                >
-                  <option value="">Select Make</option>
-                  {Object.keys(CAR_DATA).map((make) => (
-                    <option key={make} value={make}>
-                      {make}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  size={14}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className={labelClass}>
-                Model <span className="text-[var(--color-danger)]">*</span>
-              </label>
-              <div className="relative">
-                <select
-                  value={formData.model}
-                  onChange={(e) => updateField("model", e.target.value)}
-                  disabled={!formData.make}
-                  className={`${selectClass} pr-8 disabled:opacity-50`}
-                  required
-                >
-                  <option value="">{formData.make ? "Select Model" : "Select Make First"}</option>
-                  {formData.make &&
-                    CAR_DATA[formData.make]?.map((model) => (
-                      <option key={model} value={model}>
-                        {model}
-                      </option>
-                    ))}
-                </select>
-                <ChevronDown
-                  size={14}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true"
-                />
-              </div>
-            </div>
+            <CarMakeModelFields
+              make={formData.make}
+              model={formData.model}
+              onMakeChange={(make) => updateField("make", make)}
+              onModelChange={(model) => updateField("model", model)}
+            />
 
             <div className="grid grid-cols-2 gap-3 sm:contents">
               <div>

@@ -7,6 +7,7 @@ import { X, CircleNotch as Loader2, Wrench, Shield } from "@phosphor-icons/react
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle } from "@/lib/types";
 import OverlayPortal from "@/components/ui/OverlayPortal";
+import CarMakeModelFields from "@/components/forms/CarMakeModelFields";
 
 interface VehicleDetailsModalProps {
   vehicle: Vehicle | null;
@@ -193,26 +194,12 @@ export default function VehicleDetailsModal({
             {(
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className={labelClass}>Make</label>
-                    <input
-                      required
-                      type="text"
-                      value={form.make}
-                      onChange={(e) => setForm({ ...form, make: e.target.value })}
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Model</label>
-                    <input
-                      required
-                      type="text"
-                      value={form.model}
-                      onChange={(e) => setForm({ ...form, model: e.target.value })}
-                      className={inputClass}
-                    />
-                  </div>
+                  <CarMakeModelFields
+                    make={form.make}
+                    model={form.model}
+                    onMakeChange={(make) => setForm({ ...form, make, model: "" })}
+                    onModelChange={(model) => setForm({ ...form, model })}
+                  />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>

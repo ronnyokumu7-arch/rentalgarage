@@ -8,25 +8,6 @@ import type { VehicleCreate } from "@/lib/types";
 import { useAuth } from "@/context/auth-context";
 import { useSessionDraft } from "@/hooks/useSessionDraft";
 
-export const CAR_DATA: Record<string, string[]> = {
-  Toyota: ["Vitz", "Filder", "Axio", "RAV4", "Vanguard", "Prado", "Hilux", "Corolla", "Harrier", "Land Cruiser V8", "Noah", "Voxy", "Alphard", "Vellfire"],
-  Nissan: ["X-Trail", "Navara", "Patrol", "Note", "Sunny", "Juke", "Kicks", "Serena"],
-  Honda: ["Civic", "CR-V", "Accord", "Fit", "HR-V", "Vezel", "Stepwgn", "Spada"],
-  Mazda: ["CX-5", "CX-3", "CX-8", "Demio", "Axela", "Atenza", "Verisa"],
-  Subaru: ["Forester", "Impreza", "Outback", "XV", "Legacy"],
-  Mitsubishi: ["Pajero", "Outlander", "L200", "Eclipse Cross", "Canter"],
-  Volkswagen: ["Golf", "Polo", "Tiguan", "Passat", "Amarok", "Caddy"],
-  Ford: ["Ranger", "Everest", "Focus", "Fiesta", "Transit"],
-  Mercedes: ["C-Class", "E-Class", "G-Wagon", "GLC", "GLE", "Sprinter"],
-  BMW: ["3 Series", "5 Series", "X3", "X5", "X1", "X7"],
-  Hyundai: ["Tucson", "Santa Fe", "Elantra", "i10", "Creta", "H1"],
-  Kia: ["Sportage", "Sorento", "Picanto", "Rio", "Seltos", "Carnival"],
-  Suzuki: ["Swift", "Vitara", "Jimny", "Alto", "Celerio"],
-  Isuzu: ["D-Max", "MU-X", "N-Series", "F-Series"],
-  LandRover: ["Defender", "Discovery", "Range Rover", "Evoque", "Freelander"],
-  Renault: ["Koleos", "Duster", "Kadja", "Kiger"]
-};
-
 export const currentYear = new Date().getFullYear();
 export const YEARS = Array.from({ length: currentYear - 2013 + 1 }, (_, i) => currentYear - i);
 

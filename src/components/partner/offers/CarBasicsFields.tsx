@@ -4,6 +4,7 @@
 
 import { CalendarBlank, Car, Gauge, Hash, Tag, Wrench } from "@phosphor-icons/react";
 import AuthTextField from "@/components/auth/AuthTextField";
+import CarMakeModelFields from "@/components/forms/CarMakeModelFields";
 import TextAreaField from "@/components/forms/TextAreaField";
 import type { useCarBasicsForm } from "@/hooks/partner/portal/useCarBasicsForm";
 
@@ -17,24 +18,17 @@ export default function CarBasicsFields({ form, showNote = false, autoFocus = fa
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <AuthTextField
-          label="Make"
-          icon={Car}
-          value={form.make}
-          onChange={(e) => form.setMake(e.target.value)}
-          maxLength={100}
-          placeholder="e.g. Toyota"
+        <CarMakeModelFields
+          make={form.make}
+          model={form.model}
+          onMakeChange={(make) => {
+            form.setMake(make);
+            form.setModel("");
+          }}
+          onModelChange={form.setModel}
+          makeIcon={Car}
+          modelIcon={Tag}
           autoFocus={autoFocus}
-          required
-        />
-        <AuthTextField
-          label="Model"
-          icon={Tag}
-          value={form.model}
-          onChange={(e) => form.setModel(e.target.value)}
-          maxLength={100}
-          placeholder="e.g. Axio"
-          required
         />
         <AuthTextField
           label="Year"
