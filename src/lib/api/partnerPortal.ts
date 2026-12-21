@@ -15,6 +15,9 @@ import type {
   PortalTripQuery,
   PortalTimeOff,
   TimeOffRequest,
+  CarOffer,
+  CarOfferStart,
+  CarOfferUpdate,
 } from "@/lib/partner/types";
 
 export const PORTAL_TRIPS_PAGE = 20;
@@ -50,6 +53,42 @@ export const partnerPortalApi = {
 
   carDocumentFile: (id: number, kind: CarDocumentKind) =>
     partnerApi.get<Blob>(`/partner/cars/${id}/documents/${kind}`, { responseType: "blob" }).then((r) => r.data),
+
+  // ── Cars offered to the agency ──
+  carOffers: () => partnerApi.get<CarOffer[]>("/partner/car-submissions").then((r) => r.data),
+
+  carOffer: (id: number) => partnerApi.get<CarOffer>(`/partner/car-submissions/${id}`).then((r) => r.data),
+
+  startCarOffer: (data: CarOfferStart) =>
+    partnerApi.post<CarOffer>("/partner/car-submissions", data).then((r) => r.data),
+
+  updateCarOffer: (id: number, data: CarOfferUpdate) =>
+    partnerApi.patch<CarOffer>(`/partner/car-submissions/${id}`, data).then((r) => r.data),
+
+  uploadCarOfferDocument: (id: number, kind: CarDocumentKind, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return partnerApi
+      .post<CarOffer>(`/partner/car-submissions/${id}/documents/${kind}`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+
+  carOfferDocumentLink: (id: number, kind: CarDocumentKind) =>
+    partnerApi
+      .get<{ url: string | null }>(`/partner/car-submissions/${id}/documents/${kind}`, { params: { link: 1 } })
+      .then((r) => r.data.url),
+
+  carOfferDocumentFile: (id: number, kind: CarDocumentKind) =>
+    partnerApi
+      .get<Blob>(`/partner/car-submissions/${id}/documents/${kind}`, { responseType: "blob" })
+      .then((r) => r.data),
+
+  sendCarOffer: (id: number) => partnerApi.post<CarOffer>(`/partner/car-submissions/${id}/submit`).then((r) => r.data),
+
+  withdrawCarOffer: (id: number) =>
+    partnerApi.post<CarOffer>(`/partner/car-submissions/${id}/withdraw`).then((r) => r.data),
 
   /** Time off the partner asked for, newest first (one car, or all). */
   timeOff: (vehicleId?: number) =>

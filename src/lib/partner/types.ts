@@ -1,9 +1,9 @@
 // src/lib/partner/types.ts
 // Shapes returned by /api/v1/partner/*. Partners only ever receive data about
 // themselves: never client details and never the agency's client price.
-import type { CycleStatement, TimeOffKind, TimeOffStatus } from "@/lib/agency-partners/types";
+import type { CarOffer, CarOfferStatus, CycleStatement, TimeOffKind, TimeOffStatus } from "@/lib/agency-partners/types";
 
-export type { TimeOffKind, TimeOffStatus };
+export type { CarOffer, CarOfferStatus, TimeOffKind, TimeOffStatus };
 
 export interface Partner {
   id: number;
@@ -177,4 +177,25 @@ export interface TimeOffRequest {
   starts_on: string;
   ends_on: string;
   note?: string;
+}
+
+export interface CarOfferStart {
+  make: string;
+  model: string;
+  year: number;
+  plate_number: string;
+  current_mileage?: number;
+}
+
+export interface CarOfferUpdate {
+  make?: string;
+  model?: string;
+  year?: number;
+  plate_number?: string;
+  current_mileage?: number | null;
+  insurance_number?: string | null;
+  /** YYYY-MM-DD */
+  insurance_expiry?: string | null;
+  features?: string[];
+  note?: string | null;
 }

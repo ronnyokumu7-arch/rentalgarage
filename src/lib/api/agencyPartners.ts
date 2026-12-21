@@ -18,6 +18,8 @@ import type {
   PartnerUpdateInput,
   PayoutInput,
   PartnerTimeOff,
+  CarOffer,
+  CarOfferApproval,
 } from "@/lib/agency-partners/types";
 
 const base = (id: number) => `/partners/${id}`;
@@ -112,4 +114,26 @@ export const agencyPartnersApi = {
   /** Release approved days so the car can be booked again. */
   releaseTimeOff: (id: number, timeOffId: number, note: string) =>
     apiClient.post<PartnerTimeOff>(`${base(id)}/time-off/${timeOffId}/cancel`, { note }).then((r) => r.data),
+
+  // ── Cars the partner offers ──
+  carOffers: (id: number) => apiClient.get<CarOffer[]>(`${base(id)}/car-submissions`).then((r) => r.data),
+
+  carOfferDocumentLink: (id: number, offerId: number, kind: "insurance" | "inspection") =>
+    apiClient
+      .get<{ url: string | null }>(`${base(id)}/car-submissions/${offerId}/documents/${kind}`, { params: { link: 1 } })
+      .then((r) => r.data.url),
+
+  carOfferDocumentFile: (id: number, offerId: number, kind: "insurance" | "inspection") =>
+    apiClient
+      .get<Blob>(`${base(id)}/car-submissions/${offerId}/documents/${kind}`, { responseType: "blob" })
+      .then((r) => r.data),
+
+  approveCarOffer: (id: number, offerId: number, data: CarOfferApproval) =>
+    apiClient.post<CarOffer>(`${base(id)}/car-submissions/${offerId}/approve`, data).then((r) => r.data),
+
+  requestCarOfferChanges: (id: number, offerId: number, note: string) =>
+    apiClient.post<CarOffer>(`${base(id)}/car-submissions/${offerId}/request-changes`, { note }).then((r) => r.data),
+
+  declineCarOffer: (id: number, offerId: number, note: string) =>
+    apiClient.post<CarOffer>(`${base(id)}/car-submissions/${offerId}/decline`, { note }).then((r) => r.data),
 };

@@ -3,11 +3,16 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import type { PortalCarDetail, PortalCarUpdate } from "@/lib/partner/types";
+import type { PortalCarUpdate } from "@/lib/partner/types";
+
+export interface InsuranceValues {
+  insurance_number: string | null;
+  insurance_expiry: string | null;
+}
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-export function useInsuranceForm(car: PortalCarDetail, save: (data: PortalCarUpdate) => Promise<unknown>) {
+export function useInsuranceForm(car: InsuranceValues, save: (data: PortalCarUpdate) => Promise<unknown>) {
   const savedNumber = car.insurance_number ?? "";
   const savedExpiry = car.insurance_expiry ? car.insurance_expiry.slice(0, 10) : "";
   const [number, setNumber] = useState(savedNumber);

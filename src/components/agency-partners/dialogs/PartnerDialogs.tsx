@@ -3,6 +3,8 @@
 "use client";
 
 import AccessLinkDialog from "@/components/agency-partners/dialogs/AccessLinkDialog";
+import ApproveCarOfferModal from "@/components/agency-partners/dialogs/ApproveCarOfferModal";
+import CarOfferNoteModal from "@/components/agency-partners/dialogs/CarOfferNoteModal";
 import ActivateAgreementModal from "@/components/agency-partners/dialogs/ActivateAgreementModal";
 import AssignVehicleModal from "@/components/agency-partners/dialogs/AssignVehicleModal";
 import ChangeEmailModal from "@/components/agency-partners/dialogs/ChangeEmailModal";
@@ -58,5 +60,11 @@ export default function PartnerDialogs({ detail, dialogs }: { detail: PartnerDet
       return <TimeOffNoteModal mode="decline" partner={partner} request={dialog.request} onClose={close} />;
     case "releaseTimeOff":
       return <TimeOffNoteModal mode="release" partner={partner} request={dialog.request} onClose={close} />;
+    case "approveCar":
+      return <ApproveCarOfferModal partner={partner} offer={dialog.offer} onClose={close} />;
+    case "carChanges":
+      return <CarOfferNoteModal mode="changes" partner={partner} offer={dialog.offer} onClose={close} />;
+    case "declineCar":
+      return <CarOfferNoteModal mode="decline" partner={partner} offer={dialog.offer} onClose={close} />;
   }
 }

@@ -7,7 +7,7 @@ import { ArrowSquareOut, CheckCircle, FileText, Files, UploadSimple, WarningCirc
 import Spinner from "@/components/ui/Spinner";
 import PortalCard from "@/components/partner/shared/PortalCard";
 import { CAR_DOCUMENT_TYPES, DOCUMENT_NAME } from "@/hooks/partner/portal/useCarCare";
-import type { CarDocumentKind, PortalCarDetail } from "@/lib/partner/types";
+import type { CarDocumentKind } from "@/lib/partner/types";
 
 const HINT: Record<CarDocumentKind, string> = {
   insurance: "Your current insurance certificate.",
@@ -15,15 +15,27 @@ const HINT: Record<CarDocumentKind, string> = {
 };
 
 interface Props {
-  car: PortalCarDetail;
+  car: { has_insurance_doc: boolean; has_inspection_doc: boolean };
+  /** Show and open only (e.g. while the agency is reviewing). */
+  readOnly?: boolean;
+  description?: string;
   uploading: CarDocumentKind | null;
   opening: CarDocumentKind | null;
   onUpload: (kind: CarDocumentKind, file: File) => void;
   onOpen: (kind: CarDocumentKind) => void;
 }
 
-function DocumentRow({ kind, has, uploading, opening, onUpload, onOpen }: {
+function DocumentRow({
+  kind,
+  has,
+  readOnly,
+  uploading,
+  opening,
+  onUpload,
+  onOpen,
+}: {
   kind: CarDocumentKind;
+  readOnly: boolean;
   has: boolean;
   uploading: boolean;
   opening: boolean;
@@ -40,7 +52,9 @@ function DocumentRow({ kind, has, uploading, opening, onUpload, onOpen }: {
         <div className="min-w-0">
           <p className="font-semibold text-ink-primary">{DOCUMENT_NAME[kind]}</p>
           <p className="mt-0.5 text-sm text-ink-muted">{HINT[kind]}</p>
-          <p className={`mt-1.5 flex items-center gap-1.5 text-xs font-semibold ${has ? "text-success-text" : "text-warning-text"}`}>
+          <p
+            className={`mt-1.5 flex items-center gap-1.5 text-xs font-semibold ${has ? "text-success-text" : "text-warning-text"}`}
+          >
             {has ? (
               <CheckCircle size={14} weight="fill" aria-hidden="true" />
             ) : (
@@ -62,15 +76,17 @@ function DocumentRow({ kind, has, uploading, opening, onUpload, onOpen }: {
             View
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => input.current?.click()}
-          disabled={uploading}
-          className={`${has ? "btn-outline" : "btn-primary"} inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-50`}
-        >
-          {uploading ? <Spinner size="sm" /> : <UploadSimple size={16} weight="bold" aria-hidden="true" />}
-          {uploading ? "Uploading..." : has ? "Replace" : "Upload"}
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            onClick={() => input.current?.click()}
+            disabled={uploading}
+            className={`${has ? "btn-outline" : "btn-primary"} inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-50`}
+          >
+            {uploading ? <Spinner size="sm" /> : <UploadSimple size={16} weight="bold" aria-hidden="true" />}
+            {uploading ? "Uploading..." : has ? "Replace" : "Upload"}
+          </button>
+        )}
         <input
           ref={input}
           type="file"
@@ -88,15 +104,28 @@ function DocumentRow({ kind, has, uploading, opening, onUpload, onOpen }: {
   );
 }
 
-export default function DocumentsCard({ car, uploading, opening, onUpload, onOpen }: Props) {
+export default function DocumentsCard({
+  car,
+  readOnly = false,
+  description,
+  uploading,
+  opening,
+  onUpload,
+  onOpen,
+}: Props) {
   return (
-    <PortalCard icon={Files} title="Documents" description="PDF or a clear photo, up to 10 MB. Your agency sees the latest copy.">
+    <PortalCard
+      icon={Files}
+      title="Documents"
+      description={description ?? "PDF or a clear photo, up to 10 MB. Your agency sees the latest copy."}
+    >
       <ul className="divide-y divide-surface-border">
         {(["insurance", "inspection"] as const).map((kind) => (
           <DocumentRow
             key={kind}
             kind={kind}
             has={kind === "insurance" ? car.has_insurance_doc : car.has_inspection_doc}
+            readOnly={readOnly}
             uploading={uploading === kind}
             opening={opening === kind}
             onUpload={(file) => onUpload(kind, file)}

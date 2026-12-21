@@ -6,11 +6,12 @@ import { useCallback, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "@/lib/notifications";
 import { partnerPortalApi } from "@/lib/api/partnerPortal";
+import { openDocumentInNewTab } from "@/lib/open-document";
 import type { CarDocumentKind, PortalCarDetail, PortalCarUpdate } from "@/lib/partner/types";
 import { portalKeys, usePortalScope } from "./portalKeys";
 
 export const CAR_DOCUMENT_TYPES = "application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif";
-const MAX_BYTES = 10 * 1024 * 1024;
+export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 
 export const DOCUMENT_NAME: Record<CarDocumentKind, string> = {
   insurance: "Insurance document",
@@ -49,7 +50,7 @@ export function useCarCare(id: number) {
 
   const uploadDocument = useCallback(
     (kind: CarDocumentKind, file: File) => {
-      if (file.size > MAX_BYTES) {
+      if (file.size > MAX_DOCUMENT_BYTES) {
         toast.error("That file is over 10 MB. Please upload a smaller copy.");
         return;
       }
@@ -60,23 +61,13 @@ export function useCarCare(id: number) {
 
   const openDocument = useCallback(
     async (kind: CarDocumentKind) => {
-      // Open the tab inside the click so popup blockers allow it, then point it at the file.
-      const tab = window.open("about:blank", "_blank");
       setOpening(kind);
-      try {
-        const link = await partnerPortalApi.carDocumentLink(id, kind);
-        const url = link ?? URL.createObjectURL(await partnerPortalApi.carDocumentFile(id, kind));
-        if (tab) {
-          tab.opener = null;
-          tab.location.href = url;
-        }
-        if (!link) window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      } catch {
-        tab?.close();
-        toast.error("We couldn't open the document. Please try again.");
-      } finally {
-        setOpening(null);
-      }
+      const ok = await openDocumentInNewTab(
+        () => partnerPortalApi.carDocumentLink(id, kind),
+        () => partnerPortalApi.carDocumentFile(id, kind),
+      );
+      setOpening(null);
+      if (!ok) toast.error("We couldn't open the document. Please try again.");
     },
     [id],
   );

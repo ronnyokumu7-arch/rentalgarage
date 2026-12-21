@@ -1,0 +1,117 @@
+// src/components/agency-partners/detail/CarOfferRow.tsx
+// One offered car: its details, its documents, and what the agency can do with it.
+"use client";
+
+import Link from "next/link";
+import { ArrowSquareOut, Warning } from "@phosphor-icons/react";
+import Badge from "@/components/ui/Badge";
+import Spinner from "@/components/ui/Spinner";
+import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
+import { CAR_OFFER_STATUS, formatDay } from "@/lib/agency-partners/format";
+import type { CarOffer } from "@/lib/agency-partners/types";
+
+type DocKind = "insurance" | "inspection";
+const DOCS: { kind: DocKind; label: string }[] = [
+  { kind: "insurance", label: "Insurance" },
+  { kind: "inspection", label: "Inspection report" },
+];
+
+interface Props {
+  offer: CarOffer;
+  canApprove: boolean;
+  dialogs: PartnerDialogs;
+  onOpenDocument: (kind: DocKind) => void;
+  isOpening: (kind: DocKind) => boolean;
+}
+
+export default function CarOfferRow({ offer, canApprove, dialogs, onOpenDocument, isOpening }: Props) {
+  const status = CAR_OFFER_STATUS[offer.status];
+  const toReview = offer.status === "submitted";
+  const mileage = offer.current_mileage === null ? "mileage not given" : `${offer.current_mileage.toLocaleString("en-KE")} km`;
+
+  return (
+    <li className="space-y-3 py-4">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-ink-primary">
+            {offer.plate_number}
+            <span className="font-normal text-ink-muted">
+              {" "}
+              · {offer.year} {offer.make} {offer.model}
+            </span>
+          </p>
+          <p className="text-xs text-ink-muted">
+            {mileage} · insurance {offer.insurance_number ?? "—"}, expires {formatDay(offer.insurance_expiry)}
+            {offer.submitted_at && ` · sent ${formatDay(offer.submitted_at)}`}
+          </p>
+        </div>
+        <Badge variant={status.variant} size="sm">
+          {status.label}
+        </Badge>
+      </div>
+
+      {offer.features.length > 0 && <p className="text-xs text-ink-secondary">Comes with: {offer.features.join(", ")}</p>}
+      {offer.partner_note && <p className="text-xs text-ink-secondary">Partner: {offer.partner_note}</p>}
+      {offer.agency_note && <p className="text-xs text-ink-secondary">You: {offer.agency_note}</p>}
+
+      <div className="flex flex-wrap gap-2">
+        {DOCS.map(({ kind, label }) =>
+          (kind === "insurance" ? offer.has_insurance_doc : offer.has_inspection_doc) ? (
+            <button
+              key={kind}
+              type="button"
+              onClick={() => onOpenDocument(kind)}
+              disabled={isOpening(kind)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border px-2.5 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50"
+            >
+              {isOpening(kind) ? <Spinner size="sm" /> : <ArrowSquareOut size={14} aria-hidden="true" />}
+              {label}
+            </button>
+          ) : null,
+        )}
+        {offer.status === "approved" && offer.vehicle_id && (
+          <Link
+            href={`/dashboard/fleet/${offer.vehicle_id}`}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-surface-hover"
+          >
+            Open in Fleet
+          </Link>
+        )}
+      </div>
+
+      {toReview && !canApprove && (
+        <p className="flex items-start gap-1.5 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-xs text-warning-text">
+          <Warning size={14} weight="fill" aria-hidden="true" className="mt-px shrink-0" />
+          Activate this partner&apos;s agreement before accepting cars.
+        </p>
+      )}
+
+      {toReview && (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => dialogs.open({ kind: "approveCar", offer })}
+            disabled={!canApprove}
+            className="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Accept
+          </button>
+          <button
+            type="button"
+            onClick={() => dialogs.open({ kind: "carChanges", offer })}
+            className="rounded-lg border border-surface-border px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+          >
+            Ask for changes
+          </button>
+          <button
+            type="button"
+            onClick={() => dialogs.open({ kind: "declineCar", offer })}
+            className="rounded-lg px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:text-danger-text"
+          >
+            Decline
+          </button>
+        </div>
+      )}
+    </li>
+  );
+}

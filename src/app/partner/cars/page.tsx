@@ -2,11 +2,13 @@
 // Every car the partner has with the agency, and what each has earned.
 "use client";
 
-import { CarProfile } from "@phosphor-icons/react";
+import Link from "next/link";
+import { CarProfile, Plus } from "@phosphor-icons/react";
 import EmptyState from "@/components/ui/EmptyState";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import CarCard from "@/components/partner/cars/CarCard";
 import CarsTable from "@/components/partner/cars/CarsTable";
+import CarOffersSection from "@/components/partner/offers/CarOffersSection";
 import PortalPageHeader from "@/components/partner/shared/PortalPageHeader";
 import PortalRetry from "@/components/partner/shared/PortalRetry";
 import { usePortalCars } from "@/hooks/partner/portal/usePortalCars";
@@ -25,7 +27,15 @@ export default function PartnerCarsPage() {
             ? `${plural(cars.data.length, "car")} with your agency · ${onTrip} on a trip now. Pick a car to see its details.`
             : "The cars you have with your agency."
         }
-      />
+      >
+        <Link
+          href="/partner/cars/new"
+          className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
+        >
+          <Plus size={16} weight="bold" aria-hidden="true" />
+          Add a car
+        </Link>
+      </PortalPageHeader>
 
       {cars.isPending ? (
         <SkeletonCard variant="table" rows={4} />
@@ -36,7 +46,7 @@ export default function PartnerCarsPage() {
           <EmptyState
             icon={CarProfile}
             title="No cars yet"
-            description="Your cars will appear here once your agency links them to your account."
+            description="Add a car and send it to your agency. Once they accept it, it shows here."
           />
         </div>
       ) : (
@@ -51,6 +61,8 @@ export default function PartnerCarsPage() {
           </div>
         </>
       )}
+
+      <CarOffersSection />
     </div>
   );
 }

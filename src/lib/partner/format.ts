@@ -1,7 +1,7 @@
 // src/lib/partner/format.ts
 // Words and numbers for the partner portal, written for car owners.
 import type { BadgeVariant } from "@/components/ui/Badge";
-import type { CarState, InsuranceStatus, PortalTripStatus, ServiceStatus, TimeOffStatus } from "@/lib/partner/types";
+import type { CarState, InsuranceStatus, PortalTripStatus, ServiceStatus, TimeOffStatus, CarOfferStatus } from "@/lib/partner/types";
 
 export {
   money,
@@ -96,4 +96,14 @@ export const TIME_OFF_STATUS: Record<TimeOffStatus, { label: string; variant: Ba
   approved: { label: "Approved", variant: "success" },
   declined: { label: "Declined", variant: "neutral" },
   cancelled: { label: "Cancelled", variant: "neutral" },
+};
+
+/** The owner's view of a car they offered: a label and what happens next. */
+export const CAR_OFFER_STATUS: Record<CarOfferStatus, { label: string; variant: BadgeVariant; line: string }> = {
+  draft: { label: "Not sent yet", variant: "neutral", line: "Finish the details, then send it to your agency." },
+  submitted: { label: "With your agency", variant: "warning", line: "Your agency is reviewing it. We'll let you know." },
+  changes_requested: { label: "Changes needed", variant: "info", line: "Your agency asked for a few changes. Fix them and send it again." },
+  approved: { label: "Accepted", variant: "success", line: "Your agency accepted it. It starts earning once it's ready for clients." },
+  declined: { label: "Not accepted", variant: "neutral", line: "Your agency didn't accept this car." },
+  withdrawn: { label: "Withdrawn", variant: "neutral", line: "You withdrew this car." },
 };

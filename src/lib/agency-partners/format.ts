@@ -6,6 +6,7 @@ import type {
   MoneyEntry,
   PartnerAccountStatus,
   PayoutMethod,
+  CarOfferStatus,
   TimeOffKind,
   TimeOffStatus,
 } from "@/lib/agency-partners/types";
@@ -142,4 +143,14 @@ export const TIME_OFF_STATUS: Record<TimeOffStatus, { label: string; variant: Ba
   approved: { label: "Approved", variant: "success" },
   declined: { label: "Declined", variant: "neutral" },
   cancelled: { label: "Cancelled", variant: "neutral" },
+};
+
+/** Agency wording for cars a partner offers. */
+export const CAR_OFFER_STATUS: Record<CarOfferStatus, { label: string; variant: BadgeVariant }> = {
+  draft: { label: "Draft", variant: "neutral" },
+  submitted: { label: "To review", variant: "warning" },
+  changes_requested: { label: "Waiting for partner", variant: "info" },
+  approved: { label: "Accepted", variant: "success" },
+  declined: { label: "Declined", variant: "neutral" },
+  withdrawn: { label: "Withdrawn", variant: "neutral" },
 };

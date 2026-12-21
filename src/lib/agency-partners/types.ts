@@ -202,3 +202,39 @@ export interface PartnerTimeOff {
   /** Pending only: a live booking on those days, which blocks approval. */
   clashing_booking: string | null;
 }
+
+// ── Cars partners offer to the agency ───────────────────────────────────────
+export type CarOfferStatus = "draft" | "submitted" | "changes_requested" | "approved" | "declined" | "withdrawn";
+
+/** The same shape on both sides. The client price is never part of it. */
+export interface CarOffer {
+  id: number;
+  status: CarOfferStatus;
+  make: string;
+  model: string;
+  year: number;
+  plate_number: string;
+  car_name: string | null;
+  current_mileage: number | null;
+  insurance_number: string | null;
+  /** YYYY-MM-DD */
+  insurance_expiry: string | null;
+  has_insurance_doc: boolean;
+  has_inspection_doc: boolean;
+  features: string[];
+  partner_note: string | null;
+  agency_note: string | null;
+  /** What's still needed before it can be sent (draft / changes requested only). */
+  missing: string[];
+  submitted_at: string | null;
+  decided_at: string | null;
+  created_at: string;
+  vehicle_id: number | null;
+}
+
+export interface CarOfferApproval {
+  partner_daily_rate: string;
+  client_daily_rate: string;
+  current_mileage?: number;
+  note?: string;
+}
