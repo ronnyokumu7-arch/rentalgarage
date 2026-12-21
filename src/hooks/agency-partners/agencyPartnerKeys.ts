@@ -20,5 +20,6 @@ export const agencyPartnerKeys = {
   partner: (scope: AgencyPartnerScope, id: number) => [...scope, "partner", id] as const,
   detail: (scope: AgencyPartnerScope, id: number) => [...scope, "partner", id, "detail"] as const,
   ledger: (scope: AgencyPartnerScope, id: number) => [...scope, "partner", id, "ledger"] as const,
+  ledgerFilters: (scope: AgencyPartnerScope, id: number) => [...scope, "partner", id, "ledger-filters"] as const,
   assignable: (scope: AgencyPartnerScope) => [...scope, "assignable-vehicles"] as const,
 };

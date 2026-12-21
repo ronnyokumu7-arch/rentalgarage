@@ -103,6 +103,26 @@ export interface LedgerEntry {
   created_by: number | null;
 }
 
+/** A payout cycle: `start` is included, `end` (the payday) is not. */
+export interface LedgerCycle {
+  start: string;
+  end: string;
+  current: boolean;
+}
+
+export interface LedgerFilterOptions {
+  cycles: LedgerCycle[]; // newest first
+  vehicles: { id: number; plate_number: string }[];
+}
+
+/** Server-side filters for the transactions list. */
+export interface LedgerQuery {
+  entry_type?: LedgerEntryType;
+  vehicle_id?: number;
+  period_from?: string;
+  period_to?: string;
+}
+
 export interface AssignableVehicle {
   id: number;
   make: string;

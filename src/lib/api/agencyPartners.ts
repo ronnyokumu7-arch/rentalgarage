@@ -7,6 +7,8 @@ import type {
   AssignedVehicle,
   DeductionInput,
   LedgerEntry,
+  LedgerFilterOptions,
+  LedgerQuery,
   MoneyResult,
   PartnerAgreement,
   PartnerDetail,
@@ -79,12 +81,15 @@ export const agencyPartnersApi = {
     apiClient.delete<{ vehicle_id: number }>(`${base(id)}/vehicles/${vehicleId}`).then((r) => r.data),
 
   // ── Money (append-only: corrections are reversals) ─────────────────────
-  ledger: (id: number, beforeId?: number) =>
+  ledger: (id: number, query: LedgerQuery, beforeId?: number) =>
     apiClient
       .get<LedgerEntry[]>(`${base(id)}/ledger`, {
-        params: { limit: LEDGER_PAGE_SIZE, ...(beforeId ? { before_id: beforeId } : {}) },
+        params: { limit: LEDGER_PAGE_SIZE, ...query, ...(beforeId ? { before_id: beforeId } : {}) },
       })
       .then((r) => r.data),
+
+  ledgerFilters: (id: number) =>
+    apiClient.get<LedgerFilterOptions>(`${base(id)}/ledger/filters`).then((r) => r.data),
 
   recordPayout: (id: number, data: PayoutInput) =>
     apiClient.post<MoneyResult>(`${base(id)}/payouts`, data).then((r) => r.data),

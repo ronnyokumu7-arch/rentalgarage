@@ -1,15 +1,15 @@
 // src/app/dashboard/partners/[id]/page.tsx
-// One partner: account, agreement, cars, this cycle's statement and money history.
+// One partner: account, agreement, cars, this cycle's statement and transactions.
 "use client";
 
 import { useParams } from "next/navigation";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import AgreementCard from "@/components/agency-partners/detail/AgreementCard";
-import LedgerCard from "@/components/agency-partners/detail/LedgerCard";
 import PartnerDetailHeader from "@/components/agency-partners/detail/PartnerDetailHeader";
 import PartnerProfileCard from "@/components/agency-partners/detail/PartnerProfileCard";
 import PartnerVehiclesCard from "@/components/agency-partners/detail/PartnerVehiclesCard";
 import StatementCard from "@/components/agency-partners/detail/StatementCard";
+import TransactionsCard from "@/components/agency-partners/transactions/TransactionsCard";
 import PartnerDialogs from "@/components/agency-partners/dialogs/PartnerDialogs";
 import PartnersGate from "@/components/agency-partners/shared/PartnersGate";
 import { useSetPageHeader } from "@/context/page-header-context";
@@ -48,7 +48,7 @@ export default function PartnerDetailPage() {
         <div className="space-y-6 lg:col-span-2">
           <StatementCard statement={statement} dialogs={dialogs} />
           <PartnerVehiclesCard vehicles={vehicles} canAssign={agreement?.status === "active"} dialogs={dialogs} />
-          <LedgerCard partnerId={partner.id} dialogs={dialogs} />
+          <TransactionsCard partnerId={partner.id} dialogs={dialogs} />
         </div>
         <div className="space-y-6">
           <AgreementCard partnerId={partner.id} agreement={agreement} dialogs={dialogs} />
