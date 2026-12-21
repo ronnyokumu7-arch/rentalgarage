@@ -11,16 +11,19 @@ import PlateBadge from "@/components/partner/shared/PlateBadge";
 import { TRIP_STATUS, dueBackText, money, shortDateTime } from "@/lib/partner/format";
 import type { PortalTrip } from "@/lib/partner/types";
 
-function TripCell({ trip }: { trip: PortalTrip }) {
+function StatusCell({ trip }: { trip: PortalTrip }) {
   const status = TRIP_STATUS[trip.status];
   return (
+    <Badge variant={status.variant} size="xs" dot pulse={trip.status === "active"}>
+      {status.label}
+    </Badge>
+  );
+}
+
+function TripCell({ trip }: { trip: PortalTrip }) {
+  return (
     <div className="min-w-0 py-1">
-      <div className="flex items-center gap-2">
-        <span className="truncate text-sm font-semibold text-ink-primary">{trip.destination ?? "Trip"}</span>
-        <Badge variant={status.variant} size="xs" dot pulse={trip.status === "active"}>
-          {status.label}
-        </Badge>
-      </div>
+      <p className="truncate text-sm font-semibold text-ink-primary">{trip.destination ?? "Trip"}</p>
       {trip.end_note && (
         <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-muted" title={trip.end_note}>
           <Info size={13} weight="bold" aria-hidden="true" className="shrink-0 text-info" />
@@ -67,6 +70,7 @@ export default function TripsTable({ trips }: { trips: PortalTrip[] }) {
       { id: "trip", header: "Trip", cell: ({ row }) => <TripCell trip={row.original} />, meta: { flex: true, minWidth: 220 } },
       { id: "car", header: "Car", cell: ({ row }) => <CarCell trip={row.original} />, meta: { width: 280 } },
       { id: "dates", header: "When", cell: ({ row }) => <DatesCell trip={row.original} />, meta: { width: 300 } },
+      { id: "status", header: "Status", cell: ({ row }) => <StatusCell trip={row.original} />, meta: { width: 140 } },
       {
         id: "days",
         header: "Days paid",

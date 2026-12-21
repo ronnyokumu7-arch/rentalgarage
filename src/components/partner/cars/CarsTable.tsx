@@ -34,27 +34,28 @@ function CarCell({ car }: { car: PortalCar }) {
 
 function StatusCell({ car }: { car: PortalCar }) {
   const state = CAR_STATE[car.state];
-  const trip = car.current_trip;
-  const onTrip = car.state === "on_trip" && trip;
-  const due = onTrip ? dueBackText(trip.due_back_at) : null;
   return (
-    <div className="min-w-0">
-      <Badge variant={state.variant} size="xs" dot pulse={car.state === "on_trip"}>
-        {state.label}
-      </Badge>
-      {onTrip ? (
-        <p className="mt-1 flex min-w-0 items-center gap-1 text-xs text-ink-secondary">
-          <MapPin size={13} weight="fill" aria-hidden="true" className="shrink-0 text-success" />
-          <span className="truncate">
-            {trip.destination ?? "Out with a client"}
-            {due && <span className="text-ink-muted"> · {due}</span>}
-          </span>
-        </p>
-      ) : (
-        <p className="mt-1 truncate text-xs text-ink-muted">{state.line}</p>
-      )}
-    </div>
+    <Badge variant={state.variant} size="xs" dot pulse={car.state === "on_trip"}>
+      {state.label}
+    </Badge>
   );
+}
+
+function RightNowCell({ car }: { car: PortalCar }) {
+  const trip = car.current_trip;
+  if (car.state === "on_trip" && trip) {
+    const due = dueBackText(trip.due_back_at);
+    return (
+      <p className="flex min-w-0 items-center gap-1.5 text-sm text-ink-secondary">
+        <MapPin size={14} weight="fill" aria-hidden="true" className="shrink-0 text-success" />
+        <span className="truncate">
+          {trip.destination ?? "Out with a client"}
+          {due && <span className="text-ink-muted"> · {due}</span>}
+        </span>
+      </p>
+    );
+  }
+  return <p className="truncate text-sm text-ink-muted">{CAR_STATE[car.state].line}</p>;
 }
 
 const amount = (value: string, strong = false) => (
@@ -68,7 +69,8 @@ export default function CarsTable({ cars }: { cars: PortalCar[] }) {
   const columns = useMemo<ColumnDef<PortalCar>[]>(
     () => [
       { id: "car", header: "Car", cell: ({ row }) => <CarCell car={row.original} />, meta: { flex: true, minWidth: 240 } },
-      { id: "status", header: "Right now", cell: ({ row }) => <StatusCell car={row.original} />, meta: { width: 260 } },
+      { id: "status", header: "Status", cell: ({ row }) => <StatusCell car={row.original} />, meta: { width: 150 } },
+      { id: "now", header: "Right now", cell: ({ row }) => <RightNowCell car={row.original} />, meta: { width: 260 } },
       { id: "rate", header: "Per day", cell: ({ row }) => amount(row.original.daily_rate), meta: { align: "right", width: 150 } },
       {
         id: "cycle",
