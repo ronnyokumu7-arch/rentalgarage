@@ -1,5 +1,6 @@
 // src/components/partner/layout/PartnerMobileHeader.tsx
 import { List } from "@phosphor-icons/react";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 
 export default function PartnerMobileHeader({ onOpenMenu }: { onOpenMenu: () => void }) {
   return (
@@ -13,7 +14,7 @@ export default function PartnerMobileHeader({ onOpenMenu }: { onOpenMenu: () => 
         <List size={24} weight="bold" />
       </button>
       <span className="font-display font-bold text-lg text-ink-primary tracking-tight">Partner Portal</span>
-      <div className="w-10" aria-hidden="true" />
+      <ThemeToggle />
     </header>
   );
 }

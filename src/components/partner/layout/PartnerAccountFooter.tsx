@@ -1,30 +1,39 @@
 // src/components/partner/layout/PartnerAccountFooter.tsx
+// Who's signed in, the day/night switch, and sign out (quiet until hovered, as in the agency portal).
 "use client";
 
 import { SignOut } from "@phosphor-icons/react";
 import Avatar from "@/components/ui/Avatar";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 import { usePartnerAuth } from "@/context/PartnerAuthProvider";
 
 export default function PartnerAccountFooter() {
   const { partner, logout } = usePartnerAuth();
 
   return (
-    <div className="p-4 border-t border-surface-border">
-      <div className="flex items-center gap-3 mb-4 px-2">
+    <div className="space-y-3 border-t border-surface-border p-4">
+      <div className="flex items-center gap-3 px-2">
         <Avatar name={partner?.full_name} src={partner?.avatar_url} size="sm" />
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-ink-primary truncate">{partner?.full_name ?? "Partner"}</p>
-          <p className="text-xs text-ink-muted truncate">{partner?.email}</p>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-ink-primary">{partner?.full_name ?? "Partner"}</p>
+          <p className="truncate text-xs text-ink-muted">{partner?.email}</p>
         </div>
       </div>
-      <button
-        type="button"
-        onClick={() => void logout()}
-        className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-danger hover:bg-danger-bg transition-colors"
-      >
-        <SignOut size={18} weight="bold" aria-hidden="true" />
-        Sign Out
-      </button>
+      <div className="flex items-center gap-2">
+        <ThemeToggle />
+        <button
+          type="button"
+          onClick={() => void logout()}
+          className="group/logout relative flex h-10 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-medium text-ink-subtle transition-all duration-300 hover:bg-danger-bg hover:text-danger"
+        >
+          <SignOut size={18} aria-hidden="true" className="transition-transform duration-300 group-hover/logout:translate-x-0.5" />
+          Sign out
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-3 bottom-0 h-0.5 scale-x-0 rounded-full bg-danger transition-transform duration-300 group-hover/logout:scale-x-100"
+          />
+        </button>
+      </div>
     </div>
   );
 }

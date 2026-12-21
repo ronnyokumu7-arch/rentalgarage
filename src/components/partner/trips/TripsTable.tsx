@@ -1,0 +1,102 @@
+// src/components/partner/trips/TripsTable.tsx
+// Trips as a table on wide screens (phones get TripCard). Built on the shared DataTable.
+"use client";
+
+import { useMemo } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
+import { ArrowRight, Info } from "@phosphor-icons/react";
+import Badge from "@/components/ui/Badge";
+import DataTable from "@/components/ui/DataTable";
+import PlateBadge from "@/components/partner/shared/PlateBadge";
+import { TRIP_STATUS, dueBackText, money, plural, shortDateTime } from "@/lib/partner/format";
+import type { PortalTrip } from "@/lib/partner/types";
+
+function TripCell({ trip }: { trip: PortalTrip }) {
+  const status = TRIP_STATUS[trip.status];
+  return (
+    <div className="min-w-0 py-1">
+      <div className="flex items-center gap-2">
+        <span className="truncate text-sm font-semibold text-ink-primary">{trip.destination ?? "Trip"}</span>
+        <Badge variant={status.variant} size="xs" dot pulse={trip.status === "active"}>
+          {status.label}
+        </Badge>
+      </div>
+      {trip.end_note && (
+        <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-muted" title={trip.end_note}>
+          <Info size={13} weight="bold" aria-hidden="true" className="shrink-0 text-info" />
+          <span className="truncate">{trip.end_note}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CarCell({ trip }: { trip: PortalTrip }) {
+  if (!trip.plate_number) return <span className="text-xs text-ink-muted">A car no longer with this agency</span>;
+  return (
+    <div className="flex min-w-0 items-center gap-2">
+      <PlateBadge plate={trip.plate_number} />
+      {trip.car_name && <span className="truncate text-xs text-ink-muted">{trip.car_name}</span>}
+    </div>
+  );
+}
+
+function DatesCell({ trip }: { trip: PortalTrip }) {
+  const end = trip.ended_at ?? trip.due_back_at;
+  const due = trip.status === "active" ? dueBackText(trip.due_back_at) : null;
+  return (
+    <div className="text-xs text-ink-secondary">
+      <p className="flex items-center gap-1.5 whitespace-nowrap">
+        {shortDateTime(trip.started_at)}
+        {end && (
+          <>
+            <ArrowRight size={12} aria-hidden="true" className="text-ink-faint" />
+            {trip.ended_at ? "" : "due "}
+            {shortDateTime(end)}
+          </>
+        )}
+      </p>
+      {due && <p className="mt-0.5 font-semibold text-ink-primary">{due}</p>}
+    </div>
+  );
+}
+
+export default function TripsTable({ trips }: { trips: PortalTrip[] }) {
+  const columns = useMemo<ColumnDef<PortalTrip>[]>(
+    () => [
+      { id: "trip", header: "Trip", cell: ({ row }) => <TripCell trip={row.original} />, meta: { flex: true, minWidth: 220 } },
+      { id: "car", header: "Car", cell: ({ row }) => <CarCell trip={row.original} />, meta: { minWidth: 220 } },
+      { id: "dates", header: "When", cell: ({ row }) => <DatesCell trip={row.original} />, meta: { minWidth: 230 } },
+      {
+        id: "days",
+        header: "Days paid",
+        cell: ({ row }) => (
+          <span className="text-sm tabular-nums text-ink-secondary">
+            {row.original.status === "active" ? `${row.original.days_earned} so far` : plural(row.original.days_earned, "day")}
+          </span>
+        ),
+        meta: { align: "right", width: 120 },
+      },
+      {
+        id: "earned",
+        header: "You earned",
+        cell: ({ row }) => (
+          <span className="text-sm font-bold tabular-nums text-success-text">+{money(row.original.earned)}</span>
+        ),
+        meta: { align: "right", width: 160 },
+      },
+    ],
+    [],
+  );
+
+  return (
+    <DataTable
+      data={trips}
+      columns={columns}
+      getRowId={(t) => t.id}
+      enableSorting={false}
+      rowActionsTrigger="none"
+      density="comfortable"
+    />
+  );
+}

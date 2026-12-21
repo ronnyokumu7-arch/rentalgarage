@@ -11,6 +11,7 @@ import SkeletonCard from "@/components/ui/SkeletonCard";
 import PortalPageHeader from "@/components/partner/shared/PortalPageHeader";
 import PortalRetry from "@/components/partner/shared/PortalRetry";
 import TripCard from "@/components/partner/trips/TripCard";
+import TripsTable from "@/components/partner/trips/TripsTable";
 import { usePortalCars } from "@/hooks/partner/portal/usePortalCars";
 import { usePortalTrips } from "@/hooks/partner/portal/usePortalTrips";
 import { useTripFilters, type TripTab } from "@/hooks/partner/portal/useTripFilters";
@@ -48,11 +49,7 @@ function TripsView() {
       </div>
 
       {trips.loading ? (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <SkeletonCard variant="card" rows={2} />
-          <SkeletonCard variant="card" rows={2} />
-          <SkeletonCard variant="card" rows={2} />
-        </div>
+        <SkeletonCard variant="table" rows={4} />
       ) : trips.failed ? (
         <PortalRetry what="your trips" onRetry={() => void trips.retry()} />
       ) : trips.trips.length === 0 ? (
@@ -69,7 +66,10 @@ function TripsView() {
         </div>
       ) : (
         <>
-          <ul className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+          <div className="hidden lg:block">
+            <TripsTable trips={trips.trips} />
+          </div>
+          <ul className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:hidden">
             {trips.trips.map((trip) => (
               <TripCard key={trip.id} trip={trip} />
             ))}
