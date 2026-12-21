@@ -1,5 +1,5 @@
 // ─── Users & Auth ───────────────────────────────────────────────────────────
-export type UserRole = "super_admin" | "tenant_admin" | "tenant_staff" | "investor";
+export type UserRole = "super_admin" | "tenant_admin" | "tenant_staff";
 
 export interface User {
   id: number;
@@ -20,12 +20,6 @@ export interface User {
   phone_number?: string | null;
   department?: string | null;
   job_title?: string | null;
-  
-  // ✅ NEW: Financial / Payout Details (For Investors)
-  mpesa_phone?: string | null;
-  bank_name?: string | null;
-  bank_account_number?: string | null;
-  bank_account_name?: string | null;
   
   // Security & Access
   permissions?: string[];
@@ -221,9 +215,6 @@ export interface Vehicle {
   id: number;
   tenant_id: number;
   
-  // ✅ UPDATED: Investor Ownership Link (null = agency owned)
-  owner_id?: number | null;
-  
   make: string;
   model: string;
   year: number;
@@ -245,12 +236,6 @@ export interface Vehicle {
   
   // ✅ NEW: Vehicle Features/Equipment List (e.g., ["Spare Wheel", "Car Jack", "Radio"])
   features: string[] | null;
-  
-  // ✅ NEW: Investor Lease Agreement Fields
-  expected_lease_rate?: number | null;
-  investor_lease_rate?: number | null;
-  lease_rate_type?: string | null;  // 'daily' | 'monthly'
-  lease_rate_locked?: boolean;
   
   insurance_number: string | null;
   insurance_expiry: string | null;
@@ -310,63 +295,6 @@ export interface VehicleUpdate {
   
   // ✅ NEW: Vehicle Features/Equipment List
   features?: string[] | null;
-}
-
-// ✅ NEW: Investor Lease & Earning Types
-export type LeaseStatus = "draft" | "pending_signature" | "active" | "terminated";
-export type LeaseType = "pay_per_booking" | "fixed_monthly";
-
-export interface InvestorLease {
-  id: number;
-  investor_id: number;
-  tenant_id: number;
-  vehicle_id: number | null;
-  lease_type: LeaseType;
-  rate_amount: number;
-  duration_months: number;
-  start_date: string;
-  end_date: string;
-  investor_signed_at: string | null;
-  agency_signed_at: string | null;
-  status: LeaseStatus;
-  created_at: string;
-  vehicle?: Vehicle | null;
-  tenant_name?: string | null;
-}
-
-export type EarningStatus = "pending" | "cleared" | "paid";
-export type EarningType = "revenue_share" | "maintenance_deduction" | "payout";
-
-export interface InvestorEarning {
-  id: number;
-  vehicle_id: number | null;
-  vehicle_plate: string | null;
-  transaction_type: EarningType;
-  amount: number;
-  currency_code: string;
-  status: EarningStatus;
-  description: string;
-  created_at: string;
-  period_start: string | null;
-}
-
-export interface InvestorLedgerSummary {
-  total_earnings: number;
-  this_month: number;
-  next_earnings_date: string | null;
-  total_deductions: number;
-  total_paid: number;
-  pending_payout: number;
-  last_payout_amount: number;
-  last_payout_date: string | null;
-  total_vehicles: number;
-  active_leases: number;
-}
-
-export interface InvestorLedgerResponse {
-  entries: InvestorEarning[];
-  summary: InvestorLedgerSummary;
-  total: number;
 }
 
 // ─── Drivers ───────────────────────────────────────────────────────────────
@@ -1288,49 +1216,6 @@ export interface PaginatedResponse<T> {
   page: number;
   page_size: number;
   total_pages: number;
-}
-
-
-// ✅ NEW: Investor Contract Types
-export type InvestorContractStatus = "draft" | "pending_signature" | "signed" | "terminated";
-
-export interface InvestorContract {
-  id: number;
-  tenant_id: number;
-  vehicle_id: number;
-  booking_id: number | null; // Null for monthly contracts
-  contract_number: string;
-  
-  // Lease Terms Snapshot
-  lease_rate: number;
-  lease_rate_type: "daily" | "monthly";
-  duration_months: number | null;
-  
-  start_date: string;
-  end_date: string;
-  status: InvestorContractStatus;
-  archived_at: string | null;
-  
-  // Document & Sharing
-  pdf_path: string | null;
-  share_token: string | null;
-  share_token_expires_at: string | null;
-  
-  // Signatures
-  signed_by_investor: boolean;
-  investor_signed_at: string | null;
-  investor_signature_path: string | null;
-  
-  signed_by_agency: boolean;
-  agency_signed_at: string | null;
-  agency_signature_path: string | null;
-  
-  created_at: string;
-  updated_at: string;
-
-  // Computed fields (from backend @computed_field)
-  vehicle_plate?: string;
-  investor_name?: string;
 }
 
 

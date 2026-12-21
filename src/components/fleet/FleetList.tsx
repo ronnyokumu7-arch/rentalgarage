@@ -28,8 +28,6 @@ interface FleetListProps {
   setOpenDropdownId: (id: number | null) => void;
   setGarageVehicle: (v: Vehicle | null) => void;
   setGarageModalOpen: (open: boolean) => void;
-  setPricingVehicle: (v: Vehicle | null) => void;
-  setIsPricingModalOpen: (open: boolean) => void;
   handleStatusAction: (id: number, action: string) => void;
   handleArchive: (id: number) => void;
   handleRetire: (id: number) => void;
@@ -146,8 +144,6 @@ export default function FleetList({
   setOpenDropdownId: _setOpenDropdownId,
   setGarageVehicle,
   setGarageModalOpen,
-  setPricingVehicle,
-  setIsPricingModalOpen,
   handleStatusAction,
   handleArchive,
   handleRetire,
@@ -184,22 +180,11 @@ export default function FleetList({
       });
     } else {
       if (vehicle.status === "pending_activation") {
-        const isInvestorAsset = !!vehicle.owner_id;
         actions.push({
-          label: isInvestorAsset ? "Review & Set Pricing" : "Activate Vehicle",
+          label: "Activate Vehicle",
           icon: Shield,
           variant: "primary",
           onClick: () => handleStatusAction(vehicle.id, "activate"),
-        });
-      } else if (vehicle.owner_id) {
-        actions.push({
-          label: "Edit Lease Agreement",
-          icon: Banknote,
-          variant: "default",
-          onClick: () => {
-            setPricingVehicle(vehicle);
-            setIsPricingModalOpen(true);
-          },
         });
       }
 
@@ -383,7 +368,6 @@ export default function FleetList({
                 const isDueForService = kmToService !== null && kmToService <= 500;
                 const showWrench = item.status === "maintenance" || isDueForService || item.mileage_due;
                 const showOnTrip = item.status === "rented";
-                const isInvestor = !!item.owner_id;
 
                 return (
                   <div
@@ -394,13 +378,10 @@ export default function FleetList({
                       <div className="relative flex-shrink-0">
                         <div 
                           className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-md transition-colors ${
-                            isInvestor
-                              ? "bg-gradient-to-br from-purple-500/20 to-purple-500/5 border border-purple-500/20"
-                              : "bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20"
+                            "bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20"
                           }`}
-                          title={isInvestor ? "Investor Owned Vehicle" : undefined}
                         >
-                          <Car size={16} className={isInvestor ? "text-purple-600 dark:text-purple-400" : "text-[var(--color-primary)]"} aria-hidden="true" />
+                          <Car size={16} className={"text-[var(--color-primary)]"} aria-hidden="true" />
                         </div>
 
                         <div className="absolute -top-1 -right-1">
@@ -578,16 +559,12 @@ export default function FleetList({
                   accessorKey: "make",
                   cell: ({ row }) => {
                     const v = row.original;
-                    const isInvestor = !!v.owner_id;
                     return (
                       <div className="flex items-center gap-3 min-w-0">
                         <div 
                           className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                            isInvestor 
-                              ? "bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400" 
-                              : "bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]"
+                            "bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]"
                           }`}
-                          title={isInvestor ? "Investor Owned Vehicle" : undefined}
                         >
                           <Car size={16} aria-hidden="true" />
                         </div>

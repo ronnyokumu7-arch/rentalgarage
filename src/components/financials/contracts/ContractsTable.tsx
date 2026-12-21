@@ -56,7 +56,7 @@ const formatDateShort = (dateStr?: string) => {
   return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getFullYear()).slice(-2)}`;
 };
 
-/** Date — 13 Mar 2026 (en-GB day-first — matches Fleet / Bookings / Clients / Investors) */
+/** Date — 13 Mar 2026 (en-GB day-first — matches Fleet / Bookings / Clients) */
 const formatDate = (dateStr?: string | null) => {
   if (!dateStr) return "—";
   const d = new Date(dateStr);

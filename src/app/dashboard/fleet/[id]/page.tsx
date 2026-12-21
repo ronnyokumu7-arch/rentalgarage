@@ -16,7 +16,6 @@ import VehicleBookingsTab from "@/components/fleet/VehicleBookingsTab";
 import VehicleDocumentsTab from "@/components/fleet/VehicleDocumentsTab";
 import VehicleDetailsModal from "@/components/fleet/VehicleDetailsModal";
 import QuickGarageModal from "@/components/ui/QuickGarageModal";
-import InvestorVehiclePricingModal from "@/components/fleet/InvestorVehiclePricingModal";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import type { Vehicle } from "@/lib/types";
 
@@ -45,8 +44,6 @@ export default function VehicleDetailPage({
   const getVehicleActions = useVehicleActions({
     setGarageVehicle: fleetList.setGarageVehicle,
     setGarageModalOpen: fleetList.setGarageModalOpen,
-    setPricingVehicle: fleetList.setPricingVehicle,
-    setIsPricingModalOpen: fleetList.setIsPricingModalOpen,
     setEditVehicle,
     setIsEditModalOpen,
     handleStatusAction: fleetList.handleStatusAction,
@@ -91,11 +88,6 @@ export default function VehicleDetailPage({
   const openEdit = () => {
     setEditVehicle(vehicle);
     setIsEditModalOpen(true);
-  };
-
-  const openPricing = () => {
-    fleetList.setPricingVehicle(vehicle);
-    fleetList.setIsPricingModalOpen(true);
   };
 
   return (
@@ -160,17 +152,15 @@ export default function VehicleDetailPage({
               vehicle={vehicle}
               stats={stats}
               onOpenDocument={() => setTab("documents")}
-              onEditLease={openPricing}
             />
           </div>
-          {/* ✅ Desktop-only sidebar — the Lease and Activity content lives
+          {/* ✅ Desktop-only sidebar — the Activity content lives
               inside the specs panel tabs on mobile, so we hide the sidebar
               below lg to avoid duplication */}
           <div className="hidden lg:block lg:col-span-1">
             <VehicleLeaseSidebar
               vehicle={vehicle}
               stats={stats}
-              onEditLease={openPricing}
             />
           </div>
         </div>
@@ -290,15 +280,6 @@ export default function VehicleDetailPage({
           await fleetList.handleGarageSave(payload);
           refetch();
         }}
-      />
-      <InvestorVehiclePricingModal
-        vehicle={fleetList.pricingVehicle}
-        isOpen={fleetList.isPricingModalOpen}
-        onClose={() => {
-          fleetList.setIsPricingModalOpen(false);
-          fleetList.setPricingVehicle(null);
-        }}
-        onSuccess={refetch}
       />
     </div>
   );

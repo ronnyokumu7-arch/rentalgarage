@@ -14,7 +14,7 @@ const STEPS = [
   {
     title: "Add and activate vehicles",
     description:
-      "Add a vehicle with its identity, rate, mileage, and service details. New vehicles stay Pending until activated; investor-owned vehicles need pricing reviewed first.",
+      "Add a vehicle with its identity, rate, mileage, and service details. New vehicles stay Pending until activated.",
   },
   {
     title: "Keep availability up to date",

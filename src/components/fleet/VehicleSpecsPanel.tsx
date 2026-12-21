@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import {
-  Calendar, Wrench, ShieldCheck, WarningCircle as AlertCircle, Pulse as Activity, TrendUp as TrendingUp, Money as Banknote,
+  Calendar, Wrench, ShieldCheck, WarningCircle as AlertCircle, Pulse as Activity, TrendUp as TrendingUp,
   CheckCircle as CheckCircle2, Clock, Gauge,
 } from "@phosphor-icons/react/ssr";
 import type { Vehicle } from "@/lib/types";
@@ -13,10 +13,9 @@ interface VehicleSpecsPanelProps {
   vehicle: Vehicle;
   stats: VehicleDerivedStats;
   onOpenDocument: (kind: "insurance" | "registration" | "inspection") => void;
-  onEditLease: () => void;
 }
 
-type Tab = "activity" | "documents" | "service" | "lease";
+type Tab = "activity" | "documents" | "service";
 
 const SPEC_ROWS = (v: Vehicle) => [
   { label: "Make", value: v.make },
@@ -33,16 +32,13 @@ export default function VehicleSpecsPanel({
   vehicle,
   stats,
   onOpenDocument,
-  onEditLease,
 }: VehicleSpecsPanelProps) {
   const [activeTab, setActiveTab] = useState<Tab>("activity");
-  const isInvestorOwned = !!vehicle.owner_id;
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "activity", label: "Activity" },
     { id: "documents", label: "Documents" },
     { id: "service", label: "Service" },
-    ...(isInvestorOwned ? [{ id: "lease" as Tab, label: "Lease" }] : []),
   ];
 
   const docs = [
@@ -343,38 +339,6 @@ export default function VehicleSpecsPanel({
             </div>
           )}
 
-          {/* ── LEASE (investor only) ──────────────────────── */}
-          {activeTab === "lease" && isInvestorOwned && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
-                  Investor
-                </span>
-                {vehicle.lease_rate_locked && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]">
-                    Locked
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-[var(--color-ink-muted)]">Lease Rate</span>
-                <span className="text-xs font-bold text-[var(--color-ink)] tabular-nums">
-                  {vehicle.investor_lease_rate ? formatMoney(vehicle.investor_lease_rate) : "—"}
-                  {vehicle.lease_rate_type && (
-                    <span className="text-[10px] font-medium text-[var(--color-ink-muted)] ml-1">
-                      /{vehicle.lease_rate_type}
-                    </span>
-                  )}
-                </span>
-              </div>
-              <button
-                onClick={onEditLease}
-                className="w-full h-8 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[11px] font-bold text-[var(--color-ink)] transition-colors flex items-center justify-center gap-1.5"
-              >
-                <Banknote size={11} aria-hidden="true" /> Edit Lease Agreement
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </div>

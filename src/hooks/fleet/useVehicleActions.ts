@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation";
 import {
-  Car, Archive, Shield, Prohibit as Ban, Wrench, Money as Banknote, PencilSimple as Pencil,
+  Car, Archive, Shield, Prohibit as Ban, Wrench, PencilSimple as Pencil,
 } from "@phosphor-icons/react/ssr";
 import type { RowAction } from "@/components/ui/CardGrid";
 import type { Vehicle } from "@/lib/types";
@@ -8,8 +8,6 @@ import type { Vehicle } from "@/lib/types";
 interface UseVehicleActionsParams {
   setGarageVehicle: (v: Vehicle | null) => void;
   setGarageModalOpen: (open: boolean) => void;
-  setPricingVehicle: (v: Vehicle | null) => void;
-  setIsPricingModalOpen: (open: boolean) => void;
   setEditVehicle: (v: Vehicle | null) => void;
   setIsEditModalOpen: (open: boolean) => void;
   handleStatusAction: (id: number, action: string) => void;
@@ -20,8 +18,6 @@ interface UseVehicleActionsParams {
 export function useVehicleActions({
   setGarageVehicle,
   setGarageModalOpen,
-  setPricingVehicle,
-  setIsPricingModalOpen,
   setEditVehicle,
   setIsEditModalOpen,
   handleStatusAction,
@@ -61,22 +57,11 @@ export function useVehicleActions({
     });
 
     if (vehicle.status === "pending_activation") {
-      const isInvestorAsset = !!vehicle.owner_id;
       actions.push({
-        label: isInvestorAsset ? "Review & Set Pricing" : "Activate Vehicle",
+        label: "Activate Vehicle",
         icon: Shield,
         variant: "primary",
         onClick: () => handleStatusAction(vehicle.id, "activate"),
-      });
-    } else if (vehicle.owner_id) {
-      actions.push({
-        label: "Edit Lease Agreement",
-        icon: Banknote,
-        variant: "default",
-        onClick: () => {
-          setPricingVehicle(vehicle);
-          setIsPricingModalOpen(true);
-        },
       });
     }
 

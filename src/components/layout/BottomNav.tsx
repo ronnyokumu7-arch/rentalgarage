@@ -17,7 +17,7 @@ const DISPLAY_LABELS: Record<string, string> = {
 /**
  * Mapping from route → accent color for the top border.
  * - Pages directly in the bottom nav use the four "primary" sections.
- * - Pages reachable via the PullUpNav (Tasks, Team, Drivers, Investors,
+ * - Pages reachable via the PullUpNav (Tasks, Team, Drivers,
  *   Settings, Reports) each get their own color so the border changes
  *   when the user is inside one of them.
  */

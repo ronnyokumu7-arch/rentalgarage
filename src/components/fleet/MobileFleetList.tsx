@@ -6,7 +6,7 @@ import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useTheme } from "next-themes";
 import {
   Car, Archive, Shield, CircleNotch as Loader2, Prohibit as Ban, Wrench,
-  CarProfile as CarFront, Money as Banknote, PencilSimple as Pencil,
+  CarProfile as CarFront, PencilSimple as Pencil,
 } from "@phosphor-icons/react/ssr";
 import CardGrid, { RowAction } from "@/components/ui/CardGrid";
 import CollectionsModal from "@/components/fleet/CollectionsModal";
@@ -33,8 +33,6 @@ interface MobileFleetListProps {
   filteredVehicles: Vehicle[];
   setGarageVehicle: (v: Vehicle | null) => void;
   setGarageModalOpen: (open: boolean) => void;
-  setPricingVehicle: (v: Vehicle | null) => void;
-  setIsPricingModalOpen: (open: boolean) => void;
   setEditVehicle: (v: Vehicle | null) => void;
   setIsEditModalOpen: (open: boolean) => void;
   handleStatusAction: (id: number, action: string) => void;
@@ -55,8 +53,6 @@ export default function MobileFleetList({
   filteredVehicles,
   setGarageVehicle,
   setGarageModalOpen,
-  setPricingVehicle,
-  setIsPricingModalOpen,
   setEditVehicle,
   setIsEditModalOpen,
   handleStatusAction,
@@ -251,22 +247,11 @@ export default function MobileFleetList({
     });
 
     if (vehicle.status === "pending_activation") {
-      const isInvestorAsset = !!vehicle.owner_id;
       actions.push({
-        label: isInvestorAsset ? "Review & Set Pricing" : "Activate Vehicle",
+        label: "Activate Vehicle",
         icon: Shield,
         variant: "primary",
         onClick: () => handleStatusAction(vehicle.id, "activate"),
-      });
-    } else if (vehicle.owner_id) {
-      actions.push({
-        label: "Edit Lease Agreement",
-        icon: Banknote,
-        variant: "default",
-        onClick: () => {
-          setPricingVehicle(vehicle);
-          setIsPricingModalOpen(true);
-        },
       });
     }
 

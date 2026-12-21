@@ -23,8 +23,6 @@ export function useFleetList() {
   const [actionLoadingId, setActionLoadingId] = useState<number | null>(null);
   const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
 
-  const [pricingVehicle, setPricingVehicle] = useState<Vehicle | null>(null);
-  const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
 
   // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
   const fetchVehicles = useCallback(async (silent = false) => {
@@ -106,13 +104,6 @@ export function useFleetList() {
   const mileageDueCount = vehicles.filter((v) => v.mileage_due).length;
 
   const handleStatusAction = async (id: number, action: string) => {
-    const vehicle = filteredVehicles.find((v) => v.id === id);
-    if (action === "activate" && vehicle?.owner_id) {
-      setPricingVehicle(vehicle);
-      setIsPricingModalOpen(true);
-      return;
-    }
-
     setActionLoadingId(id);
     try {
       if (action === "activate") {
@@ -225,9 +216,5 @@ export function useFleetList() {
     rentedVehicles,
     mileageDueCount,
     refetch: () => fetchVehicles(false), // Manual refetch is loud
-    pricingVehicle,
-    setPricingVehicle,
-    isPricingModalOpen,
-    setIsPricingModalOpen,
   };
 }

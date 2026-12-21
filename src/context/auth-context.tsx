@@ -378,9 +378,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
       }
 
-      // ✅ UPDATED: Role-based redirection for investors
       if (user.role === "super_admin") router.push("/super-admin");
-      else if (user.role === "investor") router.push("/investor/dashboard");
       else router.push("/dashboard");
     } catch (error) {
       console.error("[Auth] Login failed:", error);

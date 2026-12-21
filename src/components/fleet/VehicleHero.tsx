@@ -3,7 +3,7 @@
 
 import { useRouter } from "next/navigation";
 import {
-  Car, DotsThreeVertical as MoreVertical, User, ArrowLeft,
+  Car, DotsThreeVertical as MoreVertical, ArrowLeft,
 } from "@phosphor-icons/react/ssr";
 import type { Vehicle } from "@/lib/types";
 import {
@@ -61,17 +61,6 @@ export default function VehicleHero({
               <span className="text-xs sm:text-sm font-bold text-[var(--color-ink)] tabular-nums">
                 {formatMoney(vehicle.daily_rate)}
                 <span className="text-[10px] font-medium text-[var(--color-ink-muted)] ml-1">/day</span>
-              </span>
-              <span className="text-[10px] text-[var(--color-ink-subtle)]">•</span>
-              <span className="flex items-center gap-1 text-[11px] font-medium text-[var(--color-ink-muted)]">
-                {vehicle.owner_id ? (
-                  <>
-                    <User size={11} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-                    Investor Owned
-                  </>
-                ) : (
-                  "Agency Owned"
-                )}
               </span>
             </div>
           </div>

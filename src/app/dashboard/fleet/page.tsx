@@ -11,7 +11,6 @@ import { useFleetList } from "@/hooks/fleet/useFleetList";
 import { useFleetTour } from "@/hooks/fleet/useFleetTour";
 import { useSetPageHeader } from "@/context/page-header-context";
 import QuickGarageModal from "@/components/ui/QuickGarageModal";
-import InvestorVehiclePricingModal from "@/components/fleet/InvestorVehiclePricingModal";
 import VehicleDetailsModal from "@/components/fleet/VehicleDetailsModal";
 import FleetTourSheet from "@/components/fleet/FleetTourSheet";
 import { bookingsApi } from "@/lib/api/bookings";
@@ -148,12 +147,6 @@ export default function FleetPage() {
 
   const handleStatusAction = useCallback(
     async (id: number, action: string) => {
-      const vehicle = fleet.filteredVehicles.find((v) => v.id === id);
-      if (action === "activate" && vehicle?.owner_id) {
-        fleet.setPricingVehicle(vehicle);
-        fleet.setIsPricingModalOpen(true);
-        return;
-      }
       await fleet.handleStatusAction(id, action);
     },
     [fleet]
@@ -227,8 +220,6 @@ export default function FleetPage() {
             filteredVehicles={fleet.filteredVehicles}
             setGarageVehicle={fleet.setGarageVehicle}
             setGarageModalOpen={fleet.setGarageModalOpen}
-            setPricingVehicle={fleet.setPricingVehicle}
-            setIsPricingModalOpen={fleet.setIsPricingModalOpen}
             setEditVehicle={setEditVehicle}
             setIsEditModalOpen={setIsEditModalOpen}
             handleStatusAction={handleStatusAction}
@@ -256,8 +247,6 @@ export default function FleetPage() {
             activeRentals={activeRentals}
             setGarageVehicle={fleet.setGarageVehicle}
             setGarageModalOpen={fleet.setGarageModalOpen}
-            setPricingVehicle={fleet.setPricingVehicle}
-            setIsPricingModalOpen={fleet.setIsPricingModalOpen}
             handleStatusAction={handleStatusAction}
             handleArchive={fleet.handleArchive}
             handleRetire={fleet.handleRetire}
@@ -388,18 +377,6 @@ export default function FleetPage() {
           fleet.setGarageVehicle(null);
         }}
         onSave={handleGarageSave}
-      />
-
-      <InvestorVehiclePricingModal
-        vehicle={fleet.pricingVehicle}
-        isOpen={fleet.isPricingModalOpen}
-        onClose={() => {
-          fleet.setIsPricingModalOpen(false);
-          fleet.setPricingVehicle(null);
-        }}
-        onSuccess={async () => {
-          await fleet.refetch();
-        }}
       />
 
       <FleetTourSheet isOpen={tour.isOpen} onClose={tour.close} />

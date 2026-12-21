@@ -23,10 +23,6 @@ export type StatusEntity =
   | "payment"
   | "task"
   | "user"
-  | "investor"
-  | "investor_lease"
-  | "investor_contract"
-  | "investor_earning"
   | "tenant"
   | "subscription"
   | "support";
@@ -54,13 +50,13 @@ export const STATUS_REGISTRY: StatusDefinition[] = [
     value: "active",
     label: "Active",
     aliases: ["active", "live", "current", "running"],
-    appliesTo: ["client", "driver", "vehicle", "booking", "user", "investor", "tenant"],
+    appliesTo: ["client", "driver", "vehicle", "booking", "user", "tenant"],
   },
   {
     value: "pending",
     label: "Pending",
     aliases: ["pending", "awaiting", "queued", "submitted"],
-    appliesTo: ["client", "driver", "booking", "payment", "task", "user", "investor", "investor_lease"],
+    appliesTo: ["client", "driver", "booking", "payment", "task", "user"],
   },
   {
     value: "inactive",
@@ -72,7 +68,7 @@ export const STATUS_REGISTRY: StatusDefinition[] = [
     value: "suspended",
     label: "Suspended",
     aliases: ["suspended", "blocked", "banned", "disabled"],
-    appliesTo: ["client", "driver", "user", "investor", "tenant", "subscription"],
+    appliesTo: ["client", "driver", "user", "tenant", "subscription"],
   },
   {
     value: "unverified",
@@ -212,13 +208,13 @@ export const STATUS_REGISTRY: StatusDefinition[] = [
     value: "draft",
     label: "Draft",
     aliases: ["draft", "drafts", "unsent"],
-    appliesTo: ["invoice", "contract", "investor_lease", "investor_contract"],
+    appliesTo: ["invoice", "contract"],
   },
   {
     value: "paid",
     label: "Paid",
     aliases: ["paid", "settled", "cleared", "received"],
-    appliesTo: ["invoice", "investor_earning"],
+    appliesTo: ["invoice"],
   },
   {
     value: "overdue",
@@ -288,39 +284,13 @@ export const STATUS_REGISTRY: StatusDefinition[] = [
   },
 
   /* ════════════════════════════════════════════════════════════════
-     USER / INVESTOR
+     USER
   ════════════════════════════════════════════════════════════════ */
   {
     value: "invited",
     label: "Invited",
     aliases: ["invited", "invite sent", "pending invite"],
-    appliesTo: ["user", "investor"],
-  },
-
-  /* ════════════════════════════════════════════════════════════════
-     INVESTOR LEASE — LeaseStatus
-  ════════════════════════════════════════════════════════════════ */
-  {
-    value: "pending_signature",
-    label: "Pending Signature",
-    aliases: ["pending signature", "awaiting signature", "unsigned"],
-    appliesTo: ["investor_lease", "investor_contract"],
-  },
-  {
-    value: "terminated",
-    label: "Terminated",
-    aliases: ["terminated", "ended", "cancelled lease"],
-    appliesTo: ["investor_lease", "investor_contract"],
-  },
-
-  /* ════════════════════════════════════════════════════════════════
-     INVESTOR EARNING — EarningStatus
-  ════════════════════════════════════════════════════════════════ */
-  {
-    value: "cleared",
-    label: "Cleared",
-    aliases: ["cleared", "reconciled", "ready for payout"],
-    appliesTo: ["investor_earning"],
+    appliesTo: ["user"],
   },
 
   /* ════════════════════════════════════════════════════════════════

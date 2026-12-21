@@ -2,7 +2,7 @@
 
 import { 
   User, Shield, CheckCircle, Envelope as Mail, CreditCard,
-  Upload, Camera, FileText, Car, CircleNotch as Loader2, Calendar, Lock, Briefcase, Info, Buildings as Building2, DeviceMobile as Smartphone
+  Upload, Camera, FileText, Car, CircleNotch as Loader2, Calendar, Lock, Briefcase, Info
 } from "@phosphor-icons/react/ssr";
 import Flatpickr from "react-flatpickr";
 import "flatpickr/dist/flatpickr.min.css";
@@ -21,7 +21,6 @@ export interface UserInvitePreview {
   job_title?: string | null;
   role: string;
   is_driver: boolean;
-  is_investor: boolean; // ✅ NEW: Flag for investor flow
 }
 
 interface NewUserFormProps {
@@ -36,11 +35,6 @@ interface NewUserFormProps {
     dl_expiry: string;
     password: string;
     confirmPassword: string;
-    // ✅ NEW: Investor Payout Details
-    mpesa_phone?: string;
-    bank_name?: string;
-    bank_account_number?: string;
-    bank_account_name?: string;
   };
   updateField: (field: string, value: string) => void;
   avatarFile: File | null;
@@ -74,7 +68,6 @@ export default function NewUserForm({
 }: NewUserFormProps) {
 
   const isDriver = preview.is_driver;
-  const isInvestor = preview.is_investor; // ✅ NEW
   
   const docsRequired = isDriver ? 2 : 1; 
   const docsUploaded = (idFrontFile ? 1 : 0) + (isDriver && dlFrontFile ? 1 : 0);
@@ -198,59 +191,17 @@ export default function NewUserForm({
           </div>
         </section>
 
-        {/* Section 2: Compliance OR Payout Details (Dynamic) */}
+        {/* Section 2: Compliance & documents */}
         <section className={sectionClass}>
           <div className="flex items-center gap-2 mb-3">
-            <div className={`w-6 h-6 rounded-md flex items-center justify-center ${isInvestor ? 'bg-emerald-500/10 text-emerald-500' : 'bg-purple-500/10 text-purple-500'}`}>
-              {isInvestor ? <Building2 size={14} aria-hidden="true" /> : <Shield size={14} aria-hidden="true" />}
+            <div className={`w-6 h-6 rounded-md flex items-center justify-center bg-purple-500/10 text-purple-500`}>
+              <Shield size={14} aria-hidden="true" />
             </div>
             <h3 className="text-sm font-bold text-[var(--color-ink)]">
-              {isInvestor ? 'Payout & Banking Details' : 'Compliance & Documents'}
+              Compliance & Documents
             </h3>
           </div>
 
-          {isInvestor ? (
-            // ✅ INVESTOR PAYOUT FIELDS
-            <div className="space-y-3">
-              <div className="p-2.5 rounded-lg bg-emerald-500/5 border border-emerald-500/20 flex items-start gap-2">
-                <Info size={14} className="text-emerald-500 shrink-0 mt-0.5" aria-hidden="true" />
-                <p className="text-[10px] text-emerald-700 dark:text-emerald-400 leading-relaxed">
-                  You're joining as a <span className="font-bold">Host Investor</span>. Please provide your preferred payout details. You can update these anytime in your settings.
-                </p>
-              </div>
-              
-              <div>
-                <label className={labelClass}>M-Pesa Phone Number</label>
-                <div className="relative">
-                  <Smartphone size={12} className="absolute left-2.5 top-2.5 text-[var(--color-ink-subtle)] z-10 pointer-events-none" aria-hidden="true" />
-                  <PhoneInput
-                    international
-                    defaultCountry="KE"
-                    value={formData.mpesa_phone}
-                    onChange={(value) => updateField("mpesa_phone", value || "")}
-                    placeholder="+254 712 345678"
-                    className="phone-input-custom pl-8"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="sm:col-span-2">
-                  <label className={labelClass}>Bank Name</label>
-                  <input type="text" value={formData.bank_name || ""} onChange={(e) => updateField("bank_name", e.target.value)} placeholder="e.g. KCB, Equity, NCBA" className={inputClass} />
-                </div>
-                <div>
-                  <label className={labelClass}>Account Number</label>
-                  <input type="text" value={formData.bank_account_number || ""} onChange={(e) => updateField("bank_account_number", e.target.value)} placeholder="1234567890" className={inputClass} />
-                </div>
-                <div>
-                  <label className={labelClass}>Account Name</label>
-                  <input type="text" value={formData.bank_account_name || ""} onChange={(e) => updateField("bank_account_name", e.target.value)} placeholder="Your Name" className={inputClass} />
-                </div>
-              </div>
-            </div>
-          ) : (
-            // ✅ STAFF / DRIVER COMPLIANCE FIELDS
             <>
               {isDriver && (
                 <div className="mb-3 p-2.5 rounded-lg bg-amber-500/5 border border-amber-500/20 flex items-start gap-2">
@@ -300,7 +251,6 @@ export default function NewUserForm({
                 </div>
               </div>
             </>
-          )}
         </section>
 
         {/* Section 3: Security */}
@@ -339,25 +289,14 @@ export default function NewUserForm({
       <aside className="lg:sticky lg:top-4 space-y-3">
         
         {/* Role Card */}
-        <section className={`${sectionClass} ${isInvestor ? 'border-emerald-500/20 bg-emerald-500/5' : 'border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5'}`}>
+        <section className={`${sectionClass} border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5`}>
           <div className="flex items-center gap-2 mb-3">
-            <div className={`w-6 h-6 rounded-md flex items-center justify-center ${isInvestor ? 'bg-emerald-500/10 text-emerald-500' : 'bg-[var(--color-primary)]/10 text-[var(--color-primary)]'}`}>
+            <div className={`w-6 h-6 rounded-md flex items-center justify-center bg-[var(--color-primary)]/10 text-[var(--color-primary)]`}>
               <Briefcase size={14} aria-hidden="true" />
             </div>
             <h3 className="text-sm font-bold text-[var(--color-ink)]">Your Role</h3>
           </div>
           <div className="space-y-2 text-xs">
-            {isInvestor ? (
-              <>
-                <div className="flex justify-between">
-                  <span className="text-[var(--color-ink-muted)]">Position</span>
-                  <span className="font-bold text-[var(--color-ink)]">Host Investor</span>
-                </div>
-                <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-center text-[10px] uppercase tracking-wider">
-                  Investor — Payout Details Required
-                </div>
-              </>
-            ) : (
               <>
                 <div className="flex justify-between">
                   <span className="text-[var(--color-ink-muted)]">Position</span>
@@ -373,7 +312,6 @@ export default function NewUserForm({
                   </div>
                 )}
               </>
-            )}
           </div>
         </section>
 
@@ -408,17 +346,10 @@ export default function NewUserForm({
               <span className="text-[var(--color-ink-muted)]">National ID</span>
               <span className="font-semibold text-[var(--color-ink)]">{formData.id_number || "—"}</span>
             </div>
-            {isInvestor ? (
-               <div className="flex justify-between">
-               <span className="text-[var(--color-ink-muted)]">Bank</span>
-               <span className="font-semibold text-[var(--color-ink)] truncate max-w-[120px]">{formData.bank_name || "—"}</span>
-             </div>
-            ) : (
               <div className="flex justify-between">
                 <span className="text-[var(--color-ink-muted)]">Documents</span>
                 <span className="font-semibold text-[var(--color-ink)]">{docsUploaded}/{docsRequired}</span>
               </div>
-            )}
           </div>
         </div>
 

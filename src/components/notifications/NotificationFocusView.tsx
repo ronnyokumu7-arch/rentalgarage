@@ -93,7 +93,6 @@ export default function NotificationFocusView({
       <DetailRow label="YOM" value={vehicle.year} />
       <DetailRow label="Daily Rate" value={`KES ${Number(vehicle.daily_rate).toLocaleString()}`} />
       <DetailRow label="Status" value={vehicle.status ? vehicle.status.replace(/_/g, " ") : "Unknown"} />
-      <DetailRow label="Ownership" value={vehicle.owner_id ? "Investor-owned" : "Agency-owned"} />
       {vehicle.mileage_due && (
         <DetailRow label="Mileage" value="Update due" highlight />
       )}

@@ -75,8 +75,10 @@ const SCOPE_MAP: Record<string, Omit<ResolvedScope, "raw">> = {
   contract:    { entity: null, pageId: "drivers-contract",  section: "drivers" },
   contracts:   { entity: null, pageId: "drivers-contract",  section: "drivers" },
 
-  investor:    { entity: null, pageId: "investors", section: "investors" },
-  investors:   { entity: null, pageId: "investors", section: "investors" },
+  partner:     { entity: null, pageId: "partners", section: "partners" },
+  partners:    { entity: null, pageId: "partners", section: "partners" },
+  investor:    { entity: null, pageId: "partners", section: "partners" },
+  investors:   { entity: null, pageId: "partners", section: "partners" },
 
   invoice:     { entity: null, pageId: "financials-invoices", section: "financials" },
   invoices:    { entity: null, pageId: "financials-invoices", section: "financials" },

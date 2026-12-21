@@ -37,12 +37,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       return { path: "/super-admin", reason: "super_admin_redirect" };
     }
 
-    // Investors must never be rendered inside the tenant shell. This also
-    // protects browser Back/forward navigation from exposing tenant chrome.
-    if (user.role === "investor") {
-      return { path: getHomePathForRole(user.role), reason: "investor_redirect" };
-    }
-
     if (user.role !== "tenant_admin" && user.role !== "tenant_staff") {
       return { path: getHomePathForRole(user.role), reason: "unsupported_role" };
     }

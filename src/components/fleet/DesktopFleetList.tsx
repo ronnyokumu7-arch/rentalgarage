@@ -6,7 +6,6 @@ import { useMemo } from "react";
 import {
   Car, Archive, Shield,
   Funnel as Filter, Prohibit as Ban, Wrench, CarProfile as CarFront,
-  Money as Banknote,
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
@@ -77,8 +76,6 @@ interface DesktopFleetListProps {
   activeRentals: Record<number, Booking>;
   setGarageVehicle: (v: Vehicle | null) => void;
   setGarageModalOpen: (open: boolean) => void;
-  setPricingVehicle: (v: Vehicle | null) => void;
-  setIsPricingModalOpen: (open: boolean) => void;
   handleStatusAction: (id: number, action: string) => void;
   handleArchive: (id: number) => void;
   handleRetire: (id: number) => void;
@@ -103,8 +100,6 @@ export default function DesktopFleetList({
   mileageDueCount = 0,
   setGarageVehicle,
   setGarageModalOpen,
-  setPricingVehicle,
-  setIsPricingModalOpen,
   handleStatusAction,
   handleArchive,
   handleRetire,
@@ -149,22 +144,11 @@ export default function DesktopFleetList({
       });
     } else {
       if (vehicle.status === "pending_activation") {
-        const isInvestorAsset = !!vehicle.owner_id;
         actions.push({
-          label: isInvestorAsset ? "Review & Set Pricing" : "Activate Vehicle",
+          label: "Activate Vehicle",
           icon: Shield,
           variant: "primary",
           onClick: () => handleStatusAction(vehicle.id, "activate"),
-        });
-      } else if (vehicle.owner_id) {
-        actions.push({
-          label: "Edit Lease Agreement",
-          icon: Banknote,
-          variant: "default",
-          onClick: () => {
-            setPricingVehicle(vehicle);
-            setIsPricingModalOpen(true);
-          },
         });
       }
 
@@ -276,12 +260,10 @@ export default function DesktopFleetList({
               meta: { width: 260 } as ColumnMeta,
               cell: ({ row }) => {
                 const v = row.original;
-                const isInvestor = !!v.owner_id;
 
                 const tooltipParts = [
                   v.plate_number ? `Plate: ${formatPlate(v.plate_number)}` : null,
                   v.year ? `YOM: ${v.year}` : null,
-                  isInvestor ? "Investor-owned vehicle" : null,
                 ].filter(Boolean) as string[];
                 const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
 
@@ -289,9 +271,7 @@ export default function DesktopFleetList({
                   <div className="flex items-center gap-3 min-w-0" title={tooltip}>
                     <div
                       className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                        isInvestor
-                          ? "bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400"
-                          : "bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]"
+                        "bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]"
                       }`}
                     >
                       <Car size={16} aria-hidden="true" />

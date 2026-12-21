@@ -28,7 +28,7 @@ const CLIENT_PORTAL_ROUTES = [
 ];
 
 // Protected routes that require authentication
-const AUTH_ROUTES = ["/dashboard", "/super-admin", "/investor"];
+const AUTH_ROUTES = ["/dashboard", "/super-admin"];
 
 // ─── ATTACK PATTERNS ──────────────────────────────────────────────────────
 const ATTACK_PATTERNS: RegExp[] = [

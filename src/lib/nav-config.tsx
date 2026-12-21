@@ -111,10 +111,3 @@ export const tenantAdminNav: NavItem[] = [
   { label: "Settings", href: "/dashboard/settings", icon: PremiumSettingsIcon },
 ];
 
-// ─── INVESTOR NAVIGATION ──────────────────────────────────────────────────────
-export const investorNav: NavItem[] = [
-  { label: "Dashboard", href: "/investor/dashboard", icon: PremiumDashboardIcon },
-  { label: "My Fleet", href: "/investor/fleet", icon: PremiumFleetIcon },
-  { label: "Earnings", href: "/investor/earnings", icon: PremiumWalletIcon },
-  { label: "Settings", href: "/investor/settings", icon: PremiumSettingsIcon },
-];

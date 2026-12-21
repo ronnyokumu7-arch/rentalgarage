@@ -93,8 +93,6 @@ export default function VehicleDetailsModal({
 
   if (!isOpen || !vehicle) return null;
 
-  const isInvestor = !!vehicle.owner_id;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!vehicle) return;
@@ -126,28 +124,14 @@ export default function VehicleDetailsModal({
         insurance_expiry: form.insurance_expiry.trim() === "" ? null : form.insurance_expiry.trim(),
       };
 
-      if (isInvestor) {
-        await vehiclesApi.updateInvestorVehicle(vehicle.id, {
-          daily_rate: common.daily_rate,
-          current_mileage: common.current_mileage,
-          next_service_km: common.next_service_km,
-          notes: common.notes,
-          supports_airport_transfer: common.supports_airport_transfer,
-          airport_transfer_base_rate: common.airport_transfer_base_rate,
-          supports_wedding_service: common.supports_wedding_service,
-          wedding_base_rate: common.wedding_base_rate,
-          features: common.features,
-        });
-      } else {
-        await vehiclesApi.update(vehicle.id, {
-          ...common,
-          make: form.make.trim(),
-          model: form.model.trim(),
-          year: Number(form.year),
-          plate_number: form.plate_number.trim().toUpperCase(),
-          vin: form.vin.trim() === "" ? null : form.vin.trim().toUpperCase(),
-        });
-      }
+      await vehiclesApi.update(vehicle.id, {
+        ...common,
+        make: form.make.trim(),
+        model: form.model.trim(),
+        year: Number(form.year),
+        plate_number: form.plate_number.trim().toUpperCase(),
+        vin: form.vin.trim() === "" ? null : form.vin.trim().toUpperCase(),
+      });
 
       toast.success(APP_MESSAGES.toastVehicleDetailsUpdated);
       onSuccess();
@@ -191,7 +175,6 @@ export default function VehicleDetailsModal({
               </h2>
               <p className="text-[11px] text-[var(--color-ink-muted)] mt-0.5">
                 {vehicle.make} {vehicle.model} · {vehicle.plate_number}
-                {isInvestor && <span className="ml-1.5 text-purple-600 dark:text-purple-400 font-semibold">· Investor</span>}
               </p>
             </div>
             <button
@@ -206,14 +189,8 @@ export default function VehicleDetailsModal({
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4">
-            {isInvestor && (
-              <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 text-[11px] text-amber-700 dark:text-amber-400 leading-relaxed">
-                Identity fields (make, model, year, plate, VIN) are locked for investor-owned vehicles. You can still edit pricing, mileage, service, and notes.
-              </div>
-            )}
-
-            {/* Identity (agency only) */}
-            {!isInvestor && (
+            {/* Identity */}
+            {(
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <div>

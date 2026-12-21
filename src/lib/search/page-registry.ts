@@ -36,7 +36,6 @@ import {
 export type RegistryRole =
   | "tenant_admin"
   | "tenant_staff"
-  | "investor"
   | "super_admin";
 
 export type RegistrySection =
@@ -46,7 +45,7 @@ export type RegistrySection =
   | "drivers"
   | "financials"
   | "fleet"
-  | "investors"
+  | "partners"
   | "tasks"
   | "users"
   | "settings"
@@ -85,7 +84,7 @@ export interface PageEntry {
 
 /* ──────────────────────────────────────────────────────────────────────
    Registry
-   Mirrors nav-config.tsx (tenantAdminNav, investorNav, superAdminNav)
+   Mirrors nav-config.tsx (tenantAdminNav, superAdminNav)
    plus known sub-tab deep links.
 ────────────────────────────────────────────────────────────────────── */
 
@@ -266,7 +265,7 @@ export const PAGE_REGISTRY: PageEntry[] = [
     description: "Car owners: agreements, their cars, payouts",
     href: "/dashboard/partners",
     icon: TrendingUp,
-    section: "investors",
+    section: "partners",
     roles: ["tenant_admin"],
     aliases: [
       "partner", "partners", "investor", "investors", "car owner", "host", "agreement",
@@ -492,70 +491,6 @@ export const PAGE_REGISTRY: PageEntry[] = [
     aliases: [
       "data", "database", "export", "import", "backup", "restore",
       "migration", "csv", "backup & recovery", "system health",
-    ],
-  },
-
-  /* ════════════════════════════════════════════════════════════════
-     INVESTOR
-  ════════════════════════════════════════════════════════════════ */
-
-  {
-    id: "investor-dashboard",
-    label: "Investor Dashboard",
-    description: "Overview of your vehicles, earnings, and activity",
-    href: "/investor/dashboard",
-    icon: LayoutDashboard,
-    section: "overview",
-    roles: ["investor"],
-    aliases: [
-      "home", "overview", "summary", "stats", "kpi", "today",
-      "revenue", "earnings", "income", "activity",
-    ],
-  },
-  {
-    id: "investor-fleet",
-    label: "My Fleet",
-    description: "Your vehicles and their current status",
-    href: "/investor/fleet",
-    icon: CarFront,
-    section: "fleet",
-    roles: ["investor"],
-    aliases: [
-      "fleet", "vehicle", "vehicles", "car", "cars", "garage",
-      "maintenance", "service", "inspection", "mileage", "plate",
-      "reg number", "vin", "my vehicles", "my cars",
-    ],
-    statusKeywords: [
-      "available", "rented", "maintenance", "pending_activation", "retired",
-    ],
-  },
-  {
-    id: "investor-earnings",
-    label: "Earnings",
-    description: "Payouts, commissions, and revenue from your fleet",
-    href: "/investor/earnings",
-    icon: Wallet,
-    section: "financials",
-    roles: ["investor"],
-    aliases: [
-      "earnings", "payout", "payouts", "revenue", "income",
-      "commission", "commissions", "statement", "statements",
-      "financials", "money", "ledger",
-    ],
-    statusKeywords: ["paid", "pending", "completed"],
-  },
-  {
-    id: "investor-settings",
-    label: "Investor Settings",
-    description: "Account, profile, and payout preferences",
-    href: "/investor/settings",
-    icon: SettingsIcon,
-    section: "settings",
-    roles: ["investor"],
-    aliases: [
-      "setting", "settings", "preferences", "config", "profile",
-      "payout methods", "bank", "bank account", "mpesa", "notification",
-      "notifications",
     ],
   },
 

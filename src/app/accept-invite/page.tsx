@@ -36,11 +36,6 @@ function AcceptInviteContent() {
     dl_expiry: "",
     password: "",
     confirmPassword: "",
-    // ✅ Investor payout fields
-    mpesa_phone: "",
-    bank_name: "",
-    bank_account_number: "",
-    bank_account_name: "",
   });
 
   const token = searchParams.get("token");
@@ -99,17 +94,6 @@ function AcceptInviteContent() {
       return;
     }
 
-    // Check if investor
-    const isInvestor = preview?.role === "investor";
-    
-    // Validate investor-specific fields
-    if (isInvestor) {
-      if (!formData.mpesa_phone && !formData.bank_name) {
-        toast.error(APP_MESSAGES.toastPleaseProvideAtLeastOnePayoutMethodMPesaOrBankDetai);
-        return;
-      }
-    }
-
     setSubmitting(true);
 
     try {
@@ -127,12 +111,6 @@ function AcceptInviteContent() {
         avatar_url: null, // TODO: Upload avatar and get URL
         id_image_url: null, // TODO: Upload ID image and get URL
         dl_image_url: null, // TODO: Upload DL image and get URL
-        
-        // ✅ Investor payout fields
-        mpesa_phone: isInvestor ? formData.mpesa_phone || null : undefined,
-        bank_name: isInvestor ? formData.bank_name || null : undefined,
-        bank_account_number: isInvestor ? formData.bank_account_number || null : undefined,
-        bank_account_name: isInvestor ? formData.bank_account_name || null : undefined,
       };
 
       await apiClient.post("/users/accept-invite", payload);

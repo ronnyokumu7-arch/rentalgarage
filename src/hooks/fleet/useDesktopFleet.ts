@@ -22,8 +22,6 @@ export interface UseDesktopFleetResult {
   setGarageVehicle: (v: any | null) => void;
   garageModalOpen: boolean;
   setGarageModalOpen: (open: boolean) => void;
-  setPricingVehicle: (v: any | null) => void;
-  setIsPricingModalOpen: (open: boolean) => void;
   handleStatusAction: (id: number, action: string) => void;
   handleArchive: (id: number) => void;
   handleRetire: (id: number) => void;
@@ -52,8 +50,6 @@ export function useDesktopFleet(): UseDesktopFleetResult {
     setGarageVehicle,
     garageModalOpen,
     setGarageModalOpen,
-    setPricingVehicle,
-    setIsPricingModalOpen,
     handleStatusAction,
     handleArchive,
     handleRetire,
@@ -81,8 +77,6 @@ export function useDesktopFleet(): UseDesktopFleetResult {
     setGarageVehicle,
     garageModalOpen,
     setGarageModalOpen,
-    setPricingVehicle,
-    setIsPricingModalOpen,
     handleStatusAction,
     handleArchive,
     handleRetire,
