@@ -10,6 +10,7 @@ import type {
   PricingResult,
   PaginatedResponse,
   CancellationReason,
+  EarlyEndReason,
 } from "@/lib/types";
 
 export interface ExtendBookingPayload {
@@ -28,6 +29,12 @@ export interface GenerateInvoicePayload {
 // ✅ LIFECYCLE: cancel-with-reason payload (replaces removed no_show status)
 export interface CancelBookingPayload {
   reason: CancellationReason;
+  note?: string;
+}
+
+// End a running trip early: the reason is required.
+export interface EndTripEarlyPayload {
+  reason: EarlyEndReason;
   note?: string;
 }
 
@@ -76,6 +83,9 @@ export const bookingsApi = {
 
   complete: (id: number) =>
     apiClient.post<Booking>(`/bookings/${id}/complete`).then((r) => r.data),
+
+  endEarly: (id: number, payload: EndTripEarlyPayload) =>
+    apiClient.post<Booking>(`/bookings/${id}/end-early`, payload).then((r) => r.data),
 
   // ✅ LIFECYCLE: cancel with reason (new requirement)
   cancel: (id: number, payload?: CancelBookingPayload) =>

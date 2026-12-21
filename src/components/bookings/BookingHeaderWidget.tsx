@@ -1,7 +1,7 @@
 // src/components/bookings/BookingHeaderWidget.tsx
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { 
   CheckCircle as CheckCircle2,
   Play, 
@@ -13,10 +13,12 @@ import {
   CircleNotch as Loader2,
   Calendar,
   ShieldCheck,
-  Hash
+  Hash,
+  StopCircle
 } from "@phosphor-icons/react/ssr";
 import { useBookingLifecycle } from "@/hooks/bookings/useBookingLifecycle";
 import HandoverBypassModal from "@/components/bookings/HandoverBypassModal"; // ✅ NEW
+import EndTripEarlyModal from "@/components/bookings/EndTripEarlyModal";
 import FloatingActionBar from "@/components/ui/FloatingActionBar";
 import type { Booking } from "@/lib/types";
 
@@ -40,6 +42,7 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
     setShowBypassModal,
     confirmBypassAndActivate,
   } = useBookingLifecycle(booking, onRefresh);
+  const [endingEarly, setEndingEarly] = useState(false);
 
   // Status Badge Styling Helper
   const getStatusBadge = (status: string) => {
@@ -219,6 +222,21 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
             </button>
           )}
 
+          {/* ACTIVE -> End early, with a reason (car change, fault, ...) */}
+          {booking.status === "active" && (
+            <button
+              type="button"
+              onClick={() => setEndingEarly(true)}
+              disabled={!!loadingAction}
+              aria-label="End trip early"
+              title="End trip early"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface-hover)] px-3.5 py-2.5 text-xs font-semibold text-[var(--color-ink)] transition-all hover:text-[var(--color-danger)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
+            >
+              <StopCircle size={15} aria-hidden="true" />
+              <span>End early</span>
+            </button>
+          )}
+
           {/* Archive / Restore Controls */}
           {booking.is_archived ? (
             <button
@@ -254,6 +272,10 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
             )
           )}
       </FloatingActionBar>
+
+      {endingEarly && (
+        <EndTripEarlyModal booking={booking} onClose={() => setEndingEarly(false)} onEnded={onRefresh} />
+      )}
 
       {/* ✅ NEW: Safe Passage Bypass Modal */}
       <HandoverBypassModal

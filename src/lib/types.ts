@@ -495,6 +495,14 @@ export type CancellationReason =
   | "no_show"            // client never arrived (forfeit tier)
   | "expired_unpaid";    // quotation/invoice lapsed unpaid
 
+// WHY the agency ended a running trip early (End trip early action).
+// "vehicle_fault": a partner's car earns its last unfinished day only if 12+ hours of it passed.
+export type EarlyEndReason =
+  | "vehicle_change"       // client wants a different car
+  | "client_ended_early"   // client returned the car early
+  | "vehicle_fault"        // car broke down / can't continue
+  | "other";
+
 // ✅ MILESTONE 1.1 & 3: Service type enum (aligned with backend constants)
 export type ServiceType =
   | "selfdrive"
@@ -607,6 +615,7 @@ export interface Booking {
 
   // ✅ LIFECYCLE: cancellation metadata (replaces removed no_show status)
   cancellation_reason?: CancellationReason | null;
+  early_end_reason?: EarlyEndReason | null;
   cancelled_at?: string | null;
   cancelled_by?: number | null;
 
