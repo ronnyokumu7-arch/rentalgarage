@@ -117,3 +117,37 @@ export interface PortalPayoutDetails {
   bank_account_name: string | null;
   bank_account_last4: string | null;
 }
+
+export type ServiceStatus = "due" | "soon" | "ok" | "unknown";
+export type InsuranceStatus = "missing" | "expired" | "expiring" | "ok";
+export type CarDocumentKind = "insurance" | "inspection";
+
+/** One car, for its owner (GET /partner/cars/{id}). Never the client price. */
+export interface PortalCarDetail {
+  vehicle_id: number;
+  make: string;
+  model: string;
+  year: number;
+  plate_number: string;
+  state: CarState;
+  /** What the partner earns per day. */
+  daily_rate: string;
+  with_partner_since: string;
+  current_mileage: number;
+  next_service_km: number | null;
+  service_status: ServiceStatus;
+  insurance_number: string | null;
+  insurance_expiry: string | null;
+  insurance_status: InsuranceStatus;
+  has_insurance_doc: boolean;
+  has_inspection_doc: boolean;
+  features: string[];
+}
+
+/** What a partner may change on their own car. */
+export interface PortalCarUpdate {
+  insurance_number?: string | null;
+  /** YYYY-MM-DD */
+  insurance_expiry?: string | null;
+  features?: string[];
+}

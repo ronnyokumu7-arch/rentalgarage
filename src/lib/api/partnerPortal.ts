@@ -1,9 +1,19 @@
 // src/lib/api/partnerPortal.ts
 // The partner's own cars, trips and money (backend: app/partners/portal, /partner/*).
-// Read-only. Responses never include client details or the agency's client price.
+// Responses never include client details or the agency's client price.
+// Partners may change only insurance, documents and features on their own cars.
 import partnerApi from "@/lib/partner/api-client";
 import type { CycleStatement, LedgerFilterOptions, LedgerQuery, MoneyEntry } from "@/lib/agency-partners/types";
-import type { PortalCar, PortalPayoutDetails, PortalSummary, PortalTrip, PortalTripQuery } from "@/lib/partner/types";
+import type {
+  CarDocumentKind,
+  PortalCar,
+  PortalCarDetail,
+  PortalCarUpdate,
+  PortalPayoutDetails,
+  PortalSummary,
+  PortalTrip,
+  PortalTripQuery,
+} from "@/lib/partner/types";
 
 export const PORTAL_TRIPS_PAGE = 20;
 export const PORTAL_LEDGER_PAGE = 50;
@@ -14,6 +24,30 @@ export const partnerPortalApi = {
   payoutDetails: () => partnerApi.get<PortalPayoutDetails>("/partner/payout-details").then((r) => r.data),
 
   cars: () => partnerApi.get<PortalCar[]>("/partner/cars").then((r) => r.data),
+
+  car: (id: number) => partnerApi.get<PortalCarDetail>(`/partner/cars/${id}`).then((r) => r.data),
+
+  updateCar: (id: number, data: PortalCarUpdate) =>
+    partnerApi.patch<PortalCarDetail>(`/partner/cars/${id}`, data).then((r) => r.data),
+
+  uploadCarDocument: (id: number, kind: CarDocumentKind, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return partnerApi
+      .post<PortalCarDetail>(`/partner/cars/${id}/documents/${kind}`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+
+  /** A short-lived signed link (cloud storage), or null when the file must be downloaded instead. */
+  carDocumentLink: (id: number, kind: CarDocumentKind) =>
+    partnerApi
+      .get<{ url: string | null }>(`/partner/cars/${id}/documents/${kind}`, { params: { link: 1 } })
+      .then((r) => r.data.url),
+
+  carDocumentFile: (id: number, kind: CarDocumentKind) =>
+    partnerApi.get<Blob>(`/partner/cars/${id}/documents/${kind}`, { responseType: "blob" }).then((r) => r.data),
 
   trips: (query: PortalTripQuery, beforeId?: number) =>
     partnerApi

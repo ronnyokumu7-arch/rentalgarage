@@ -1,6 +1,6 @@
 // src/components/partner/cars/CarsTable.tsx
 // The partner's cars as a table on wide screens (phones get CarCard). Built on the shared DataTable.
-// Clicking a row opens that car's trips.
+// Clicking a row opens that car's page.
 "use client";
 
 import { useMemo } from "react";
@@ -103,7 +103,7 @@ export default function CarsTable({ cars }: { cars: PortalCar[] }) {
       enableSorting={false}
       rowActionsTrigger="none"
       density="comfortable"
-      onRowClick={(car) => router.push(`/partner/trips?car=${car.vehicle_id}`)}
+      onRowClick={(car) => router.push(`/partner/cars/${car.vehicle_id}`)}
     />
   );
 }

@@ -22,7 +22,7 @@ export default function PartnerCarsPage() {
         title="My cars"
         description={
           cars.data && cars.data.length > 0
-            ? `${plural(cars.data.length, "car")} with your agency · ${onTrip} on a trip now. Pick a car to see its trips.`
+            ? `${plural(cars.data.length, "car")} with your agency · ${onTrip} on a trip now. Pick a car to see its details.`
             : "The cars you have with your agency."
         }
       />

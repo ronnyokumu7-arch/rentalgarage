@@ -37,9 +37,9 @@ export default function CarCard({ car, detailed = false }: { car: PortalCar; det
   const state = CAR_STATE[car.state];
   return (
     <Link
-      href={`/partner/trips?car=${car.vehicle_id}`}
+      href={`/partner/cars/${car.vehicle_id}`}
       className="group flex min-w-0 flex-col gap-5 rounded-2xl border border-surface-border bg-surface p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:focus-ring"
-      aria-label={`${car.year} ${car.make} ${car.model}, ${car.plate_number}: see its trips`}
+      aria-label={`${car.year} ${car.make} ${car.model}, ${car.plate_number}: open its page`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">

@@ -1,7 +1,7 @@
 // src/lib/partner/format.ts
 // Words and numbers for the partner portal, written for car owners.
 import type { BadgeVariant } from "@/components/ui/Badge";
-import type { CarState, PortalTripStatus } from "@/lib/partner/types";
+import type { CarState, InsuranceStatus, PortalTripStatus, ServiceStatus } from "@/lib/partner/types";
 
 export { money, formatDay, formatDateTime, addDays, paydayText } from "@/lib/agency-partners/format";
 
@@ -63,3 +63,20 @@ export const TRIP_STATUS: Record<PortalTripStatus, { label: string; variant: Bad
   completed: { label: "Completed", variant: "neutral" },
   cancelled: { label: "Cancelled", variant: "danger" },
 };
+
+export const SERVICE_STATUS: Record<ServiceStatus, { label: string; variant: BadgeVariant; line: string }> = {
+  due: { label: "Service due", variant: "danger", line: "It has reached its service mileage." },
+  soon: { label: "Service soon", variant: "warning", line: "Less than 1,000 km to its next service." },
+  ok: { label: "On track", variant: "success", line: "Plenty of distance before its next service." },
+  unknown: { label: "Not set", variant: "neutral", line: "Your agency hasn't set the next service yet." },
+};
+
+export const INSURANCE_STATUS: Record<InsuranceStatus, { label: string; variant: BadgeVariant; line: string }> = {
+  missing: { label: "Missing", variant: "danger", line: "Add the policy number and expiry date." },
+  expired: { label: "Expired", variant: "danger", line: "The car can't be rented until the insurance is renewed." },
+  expiring: { label: "Expiring soon", variant: "warning", line: "It expires within 30 days. Renew it in time." },
+  ok: { label: "Valid", variant: "success", line: "The insurance is up to date." },
+};
+
+/** "12,400 km" */
+export const km = (n: number) => `${new Intl.NumberFormat("en-KE").format(n)} km`;
