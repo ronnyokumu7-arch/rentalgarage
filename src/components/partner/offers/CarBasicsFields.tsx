@@ -2,7 +2,7 @@
 // Make, model, year, plate and mileage (and an optional note), laid out as one form block.
 "use client";
 
-import { CalendarBlank, Car, Gauge, Hash, Tag } from "@phosphor-icons/react";
+import { CalendarBlank, Car, Gauge, Hash, Tag, Wrench } from "@phosphor-icons/react";
 import AuthTextField from "@/components/auth/AuthTextField";
 import TextAreaField from "@/components/forms/TextAreaField";
 import type { useCarBasicsForm } from "@/hooks/partner/portal/useCarBasicsForm";
@@ -63,6 +63,16 @@ export default function CarBasicsFields({ form, showNote = false, autoFocus = fa
           onChange={(e) => form.setMileage(e.target.value)}
           placeholder="e.g. 85000"
           hint="Roughly is fine. Your agency checks it when the car comes in."
+        />
+        <AuthTextField
+          label="Next service at (km)"
+          icon={Wrench}
+          inputMode="numeric"
+          value={form.nextService}
+          onChange={(e) => form.setNextService(e.target.value)}
+          placeholder="e.g. 90000"
+          error={form.nextServiceError}
+          hint="Optional. It's on the service tag."
         />
       </div>
       {showNote && (

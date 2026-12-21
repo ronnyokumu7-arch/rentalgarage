@@ -10,7 +10,7 @@ import { agencyPartnerKeys, useAgencyPartnerScope } from "@/hooks/agency-partner
 import { openDocumentInNewTab } from "@/lib/open-document";
 import type { CarOffer } from "@/lib/agency-partners/types";
 
-type DocKind = "insurance" | "inspection";
+type DocKind = "insurance" | "inspection" | "service";
 
 /** To review first, then waiting for the partner, then the rest (already newest first). */
 const rank = (o: CarOffer) => (o.status === "submitted" ? 0 : o.status === "changes_requested" ? 1 : 2);

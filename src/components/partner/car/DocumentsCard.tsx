@@ -12,10 +12,14 @@ import type { CarDocumentKind } from "@/lib/partner/types";
 const HINT: Record<CarDocumentKind, string> = {
   insurance: "Your current insurance certificate.",
   inspection: "The latest inspection report for the car.",
+  service: "The latest service tag or garage invoice: what was done, and when the next service is due.",
 };
 
+/** Not required. Shown as optional rather than missing. */
+const OPTIONAL: ReadonlySet<CarDocumentKind> = new Set(["service"]);
+
 interface Props {
-  car: { has_insurance_doc: boolean; has_inspection_doc: boolean };
+  car: { has_insurance_doc: boolean; has_inspection_doc: boolean; has_service_doc: boolean };
   /** Show and open only (e.g. while the agency is reviewing). */
   readOnly?: boolean;
   description?: string;
@@ -52,16 +56,19 @@ function DocumentRow({
         <div className="min-w-0">
           <p className="font-semibold text-ink-primary">{DOCUMENT_NAME[kind]}</p>
           <p className="mt-0.5 text-sm text-ink-muted">{HINT[kind]}</p>
-          <p
-            className={`mt-1.5 flex items-center gap-1.5 text-xs font-semibold ${has ? "text-success-text" : "text-warning-text"}`}
-          >
-            {has ? (
+          {has ? (
+            <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-success-text">
               <CheckCircle size={14} weight="fill" aria-hidden="true" />
-            ) : (
+              On file
+            </p>
+          ) : OPTIONAL.has(kind) ? (
+            <p className="mt-1.5 text-xs font-semibold text-ink-subtle">Optional</p>
+          ) : (
+            <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-warning-text">
               <WarningCircle size={14} weight="fill" aria-hidden="true" />
-            )}
-            {has ? "On file" : "Not uploaded yet"}
-          </p>
+              Not uploaded yet
+            </p>
+          )}
         </div>
       </div>
       <div className="flex shrink-0 gap-2">
@@ -81,7 +88,7 @@ function DocumentRow({
             type="button"
             onClick={() => input.current?.click()}
             disabled={uploading}
-            className={`${has ? "btn-outline" : "btn-primary"} inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-50`}
+            className={`${has || OPTIONAL.has(kind) ? "btn-outline" : "btn-primary"} inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-50`}
           >
             {uploading ? <Spinner size="sm" /> : <UploadSimple size={16} weight="bold" aria-hidden="true" />}
             {uploading ? "Uploading..." : has ? "Replace" : "Upload"}
@@ -120,11 +127,11 @@ export default function DocumentsCard({
       description={description ?? "PDF or a clear photo, up to 10 MB. Your agency sees the latest copy."}
     >
       <ul className="divide-y divide-surface-border">
-        {(["insurance", "inspection"] as const).map((kind) => (
+        {(["insurance", "inspection", "service"] as const).map((kind) => (
           <DocumentRow
             key={kind}
             kind={kind}
-            has={kind === "insurance" ? car.has_insurance_doc : car.has_inspection_doc}
+            has={car[`has_${kind}_doc`]}
             readOnly={readOnly}
             uploading={uploading === kind}
             opening={opening === kind}

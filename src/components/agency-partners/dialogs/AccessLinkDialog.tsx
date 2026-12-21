@@ -24,8 +24,8 @@ export default function AccessLinkDialog({ partner, onClose }: { partner: Agency
         title="Invite sent again"
         subtitle={partner.full_name}
         footer={
-          <div className="flex justify-end">
-            <button type="button" onClick={onClose} className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold">
+          <div className="flex justify-end px-5 py-4 sm:px-6">
+            <button type="button" onClick={onClose} className="btn-primary rounded-xl px-5 py-2.5 text-sm font-semibold">
               Done
             </button>
           </div>

@@ -10,10 +10,11 @@ import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import { CAR_OFFER_STATUS, formatDay } from "@/lib/agency-partners/format";
 import type { CarOffer } from "@/lib/agency-partners/types";
 
-type DocKind = "insurance" | "inspection";
+type DocKind = "insurance" | "inspection" | "service";
 const DOCS: { kind: DocKind; label: string }[] = [
   { kind: "insurance", label: "Insurance" },
   { kind: "inspection", label: "Inspection report" },
+  { kind: "service", label: "Service record" },
 ];
 
 interface Props {
@@ -41,7 +42,8 @@ export default function CarOfferRow({ offer, canApprove, dialogs, onOpenDocument
             </span>
           </p>
           <p className="text-xs text-ink-muted">
-            {mileage} · insurance {offer.insurance_number ?? "—"}, expires {formatDay(offer.insurance_expiry)}
+            {mileage}
+            {offer.next_service_km !== null && ` · next service ${offer.next_service_km.toLocaleString("en-KE")} km`} · insurance {offer.insurance_number ?? "—"}, expires {formatDay(offer.insurance_expiry)}
             {offer.submitted_at && ` · sent ${formatDay(offer.submitted_at)}`}
           </p>
         </div>
@@ -56,7 +58,7 @@ export default function CarOfferRow({ offer, canApprove, dialogs, onOpenDocument
 
       <div className="flex flex-wrap gap-2">
         {DOCS.map(({ kind, label }) =>
-          (kind === "insurance" ? offer.has_insurance_doc : offer.has_inspection_doc) ? (
+          offer[`has_${kind}_doc`] ? (
             <button
               key={kind}
               type="button"

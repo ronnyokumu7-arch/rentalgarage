@@ -122,7 +122,7 @@ export interface PortalPayoutDetails {
 
 export type ServiceStatus = "due" | "soon" | "ok" | "unknown";
 export type InsuranceStatus = "missing" | "expired" | "expiring" | "ok";
-export type CarDocumentKind = "insurance" | "inspection";
+export type CarDocumentKind = "insurance" | "inspection" | "service";
 
 /** One car, for its owner (GET /partner/cars/{id}). Never the client price. */
 export interface PortalCarDetail {
@@ -143,6 +143,7 @@ export interface PortalCarDetail {
   insurance_status: InsuranceStatus;
   has_insurance_doc: boolean;
   has_inspection_doc: boolean;
+  has_service_doc: boolean;
   features: string[];
 }
 
@@ -151,6 +152,7 @@ export interface PortalCarUpdate {
   insurance_number?: string | null;
   /** YYYY-MM-DD */
   insurance_expiry?: string | null;
+  next_service_km?: number | null;
   features?: string[];
 }
 
@@ -185,6 +187,7 @@ export interface CarOfferStart {
   year: number;
   plate_number: string;
   current_mileage?: number;
+  next_service_km?: number;
 }
 
 export interface CarOfferUpdate {
@@ -193,6 +196,7 @@ export interface CarOfferUpdate {
   year?: number;
   plate_number?: string;
   current_mileage?: number | null;
+  next_service_km?: number | null;
   insurance_number?: string | null;
   /** YYYY-MM-DD */
   insurance_expiry?: string | null;

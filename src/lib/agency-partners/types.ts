@@ -221,6 +221,9 @@ export interface CarOffer {
   insurance_expiry: string | null;
   has_insurance_doc: boolean;
   has_inspection_doc: boolean;
+  /** Optional third document: the latest service record. */
+  has_service_doc: boolean;
+  next_service_km: number | null;
   features: string[];
   partner_note: string | null;
   agency_note: string | null;

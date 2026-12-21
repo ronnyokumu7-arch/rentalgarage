@@ -57,12 +57,12 @@ export default function FormModal({
       subtitle={subtitle}
       closeDisabled={submitting}
       footer={
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-3 px-5 py-4 sm:px-6">
           <button
             type="button"
             onClick={close}
             disabled={submitting}
-            className="btn-ghost px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50"
+            className="rounded-xl border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50"
           >
             Cancel
           </button>
@@ -71,7 +71,7 @@ export default function FormModal({
             form={formId}
             disabled={submitting || submitDisabled}
             aria-busy={submitting}
-            className={`${tone === "danger" ? "btn-danger" : "btn-primary"} px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed`}
+            className={`${tone === "danger" ? "btn-danger" : "btn-primary"} flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             {submitting && <Spinner size="sm" color="white" />}
             {submitting ? submittingLabel : submitLabel}

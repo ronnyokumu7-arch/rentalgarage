@@ -23,6 +23,7 @@ export default function OfferSummaryCard({ offer }: { offer: CarOffer }) {
         <Fact label="Year" value={String(offer.year)} />
         <Fact label="Number plate" value={offer.plate_number} />
         <Fact label="Mileage" value={offer.current_mileage === null ? "—" : km(offer.current_mileage)} />
+        <Fact label="Next service" value={offer.next_service_km === null ? "—" : km(offer.next_service_km)} />
         <Fact label="Insurance policy" value={offer.insurance_number ?? "—"} />
         <Fact label="Insurance expires" value={formatDay(offer.insurance_expiry)} />
       </dl>

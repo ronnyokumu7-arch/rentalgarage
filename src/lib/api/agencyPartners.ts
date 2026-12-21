@@ -118,12 +118,12 @@ export const agencyPartnersApi = {
   // ── Cars the partner offers ──
   carOffers: (id: number) => apiClient.get<CarOffer[]>(`${base(id)}/car-submissions`).then((r) => r.data),
 
-  carOfferDocumentLink: (id: number, offerId: number, kind: "insurance" | "inspection") =>
+  carOfferDocumentLink: (id: number, offerId: number, kind: "insurance" | "inspection" | "service") =>
     apiClient
       .get<{ url: string | null }>(`${base(id)}/car-submissions/${offerId}/documents/${kind}`, { params: { link: 1 } })
       .then((r) => r.data.url),
 
-  carOfferDocumentFile: (id: number, offerId: number, kind: "insurance" | "inspection") =>
+  carOfferDocumentFile: (id: number, offerId: number, kind: "insurance" | "inspection" | "service") =>
     apiClient
       .get<Blob>(`${base(id)}/car-submissions/${offerId}/documents/${kind}`, { responseType: "blob" })
       .then((r) => r.data),

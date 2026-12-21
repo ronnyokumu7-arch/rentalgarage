@@ -16,6 +16,7 @@ export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 export const DOCUMENT_NAME: Record<CarDocumentKind, string> = {
   insurance: "Insurance document",
   inspection: "Inspection report",
+  service: "Service record",
 };
 
 export function useCarCare(id: number) {

@@ -242,6 +242,7 @@ export interface Vehicle {
   insurance_doc: string | null;
   registration_doc: string | null;
   inspection_doc: string | null;
+  service_doc?: string | null;
   notes: string | null;
   is_archived: boolean;
   archived_at: string | null;

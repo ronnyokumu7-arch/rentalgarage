@@ -16,9 +16,10 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
   const insuranceRef = useRef<HTMLInputElement>(null);
   const registrationRef = useRef<HTMLInputElement>(null);
   const inspectionRef = useRef<HTMLInputElement>(null);
+  const serviceRef = useRef<HTMLInputElement>(null);
 
   const handleUpload = async (
-    kind: "insurance" | "registration" | "inspection",
+    kind: "insurance" | "registration" | "inspection" | "service",
     file: File | undefined
   ) => {
     if (!file) return;
@@ -26,6 +27,7 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
       if (kind === "insurance") await vehiclesApi.uploadInsuranceDoc(vehicle.id, file);
       if (kind === "registration") await vehiclesApi.uploadRegistrationDoc(vehicle.id, file);
       if (kind === "inspection") await vehiclesApi.uploadInspectionDoc(vehicle.id, file);
+      if (kind === "service") await vehiclesApi.uploadServiceDoc(vehicle.id, file);
       toast.success(APP_MESSAGE_TEMPLATES.vehicleDocumentUploaded(kind));
       onUploaded();
     } catch (e: unknown) {
@@ -59,15 +61,24 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
       meta: "Inspection report",
       expiry: null,
     },
+    {
+      kind: "service" as const,
+      ref: serviceRef,
+      label: "Service record",
+      hasFile: !!vehicle.service_doc,
+      optional: true,
+      meta: vehicle.next_service_km ? `Next service at ${vehicle.next_service_km.toLocaleString()} km` : "Latest service tag",
+      expiry: null,
+    },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
       {docs.map((doc) => (
         <div
           key={doc.kind}
           className={`bg-[var(--color-surface)] rounded-2xl border p-4 ${
-            doc.hasFile
+            doc.hasFile || "optional" in doc
               ? "border-[var(--color-surface-border)]"
               : "border-rose-500/30 bg-rose-500/5"
           }`}
@@ -77,7 +88,9 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
               className={`w-8 h-8 rounded-lg flex items-center justify-center ${
                 doc.hasFile
                   ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                  : "bg-rose-500/10 text-rose-500"
+                  : "optional" in doc
+                    ? "bg-surface-hover text-ink-muted"
+                    : "bg-rose-500/10 text-rose-500"
               }`}
             >
               {doc.hasFile ? <ShieldCheck size={14} aria-hidden="true" /> : <AlertCircle size={14} aria-hidden="true" />}
@@ -85,7 +98,7 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-[var(--color-ink)]">{doc.label}</p>
               <p className="text-[10px] text-[var(--color-ink-muted)] truncate">
-                {doc.hasFile ? doc.meta : "Missing — upload required"}
+                {doc.hasFile ? doc.meta : "optional" in doc ? "Optional" : "Missing — upload required"}
               </p>
             </div>
           </div>

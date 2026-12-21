@@ -12,6 +12,7 @@ import CarHealthCard from "@/components/partner/car/CarHealthCard";
 import DocumentsCard from "@/components/partner/car/DocumentsCard";
 import FeaturesCard from "@/components/partner/car/FeaturesCard";
 import InsuranceCard from "@/components/partner/car/InsuranceCard";
+import ServiceCard from "@/components/partner/car/ServiceCard";
 import TimeOffCard from "@/components/partner/car/TimeOffCard";
 import PortalRetry from "@/components/partner/shared/PortalRetry";
 import { useCarCare } from "@/hooks/partner/portal/useCarCare";
@@ -51,6 +52,7 @@ export default function PartnerCarPage() {
           <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
             <div className="min-w-0 space-y-6 xl:col-span-2">
               <InsuranceCard car={car.data} save={care.save} saving={care.saving} />
+              <ServiceCard car={car.data} save={care.save} saving={care.saving} />
               <DocumentsCard
                 car={car.data}
                 uploading={care.uploading}

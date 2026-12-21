@@ -51,14 +51,18 @@ export default function InvitePartnerModal({ open, onClose }: { open: boolean; o
         title="Invite sent"
         subtitle={invited.partner.full_name}
         footer={
-          <div className="flex justify-end gap-2">
-            <button type="button" onClick={close} className="btn-ghost px-4 py-2 rounded-lg text-sm font-semibold">
+          <div className="flex justify-end gap-3 px-5 py-4 sm:px-6">
+            <button
+              type="button"
+              onClick={close}
+              className="rounded-xl border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+            >
               Done
             </button>
             <button
               type="button"
               onClick={() => router.push(partnerPath(invited.partner.id))}
-              className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold"
+              className="btn-primary rounded-xl px-5 py-2.5 text-sm font-semibold"
             >
               Set up agreement
             </button>

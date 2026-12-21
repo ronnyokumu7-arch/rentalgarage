@@ -50,6 +50,15 @@ export default function OfferSendCard({ offer, sending, withdrawing, onSend, onW
           );
         })}
       </ul>
+      <p className="mt-4 flex items-center gap-2.5 text-sm text-ink-muted">
+        {offer.has_service_doc ? (
+          <CheckCircle size={18} weight="fill" aria-hidden="true" className="shrink-0 text-success" />
+        ) : (
+          <Circle size={18} aria-hidden="true" className="shrink-0 text-ink-faint" />
+        )}
+        <span className={offer.has_service_doc ? "text-ink-primary" : undefined}>Service record</span>
+        <span className="text-xs text-ink-subtle">Optional</span>
+      </p>
       <div className="mt-6 space-y-3">
         <button
           type="button"
