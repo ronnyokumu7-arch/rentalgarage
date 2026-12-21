@@ -12,10 +12,11 @@ import PortalPageHeader from "@/components/partner/shared/PortalPageHeader";
 import PortalRetry from "@/components/partner/shared/PortalRetry";
 import PortalSection from "@/components/partner/shared/PortalSection";
 import { useContractFiles, usePortalContracts } from "@/hooks/partner/portal/usePortalContracts";
-import { contractDay, contractMoment, PARTNER_CONTRACT_STATUS } from "@/lib/partner-contract/format";
+import { contractDay, contractMoment, docName, PARTNER_CONTRACT_STATUS } from "@/lib/partner-contract/format";
 import type { PartnerContract } from "@/lib/partner-contract/types";
 
 function headline(c: PartnerContract): string {
+  if (c.kind === "addendum" && c.status === "sent") return "An add-on is ready for you to sign";
   switch (c.status) {
     case "sent": return "Ready for you to sign";
     case "changes_requested": return "You asked for changes";
@@ -28,7 +29,7 @@ function headline(c: PartnerContract): string {
 function CurrentContract({ contract, files }: { contract: PartnerContract; files: ReturnType<typeof useContractFiles> }) {
   const status = PARTNER_CONTRACT_STATUS[contract.status];
   const paper = contract.method === "paper";
-  const action = contract.status === "sent" ? "Read and sign" : paper ? "Open signed copy" : "Read contract";
+  const action = contract.status === "sent" ? "Read and sign" : paper ? "Open signed copy" : `Read ${docName(contract)}`;
   const when = contract.agency_signed_at ?? contract.partner_signed_at ?? contract.sent_at ?? contract.created_at;
   const cta = "inline-flex items-center gap-2 rounded-xl bg-on-brand px-5 py-2.5 text-sm font-semibold text-primary shadow-sm transition-transform hover:-translate-y-0.5 disabled:opacity-60";
   return (
@@ -42,7 +43,10 @@ function CurrentContract({ contract, files }: { contract: PartnerContract; files
           </div>
           <p className="text-2xl font-bold">{headline(contract)}</p>
           <p className="text-sm text-on-brand/80">
-            {contract.reference} · partnership from {contractDay(contract.starts_on)} · updated {contractMoment(when)}
+            {contract.kind === "addendum"
+              ? `Add-on ${contract.reference} to ${contract.parent_reference ?? "your contract"}`
+              : `${contract.reference} · partnership from ${contractDay(contract.starts_on)}`}{" "}
+            · updated {contractMoment(when)}
           </p>
         </div>
         {paper ? (
@@ -90,7 +94,7 @@ export default function PartnerContractsPage() {
         <>
           {list.current && <CurrentContract contract={list.current} files={files} />}
           {list.earlier.length > 0 && (
-            <PortalSection title={list.current ? "Earlier contracts" : "Contracts"} description="Kept here for your records.">
+            <PortalSection title="Contract history" description="Add-ons, notices and earlier contracts, kept here for your records.">
               <div className="divide-y divide-surface-border overflow-hidden rounded-2xl border border-surface-border bg-surface">
                 {list.earlier.map((c) => (
                   <ContractListItem

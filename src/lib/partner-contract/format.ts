@@ -24,10 +24,24 @@ export const PARTNER_CONTRACT_STATUS: Record<ContractStatus, Label> = {
 export const isOpenContract = (c: PartnerContract) =>
   c.status === "sent" || c.status === "changes_requested" || c.status === "partner_signed";
 
-/** The open contract if there is one, else the newest signed one. */
+/** The open contract or add-on if there is one, else the newest signed contract. */
 export function currentContract(contracts: PartnerContract[]): PartnerContract | null {
-  return contracts.find(isOpenContract) ?? contracts.find((c) => c.status === "signed") ?? null;
+  return contracts.find(isOpenContract) ?? contracts.find((c) => c.kind === "contract" && c.status === "signed") ?? null;
 }
+
+/** The newest signed contract (not an add-on or notice). */
+export const signedContract = (contracts: PartnerContract[]) =>
+  contracts.find((c) => c.kind === "contract" && c.status === "signed") ?? null;
+
+/** What to call the document in a sentence: contract, add-on or notice. */
+export const docName = (c: Pick<PartnerContract, "kind">) =>
+  c.kind === "addendum" ? "add-on" : c.kind === "notice" ? "notice" : "contract";
+
+export const DOC_TITLE: Record<PartnerContract["kind"], string> = {
+  contract: "Contract",
+  addendum: "Add-on",
+  notice: "Notice",
+};
 
 export const contractMoney = (rate: string) =>
   `KES ${Number(rate).toLocaleString("en-KE", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;

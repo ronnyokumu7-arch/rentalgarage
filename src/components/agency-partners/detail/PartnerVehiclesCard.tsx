@@ -1,6 +1,7 @@
 // src/components/agency-partners/detail/PartnerVehiclesCard.tsx
 // The partner's cars with their daily rate. Cars can be assigned before the contract is
 // signed: they are listed in it and only start earning once both sides have signed.
+// After signing, new cars and new rates wait for an add-on the partner signs.
 "use client";
 
 import { Car, Plus } from "@phosphor-icons/react";
@@ -16,12 +17,21 @@ interface PartnerVehiclesCardProps {
   vehicles: AssignedVehicle[];
   /** The partnership is signed and running. */
   live: boolean;
+  /** A signed contract governs the partnership: new cars and rates wait for an add-on. */
+  underContract: boolean;
   /** Why cars can't change right now (e.g. a contract out for signature), or null. */
   blockedReason: string | null;
   dialogs: PartnerDialogs;
 }
 
-function VehicleRow({ vehicle, locked, dialogs }: { vehicle: AssignedVehicle; locked: boolean; dialogs: PartnerDialogs }) {
+interface RowProps {
+  vehicle: AssignedVehicle;
+  locked: boolean;
+  underContract: boolean;
+  dialogs: PartnerDialogs;
+}
+
+function VehicleRow({ vehicle, locked, underContract, dialogs }: RowProps) {
   return (
     <li className="flex items-center gap-3 py-3">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-surface-border bg-surface-hover">
@@ -37,8 +47,10 @@ function VehicleRow({ vehicle, locked, dialogs }: { vehicle: AssignedVehicle; lo
         </p>
         {vehicle.waiting_for_contract ? (
           <div className="mt-1">
-            <Badge variant="warning" size="xs">Waiting for contract</Badge>
+            <Badge variant="warning" size="xs">{underContract ? "Waiting for add-on" : "Waiting for contract"}</Badge>
           </div>
+        ) : vehicle.proposed_daily_rate ? (
+          <p className="text-xs text-warning-text">New rate {money(vehicle.proposed_daily_rate)} waits for the partner&apos;s signature</p>
         ) : (
           <p className="text-xs text-ink-muted">With partner since {formatDay(vehicle.assigned_at)}</p>
         )}
@@ -57,7 +69,7 @@ function VehicleRow({ vehicle, locked, dialogs }: { vehicle: AssignedVehicle; lo
   );
 }
 
-export default function PartnerVehiclesCard({ vehicles, live, blockedReason, dialogs }: PartnerVehiclesCardProps) {
+export default function PartnerVehiclesCard({ vehicles, live, underContract, blockedReason, dialogs }: PartnerVehiclesCardProps) {
   const locked = blockedReason !== null;
   const assign = (
     <button
@@ -86,7 +98,9 @@ export default function PartnerVehiclesCard({ vehicles, live, blockedReason, dia
           icon={Car}
           title="No cars yet"
           description={
-            live
+            underContract
+              ? "Assign the cars this partner owns. Each one starts earning once you both sign an add-on for it."
+              : live
               ? "Assign the cars this partner owns. They start earning from each car's next trip."
               : "Assign the cars this partner owns, including ones already in your fleet. They're listed in the contract and start earning from their first trip after it's signed."
           }
@@ -96,12 +110,14 @@ export default function PartnerVehiclesCard({ vehicles, live, blockedReason, dia
           {(waiting > 0 || blockedReason) && (
             <p className="rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-xs text-warning-text">
               {blockedReason ??
-                `${waiting === 1 ? "This car earns" : "These cars earn"} nothing until the contract is signed. Their trips before that stay with your agency.`}
+                `${waiting === 1 ? "This car earns" : "These cars earn"} nothing until ${
+                  underContract ? "an add-on listing them is signed" : "the contract is signed"
+                }. Their trips before that stay with your agency.`}
             </p>
           )}
           <ul className="-mb-3 divide-y divide-surface-border">
             {vehicles.map((v) => (
-              <VehicleRow key={v.assignment_id} vehicle={v} locked={locked} dialogs={dialogs} />
+              <VehicleRow key={v.assignment_id} vehicle={v} locked={locked} underContract={underContract} dialogs={dialogs} />
             ))}
           </ul>
         </div>

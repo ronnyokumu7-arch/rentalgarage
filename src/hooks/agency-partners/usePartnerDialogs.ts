@@ -13,6 +13,7 @@ export type PartnerDialog =
   | { kind: "reactivate" }
   | { kind: "access" }
   | { kind: "paperContract" }
+  | { kind: "paperAddendum" }
   | { kind: "cancelContract"; contract: PartnerContract }
   | { kind: "end" }
   | { kind: "assign" }

@@ -20,6 +20,7 @@ import { useAgencyPartner } from "@/hooks/agency-partners/useAgencyPartner";
 import { usePartnerContracts } from "@/hooks/agency-partners/usePartnerContracts";
 import { usePartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import { carChangeBlock } from "@/lib/agency-partners/car-changes";
+import { signedContract } from "@/lib/partner-contract/format";
 
 export default function PartnerDetailPage() {
   const params = useParams<{ id: string }>();
@@ -48,6 +49,9 @@ export default function PartnerDetailPage() {
   const { partner, agreement, vehicles, statement } = detail;
   const live = agreement?.status === "active";
   const carsBlocked = carChangeBlock(partner, contracts.current);
+  // Once a contract is signed, new cars and new rates wait for an add-on.
+  const underContract = live && signedContract(contracts.contracts) !== null;
+  const pendingChanges = vehicles.filter((v) => v.waiting_for_contract || v.proposed_daily_rate).length;
 
   return (
     <div className="space-y-6">
@@ -56,7 +60,13 @@ export default function PartnerDetailPage() {
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <StatementCard statement={statement} dialogs={dialogs} />
           <PartnerCarOffersCard partnerId={partner.id} blockedReason={carsBlocked} dialogs={dialogs} />
-          <PartnerVehiclesCard vehicles={vehicles} live={live} blockedReason={carsBlocked} dialogs={dialogs} />
+          <PartnerVehiclesCard
+            vehicles={vehicles}
+            live={live}
+            underContract={underContract}
+            blockedReason={carsBlocked}
+            dialogs={dialogs}
+          />
           <PartnerTimeOffCard partnerId={partner.id} dialogs={dialogs} />
           <TransactionsCard partnerId={partner.id} dialogs={dialogs} />
         </div>
@@ -65,6 +75,7 @@ export default function PartnerDetailPage() {
             partnerId={partner.id}
             partnerName={partner.full_name}
             live={live}
+            pendingChanges={pendingChanges}
             dialogs={dialogs}
           />
           <AgreementCard agreement={agreement} dialogs={dialogs} />

@@ -65,7 +65,13 @@ export default function CarHero({ car }: { car: PortalCarDetail }) {
         <HeroFact label="With your agency since" value={formatDay(car.with_partner_since)} />
         <HeroFact
           label="Right now"
-          value={car.waiting_for_contract ? "Starts earning once your contract is signed" : state.line}
+          value={
+            car.waiting_for_contract
+              ? "Starts earning once you both sign for it"
+              : car.proposed_daily_rate
+                ? `New rate ${money(car.proposed_daily_rate)} once you both sign the add-on`
+                : state.line
+          }
           wrap
         />
       </div>

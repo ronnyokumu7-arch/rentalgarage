@@ -4,6 +4,8 @@
 
 export type ContractStatus = "sent" | "changes_requested" | "partner_signed" | "signed" | "cancelled";
 export type ContractMethod = "digital" | "paper";
+/** contract: the partnership itself. addendum: new cars or new rates after signing. notice: a car taken back. */
+export type ContractKind = "contract" | "addendum" | "notice";
 
 export interface ContractCar {
   plate: string;
@@ -12,21 +14,37 @@ export interface ContractCar {
   daily_rate: string;
 }
 
+export interface ContractRateChange {
+  plate: string;
+  name: string;
+  old_rate: string;
+  new_rate: string;
+}
+
 /** The exact wording both sides read and sign, frozen when the contract is sent. */
 export interface ContractTerms {
   version: number;
+  kind?: ContractKind;
   title: string;
+  /** Add-ons and notices: the contract they change. */
+  parent_reference?: string;
   agency: { name: string; address: string | null; phone: string | null; email: string | null };
   partner: { name: string; email: string | null; phone: string | null; id_number: string | null };
   starts_on: string;
-  payday: string;
+  /** Contracts only. */
+  payday?: string;
+  /** Contracts: every car. Add-ons: cars joining. */
   cars: ContractCar[];
+  rate_changes?: ContractRateChange[];
+  removed_cars?: ContractCar[];
   clauses: { title: string; content: string }[];
 }
 
 export interface PartnerContract {
   id: number;
   reference: string;
+  kind: ContractKind;
+  parent_reference: string | null;
   method: ContractMethod;
   status: ContractStatus;
   starts_on: string;

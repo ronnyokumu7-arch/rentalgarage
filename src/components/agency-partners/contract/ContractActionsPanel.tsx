@@ -1,9 +1,10 @@
 // src/components/agency-partners/contract/ContractActionsPanel.tsx
-// Beside the contract: what's happening now, and the one thing the agency can do next.
+// Beside a contract or add-on: what's happening now, and the one thing the agency can do next.
+// Notices need no action: they only record that a car was taken back.
 "use client";
 
 import Link from "next/link";
-import { CalendarBlank, ChatText, CheckCircle, DownloadSimple, PaperPlaneTilt, PencilSimpleLine, Signature, XCircle } from "@phosphor-icons/react";
+import { CalendarBlank, Car, ChatText, CheckCircle, DownloadSimple, Megaphone, PaperPlaneTilt, PencilSimpleLine, Signature, XCircle } from "@phosphor-icons/react";
 import FormAlert from "@/components/auth/FormAlert";
 import SubmitButton from "@/components/auth/SubmitButton";
 import TextField from "@/components/forms/TextField";
@@ -11,12 +12,14 @@ import ContractSignForm from "@/components/partner-contract/ContractSignForm";
 import SectionCard from "@/components/ui/SectionCard";
 import Spinner from "@/components/ui/Spinner";
 import { addDays, todayInNairobi } from "@/lib/agency-partners/format";
-import { contractMoment } from "@/lib/partner-contract/format";
+import { contractMoment, docName } from "@/lib/partner-contract/format";
 import type { ContractSignInput, PartnerContract } from "@/lib/partner-contract/types";
 
 interface Props {
   contract: PartnerContract;
   partnerName: string;
+  /** The partner's page, where an add-on's cars and rates are changed. */
+  partnerHref: string;
   signerName: string;
   live: boolean;
   startsOn: string;
@@ -43,14 +46,14 @@ function Download({ busy, onClick }: { busy: boolean; onClick: () => void }) {
   );
 }
 
-function CancelLink({ onClick }: { onClick: () => void }) {
+function CancelLink({ name, onClick }: { name: string; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className="w-full rounded-xl py-2 text-xs font-semibold text-ink-muted transition-colors hover:text-danger-text"
     >
-      Cancel this contract
+      Cancel this {name}
     </button>
   );
 }
@@ -58,24 +61,42 @@ function CancelLink({ onClick }: { onClick: () => void }) {
 export default function ContractActionsPanel(p: Props) {
   const { contract } = p;
   const today = todayInNairobi();
+  const name = docName(contract);
+  const addendum = contract.kind === "addendum";
+
+  if (contract.kind === "notice") {
+    return (
+      <SectionCard title="Notice on record" icon={Megaphone}>
+        <div className="space-y-4">
+          <p className="text-sm text-ink-secondary">
+            {contract.agency_signer_name} recorded this on {contractMoment(contract.agency_signed_at)}. {p.partnerName} can read it in
+            their contract history. A notice needs no signature.
+          </p>
+          <Download busy={p.pdfBusy} onClick={p.onDownload} />
+        </div>
+      </SectionCard>
+    );
+  }
 
   if (contract.status === "partner_signed") {
     return (
       <SectionCard title="Countersign" icon={Signature}>
         <div className="space-y-5">
           <p className="text-sm text-ink-secondary">
-            {contract.partner_signer_name} signed on {contractMoment(contract.partner_signed_at)}. Your signature confirms the
-            partnership{p.live ? "" : " and starts it on the date in the contract"}.
+            {contract.partner_signer_name} signed on {contractMoment(contract.partner_signed_at)}.{" "}
+            {addendum
+              ? "Your signature makes its changes apply: new cars earn from their next trip, and new rates apply to trips that start after."
+              : `Your signature confirms the partnership${p.live ? "" : " and starts it on the date in the contract"}.`}
           </p>
           {p.error && <FormAlert tone="error">{p.error}</FormAlert>}
           <ContractSignForm
             signerName={p.signerName}
-            agreeText={`I have read this contract and agree to it on behalf of the agency.`}
+            agreeText={`I have read this ${name} and agree to it on behalf of the agency.`}
             submitLabel="Countersign"
             submitting={p.submitting}
             onSign={p.onCountersign}
           />
-          <CancelLink onClick={p.onCancel} />
+          <CancelLink name={name} onClick={p.onCancel} />
         </div>
       </SectionCard>
     );
@@ -90,9 +111,12 @@ export default function ContractActionsPanel(p: Props) {
             <span className="mt-1 block text-xs opacity-80">{contractMoment(contract.changes_requested_at)}</span>
           </blockquote>
           <p className="text-sm text-ink-secondary">
-            Update the wording if needed, then send it again. {p.partnerName} will read the new version.
+            {addendum
+              ? `Change the cars or rates on ${p.partnerName}'s page if needed, then send it again with what's waiting then.`
+              : "Update the wording if needed, then send it again."}{" "}
+            {p.partnerName} will read the new version.
           </p>
-          {!p.live && (
+          {!p.live && !addendum && (
             <TextField
               label="Partnership starts on"
               type="date"
@@ -105,13 +129,17 @@ export default function ContractActionsPanel(p: Props) {
             />
           )}
           {p.error && <FormAlert tone="error">{p.error}</FormAlert>}
-          <Link
-            href="/dashboard/partners/contract-wording"
-            className={outline}
-          >
-            <PencilSimpleLine size={16} aria-hidden="true" />
-            Edit the wording
-          </Link>
+          {addendum ? (
+            <Link href={p.partnerHref} className={outline}>
+              <Car size={16} aria-hidden="true" />
+              Change cars or rates
+            </Link>
+          ) : (
+            <Link href="/dashboard/partners/contract-wording" className={outline}>
+              <PencilSimpleLine size={16} aria-hidden="true" />
+              Edit the wording
+            </Link>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -123,7 +151,7 @@ export default function ContractActionsPanel(p: Props) {
               Send again
             </SubmitButton>
           </form>
-          <CancelLink onClick={p.onCancel} />
+          <CancelLink name={name} onClick={p.onCancel} />
         </div>
       </SectionCard>
     );
@@ -138,7 +166,7 @@ export default function ContractActionsPanel(p: Props) {
             You&apos;ll get a notification either way.
           </p>
           <Download busy={p.pdfBusy} onClick={p.onDownload} />
-          <CancelLink onClick={p.onCancel} />
+          <CancelLink name={name} onClick={p.onCancel} />
         </div>
       </SectionCard>
     );
@@ -151,6 +179,7 @@ export default function ContractActionsPanel(p: Props) {
           <p className="text-sm text-ink-secondary">
             {contract.partner_signer_name} signed on {contractMoment(contract.partner_signed_at)}, and {contract.agency_signer_name} countersigned
             on {contractMoment(contract.agency_signed_at)}. The wording can no longer change.
+            {addendum && " Its new cars and rates now apply."}
           </p>
           <Download busy={p.pdfBusy} onClick={p.onDownload} />
         </div>
@@ -163,6 +192,7 @@ export default function ContractActionsPanel(p: Props) {
       <p className="text-sm text-ink-secondary">
         Cancelled {contractMoment(contract.cancelled_at)}
         {contract.cancel_reason ? `: ${contract.cancel_reason}` : "."}
+        {addendum && " Nothing in it changed."}
       </p>
     </SectionCard>
   );

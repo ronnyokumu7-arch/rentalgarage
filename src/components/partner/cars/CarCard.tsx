@@ -21,7 +21,7 @@ function StatusLine({ car }: { car: PortalCar }) {
     return (
       <p className="flex min-w-0 items-center gap-1.5 text-sm text-warning-text">
         <Signature size={15} weight="bold" className="shrink-0" aria-hidden="true" />
-        <span className="truncate">Starts earning once your contract is signed</span>
+        <span className="truncate">Starts earning once you both sign for it</span>
       </p>
     );
   }
@@ -35,6 +35,14 @@ function StatusLine({ car }: { car: PortalCar }) {
           {trip.destination ?? "Out with a client"}
           {due && <span className="text-ink-muted"> · {due}</span>}
         </span>
+      </p>
+    );
+  }
+  if (car.proposed_daily_rate) {
+    return (
+      <p className="flex min-w-0 items-center gap-1.5 text-sm text-warning-text">
+        <Signature size={15} weight="bold" className="shrink-0" aria-hidden="true" />
+        <span className="truncate">New rate {money(car.proposed_daily_rate)} once you both sign the add-on</span>
       </p>
     );
   }

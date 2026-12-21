@@ -1,10 +1,11 @@
 // src/components/partner-contract/ContractDocument.tsx
-// The contract as both sides read it: parties, key terms, cars and rates, clauses, signatures.
+// A contract, add-on or notice as both sides read it: parties, key terms, cars and rates, clauses, signatures.
 // Shared by the agency dashboard and the partner portal; it only ever shows the frozen wording.
-import { CalendarCheck, CarProfile, Fingerprint, Handshake, Wallet } from "@phosphor-icons/react";
+import { CalendarCheck, Fingerprint, Handshake, LinkSimple, Wallet } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import { contractDay, contractMoment, contractMoney } from "@/lib/partner-contract/format";
+import { contractDay, contractMoment } from "@/lib/partner-contract/format";
 import type { ContractTerms, PartnerContract } from "@/lib/partner-contract/types";
+import ContractCarSections, { SectionTitle } from "./ContractCarSections";
 
 interface Props {
   terms: ContractTerms;
@@ -61,12 +62,36 @@ function Signature({ who, name, at }: { who: string; name: string | null; at: st
   );
 }
 
-function SectionTitle({ children }: { children: ReactNode }) {
-  return <h3 className="text-[11px] font-bold uppercase tracking-widest text-ink-subtle">{children}</h3>;
+function KeyTerms({ terms, contract }: { terms: ContractTerms; contract?: PartnerContract }) {
+  const kind = terms.kind ?? "contract";
+  if (kind === "contract") {
+    return (
+      <>
+        <KeyTerm icon={CalendarCheck} label="Starts on" value={contractDay(terms.starts_on)} />
+        <KeyTerm icon={Wallet} label="Payday" value={terms.payday ?? "—"} />
+      </>
+    );
+  }
+  const signed = contract?.status === "signed";
+  return (
+    <>
+      <KeyTerm icon={LinkSimple} label="Changes contract" value={terms.parent_reference ?? "—"} />
+      {kind === "notice" ? (
+        <KeyTerm icon={CalendarCheck} label="Date" value={contractDay(terms.starts_on)} />
+      ) : (
+        <KeyTerm
+          icon={CalendarCheck}
+          label="Takes effect"
+          value={signed && contract?.agency_signed_at ? contractMoment(contract.agency_signed_at) : "Once both sides sign"}
+        />
+      )}
+    </>
+  );
 }
 
 export default function ContractDocument({ terms, contract, badge }: Props) {
   const { agency, partner } = terms;
+  const kind = terms.kind ?? "contract";
   return (
     <article className="min-w-0 overflow-hidden rounded-3xl border border-surface-border bg-surface shadow-card">
       <header className="border-b border-surface-border px-6 py-6 sm:px-10 sm:py-8">
@@ -105,38 +130,14 @@ export default function ContractDocument({ terms, contract, badge }: Props) {
         <section className="space-y-3">
           <SectionTitle>Key terms</SectionTitle>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <KeyTerm icon={CalendarCheck} label="Starts on" value={contractDay(terms.starts_on)} />
-            <KeyTerm icon={Wallet} label="Payday" value={terms.payday} />
+            <KeyTerms terms={terms} contract={contract} />
           </div>
         </section>
 
-        <section className="space-y-3">
-          <SectionTitle>Cars and the Partner&apos;s daily rates</SectionTitle>
-          {terms.cars.length > 0 ? (
-            <ul className="divide-y divide-surface-border overflow-hidden rounded-2xl border border-surface-border">
-              {terms.cars.map((car) => (
-                <li key={car.plate} className="flex items-center gap-3 px-5 py-3">
-                  <CarProfile size={18} weight="duotone" aria-hidden="true" className="shrink-0 text-ink-subtle" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-ink-primary">{car.name}</p>
-                    <p className="text-xs text-ink-muted">{car.plate}</p>
-                  </div>
-                  <p className="shrink-0 text-sm font-bold tabular-nums text-ink-primary">
-                    {contractMoney(car.daily_rate)}
-                    <span className="font-medium text-ink-muted"> /day</span>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="rounded-2xl border border-dashed border-surface-border px-5 py-4 text-sm text-ink-muted">
-              No cars yet. Each car the Partner places with the Agency is added with its daily rate, agreed in writing by both sides.
-            </p>
-          )}
-        </section>
+        <ContractCarSections terms={terms} kind={kind} />
 
         <section className="space-y-4">
-          <SectionTitle>The agreement</SectionTitle>
+          <SectionTitle>{kind === "notice" ? "The notice" : "The agreement"}</SectionTitle>
           <ol className="space-y-5">
             {terms.clauses.map((clause, i) => (
               <li key={`${i}-${clause.title}`} className="flex gap-4">
@@ -152,13 +153,20 @@ export default function ContractDocument({ terms, contract, badge }: Props) {
           </ol>
         </section>
 
-        <section className="space-y-3">
-          <SectionTitle>Signatures</SectionTitle>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Signature who="For the Partner" name={contract?.partner_signer_name ?? null} at={contract?.partner_signed_at ?? null} />
-            <Signature who={`For ${agency.name}`} name={contract?.agency_signer_name ?? null} at={contract?.agency_signed_at ?? null} />
-          </div>
-        </section>
+        {kind === "notice" ? (
+          <p className="rounded-2xl border border-surface-border bg-surface-hover px-5 py-4 text-sm text-ink-secondary">
+            Recorded by {contract?.agency_signer_name ?? agency.name} on {contractMoment(contract?.agency_signed_at)}. A notice
+            needs no signature.
+          </p>
+        ) : (
+          <section className="space-y-3">
+            <SectionTitle>Signatures</SectionTitle>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <Signature who="For the Partner" name={contract?.partner_signer_name ?? null} at={contract?.partner_signed_at ?? null} />
+              <Signature who={`For ${agency.name}`} name={contract?.agency_signer_name ?? null} at={contract?.agency_signed_at ?? null} />
+            </div>
+          </section>
+        )}
       </div>
 
       {contract?.fingerprint && (

@@ -61,8 +61,10 @@ export interface AssignedVehicle {
   status: string;
   daily_rate: string;
   assigned_at: string;
-  /** Assigned before the contract was signed: listed in it, earns nothing until it's signed. */
+  /** Waiting for a signature (the contract, or an add-on once one is signed): earns nothing yet. */
   waiting_for_contract: boolean;
+  /** A new partner rate waiting for the partner to sign an add-on. The car earns daily_rate until then. */
+  proposed_daily_rate: string | null;
 }
 
 export interface CycleStatement {

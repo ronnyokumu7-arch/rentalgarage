@@ -1,5 +1,5 @@
 // src/components/partner/contract/SignContractBanner.tsx
-// On the overview: a contract is waiting for the partner's signature.
+// On the overview: a contract or add-on is waiting for the partner's signature.
 import Link from "next/link";
 import { ArrowRight, Signature } from "@phosphor-icons/react";
 import type { PartnerContract } from "@/lib/partner-contract/types";
@@ -14,9 +14,12 @@ export default function SignContractBanner({ contract, agencyName }: { contract:
         <Signature size={24} weight="duotone" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold text-ink-primary">Your contract is ready to sign</span>
+        <span className="block font-semibold text-ink-primary">
+          {contract.kind === "addendum" ? "An add-on to your contract is ready to sign" : "Your contract is ready to sign"}
+        </span>
         <span className="block text-sm text-ink-secondary">
-          {agencyName ?? "Your agency"} sent {contract.reference}. Read it, then sign or ask for changes.
+          {agencyName ?? "Your agency"} sent {contract.reference}
+          {contract.kind === "addendum" ? " with new cars or new rates" : ""}. Read it, then sign or ask for changes.
         </span>
       </span>
       <ArrowRight size={18} weight="bold" aria-hidden="true" className="shrink-0 text-warning-text transition-transform group-hover:translate-x-0.5" />

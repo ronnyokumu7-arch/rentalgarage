@@ -42,7 +42,7 @@ export default function AgencyContractPage() {
   return (
     <div className="space-y-6 pb-10">
       <BackToPartner href={partnerPath(partnerId)} name={detail.partner.full_name} />
-      {!contract || !contract.terms ? (
+      {!contract || !contract.terms || contract.method === "paper" ? (
         <div className="rounded-3xl border border-surface-border bg-surface">
           <EmptyState icon={Signature} title="Contract not found" description="This contract doesn't exist, or it's a paper copy. Open it from the partner's page." />
         </div>
@@ -59,6 +59,7 @@ export default function AgencyContractPage() {
             <ContractActionsPanel
               contract={contract}
               partnerName={detail.partner.full_name}
+              partnerHref={partnerPath(partnerId)}
               signerName={user?.full_name ?? ""}
               live={live}
               startsOn={view.startsOn}

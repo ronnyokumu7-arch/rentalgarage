@@ -26,6 +26,7 @@ export const agencyPartnerKeys = {
   contracts: (scope: AgencyPartnerScope, id: number) => [...scope, "partner", id, "contracts"] as const,
   contractPreview: (scope: AgencyPartnerScope, id: number, startsOn: string | null) =>
     [...scope, "partner", id, "contract-preview", startsOn] as const,
+  addendumPreview: (scope: AgencyPartnerScope, id: number) => [...scope, "partner", id, "addendum-preview"] as const,
   contractTemplate: (scope: AgencyPartnerScope) => [...scope, "contract-template"] as const,
   assignable: (scope: AgencyPartnerScope) => [...scope, "assignable-vehicles"] as const,
 };

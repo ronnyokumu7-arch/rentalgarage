@@ -1,10 +1,10 @@
 // src/components/partner/contract/ContractListItem.tsx
-// One contract in the partner's list. Digital ones open in the portal; paper ones open the signed copy.
+// One contract, add-on or notice in the partner's list. Digital ones open in the portal; paper ones open the signed copy.
 import Link from "next/link";
-import { CaretRight, FileText, Signature } from "@phosphor-icons/react";
+import { CaretRight, FilePlus, FileText, Megaphone, Signature } from "@phosphor-icons/react";
 import Badge from "@/components/ui/Badge";
 import Spinner from "@/components/ui/Spinner";
-import { contractDay, PARTNER_CONTRACT_STATUS } from "@/lib/partner-contract/format";
+import { contractDay, DOC_TITLE, PARTNER_CONTRACT_STATUS } from "@/lib/partner-contract/format";
 import type { PartnerContract } from "@/lib/partner-contract/types";
 
 interface Props {
@@ -18,18 +18,25 @@ const ROW = "group flex w-full items-center gap-4 px-5 py-4 text-left transition
 export default function ContractListItem({ contract, opening, onOpenPaper }: Props) {
   const status = PARTNER_CONTRACT_STATUS[contract.status];
   const paper = contract.method === "paper";
+  const notice = contract.kind === "notice";
+  const Icon = notice ? Megaphone : paper ? FileText : contract.kind === "addendum" ? FilePlus : Signature;
+  const detail = notice
+    ? `A car was taken back · ${contractDay(contract.starts_on)}`
+    : contract.kind === "addendum"
+      ? `Changes ${contract.parent_reference ?? "your contract"} · ${paper ? "signed on paper" : "online"}`
+      : `${paper ? "Signed on paper" : "Signed online"} · starts ${contractDay(contract.starts_on)}`;
   const body = (
     <>
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-        {paper ? <FileText size={20} weight="duotone" aria-hidden="true" /> : <Signature size={20} weight="duotone" aria-hidden="true" />}
+        <Icon size={20} weight="duotone" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold text-ink-primary">{contract.reference}</span>
-        <span className="block text-xs text-ink-muted">
-          {paper ? "Signed on paper" : "Signed online"} · starts {contractDay(contract.starts_on)}
+        <span className="block font-semibold text-ink-primary">
+          {DOC_TITLE[contract.kind]} {contract.reference}
         </span>
+        <span className="block truncate text-xs text-ink-muted">{detail}</span>
       </span>
-      <Badge variant={status.variant}>{status.label}</Badge>
+      {notice ? <Badge variant="neutral">For your records</Badge> : <Badge variant={status.variant}>{status.label}</Badge>}
       {opening ? <Spinner size="sm" /> : <CaretRight size={16} aria-hidden="true" className="shrink-0 text-ink-subtle" />}
     </>
   );

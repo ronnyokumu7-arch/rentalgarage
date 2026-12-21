@@ -81,8 +81,10 @@ export interface PortalCar {
   /** What the partner earns per day. */
   daily_rate: string;
   with_partner_since: string;
-  /** Earns once the partnership contract is signed by both sides. */
+  /** Earns once the contract (or an add-on listing it) is signed by both sides. */
   waiting_for_contract: boolean;
+  /** A new daily rate in an add-on waiting for signatures. The car earns daily_rate until then. */
+  proposed_daily_rate: string | null;
   current_trip: { destination: string | null; started_at: string; due_back_at: string | null } | null;
   earned_this_cycle: string;
   earned_total: string;
@@ -138,6 +140,7 @@ export interface PortalCarDetail {
   daily_rate: string;
   with_partner_since: string;
   waiting_for_contract: boolean;
+  proposed_daily_rate: string | null;
   /** Set by the agency. */
   body_type: string | null;
   seats: number | null;

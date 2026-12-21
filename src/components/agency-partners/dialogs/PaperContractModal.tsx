@@ -1,5 +1,6 @@
 // src/components/agency-partners/dialogs/PaperContractModal.tsx
 // Keep a contract both sides signed on paper. For a new partnership it also starts it.
+// With `addendum`, keeps a signed paper add-on instead: the waiting new cars and rates apply at once.
 "use client";
 
 import { useRef, useState } from "react";
@@ -18,10 +19,12 @@ const FILE_TYPES = "application/pdf,image/jpeg,image/png,image/webp,image/heic,i
 interface Props {
   partner: AgencyPartner;
   live: boolean;
+  /** A paper add-on for the waiting new cars and rates, not a contract. */
+  addendum?: boolean;
   onClose: () => void;
 }
 
-export default function PaperContractModal({ partner, live, onClose }: Props) {
+export default function PaperContractModal({ partner, live, addendum = false, onClose }: Props) {
   const today = todayInNairobi();
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -42,7 +45,11 @@ export default function PaperContractModal({ partner, live, onClose }: Props) {
 
   const submit = async () => {
     if (!file) return;
-    const ok = await action.submit(() => agencyPartnersApi.uploadPaperContract(partner.id, file, live ? null : startsOn));
+    const ok = await action.submit(() =>
+      addendum
+        ? agencyPartnersApi.uploadPaperAddendum(partner.id, file)
+        : agencyPartnersApi.uploadPaperContract(partner.id, file, live ? null : startsOn),
+    );
     if (ok) onClose();
   };
 
@@ -50,9 +57,9 @@ export default function PaperContractModal({ partner, live, onClose }: Props) {
     <FormModal
       open
       onClose={onClose}
-      title="Upload signed paper copy"
+      title={addendum ? "Upload signed paper add-on" : "Upload signed paper copy"}
       subtitle={partner.full_name}
-      submitLabel={live ? "Save signed copy" : "Save and start partnership"}
+      submitLabel={addendum ? "Save and apply changes" : live ? "Save signed copy" : "Save and start partnership"}
       submittingLabel="Saving…"
       submitting={action.submitting}
       error={action.error}
@@ -60,7 +67,10 @@ export default function PaperContractModal({ partner, live, onClose }: Props) {
       onSubmit={submit}
     >
       <p className="text-sm text-ink-secondary">
-        A scan or clear photo of the contract, signed by you and {partner.full_name}. They&apos;ll be able to see it in their partner account.
+        {addendum
+          ? `A scan or clear photo of the add-on, signed by you and ${partner.full_name}. It must list every new car and new rate waiting now: they all apply as soon as you save.`
+          : `A scan or clear photo of the contract, signed by you and ${partner.full_name}.`}{" "}
+        They&apos;ll be able to see it in their partner account.
       </p>
       {file ? (
         <div className="flex items-center gap-3 rounded-xl border border-surface-border bg-surface-hover px-4 py-3">
@@ -82,7 +92,7 @@ export default function PaperContractModal({ partner, live, onClose }: Props) {
           className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-surface-border px-4 py-6 text-sm font-semibold text-ink-secondary transition-colors hover:border-primary hover:text-primary"
         >
           <FileArrowUp size={24} aria-hidden="true" />
-          Choose the signed contract
+          Choose the signed {addendum ? "add-on" : "contract"}
           <span className="text-xs font-normal text-ink-subtle">PDF or photo, up to 10 MB</span>
         </button>
       )}

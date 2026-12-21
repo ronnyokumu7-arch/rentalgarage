@@ -1,13 +1,13 @@
 // src/components/partner/contract/PartnerContractPanel.tsx
-// Beside the contract: sign it (or ask for changes), or see where it stands.
+// Beside a contract or add-on: sign it (or ask for changes), or see where it stands. Notices are for reading only.
 "use client";
 
 import { useState } from "react";
-import { ChatText, CheckCircle, DownloadSimple, HourglassMedium, Signature, XCircle } from "@phosphor-icons/react";
+import { ChatText, CheckCircle, DownloadSimple, HourglassMedium, Megaphone, Signature, XCircle } from "@phosphor-icons/react";
 import ContractSignForm from "@/components/partner-contract/ContractSignForm";
 import PortalCard from "@/components/partner/shared/PortalCard";
 import Spinner from "@/components/ui/Spinner";
-import { contractMoment } from "@/lib/partner-contract/format";
+import { contractMoment, docName } from "@/lib/partner-contract/format";
 import type { ContractSignInput, PartnerContract } from "@/lib/partner-contract/types";
 import AskChangesForm from "./AskChangesForm";
 
@@ -40,12 +40,27 @@ function Download({ busy, onClick }: { busy: boolean; onClick: () => void }) {
 export default function PartnerContractPanel(p: Props) {
   const { contract } = p;
   const [asking, setAsking] = useState(false);
+  const name = docName(contract);
+  const addendum = contract.kind === "addendum";
+
+  if (contract.kind === "notice") {
+    return (
+      <PortalCard icon={Megaphone} title="Notice" description={`Recorded ${contractMoment(contract.agency_signed_at)}.`}>
+        <div className="space-y-4">
+          <p className="text-sm text-ink-secondary">
+            {p.agencyName} took back a car under your contract. There&apos;s nothing to sign. Money it earned before this stays yours.
+          </p>
+          <Download busy={p.pdfBusy} onClick={p.onDownload} />
+        </div>
+      </PortalCard>
+    );
+  }
 
   if (contract.status === "sent") {
     return (
       <PortalCard
         icon={asking ? ChatText : Signature}
-        title={asking ? "Ask for changes" : "Sign your contract"}
+        title={asking ? "Ask for changes" : `Sign your ${name}`}
         description={asking ? undefined : "Read it all first. If something isn't right, ask for changes instead."}
       >
         {asking ? (
@@ -54,8 +69,8 @@ export default function PartnerContractPanel(p: Props) {
           <div className="space-y-4">
             <ContractSignForm
               signerName={p.partnerName}
-              agreeText="I have read this contract, I understand it, and I agree to it."
-              submitLabel="Sign contract"
+              agreeText={`I have read this ${name}, I understand it, and I agree to it.`}
+              submitLabel={addendum ? "Sign add-on" : "Sign contract"}
               submitting={p.signing}
               onSign={p.onSign}
             />
@@ -74,7 +89,7 @@ export default function PartnerContractPanel(p: Props) {
 
   if (contract.status === "changes_requested") {
     return (
-      <PortalCard icon={ChatText} title="Changes asked for" description={`${p.agencyName} will send you an updated contract.`}>
+      <PortalCard icon={ChatText} title="Changes asked for" description={`${p.agencyName} will send you an updated ${name}.`}>
         <blockquote className="rounded-xl border border-surface-border bg-surface-hover px-4 py-3 text-sm text-ink-secondary">
           “{contract.partner_note}”
           <span className="mt-1 block text-xs text-ink-subtle">You wrote this {contractMoment(contract.changes_requested_at)}</span>
@@ -100,7 +115,11 @@ export default function PartnerContractPanel(p: Props) {
     return (
       <PortalCard icon={CheckCircle} title="Signed by both sides" description={`Countersigned ${contractMoment(contract.agency_signed_at)}.`}>
         <div className="space-y-4">
-          <p className="text-sm text-ink-secondary">This is your partnership contract. Its wording can no longer change.</p>
+          <p className="text-sm text-ink-secondary">
+            {addendum
+              ? "Its new cars and rates now apply. Its wording can no longer change."
+              : "This is your partnership contract. Its wording can no longer change."}
+          </p>
           <Download busy={p.pdfBusy} onClick={p.onDownload} />
         </div>
       </PortalCard>
@@ -109,7 +128,7 @@ export default function PartnerContractPanel(p: Props) {
 
   return (
     <PortalCard icon={XCircle} title="Cancelled" description={`Cancelled ${contractMoment(contract.cancelled_at)}.`}>
-      <p className="text-sm text-ink-secondary">{contract.cancel_reason ?? `${p.agencyName} cancelled this contract.`}</p>
+      <p className="text-sm text-ink-secondary">{contract.cancel_reason ?? `${p.agencyName} cancelled this ${name}.`}</p>
     </PortalCard>
   );
 }

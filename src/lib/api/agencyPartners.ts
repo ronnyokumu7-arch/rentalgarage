@@ -97,6 +97,23 @@ export const agencyPartnersApi = {
       .then((r) => r.data);
   },
 
+  // ── Add-ons: new cars and new rates after the contract is signed ─────────
+  previewAddendum: (id: number) =>
+    apiClient.get<{ starts_on: string; terms: ContractTerms }>(`${base(id)}/addendums/preview`).then((r) => r.data),
+
+  sendAddendum: (id: number) =>
+    apiClient.post<{ contract: PartnerContract }>(`${base(id)}/addendums`).then((r) => r.data),
+
+  uploadPaperAddendum: (id: number, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return apiClient
+      .post<{ contract: PartnerContract }>(`${base(id)}/addendums/paper`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+
   contractDocumentLink: (id: number, contractId: number) =>
     apiClient
       .get<{ url: string | null }>(`${base(id)}/contracts/${contractId}/document`, { params: { link: 1 } })
