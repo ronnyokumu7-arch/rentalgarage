@@ -8,7 +8,7 @@ import { ArrowRight, Info } from "@phosphor-icons/react";
 import Badge from "@/components/ui/Badge";
 import DataTable from "@/components/ui/DataTable";
 import PlateBadge from "@/components/partner/shared/PlateBadge";
-import { TRIP_STATUS, dueBackText, money, plural, shortDateTime } from "@/lib/partner/format";
+import { TRIP_STATUS, dueBackText, money, shortDateTime } from "@/lib/partner/format";
 import type { PortalTrip } from "@/lib/partner/types";
 
 function TripCell({ trip }: { trip: PortalTrip }) {
@@ -32,7 +32,7 @@ function TripCell({ trip }: { trip: PortalTrip }) {
 }
 
 function CarCell({ trip }: { trip: PortalTrip }) {
-  if (!trip.plate_number) return <span className="text-xs text-ink-muted">A car no longer with this agency</span>;
+  if (!trip.plate_number) return <span className="text-xs text-ink-muted">Former car</span>;
   return (
     <div className="flex min-w-0 items-center gap-2">
       <PlateBadge plate={trip.plate_number} />
@@ -65,14 +65,15 @@ export default function TripsTable({ trips }: { trips: PortalTrip[] }) {
   const columns = useMemo<ColumnDef<PortalTrip>[]>(
     () => [
       { id: "trip", header: "Trip", cell: ({ row }) => <TripCell trip={row.original} />, meta: { flex: true, minWidth: 220 } },
-      { id: "car", header: "Car", cell: ({ row }) => <CarCell trip={row.original} />, meta: { minWidth: 220 } },
-      { id: "dates", header: "When", cell: ({ row }) => <DatesCell trip={row.original} />, meta: { minWidth: 230 } },
+      { id: "car", header: "Car", cell: ({ row }) => <CarCell trip={row.original} />, meta: { width: 280 } },
+      { id: "dates", header: "When", cell: ({ row }) => <DatesCell trip={row.original} />, meta: { width: 300 } },
       {
         id: "days",
         header: "Days paid",
         cell: ({ row }) => (
-          <span className="text-sm tabular-nums text-ink-secondary">
-            {row.original.status === "active" ? `${row.original.days_earned} so far` : plural(row.original.days_earned, "day")}
+          <span className="text-sm text-ink-secondary">
+            <span className="tabular-nums">{row.original.days_earned}</span>{" "}
+            {row.original.status === "active" ? "so far" : row.original.days_earned === 1 ? "day" : "days"}
           </span>
         ),
         meta: { align: "right", width: 120 },
