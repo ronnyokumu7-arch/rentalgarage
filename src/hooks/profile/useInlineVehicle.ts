@@ -29,7 +29,7 @@ export function useInlineVehicle(vehicle: Vehicle) {
 
   // Refs for hidden file inputs
   const insuranceRef = useRef<HTMLInputElement>(null);
-  const registrationRef = useRef<HTMLInputElement>(null);
+  const serviceRef = useRef<HTMLInputElement>(null);
   const inspectionRef = useRef<HTMLInputElement>(null);
 
   // Reset form when vehicle changes
@@ -100,7 +100,7 @@ export function useInlineVehicle(vehicle: Vehicle) {
     }
   };
 
-  const handleDocUpload = async (docType: "insurance" | "registration" | "inspection", _file: File) => {
+  const handleDocUpload = async (docType: "insurance" | "inspection" | "service", _file: File) => {
     setUploadingDoc(docType);
     try {
       // Note: Backend endpoints for document uploads may need to be added
@@ -119,7 +119,7 @@ export function useInlineVehicle(vehicle: Vehicle) {
     uploadingDoc, viewingImage, setViewingImage,
     formData, setFormData,
     isInsuranceExpired,
-    insuranceRef, registrationRef, inspectionRef,
+    insuranceRef, serviceRef, inspectionRef,
     handleSave, handleStatusAction, handleDocUpload,
   };
 }

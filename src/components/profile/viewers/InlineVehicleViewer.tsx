@@ -30,7 +30,7 @@ export default function InlineVehicleViewer({ vehicle, task, onRefresh }: Inline
     isEditing, setIsEditing, isSaving, isActionLoading,
     uploadingDoc, viewingImage, setViewingImage,
     formData, setFormData, isInsuranceExpired,
-    insuranceRef, registrationRef, inspectionRef,
+    insuranceRef, serviceRef, inspectionRef,
     handleSave, handleStatusAction, handleDocUpload,
   } = useInlineVehicle(vehicle);
 
@@ -264,11 +264,11 @@ export default function InlineVehicleViewer({ vehicle, task, onRefresh }: Inline
             <DocumentCard title="Insurance" imageUrl={vehicle.insurance_doc} isUploading={uploadingDoc === 'insurance'} onUpload={() => insuranceRef.current?.click()} onView={() => vehicle.insurance_doc && setViewingImage(vehicle.insurance_doc)} />
             <input ref={insuranceRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && handleDocUpload('insurance', e.target.files[0])} />
             
-            <DocumentCard title="Registration" imageUrl={vehicle.registration_doc} isUploading={uploadingDoc === 'registration'} onUpload={() => registrationRef.current?.click()} onView={() => vehicle.registration_doc && setViewingImage(vehicle.registration_doc)} />
-            <input ref={registrationRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && handleDocUpload('registration', e.target.files[0])} />
-            
             <DocumentCard title="Inspection" imageUrl={vehicle.inspection_doc} isUploading={uploadingDoc === 'inspection'} onUpload={() => inspectionRef.current?.click()} onView={() => vehicle.inspection_doc && setViewingImage(vehicle.inspection_doc)} />
             <input ref={inspectionRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && handleDocUpload('inspection', e.target.files[0])} />
+
+            <DocumentCard title="Service record" imageUrl={vehicle.service_doc ?? null} isUploading={uploadingDoc === 'service'} onUpload={() => serviceRef.current?.click()} onView={() => vehicle.service_doc && setViewingImage(vehicle.service_doc)} />
+            <input ref={serviceRef} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && handleDocUpload('service', e.target.files[0])} />
           </div>
         </div>
       </div>

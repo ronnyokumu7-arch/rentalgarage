@@ -14,18 +14,16 @@ interface VehicleDocumentsTabProps {
 
 export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocumentsTabProps) {
   const insuranceRef = useRef<HTMLInputElement>(null);
-  const registrationRef = useRef<HTMLInputElement>(null);
   const inspectionRef = useRef<HTMLInputElement>(null);
   const serviceRef = useRef<HTMLInputElement>(null);
 
   const handleUpload = async (
-    kind: "insurance" | "registration" | "inspection" | "service",
+    kind: "insurance" | "inspection" | "service",
     file: File | undefined
   ) => {
     if (!file) return;
     try {
       if (kind === "insurance") await vehiclesApi.uploadInsuranceDoc(vehicle.id, file);
-      if (kind === "registration") await vehiclesApi.uploadRegistrationDoc(vehicle.id, file);
       if (kind === "inspection") await vehiclesApi.uploadInspectionDoc(vehicle.id, file);
       if (kind === "service") await vehiclesApi.uploadServiceDoc(vehicle.id, file);
       toast.success(APP_MESSAGE_TEMPLATES.vehicleDocumentUploaded(kind));
@@ -44,14 +42,6 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
       hasFile: !!vehicle.insurance_doc,
       meta: vehicle.insurance_number ? `Policy ${vehicle.insurance_number}` : "No policy on file",
       expiry: vehicle.insurance_expiry,
-    },
-    {
-      kind: "registration" as const,
-      ref: registrationRef,
-      label: "Registration",
-      hasFile: !!vehicle.registration_doc,
-      meta: "Vehicle registration certificate",
-      expiry: null,
     },
     {
       kind: "inspection" as const,
@@ -73,7 +63,7 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
       {docs.map((doc) => (
         <div
           key={doc.kind}

@@ -12,7 +12,7 @@ import { formatMoney } from "@/lib/fleet/constants";
 interface VehicleSpecsPanelProps {
   vehicle: Vehicle;
   stats: VehicleDerivedStats;
-  onOpenDocument: (kind: "insurance" | "registration" | "inspection") => void;
+  onOpenDocument: (kind: "insurance" | "inspection" | "service") => void;
 }
 
 type Tab = "activity" | "documents" | "service";
@@ -50,17 +50,18 @@ export default function VehicleSpecsPanel({
       expiry: vehicle.insurance_expiry,
     },
     {
-      kind: "registration" as const,
-      label: "Registration",
-      hasFile: !!vehicle.registration_doc,
-      meta: "Registration certificate",
-      expiry: null,
-    },
-    {
       kind: "inspection" as const,
       label: "Inspection",
       hasFile: !!vehicle.inspection_doc,
       meta: "Inspection report",
+      expiry: null,
+    },
+    {
+      kind: "service" as const,
+      label: "Service record",
+      hasFile: !!vehicle.service_doc,
+      optional: true,
+      meta: "Latest service tag",
       expiry: null,
     },
   ];
@@ -211,7 +212,7 @@ export default function VehicleSpecsPanel({
                   key={doc.kind}
                   onClick={() => onOpenDocument(doc.kind)}
                   className={`w-full flex items-center gap-3 p-3 rounded-lg border transition-colors text-left ${
-                    doc.hasFile
+                    doc.hasFile || "optional" in doc
                       ? "border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 hover:border-[var(--color-primary)]/40"
                       : "border-rose-500/30 bg-rose-500/5 hover:border-rose-500/50"
                   }`}
@@ -220,7 +221,9 @@ export default function VehicleSpecsPanel({
                     className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
                       doc.hasFile
                         ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "bg-rose-500/10 text-rose-500"
+                        : "optional" in doc
+                          ? "bg-surface-hover text-ink-muted"
+                          : "bg-rose-500/10 text-rose-500"
                     }`}
                   >
                     {doc.hasFile ? <ShieldCheck size={14} aria-hidden="true" /> : <AlertCircle size={14} aria-hidden="true" />}
@@ -228,7 +231,7 @@ export default function VehicleSpecsPanel({
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-[var(--color-ink)]">{doc.label}</p>
                     <p className="text-[10px] text-[var(--color-ink-muted)] truncate">
-                      {doc.hasFile ? doc.meta : "Missing — tap to upload"}
+                      {doc.hasFile ? doc.meta : "optional" in doc ? "Optional — tap to upload" : "Missing — tap to upload"}
                     </p>
                   </div>
                   <span className="text-[10px] font-bold text-[var(--color-primary)] flex-shrink-0">

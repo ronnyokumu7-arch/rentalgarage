@@ -80,8 +80,8 @@ export default function VehicleDocumentsCard({
 }: VehicleDocumentsCardProps) {
   const uploadedCount = [
     vehicle.insurance_doc,
-    vehicle.registration_doc,
     vehicle.inspection_doc,
+    vehicle.service_doc,
   ].filter(Boolean).length;
 
   return (
@@ -106,20 +106,20 @@ export default function VehicleDocumentsCard({
           }
         />
         <DocTile
-          title="Registration Book"
-          url={vehicle.registration_doc}
-          onView={
-            vehicle.registration_doc
-              ? () => onViewDocument?.(vehicle.registration_doc!, "Registration Book")
-              : undefined
-          }
-        />
-        <DocTile
           title="Inspection Report"
           url={vehicle.inspection_doc}
           onView={
             vehicle.inspection_doc
               ? () => onViewDocument?.(vehicle.inspection_doc!, "Inspection Report")
+              : undefined
+          }
+        />
+        <DocTile
+          title="Service Record"
+          url={vehicle.service_doc ?? null}
+          onView={
+            vehicle.service_doc
+              ? () => onViewDocument?.(vehicle.service_doc!, "Service Record")
               : undefined
           }
         />

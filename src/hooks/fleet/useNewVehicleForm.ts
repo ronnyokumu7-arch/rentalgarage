@@ -42,7 +42,7 @@ export function useNewVehicleForm() {
   const [loading, setLoading] = useState(false);
   
   const [insuranceFile, setInsuranceFile] = useState<File | null>(null);
-  const [registrationFile, setRegistrationFile] = useState<File | null>(null);
+  const [serviceFile, setServiceFile] = useState<File | null>(null);
   const [inspectionFile, setInspectionFile] = useState<File | null>(null);
 
   const [formData, setFormData] = useState({ ...EMPTY_VEHICLE_FORM });
@@ -65,7 +65,7 @@ export function useNewVehicleForm() {
     vehicleDraft.clear();
     setFormData({ ...EMPTY_VEHICLE_FORM });
     setInsuranceFile(null);
-    setRegistrationFile(null);
+    setServiceFile(null);
     setInspectionFile(null);
     setUploadedSlots([]);
   };
@@ -122,8 +122,8 @@ export function useNewVehicleForm() {
 
       const uploads = [
         { slot: "insurance", file: insuranceFile, upload: vehiclesApi.uploadInsuranceDoc },
-        { slot: "registration", file: registrationFile, upload: vehiclesApi.uploadRegistrationDoc },
         { slot: "inspection", file: inspectionFile, upload: vehiclesApi.uploadInspectionDoc },
+        { slot: "service", file: serviceFile, upload: vehiclesApi.uploadServiceDoc },
       ];
       let completedSlots = [...uploadedSlots];
       for (const item of uploads) {
@@ -139,7 +139,7 @@ export function useNewVehicleForm() {
       setPendingVehicleId(null);
       setUploadedSlots([]);
       setInsuranceFile(null);
-      setRegistrationFile(null);
+      setServiceFile(null);
       setInspectionFile(null);
       toast.success(APP_MESSAGES.toastVehicleSetupComplete);
 
@@ -157,7 +157,7 @@ export function useNewVehicleForm() {
   return {
     loading, formData,
     insuranceFile, setInsuranceFile: replaceDocument("insurance", setInsuranceFile),
-    registrationFile, setRegistrationFile: replaceDocument("registration", setRegistrationFile),
+    serviceFile, setServiceFile: replaceDocument("service", setServiceFile),
     inspectionFile, setInspectionFile: replaceDocument("inspection", setInspectionFile),
     pendingVehicleId, draftReady: vehicleDraft.ready,
     draftStorageAvailable: vehicleDraft.storageAvailable,

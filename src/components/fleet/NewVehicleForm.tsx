@@ -24,8 +24,8 @@ interface NewVehicleFormProps {
   formData: Record<string, string>;
   insuranceFile: File | null;
   setInsuranceFile: (f: File | null) => void;
-  registrationFile: File | null;
-  setRegistrationFile: (f: File | null) => void;
+  serviceFile: File | null;
+  setServiceFile: (f: File | null) => void;
   inspectionFile: File | null;
   setInspectionFile: (f: File | null) => void;
   updateField: (field: string, value: string) => void;
@@ -50,8 +50,8 @@ export default function NewVehicleForm({
   formData,
   insuranceFile,
   setInsuranceFile,
-  registrationFile,
-  setRegistrationFile,
+  serviceFile,
+  setServiceFile,
   inspectionFile,
   setInspectionFile,
   updateField,
@@ -61,7 +61,7 @@ export default function NewVehicleForm({
   draftStorageAvailable,
   clearDraft,
 }: NewVehicleFormProps) {
-  const docCount = [insuranceFile, registrationFile, inspectionFile].filter(Boolean).length;
+  const docCount = [insuranceFile, inspectionFile, serviceFile].filter(Boolean).length;
   const hasInsurance = !!formData.insurance_number && !!formData.insurance_expiry;
 
   const FileUploadSlot = ({
@@ -302,16 +302,16 @@ export default function NewVehicleForm({
                 setFile={setInsuranceFile}
               />
               <FileUploadSlot
-                label="Registration"
-                icon={FileText}
-                file={registrationFile}
-                setFile={setRegistrationFile}
-              />
-              <FileUploadSlot
                 label="Inspection"
                 icon={FileText}
                 file={inspectionFile}
                 setFile={setInspectionFile}
+              />
+              <FileUploadSlot
+                label="Service (optional)"
+                icon={FileText}
+                file={serviceFile}
+                setFile={setServiceFile}
               />
             </div>
           </div>
