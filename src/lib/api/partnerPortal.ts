@@ -13,6 +13,8 @@ import type {
   PortalSummary,
   PortalTrip,
   PortalTripQuery,
+  PortalTimeOff,
+  TimeOffRequest,
 } from "@/lib/partner/types";
 
 export const PORTAL_TRIPS_PAGE = 20;
@@ -48,6 +50,17 @@ export const partnerPortalApi = {
 
   carDocumentFile: (id: number, kind: CarDocumentKind) =>
     partnerApi.get<Blob>(`/partner/cars/${id}/documents/${kind}`, { responseType: "blob" }).then((r) => r.data),
+
+  /** Time off the partner asked for, newest first (one car, or all). */
+  timeOff: (vehicleId?: number) =>
+    partnerApi
+      .get<PortalTimeOff[]>("/partner/time-off", { params: vehicleId ? { vehicle_id: vehicleId } : {} })
+      .then((r) => r.data),
+
+  requestTimeOff: (data: TimeOffRequest) =>
+    partnerApi.post<PortalTimeOff>("/partner/time-off", data).then((r) => r.data),
+
+  cancelTimeOff: (id: number) => partnerApi.post<PortalTimeOff>(`/partner/time-off/${id}/cancel`).then((r) => r.data),
 
   trips: (query: PortalTripQuery, beforeId?: number) =>
     partnerApi

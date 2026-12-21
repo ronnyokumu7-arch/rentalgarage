@@ -1,0 +1,35 @@
+// src/components/agency-partners/dialogs/TimeOffApproveDialog.tsx
+// Approving keeps the car free from bookings on those days. A service also becomes a task.
+"use client";
+
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { usePartnerAction } from "@/hooks/agency-partners/usePartnerAction";
+import { agencyPartnersApi } from "@/lib/api/agencyPartners";
+import { dayRange } from "@/lib/agency-partners/format";
+import type { AgencyPartner, PartnerTimeOff } from "@/lib/agency-partners/types";
+
+interface Props {
+  partner: AgencyPartner;
+  request: PartnerTimeOff;
+  onClose: () => void;
+}
+
+export default function TimeOffApproveDialog({ partner, request, onClose }: Props) {
+  const action = usePartnerAction(partner.id);
+  const car = request.plate_number ?? "The car";
+  const service = request.kind === "service" ? " A maintenance task is created for the first day, assigned to you." : "";
+  return (
+    <ConfirmDialog
+      open
+      onClose={() => !action.submitting && onClose()}
+      onConfirm={async () => {
+        if (await action.submit(() => agencyPartnersApi.approveTimeOff(partner.id, request.id))) onClose();
+      }}
+      loading={action.submitting}
+      variant="success"
+      title="Approve time off?"
+      message={`${car} can't be booked on ${dayRange(request.starts_on, request.ends_on)}.${service} ${partner.full_name} is told straight away.`}
+      confirmLabel="Approve"
+    />
+  );
+}

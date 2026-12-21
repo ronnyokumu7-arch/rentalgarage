@@ -1,9 +1,18 @@
 // src/lib/partner/format.ts
 // Words and numbers for the partner portal, written for car owners.
 import type { BadgeVariant } from "@/components/ui/Badge";
-import type { CarState, InsuranceStatus, PortalTripStatus, ServiceStatus } from "@/lib/partner/types";
+import type { CarState, InsuranceStatus, PortalTripStatus, ServiceStatus, TimeOffStatus } from "@/lib/partner/types";
 
-export { money, formatDay, formatDateTime, addDays, paydayText } from "@/lib/agency-partners/format";
+export {
+  money,
+  formatDay,
+  formatDateTime,
+  addDays,
+  paydayText,
+  dayRange,
+  todayInNairobi,
+  TIME_OFF_KIND,
+} from "@/lib/agency-partners/format";
 
 const DAY_MS = 86_400_000;
 const SHORT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
@@ -80,3 +89,11 @@ export const INSURANCE_STATUS: Record<InsuranceStatus, { label: string; variant:
 
 /** "12,400 km" */
 export const km = (n: number) => `${new Intl.NumberFormat("en-KE").format(n)} km`;
+
+/** Time-off wording for the car's owner. */
+export const TIME_OFF_STATUS: Record<TimeOffStatus, { label: string; variant: BadgeVariant }> = {
+  pending: { label: "Waiting for agency", variant: "warning" },
+  approved: { label: "Approved", variant: "success" },
+  declined: { label: "Declined", variant: "neutral" },
+  cancelled: { label: "Cancelled", variant: "neutral" },
+};

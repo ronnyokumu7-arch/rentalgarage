@@ -17,6 +17,7 @@ import type {
   PartnerResult,
   PartnerUpdateInput,
   PayoutInput,
+  PartnerTimeOff,
 } from "@/lib/agency-partners/types";
 
 const base = (id: number) => `/partners/${id}`;
@@ -99,4 +100,16 @@ export const agencyPartnersApi = {
 
   reverseEntry: (id: number, entryId: number, reason: string) =>
     apiClient.post<MoneyResult>(`${base(id)}/ledger/${entryId}/reverse`, { reason }).then((r) => r.data),
+
+  timeOff: (id: number) => apiClient.get<PartnerTimeOff[]>(`${base(id)}/time-off`).then((r) => r.data),
+
+  approveTimeOff: (id: number, timeOffId: number) =>
+    apiClient.post<PartnerTimeOff>(`${base(id)}/time-off/${timeOffId}/approve`, {}).then((r) => r.data),
+
+  declineTimeOff: (id: number, timeOffId: number, note: string) =>
+    apiClient.post<PartnerTimeOff>(`${base(id)}/time-off/${timeOffId}/decline`, { note }).then((r) => r.data),
+
+  /** Release approved days so the car can be booked again. */
+  releaseTimeOff: (id: number, timeOffId: number, note: string) =>
+    apiClient.post<PartnerTimeOff>(`${base(id)}/time-off/${timeOffId}/cancel`, { note }).then((r) => r.data),
 };

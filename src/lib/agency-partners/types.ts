@@ -179,3 +179,26 @@ export interface MoneyResult {
   entry: LedgerEntry;
   statement: CycleStatement | null;
 }
+
+// ── Time off: days a partner's car is kept free ─────────────────────────────
+export type TimeOffKind = "personal" | "service";
+export type TimeOffStatus = "pending" | "approved" | "declined" | "cancelled";
+
+/** A request as the agency sees it. plate_number/car_name are null if the car has left the agency. */
+export interface PartnerTimeOff {
+  id: number;
+  vehicle_id: number;
+  plate_number: string | null;
+  car_name: string | null;
+  kind: TimeOffKind;
+  starts_on: string;
+  ends_on: string;
+  days: number;
+  partner_note: string | null;
+  status: TimeOffStatus;
+  agency_note: string | null;
+  decided_at: string | null;
+  created_at: string;
+  /** Pending only: a live booking on those days, which blocks approval. */
+  clashing_booking: string | null;
+}

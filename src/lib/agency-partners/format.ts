@@ -6,6 +6,8 @@ import type {
   MoneyEntry,
   PartnerAccountStatus,
   PayoutMethod,
+  TimeOffKind,
+  TimeOffStatus,
 } from "@/lib/agency-partners/types";
 
 export const PARTNERS_PATH = "/dashboard/partners";
@@ -123,3 +125,21 @@ export function parseAmount(raw: string): string | null {
   if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
   return Number(cleaned) > 0 ? cleaned : null;
 }
+
+/** "2 Mar 2026", or "2 Mar 2026 – 5 Mar 2026" for several days. */
+export function dayRange(startsOn: string, endsOn: string): string {
+  return startsOn === endsOn ? formatDay(startsOn) : `${formatDay(startsOn)} – ${formatDay(endsOn)}`;
+}
+
+export const TIME_OFF_KIND: Record<TimeOffKind, string> = {
+  personal: "Personal use",
+  service: "Service",
+};
+
+/** Wording for the agency. The partner portal has its own (lib/partner/format). */
+export const TIME_OFF_STATUS: Record<TimeOffStatus, { label: string; variant: BadgeVariant }> = {
+  pending: { label: "Needs your answer", variant: "warning" },
+  approved: { label: "Approved", variant: "success" },
+  declined: { label: "Declined", variant: "neutral" },
+  cancelled: { label: "Cancelled", variant: "neutral" },
+};

@@ -3,7 +3,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import type { AssignedVehicle, MoneyEntry } from "@/lib/agency-partners/types";
+import type { AssignedVehicle, MoneyEntry, PartnerTimeOff } from "@/lib/agency-partners/types";
 
 export type PartnerDialog =
   | { kind: "edit" }
@@ -18,7 +18,10 @@ export type PartnerDialog =
   | { kind: "remove"; vehicle: AssignedVehicle }
   | { kind: "payout" }
   | { kind: "deduction" }
-  | { kind: "reverse"; entry: MoneyEntry };
+  | { kind: "reverse"; entry: MoneyEntry }
+  | { kind: "approveTimeOff"; request: PartnerTimeOff }
+  | { kind: "declineTimeOff"; request: PartnerTimeOff }
+  | { kind: "releaseTimeOff"; request: PartnerTimeOff };
 
 export function usePartnerDialogs() {
   const [dialog, setDialog] = useState<PartnerDialog | null>(null);

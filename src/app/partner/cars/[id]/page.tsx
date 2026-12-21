@@ -1,5 +1,5 @@
 // src/app/partner/cars/[id]/page.tsx
-// One car: health, insurance, documents and what comes with it.
+// One car: health, insurance, documents, time off and what comes with it.
 "use client";
 
 import Link from "next/link";
@@ -12,6 +12,7 @@ import CarHealthCard from "@/components/partner/car/CarHealthCard";
 import DocumentsCard from "@/components/partner/car/DocumentsCard";
 import FeaturesCard from "@/components/partner/car/FeaturesCard";
 import InsuranceCard from "@/components/partner/car/InsuranceCard";
+import TimeOffCard from "@/components/partner/car/TimeOffCard";
 import PortalRetry from "@/components/partner/shared/PortalRetry";
 import { useCarCare } from "@/hooks/partner/portal/useCarCare";
 import { usePortalCar } from "@/hooks/partner/portal/usePortalCar";
@@ -58,7 +59,8 @@ export default function PartnerCarPage() {
                 onOpen={(kind) => void care.openDocument(kind)}
               />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 space-y-6">
+              <TimeOffCard vehicleId={id} />
               <FeaturesCard features={car.data.features} save={care.save} saving={care.saving} />
             </div>
           </div>

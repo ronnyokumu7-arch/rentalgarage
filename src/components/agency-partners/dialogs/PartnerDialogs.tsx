@@ -15,6 +15,8 @@ import RecordPayoutModal from "@/components/agency-partners/dialogs/RecordPayout
 import RemoveVehicleDialog from "@/components/agency-partners/dialogs/RemoveVehicleDialog";
 import ReverseEntryModal from "@/components/agency-partners/dialogs/ReverseEntryModal";
 import SuspendPartnerModal from "@/components/agency-partners/dialogs/SuspendPartnerModal";
+import TimeOffApproveDialog from "@/components/agency-partners/dialogs/TimeOffApproveDialog";
+import TimeOffNoteModal from "@/components/agency-partners/dialogs/TimeOffNoteModal";
 import type { PartnerDialogs as Dialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import type { PartnerDetail } from "@/lib/agency-partners/types";
 
@@ -50,5 +52,11 @@ export default function PartnerDialogs({ detail, dialogs }: { detail: PartnerDet
       return <RecordDeductionModal detail={detail} onClose={close} />;
     case "reverse":
       return <ReverseEntryModal partnerId={partner.id} entry={dialog.entry} onClose={close} />;
+    case "approveTimeOff":
+      return <TimeOffApproveDialog partner={partner} request={dialog.request} onClose={close} />;
+    case "declineTimeOff":
+      return <TimeOffNoteModal mode="decline" partner={partner} request={dialog.request} onClose={close} />;
+    case "releaseTimeOff":
+      return <TimeOffNoteModal mode="release" partner={partner} request={dialog.request} onClose={close} />;
   }
 }

@@ -1,5 +1,5 @@
 // src/app/dashboard/partners/[id]/page.tsx
-// One partner: account, agreement, cars, this cycle's statement and transactions.
+// One partner: account, agreement, cars, time off, this cycle's statement and transactions.
 "use client";
 
 import { useParams } from "next/navigation";
@@ -7,6 +7,7 @@ import SkeletonCard from "@/components/ui/SkeletonCard";
 import AgreementCard from "@/components/agency-partners/detail/AgreementCard";
 import PartnerDetailHeader from "@/components/agency-partners/detail/PartnerDetailHeader";
 import PartnerProfileCard from "@/components/agency-partners/detail/PartnerProfileCard";
+import PartnerTimeOffCard from "@/components/agency-partners/detail/PartnerTimeOffCard";
 import PartnerVehiclesCard from "@/components/agency-partners/detail/PartnerVehiclesCard";
 import StatementCard from "@/components/agency-partners/detail/StatementCard";
 import TransactionsCard from "@/components/agency-partners/transactions/TransactionsCard";
@@ -48,6 +49,7 @@ export default function PartnerDetailPage() {
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <StatementCard statement={statement} dialogs={dialogs} />
           <PartnerVehiclesCard vehicles={vehicles} canAssign={agreement?.status === "active"} dialogs={dialogs} />
+          <PartnerTimeOffCard partnerId={partner.id} dialogs={dialogs} />
           <TransactionsCard partnerId={partner.id} dialogs={dialogs} />
         </div>
         <div className="min-w-0 space-y-6">

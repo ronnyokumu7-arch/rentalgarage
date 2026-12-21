@@ -1,7 +1,9 @@
 // src/lib/partner/types.ts
 // Shapes returned by /api/v1/partner/*. Partners only ever receive data about
 // themselves: never client details and never the agency's client price.
-import type { CycleStatement } from "@/lib/agency-partners/types";
+import type { CycleStatement, TimeOffKind, TimeOffStatus } from "@/lib/agency-partners/types";
+
+export type { TimeOffKind, TimeOffStatus };
 
 export interface Partner {
   id: number;
@@ -150,4 +152,29 @@ export interface PortalCarUpdate {
   /** YYYY-MM-DD */
   insurance_expiry?: string | null;
   features?: string[];
+}
+
+/** A time-off request as the partner sees it. plate_number/car_name are null once the car is no longer theirs. */
+export interface PortalTimeOff {
+  id: number;
+  vehicle_id: number;
+  plate_number: string | null;
+  car_name: string | null;
+  kind: TimeOffKind;
+  starts_on: string;
+  ends_on: string;
+  days: number;
+  note: string | null;
+  status: TimeOffStatus;
+  agency_note: string | null;
+  decided_at: string | null;
+  created_at: string;
+}
+
+export interface TimeOffRequest {
+  vehicle_id: number;
+  kind: TimeOffKind;
+  starts_on: string;
+  ends_on: string;
+  note?: string;
 }
