@@ -33,20 +33,20 @@ function DocumentRow({ kind, has, uploading, opening, onUpload, onOpen }: {
   const input = useRef<HTMLInputElement>(null);
   return (
     <li className="flex flex-col gap-4 py-5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex min-w-0 items-center gap-4">
+      <div className="flex min-w-0 items-start gap-4">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-sunken text-ink-muted">
           <FileText size={22} weight="duotone" aria-hidden="true" />
         </div>
         <div className="min-w-0">
           <p className="font-semibold text-ink-primary">{DOCUMENT_NAME[kind]}</p>
-          <p className={`mt-0.5 flex items-center gap-1.5 text-sm ${has ? "text-success-text" : "text-warning-text"}`}>
+          <p className="mt-0.5 text-sm text-ink-muted">{HINT[kind]}</p>
+          <p className={`mt-1.5 flex items-center gap-1.5 text-xs font-semibold ${has ? "text-success-text" : "text-warning-text"}`}>
             {has ? (
-              <CheckCircle size={15} weight="fill" aria-hidden="true" />
+              <CheckCircle size={14} weight="fill" aria-hidden="true" />
             ) : (
-              <WarningCircle size={15} weight="fill" aria-hidden="true" />
+              <WarningCircle size={14} weight="fill" aria-hidden="true" />
             )}
             {has ? "On file" : "Not uploaded yet"}
-            <span className="text-ink-subtle">· {HINT[kind]}</span>
           </p>
         </div>
       </div>

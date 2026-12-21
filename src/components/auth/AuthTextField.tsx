@@ -33,7 +33,7 @@ const AuthTextField = forwardRef<HTMLInputElement, AuthTextFieldProps>(function 
           size={18}
           weight="bold"
           aria-hidden="true"
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint"
         />
         <input
           ref={ref}

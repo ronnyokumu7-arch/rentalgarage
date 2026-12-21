@@ -2,16 +2,29 @@
 // The top of a car's page: which car, what it's doing, what it earns.
 import Link from "next/link";
 import { ArrowRight, CarProfile } from "@phosphor-icons/react";
-import Badge from "@/components/ui/Badge";
+import PlateBadge from "@/components/partner/shared/PlateBadge";
 import { CAR_STATE, formatDay, money } from "@/lib/partner/format";
 import type { PortalCarDetail } from "@/lib/partner/types";
 
-function HeroFact({ label, value }: { label: string; value: string }) {
+function HeroFact({ label, value, wrap = false }: { label: string; value: string; wrap?: boolean }) {
   return (
     <div className="min-w-0">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-on-brand/70">{label}</p>
-      <p className="mt-1 truncate text-lg font-bold tabular-nums text-on-brand">{value}</p>
+      <p className={`mt-1 text-lg font-bold text-on-brand ${wrap ? "leading-snug" : "truncate tabular-nums"}`}>{value}</p>
     </div>
+  );
+}
+
+/** The car's state, readable on the brand gradient in light and dark mode. */
+function StatePill({ label, live }: { label: string; live: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-on-brand/20 px-2.5 py-0.5 text-xs font-semibold text-on-brand">
+      <span className="relative flex h-2 w-2" aria-hidden="true">
+        {live && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-on-brand/70" />}
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-on-brand" />
+      </span>
+      {label}
+    </span>
   );
 }
 
@@ -30,13 +43,9 @@ export default function CarHero({ car }: { car: PortalCarDetail }) {
               {car.make} {car.model}
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="plate-number rounded-md bg-on-brand px-2 py-0.5 text-xs font-bold text-ink-primary">
-                {car.plate_number}
-              </span>
+              <PlateBadge plate={car.plate_number} />
               <span className="text-sm text-on-brand/80">{car.year}</span>
-              <Badge variant={state.variant} size="sm" dot pulse={car.state === "on_trip"}>
-                {state.label}
-              </Badge>
+              <StatePill label={state.label} live={car.state === "on_trip"} />
             </div>
           </div>
         </div>
@@ -48,10 +57,10 @@ export default function CarHero({ car }: { car: PortalCarDetail }) {
           <ArrowRight size={16} weight="bold" aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
-      <div className="relative mt-8 grid grid-cols-2 gap-6 border-t border-on-brand/15 pt-6 sm:grid-cols-3">
+      <div className="relative mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-on-brand/15 pt-6 sm:grid-cols-3">
         <HeroFact label="You earn per day" value={money(car.daily_rate)} />
         <HeroFact label="With your agency since" value={formatDay(car.with_partner_since)} />
-        <HeroFact label="Right now" value={state.line} />
+        <HeroFact label="Right now" value={state.line} wrap />
       </div>
     </section>
   );

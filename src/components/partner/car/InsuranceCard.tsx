@@ -9,6 +9,15 @@ import PortalCard from "@/components/partner/shared/PortalCard";
 import { useInsuranceForm } from "@/hooks/partner/portal/useInsuranceForm";
 import type { PortalCarDetail, PortalCarUpdate } from "@/lib/partner/types";
 
+/** Open the phone's calendar on tap. Some mobile browsers won't open it from a styled date field. */
+function openPicker(input: HTMLInputElement) {
+  try {
+    input.showPicker?.();
+  } catch {
+    // Not allowed here (e.g. already open); the browser's own behaviour takes over.
+  }
+}
+
 interface Props {
   car: PortalCarDetail;
   save: (data: PortalCarUpdate) => Promise<unknown>;
@@ -36,6 +45,7 @@ export default function InsuranceCard({ car, save, saving }: Props) {
             min={form.minDate}
             value={form.expiry}
             onChange={(e) => form.setExpiry(e.target.value)}
+            onClick={(e) => openPicker(e.currentTarget)}
             error={form.expiryError}
           />
         </div>
