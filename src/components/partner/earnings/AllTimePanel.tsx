@@ -6,7 +6,7 @@ import type { PortalSummary } from "@/lib/partner/types";
 
 export default function AllTimePanel({ summary }: { summary: PortalSummary }) {
   return (
-    <div className="flex min-w-0 items-center gap-5 rounded-3xl border border-surface-border bg-surface p-6 shadow-card sm:p-8">
+    <div className="flex min-w-0 flex-col gap-5 rounded-3xl border border-surface-border bg-surface p-6 shadow-card sm:flex-row sm:items-center sm:p-8 xl:flex-col xl:items-start">
       <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-brand text-on-brand">
         <Coins size={26} weight="duotone" aria-hidden="true" />
       </div>

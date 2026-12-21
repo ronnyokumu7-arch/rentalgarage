@@ -16,7 +16,7 @@ export default function PartnerCarsPage() {
   const onTrip = cars.data?.filter((c) => c.state === "on_trip").length ?? 0;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 pb-10">
+    <div className="space-y-8 pb-10">
       <PortalPageHeader
         title="My cars"
         description={
@@ -27,7 +27,7 @@ export default function PartnerCarsPage() {
       />
 
       {cars.isPending ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           <SkeletonCard variant="card" rows={4} />
           <SkeletonCard variant="card" rows={4} />
           <SkeletonCard variant="card" rows={4} />
@@ -43,7 +43,7 @@ export default function PartnerCarsPage() {
           />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {cars.data.map((car) => (
             <CarCard key={car.vehicle_id} car={car} detailed />
           ))}

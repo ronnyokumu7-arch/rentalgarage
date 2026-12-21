@@ -29,7 +29,7 @@ function TripsView() {
   const carOptions = (cars.data ?? []).map((c) => ({ value: String(c.vehicle_id), label: `${c.plate_number} · ${c.make} ${c.model}` }));
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-10">
+    <div className="space-y-6 pb-10">
       <PortalPageHeader title="Trips" description="Where your cars have been and what each trip earned you." />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -48,7 +48,7 @@ function TripsView() {
       </div>
 
       {trips.loading ? (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           <SkeletonCard variant="card" rows={2} />
           <SkeletonCard variant="card" rows={2} />
           <SkeletonCard variant="card" rows={2} />
@@ -69,7 +69,7 @@ function TripsView() {
         </div>
       ) : (
         <>
-          <ul className="space-y-3">
+          <ul className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
             {trips.trips.map((trip) => (
               <TripCard key={trip.id} trip={trip} />
             ))}

@@ -8,7 +8,7 @@ import type { PortalSummary } from "@/lib/partner/types";
 export default function OverviewStats({ summary }: { summary: PortalSummary }) {
   const { cars_total, cars_on_trip, earned_total, agreement } = summary;
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+    <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-1">
       <StatTile
         icon={CarProfile}
         label="Your cars"

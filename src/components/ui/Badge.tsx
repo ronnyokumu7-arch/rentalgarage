@@ -30,7 +30,7 @@ const variantStyles: Record<BadgeVariant, string> = {
   critical:  "bg-danger-bg text-danger-text border-danger-border",
   accent:    "bg-accent-bg text-accent-dark border-accent/20",
   neutral:   "bg-surface-hover text-ink-muted border-surface-border",
-  info:      "bg-accent-bg text-accent-dark border-accent/20",
+  info:      "bg-info-bg text-info-text border-info-border",
   default:   "bg-surface text-ink border-surface-border",
 };
 
@@ -41,7 +41,7 @@ const variantStylesOutline: Record<BadgeVariant, string> = {
   critical:  "bg-transparent text-danger-text border-danger-border",
   accent:    "bg-transparent text-accent-dark border-accent/40",
   neutral:   "bg-transparent text-ink-muted border-surface-border",
-  info:      "bg-transparent text-accent-dark border-accent/40",
+  info:      "bg-transparent text-info-text border-info-border",
   default:   "bg-transparent text-ink border-surface-border", // ✅ ADDED to satisfy Record<BadgeVariant>
 };
 
@@ -52,7 +52,7 @@ const dotColors: Record<BadgeVariant, string> = {
   critical:  "bg-danger",
   accent:    "bg-accent",
   neutral:   "bg-ink-subtle",
-  info:      "bg-accent",
+  info:      "bg-info",
   default:   "bg-ink-subtle", // ✅ ADDED to satisfy Record<BadgeVariant>
 };
 

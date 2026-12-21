@@ -26,8 +26,8 @@ export default function StatementPanel({ statement, current }: { statement: Cycl
   const headline = current ? "Expected payout" : balance > 0 ? "Still to be paid" : balance < 0 ? "Carried to next cycle" : "Paid in full";
 
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-8 rounded-3xl border border-surface-border bg-surface p-6 shadow-card sm:p-8 md:grid-cols-5">
-      <div className="space-y-3 md:col-span-2">
+    <div className="min-w-0 space-y-6 rounded-3xl border border-surface-border bg-surface p-6 shadow-card sm:p-8">
+      <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs font-semibold uppercase tracking-widest text-ink-subtle">{headline}</p>
           {settled && (
@@ -51,7 +51,7 @@ export default function StatementPanel({ statement, current }: { statement: Cycl
         )}
       </div>
 
-      <dl className="md:col-span-3">
+      <dl className="border-t border-surface-border pt-2">
         {Number(statement.brought_forward) !== 0 && (
           <Line label="From earlier cycles" note="Left over from before this cycle" value={statement.brought_forward} />
         )}

@@ -32,26 +32,26 @@ export default function PartnerOverviewPage() {
   const data = summary.data;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10 pb-10">
+    <div className="space-y-8 pb-10">
       <OverviewHeader firstName={partner?.full_name.split(" ")[0]} agencyName={data?.agency.name} />
 
       {summary.isPending ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <SkeletonCard variant="card" rows={5} className="lg:col-span-2" />
-          <SkeletonCard variant="stat" />
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+          <SkeletonCard variant="card" rows={5} className="xl:col-span-2" />
+          <SkeletonCard variant="card" rows={4} />
         </div>
       ) : summary.isError || !data ? (
         <PortalRetry what="your payout" onRetry={() => void summary.refetch()} />
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="min-w-0 lg:col-span-2">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+          <div className="min-w-0 xl:col-span-2">
             {data.statement ? (
               <PayoutHero statement={data.statement} />
             ) : (
               <NotStartedHero agreement={data.agreement} agencyName={data.agency.name} />
             )}
           </div>
-          <OverviewStats summary={data} />
+          <AgencyCard agency={data.agency} agreement={data.agreement} />
         </div>
       )}
 
@@ -62,6 +62,7 @@ export default function PartnerOverviewPage() {
       >
         {cars.isPending ? (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <SkeletonCard variant="card" rows={3} />
             <SkeletonCard variant="card" rows={3} />
             <SkeletonCard variant="card" rows={3} />
           </div>
@@ -80,8 +81,8 @@ export default function PartnerOverviewPage() {
         )}
       </PortalSection>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="min-w-0 lg:col-span-2">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">
           <PortalSection
             title="Recent activity"
             description="Your latest earnings and payouts."
@@ -91,11 +92,9 @@ export default function PartnerOverviewPage() {
           </PortalSection>
         </div>
         {data && (
-          <div className="min-w-0">
-            <PortalSection title="Your agency">
-              <AgencyCard agency={data.agency} agreement={data.agreement} />
-            </PortalSection>
-          </div>
+          <PortalSection title="At a glance">
+            <OverviewStats summary={data} />
+          </PortalSection>
         )}
       </div>
     </div>

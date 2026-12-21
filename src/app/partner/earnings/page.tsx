@@ -33,60 +33,70 @@ export default function PartnerEarningsPage() {
   const ledger = usePortalLedger(filters.query, filters.ready);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 pb-10">
+    <div className="space-y-8 pb-10">
       <PortalPageHeader title="Earnings & payouts" description="What you've earned, what's been paid, and what's coming.">
         <TransactionFiltersBar filters={filters} />
       </PortalPageHeader>
 
-      {!filters.ready || (allTime ? summary.isPending : statement.isPending) ? (
-        <SkeletonCard variant="card" rows={4} />
-      ) : allTime ? (
-        summary.data ? <AllTimePanel summary={summary.data} /> : null
-      ) : statement.isError ? (
-        <PortalRetry what="this cycle" onRetry={() => void statement.refetch()} />
-      ) : statement.data ? (
-        <StatementPanel statement={statement.data} current={chosen?.current ?? false} />
-      ) : null}
-
-      <PortalSection
-        title="Transactions"
-        description="Every day your cars earned, every payout and any deduction. Tap a trip to see its days."
-      >
-        {ledger.loading ? (
-          <SkeletonCard variant="list" rows={5} />
-        ) : ledger.failed ? (
-          <PortalRetry what="your transactions" onRetry={() => void ledger.retry()} />
-        ) : ledger.entries.length === 0 ? (
-          <div className="rounded-2xl border border-surface-border bg-surface">
-            <EmptyState
-              compact
-              icon={Receipt}
-              title={filters.narrowed ? "Nothing here" : "No transactions yet"}
-              description={
-                filters.narrowed
-                  ? "Nothing matches these filters. Try another cycle, or choose All time."
-                  : "Each finished day your car spends with a client shows up here."
-              }
-            />
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <div className="rounded-2xl border border-surface-border bg-surface px-5 shadow-card sm:px-6">
-              <TransactionList entries={ledger.entries} plateFor={filters.plateFor} showCycle={allTime} />
-            </div>
-            {ledger.hasMore && (
-              <button
-                type="button"
-                onClick={() => void ledger.loadMore()}
-                disabled={ledger.loadingMore}
-                className="btn-outline w-full rounded-xl py-3 text-sm font-semibold disabled:opacity-50"
-              >
-                {ledger.loadingMore ? "Loading…" : "Show older transactions"}
-              </button>
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+        <div className="min-w-0 xl:sticky xl:top-0">
+          <PortalSection
+            title={allTime ? "All time" : chosen?.current ? "This cycle" : "Past cycle"}
+            description={allTime ? "Everything since you joined." : "How your payout adds up."}
+          >
+            {!filters.ready || (allTime ? summary.isPending : statement.isPending) ? (
+              <SkeletonCard variant="card" rows={4} />
+            ) : allTime ? (
+              summary.data ? <AllTimePanel summary={summary.data} /> : null
+            ) : statement.isError ? (
+              <PortalRetry what="this cycle" onRetry={() => void statement.refetch()} />
+            ) : statement.data ? (
+              <StatementPanel statement={statement.data} current={chosen?.current ?? false} />
+            ) : null}
+          </PortalSection>
+        </div>
+        <div className="min-w-0 xl:col-span-2">
+          <PortalSection
+            title="Transactions"
+            description="Every day your cars earned, every payout and any deduction. Tap a trip to see its days."
+          >
+            {ledger.loading ? (
+              <SkeletonCard variant="list" rows={5} />
+            ) : ledger.failed ? (
+              <PortalRetry what="your transactions" onRetry={() => void ledger.retry()} />
+            ) : ledger.entries.length === 0 ? (
+              <div className="rounded-2xl border border-surface-border bg-surface">
+                <EmptyState
+                  compact
+                  icon={Receipt}
+                  title={filters.narrowed ? "Nothing here" : "No transactions yet"}
+                  description={
+                    filters.narrowed
+                      ? "Nothing matches these filters. Try another cycle, or choose All time."
+                      : "Each finished day your car spends with a client shows up here."
+                  }
+                />
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="rounded-2xl border border-surface-border bg-surface px-5 shadow-card sm:px-6">
+                  <TransactionList entries={ledger.entries} plateFor={filters.plateFor} showCycle={allTime} />
+                </div>
+                {ledger.hasMore && (
+                  <button
+                    type="button"
+                    onClick={() => void ledger.loadMore()}
+                    disabled={ledger.loadingMore}
+                    className="btn-outline w-full rounded-xl py-3 text-sm font-semibold disabled:opacity-50"
+                  >
+                    {ledger.loadingMore ? "Loading…" : "Show older transactions"}
+                  </button>
+                )}
+              </div>
             )}
-          </div>
-        )}
-      </PortalSection>
+          </PortalSection>
+        </div>
+      </div>
     </div>
   );
 }
