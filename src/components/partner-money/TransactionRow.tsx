@@ -1,23 +1,22 @@
-// src/components/agency-partners/transactions/TransactionRow.tsx
+// src/components/partner-money/TransactionRow.tsx
 // One payout, deduction or reversal.
 "use client";
 
-import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import { entrySign, entryTitle, formatDateTime, formatDay } from "@/lib/agency-partners/format";
 import { entryNote } from "@/lib/agency-partners/transactions";
-import type { LedgerEntry } from "@/lib/agency-partners/types";
+import type { MoneyEntry } from "@/lib/agency-partners/types";
 import ReverseEntryButton from "./ReverseEntryButton";
 import SignedAmount from "./SignedAmount";
 
 interface Props {
-  entry: LedgerEntry;
+  entry: MoneyEntry;
   plate: string | null;
   /** Show which cycle a payout or deduction counts toward (when not already filtered to one). */
   showCycle: boolean;
-  dialogs: PartnerDialogs;
+  onReverse?: (entry: MoneyEntry) => void;
 }
 
-export default function TransactionRow({ entry, plate, showCycle, dialogs }: Props) {
+export default function TransactionRow({ entry, plate, showCycle, onReverse }: Props) {
   const note = entryNote(entry);
   const meta = [
     formatDateTime(entry.created_at),
@@ -41,7 +40,7 @@ export default function TransactionRow({ entry, plate, showCycle, dialogs }: Pro
         <p className="text-xs text-ink-subtle">{meta.join(" · ")}</p>
       </div>
       <SignedAmount amount={entry.amount} sign={entrySign(entry)} struck={entry.reversed} />
-      <ReverseEntryButton entry={entry} dialogs={dialogs} />
+      <ReverseEntryButton entry={entry} onReverse={onReverse} />
     </li>
   );
 }

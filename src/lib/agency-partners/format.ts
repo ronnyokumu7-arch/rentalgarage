@@ -3,7 +3,7 @@
 import { formatCurrency } from "@/lib/utils/currency";
 import type { BadgeVariant } from "@/components/ui/Badge";
 import type {
-  LedgerEntry,
+  MoneyEntry,
   PartnerAccountStatus,
   PayoutMethod,
 } from "@/lib/agency-partners/types";
@@ -102,7 +102,7 @@ export const payoutMethodLabel = (method: PayoutMethod | null) =>
   PAYOUT_METHODS.find((m) => m.value === method)?.label ?? "";
 
 /** How a ledger row reads, e.g. "Payout · M-Pesa QX12AB" or "Reversal of #12". */
-export function entryTitle(entry: LedgerEntry): string {
+export function entryTitle(entry: MoneyEntry): string {
   if (entry.reverses_entry_id) return `Reversal of #${entry.reverses_entry_id}`;
   if (entry.entry_type === "earning") return entry.day_index ? `Trip day ${entry.day_index}` : "Earning";
   if (entry.entry_type === "deduction") return "Deduction";
@@ -111,7 +111,7 @@ export function entryTitle(entry: LedgerEntry): string {
 }
 
 /** Positive for money owed to the partner, negative for money taken off. */
-export function entrySign(entry: LedgerEntry): 1 | -1 {
+export function entrySign(entry: MoneyEntry): 1 | -1 {
   const credit = entry.entry_type === "earning";
   const sign = credit ? 1 : -1;
   return (entry.reverses_entry_id ? -sign : sign) as 1 | -1;

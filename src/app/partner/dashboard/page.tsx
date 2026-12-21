@@ -1,23 +1,103 @@
 // src/app/partner/dashboard/page.tsx
+// Overview: payout first, then cars, then recent money and the agency.
 "use client";
 
-import { SquaresFour } from "@phosphor-icons/react";
-import PageHeader from "@/components/ui/PageHeader";
-import PartnerWelcomeCard from "@/components/partner/dashboard/PartnerWelcomeCard";
+import { useMemo } from "react";
+import SkeletonCard from "@/components/ui/SkeletonCard";
+import CarCard from "@/components/partner/cars/CarCard";
+import AgencyCard from "@/components/partner/overview/AgencyCard";
+import NotStartedHero from "@/components/partner/overview/NotStartedHero";
+import OverviewHeader from "@/components/partner/overview/OverviewHeader";
+import OverviewStats from "@/components/partner/overview/OverviewStats";
+import PayoutHero from "@/components/partner/overview/PayoutHero";
+import RecentActivity from "@/components/partner/overview/RecentActivity";
+import PortalRetry from "@/components/partner/shared/PortalRetry";
+import PortalSection from "@/components/partner/shared/PortalSection";
 import { usePartnerAuth } from "@/context/PartnerAuthProvider";
+import { usePortalCars } from "@/hooks/partner/portal/usePortalCars";
+import { usePortalSummary } from "@/hooks/partner/portal/usePortalSummary";
 
-export default function PartnerDashboardPage() {
+const CARS_ON_OVERVIEW = 3;
+
+export default function PartnerOverviewPage() {
   const { partner } = usePartnerAuth();
-  const firstName = partner?.full_name.split(" ")[0];
+  const summary = usePortalSummary();
+  const cars = usePortalCars();
+
+  const plateFor = useMemo(() => {
+    const plates = new Map((cars.data ?? []).map((c) => [c.vehicle_id, c.plate_number]));
+    return (id: number | null) => (id ? plates.get(id) ?? null : null);
+  }, [cars.data]);
+
+  const data = summary.data;
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <PageHeader
-        title={firstName ? `Welcome, ${firstName}` : "Welcome"}
-        subtitle="Your vehicles and earnings at a glance"
-        icon={SquaresFour}
-      />
-      <PartnerWelcomeCard />
+    <div className="mx-auto max-w-6xl space-y-10 pb-10">
+      <OverviewHeader firstName={partner?.full_name.split(" ")[0]} agencyName={data?.agency.name} />
+
+      {summary.isPending ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <SkeletonCard variant="card" rows={5} className="lg:col-span-2" />
+          <SkeletonCard variant="stat" />
+        </div>
+      ) : summary.isError || !data ? (
+        <PortalRetry what="your payout" onRetry={() => void summary.refetch()} />
+      ) : (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="min-w-0 lg:col-span-2">
+            {data.statement ? (
+              <PayoutHero statement={data.statement} />
+            ) : (
+              <NotStartedHero agreement={data.agreement} agencyName={data.agency.name} />
+            )}
+          </div>
+          <OverviewStats summary={data} />
+        </div>
+      )}
+
+      <PortalSection
+        title="Your cars"
+        description="Where they are and what they've earned this cycle."
+        link={(cars.data?.length ?? 0) > CARS_ON_OVERVIEW ? { href: "/partner/cars", label: "See all cars" } : undefined}
+      >
+        {cars.isPending ? (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <SkeletonCard variant="card" rows={3} />
+            <SkeletonCard variant="card" rows={3} />
+          </div>
+        ) : cars.isError ? (
+          <PortalRetry what="your cars" onRetry={() => void cars.refetch()} />
+        ) : cars.data.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-surface-border-strong bg-surface px-6 py-10 text-center text-sm text-ink-muted">
+            Your cars will appear here once your agency links them to your account.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {cars.data.slice(0, CARS_ON_OVERVIEW).map((car) => (
+              <CarCard key={car.vehicle_id} car={car} />
+            ))}
+          </div>
+        )}
+      </PortalSection>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
+          <PortalSection
+            title="Recent activity"
+            description="Your latest earnings and payouts."
+            link={{ href: "/partner/earnings", label: "All earnings" }}
+          >
+            <RecentActivity plateFor={plateFor} />
+          </PortalSection>
+        </div>
+        {data && (
+          <div className="min-w-0">
+            <PortalSection title="Your agency">
+              <AgencyCard agency={data.agency} agreement={data.agreement} />
+            </PortalSection>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

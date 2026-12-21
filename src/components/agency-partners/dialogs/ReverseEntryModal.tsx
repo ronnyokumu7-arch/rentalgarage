@@ -6,11 +6,11 @@ import ReasonModal from "@/components/agency-partners/dialogs/ReasonModal";
 import { usePartnerAction } from "@/hooks/agency-partners/usePartnerAction";
 import { agencyPartnersApi } from "@/lib/api/agencyPartners";
 import { entryTitle, formatDay, money } from "@/lib/agency-partners/format";
-import type { LedgerEntry } from "@/lib/agency-partners/types";
+import type { MoneyEntry } from "@/lib/agency-partners/types";
 
 interface ReverseEntryModalProps {
   partnerId: number;
-  entry: LedgerEntry;
+  entry: MoneyEntry;
   onClose: () => void;
 }
 

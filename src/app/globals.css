@@ -18,6 +18,7 @@
   --color-info-text: var(--color-info-text);
   --color-ink-faint: var(--color-ink-faint);
   --color-ink-inverse: var(--color-ink-inverse);
+  --color-on-brand: var(--color-on-brand);
   --color-ink-muted: var(--color-ink-muted);
   --color-ink-primary: var(--color-ink-primary);
   --color-ink-secondary: var(--color-ink-secondary);
@@ -188,6 +189,7 @@
   --color-ink-subtle:     #78716C;
   --color-ink-faint:      #A8A39E;
   --color-ink-inverse:    #FAF8F5;
+  --color-on-brand:       #FFFFFF; /* text/icons on the brand gradient (as btn-primary) */
 
   /* ── STATUS BADGES - Premium Colors ────────────────────── */
   --status-confirmed:     #2563EB;
@@ -318,6 +320,7 @@
   --color-ink-subtle:     #78716C !important;
   --color-ink-faint:      #57534E !important;
   --color-ink-inverse:    #1C1917;
+  --color-on-brand:       #FFFFFF; /* the gradient stays deep purple in dark mode */
 
   /* ── STATUS BADGES - Bright & Glowing ──────────────────── */
   --status-confirmed:     #60A5FA;

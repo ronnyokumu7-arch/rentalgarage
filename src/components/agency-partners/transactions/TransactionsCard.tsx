@@ -2,24 +2,29 @@
 // Every earning, deduction and payout, newest first. Corrections are reversals.
 "use client";
 
-import { useMemo } from "react";
 import { Receipt } from "@phosphor-icons/react";
 import EmptyState from "@/components/ui/EmptyState";
 import SectionCard from "@/components/ui/SectionCard";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import PartnersGate from "@/components/agency-partners/shared/PartnersGate";
+import { agencyPartnerKeys, useAgencyPartnerScope } from "@/hooks/agency-partners/agencyPartnerKeys";
 import { usePartnerLedger } from "@/hooks/agency-partners/usePartnerLedger";
 import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
-import { useTransactionFilters } from "@/hooks/agency-partners/useTransactionFilters";
-import { groupTransactions } from "@/lib/agency-partners/transactions";
-import TransactionFiltersBar from "./TransactionFiltersBar";
-import TransactionRow from "./TransactionRow";
-import TripEarningsRow from "./TripEarningsRow";
+import { useTransactionFilters } from "@/hooks/partner-money/useTransactionFilters";
+import { agencyPartnersApi } from "@/lib/api/agencyPartners";
+import TransactionFiltersBar from "@/components/partner-money/TransactionFiltersBar";
+import TransactionList from "@/components/partner-money/TransactionList";
+import type { MoneyEntry } from "@/lib/agency-partners/types";
 
 export default function TransactionsCard({ partnerId, dialogs }: { partnerId: number; dialogs: PartnerDialogs }) {
-  const filters = useTransactionFilters(partnerId);
+  const { scope, isAdmin } = useAgencyPartnerScope();
+  const filters = useTransactionFilters({
+    queryKey: agencyPartnerKeys.ledgerFilters(scope, partnerId),
+    load: () => agencyPartnersApi.ledgerFilters(partnerId),
+    enabled: isAdmin && partnerId > 0,
+  });
+  const onReverse = (entry: MoneyEntry) => dialogs.open({ kind: "reverse", entry });
   const ledger = usePartnerLedger(partnerId, filters.query, filters.ready);
-  const items = useMemo(() => groupTransactions(ledger.entries), [ledger.entries]);
   const showCycle = filters.cycle === "all";
 
   return (
@@ -34,7 +39,7 @@ export default function TransactionsCard({ partnerId, dialogs }: { partnerId: nu
           <SkeletonCard variant="list" rows={4} />
         ) : ledger.failed ? (
           <PartnersGate reason="failed" onRetry={() => ledger.retry()} />
-        ) : items.length === 0 ? (
+        ) : ledger.entries.length === 0 ? (
           <EmptyState
             compact
             icon={Receipt}
@@ -47,21 +52,12 @@ export default function TransactionsCard({ partnerId, dialogs }: { partnerId: nu
           />
         ) : (
           <>
-            <ul className="divide-y divide-surface-border">
-              {items.map((item) =>
-                item.kind === "trip" ? (
-                  <TripEarningsRow key={item.key} group={item} plate={filters.plateFor(item.vehicleId)} dialogs={dialogs} />
-                ) : (
-                  <TransactionRow
-                    key={item.key}
-                    entry={item.entry}
-                    plate={filters.plateFor(item.entry.vehicle_id)}
-                    showCycle={showCycle}
-                    dialogs={dialogs}
-                  />
-                ),
-              )}
-            </ul>
+            <TransactionList
+              entries={ledger.entries}
+              plateFor={filters.plateFor}
+              showCycle={showCycle}
+              onReverse={onReverse}
+            />
             {ledger.hasMore && (
               <button
                 type="button"

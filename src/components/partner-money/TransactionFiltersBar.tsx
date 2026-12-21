@@ -1,10 +1,10 @@
-// src/components/agency-partners/transactions/TransactionFiltersBar.tsx
+// src/components/partner-money/TransactionFiltersBar.tsx
 // Type, car and payout-cycle pickers for a partner's transactions.
 "use client";
 
 import { CalendarBlank, Car, Tag } from "@phosphor-icons/react";
 import FilterDropdown, { type FilterOption } from "@/components/ui/FilterDropdown";
-import type { TransactionFilters } from "@/hooks/agency-partners/useTransactionFilters";
+import type { TransactionFilters } from "@/hooks/partner-money/useTransactionFilters";
 import { addDays, formatDay } from "@/lib/agency-partners/format";
 import type { LedgerCycle, LedgerEntryType } from "@/lib/agency-partners/types";
 

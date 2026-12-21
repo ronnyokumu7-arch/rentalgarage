@@ -1,4 +1,4 @@
-// src/components/agency-partners/transactions/SignedAmount.tsx
+// src/components/partner-money/SignedAmount.tsx
 // "+KES 3,000.00" for money owed to the partner, "−KES 500.00" for money taken off.
 import { money } from "@/lib/agency-partners/format";
 

@@ -1,19 +1,19 @@
-// src/components/agency-partners/transactions/TripEarningsRow.tsx
+// src/components/partner-money/TripEarningsRow.tsx
 // A trip's daily earnings as one row; expand it to see or reverse single days.
 "use client";
 
 import { useState } from "react";
 import { CaretDown } from "@phosphor-icons/react";
-import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import { formatDay } from "@/lib/agency-partners/format";
 import type { TripGroup } from "@/lib/agency-partners/transactions";
+import type { MoneyEntry } from "@/lib/agency-partners/types";
 import ReverseEntryButton from "./ReverseEntryButton";
 import SignedAmount from "./SignedAmount";
 
 interface Props {
   group: TripGroup;
   plate: string | null;
-  dialogs: PartnerDialogs;
+  onReverse?: (entry: MoneyEntry) => void;
 }
 
 function dayRange(group: TripGroup): string {
@@ -22,7 +22,7 @@ function dayRange(group: TripGroup): string {
   return first === last ? first : `${first} – ${last}`;
 }
 
-export default function TripEarningsRow({ group, plate, dialogs }: Props) {
+export default function TripEarningsRow({ group, plate, onReverse }: Props) {
   const [open, setOpen] = useState(false);
   const count = group.days.length;
   const meta = [
@@ -56,7 +56,7 @@ export default function TripEarningsRow({ group, plate, dialogs }: Props) {
           </span>
         </button>
         <SignedAmount amount={group.total} sign={1} />
-        <span className="w-7 shrink-0" aria-hidden="true" />
+        {onReverse && <span className="w-7 shrink-0" aria-hidden="true" />}
       </div>
 
       {open && (
@@ -68,7 +68,7 @@ export default function TripEarningsRow({ group, plate, dialogs }: Props) {
                 <span className="text-ink-subtle"> · {formatDay(day.period_date)} · #{day.id}</span>
               </p>
               <SignedAmount amount={day.amount} sign={1} struck={day.reversed} />
-              <ReverseEntryButton entry={day} dialogs={dialogs} />
+              <ReverseEntryButton entry={day} onReverse={onReverse} />
             </li>
           ))}
         </ul>

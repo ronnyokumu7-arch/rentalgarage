@@ -1,6 +1,6 @@
 // src/lib/agency-partners/transactions.ts
 // Shapes the transactions list: a trip's daily earnings fold into one row.
-import type { LedgerEntry } from "@/lib/agency-partners/types";
+import type { MoneyEntry } from "@/lib/agency-partners/types";
 
 export interface TripGroup {
   kind: "trip";
@@ -8,7 +8,7 @@ export interface TripGroup {
   tripId: number;
   vehicleId: number | null;
   destination: string | null;
-  days: LedgerEntry[]; // newest first, as listed
+  days: MoneyEntry[]; // newest first, as listed
   /** What the trip still earns: reversed days don't count. */
   total: number;
   reversedDays: number;
@@ -17,15 +17,15 @@ export interface TripGroup {
 export interface SingleEntry {
   kind: "entry";
   key: string;
-  entry: LedgerEntry;
+  entry: MoneyEntry;
 }
 
 export type TransactionItem = TripGroup | SingleEntry;
 
-const isTripDay = (e: LedgerEntry) => e.entry_type === "earning" && !e.reverses_entry_id && e.trip_id !== null;
+const isTripDay = (e: MoneyEntry) => e.entry_type === "earning" && !e.reverses_entry_id && e.trip_id !== null;
 
 /** Groups trip days by trip, placed where the trip's newest day appears. Order is otherwise kept. */
-export function groupTransactions(entries: LedgerEntry[]): TransactionItem[] {
+export function groupTransactions(entries: MoneyEntry[]): TransactionItem[] {
   const items: TransactionItem[] = [];
   const trips = new Map<number, TripGroup>();
   for (const entry of entries) {
@@ -48,6 +48,6 @@ export function groupTransactions(entries: LedgerEntry[]): TransactionItem[] {
 }
 
 /** The note someone typed, without the "Reversal: " prefix the title already says. */
-export function entryNote(entry: LedgerEntry): string {
+export function entryNote(entry: MoneyEntry): string {
   return entry.reverses_entry_id ? entry.description.replace(/^Reversal:\s*/, "") : entry.description;
 }

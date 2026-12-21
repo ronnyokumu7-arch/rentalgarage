@@ -1,6 +1,6 @@
 // src/components/partner/layout/partnerNav.ts
-// Partner portal navigation. Stage 3 adds Vehicles, Trips and Earnings here.
-import { GearSix, SquaresFour } from "@phosphor-icons/react";
+// Partner portal navigation.
+import { CarProfile, GearSix, MapTrifold, SquaresFour, Wallet } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 
 export interface PartnerNavItem {
@@ -10,7 +10,10 @@ export interface PartnerNavItem {
 }
 
 export const PARTNER_NAV: PartnerNavItem[] = [
-  { href: "/partner/dashboard", label: "Dashboard", icon: SquaresFour },
+  { href: "/partner/dashboard", label: "Overview", icon: SquaresFour },
+  { href: "/partner/cars", label: "My cars", icon: CarProfile },
+  { href: "/partner/trips", label: "Trips", icon: MapTrifold },
+  { href: "/partner/earnings", label: "Earnings & payouts", icon: Wallet },
   { href: "/partner/settings", label: "Settings", icon: GearSix },
 ];
 

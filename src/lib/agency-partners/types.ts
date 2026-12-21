@@ -85,6 +85,9 @@ export interface PartnerDetail {
   statement: CycleStatement | null;
 }
 
+/** A money entry as both portals see it (the agency's version also says who recorded it). */
+export type MoneyEntry = Omit<LedgerEntry, "created_by">;
+
 export interface LedgerEntry {
   id: number;
   entry_type: LedgerEntryType;

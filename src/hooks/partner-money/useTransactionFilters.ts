@@ -1,23 +1,23 @@
-// src/hooks/agency-partners/useTransactionFilters.ts
-// Filter state for a partner's transactions. Opens on the current payout cycle.
+// src/hooks/partner-money/useTransactionFilters.ts
+// Filter state for a partner's transactions, in either portal. Opens on the current payout cycle.
 "use client";
 
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { agencyPartnersApi } from "@/lib/api/agencyPartners";
-import type { LedgerEntryType, LedgerQuery } from "@/lib/agency-partners/types";
-import { agencyPartnerKeys, useAgencyPartnerScope } from "@/hooks/agency-partners/agencyPartnerKeys";
+import { useQuery, type QueryKey } from "@tanstack/react-query";
+import type { LedgerEntryType, LedgerFilterOptions, LedgerQuery } from "@/lib/agency-partners/types";
 
 /** "all" shows every cycle; otherwise a cycle's start date (YYYY-MM-DD). */
 export type CycleChoice = "all" | string;
 
-export function useTransactionFilters(partnerId: number) {
-  const { scope, isAdmin } = useAgencyPartnerScope();
-  const options = useQuery({
-    queryKey: agencyPartnerKeys.ledgerFilters(scope, partnerId),
-    queryFn: () => agencyPartnersApi.ledgerFilters(partnerId),
-    enabled: isAdmin && partnerId > 0,
-  });
+interface Source {
+  /** Cache key for the filter options (cycles and cars). */
+  queryKey: QueryKey;
+  load: () => Promise<LedgerFilterOptions>;
+  enabled: boolean;
+}
+
+export function useTransactionFilters({ queryKey, load, enabled }: Source) {
+  const options = useQuery({ queryKey, queryFn: load, enabled });
 
   const [entryType, setEntryType] = useState<LedgerEntryType | null>(null);
   const [vehicleId, setVehicleId] = useState<number | null>(null);
