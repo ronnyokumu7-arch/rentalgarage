@@ -51,6 +51,8 @@ export default function FilterDropdown({
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
+      // The menu renders in a portal, so it sits outside `ref`; a press on an option isn't "outside".
+      if (target.closest(`[data-dropdown-menu="${filterId}"]`)) return;
       if (ref.current && !ref.current.contains(target)) {
         setIsOpen(false);
         setMenuPos(null);
@@ -58,7 +60,7 @@ export default function FilterDropdown({
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [filterId]);
 
   useEffect(() => {
     if (!isOpen) return;

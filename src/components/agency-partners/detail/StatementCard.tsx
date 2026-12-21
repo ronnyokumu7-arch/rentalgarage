@@ -59,18 +59,22 @@ export default function StatementCard({ statement, dialogs }: StatementCardProps
           <button
             type="button"
             onClick={() => dialogs.open({ kind: "deduction" })}
-            className="btn-ghost rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1"
+            aria-label="Record a deduction"
+            title="Record a deduction"
+            className="btn-ghost rounded-lg px-2 sm:px-3 py-1.5 text-xs font-semibold flex items-center gap-1"
           >
             <Minus size={14} weight="bold" aria-hidden="true" />
-            Deduction
+            <span className="hidden sm:inline">Deduction</span>
           </button>
           <button
             type="button"
             onClick={() => dialogs.open({ kind: "payout" })}
-            className="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1"
+            aria-label="Record a payout"
+            title="Record a payout"
+            className="btn-primary rounded-lg px-2 sm:px-3 py-1.5 text-xs font-semibold flex items-center gap-1"
           >
             <Plus size={14} weight="bold" aria-hidden="true" />
-            Payout
+            <span className="hidden sm:inline">Payout</span>
           </button>
         </div>
       }

@@ -27,6 +27,7 @@ export default function TripEarningsRow({ group, plate, dialogs }: Props) {
   const count = group.days.length;
   const meta = [
     `${count} ${count === 1 ? "day" : "days"}`,
+    group.destination,
     dayRange(group),
     group.reversedDays ? `${group.reversedDays} reversed` : null,
   ].filter(Boolean);
@@ -47,11 +48,11 @@ export default function TripEarningsRow({ group, plate, dialogs }: Props) {
             aria-hidden="true"
             className={`mt-1 shrink-0 text-ink-subtle transition-transform duration-200 ${open ? "" : "-rotate-90"}`}
           />
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold text-ink-primary">
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-ink-primary">
               Trip earnings{plate && ` · ${plate}`}
             </span>
-            <span className="block text-xs text-ink-subtle">{meta.join(" · ")}</span>
+            <span className="block truncate text-xs text-ink-subtle">{meta.join(" · ")}</span>
           </span>
         </button>
         <SignedAmount amount={group.total} sign={1} />

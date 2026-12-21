@@ -7,6 +7,7 @@ export interface TripGroup {
   key: string;
   tripId: number;
   vehicleId: number | null;
+  destination: string | null;
   days: LedgerEntry[]; // newest first, as listed
   /** What the trip still earns: reversed days don't count. */
   total: number;
@@ -35,7 +36,7 @@ export function groupTransactions(entries: LedgerEntry[]): TransactionItem[] {
     const tripId = entry.trip_id as number;
     let group = trips.get(tripId);
     if (!group) {
-      group = { kind: "trip", key: `t${tripId}`, tripId, vehicleId: entry.vehicle_id, days: [], total: 0, reversedDays: 0 };
+      group = { kind: "trip", key: `t${tripId}`, tripId, vehicleId: entry.vehicle_id, destination: entry.trip_destination, days: [], total: 0, reversedDays: 0 };
       trips.set(tripId, group);
       items.push(group);
     }

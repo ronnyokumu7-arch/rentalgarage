@@ -31,7 +31,7 @@ export default function PartnerDetailPage() {
     return (
       <div className="space-y-6">
         <SkeletonCard variant="profile" />
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <SkeletonCard variant="card" rows={5} className="lg:col-span-2" />
           <SkeletonCard variant="card" rows={4} />
         </div>
@@ -44,13 +44,13 @@ export default function PartnerDetailPage() {
   return (
     <div className="space-y-6">
       <PartnerDetailHeader partner={partner} dialogs={dialogs} />
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <StatementCard statement={statement} dialogs={dialogs} />
           <PartnerVehiclesCard vehicles={vehicles} canAssign={agreement?.status === "active"} dialogs={dialogs} />
           <TransactionsCard partnerId={partner.id} dialogs={dialogs} />
         </div>
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <AgreementCard partnerId={partner.id} agreement={agreement} dialogs={dialogs} />
           <PartnerProfileCard partner={partner} onEdit={() => dialogs.open({ kind: "edit" })} />
         </div>

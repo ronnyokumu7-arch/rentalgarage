@@ -99,6 +99,8 @@ export interface LedgerEntry {
   payout_reference: string | null;
   reverses_entry_id: number | null;
   reversed: boolean;
+  /** Earnings only: where the trip went. */
+  trip_destination: string | null;
   created_at: string;
   created_by: number | null;
 }
