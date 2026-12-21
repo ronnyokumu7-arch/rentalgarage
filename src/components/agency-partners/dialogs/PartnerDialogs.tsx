@@ -5,12 +5,13 @@
 import AccessLinkDialog from "@/components/agency-partners/dialogs/AccessLinkDialog";
 import ApproveCarOfferModal from "@/components/agency-partners/dialogs/ApproveCarOfferModal";
 import CarOfferNoteModal from "@/components/agency-partners/dialogs/CarOfferNoteModal";
-import ActivateAgreementModal from "@/components/agency-partners/dialogs/ActivateAgreementModal";
 import AssignVehicleModal from "@/components/agency-partners/dialogs/AssignVehicleModal";
+import CancelContractModal from "@/components/agency-partners/dialogs/CancelContractModal";
 import ChangeEmailModal from "@/components/agency-partners/dialogs/ChangeEmailModal";
 import ChangeRateModal from "@/components/agency-partners/dialogs/ChangeRateModal";
 import EditPartnerModal from "@/components/agency-partners/dialogs/EditPartnerModal";
 import EndAgreementModal from "@/components/agency-partners/dialogs/EndAgreementModal";
+import PaperContractModal from "@/components/agency-partners/dialogs/PaperContractModal";
 import ReactivateDialog from "@/components/agency-partners/dialogs/ReactivateDialog";
 import RecordDeductionModal from "@/components/agency-partners/dialogs/RecordDeductionModal";
 import RecordPayoutModal from "@/components/agency-partners/dialogs/RecordPayoutModal";
@@ -38,8 +39,10 @@ export default function PartnerDialogs({ detail, dialogs }: { detail: PartnerDet
       return <ReactivateDialog partner={partner} onClose={close} />;
     case "access":
       return <AccessLinkDialog partner={partner} onClose={close} />;
-    case "activate":
-      return <ActivateAgreementModal partner={partner} onClose={close} />;
+    case "paperContract":
+      return <PaperContractModal partner={partner} live={detail.agreement?.status === "active"} onClose={close} />;
+    case "cancelContract":
+      return <CancelContractModal partner={partner} contract={dialog.contract} onClose={close} />;
     case "end":
       return <EndAgreementModal detail={detail} onClose={close} />;
     case "assign":

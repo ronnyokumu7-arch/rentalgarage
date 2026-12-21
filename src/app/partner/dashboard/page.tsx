@@ -5,6 +5,7 @@
 import { useMemo } from "react";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import CarCard from "@/components/partner/cars/CarCard";
+import SignContractBanner from "@/components/partner/contract/SignContractBanner";
 import AgencyCard from "@/components/partner/overview/AgencyCard";
 import NotStartedHero from "@/components/partner/overview/NotStartedHero";
 import OverviewHeader from "@/components/partner/overview/OverviewHeader";
@@ -14,6 +15,7 @@ import RecentActivity from "@/components/partner/overview/RecentActivity";
 import PortalRetry from "@/components/partner/shared/PortalRetry";
 import PortalSection from "@/components/partner/shared/PortalSection";
 import { usePartnerAuth } from "@/context/PartnerAuthProvider";
+import { usePortalContracts } from "@/hooks/partner/portal/usePortalContracts";
 import { usePortalCars } from "@/hooks/partner/portal/usePortalCars";
 import { usePortalSummary } from "@/hooks/partner/portal/usePortalSummary";
 
@@ -23,6 +25,7 @@ export default function PartnerOverviewPage() {
   const { partner } = usePartnerAuth();
   const summary = usePortalSummary();
   const cars = usePortalCars();
+  const { toSign } = usePortalContracts();
 
   const plateFor = useMemo(() => {
     const plates = new Map((cars.data ?? []).map((c) => [c.vehicle_id, c.plate_number]));
@@ -34,6 +37,8 @@ export default function PartnerOverviewPage() {
   return (
     <div className="space-y-8 pb-10">
       <OverviewHeader firstName={partner?.full_name.split(" ")[0]} agencyName={data?.agency.name} />
+
+      {toSign && <SignContractBanner contract={toSign} agencyName={data?.agency.name} />}
 
       {summary.isPending ? (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">

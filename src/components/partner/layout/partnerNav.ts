@@ -1,6 +1,6 @@
 // src/components/partner/layout/partnerNav.ts
 // Partner portal navigation.
-import { CarProfile, GearSix, MapTrifold, SquaresFour, Wallet } from "@phosphor-icons/react";
+import { CarProfile, GearSix, MapTrifold, Signature, SquaresFour, Wallet } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 
 export interface PartnerNavItem {
@@ -14,6 +14,7 @@ export const PARTNER_NAV: PartnerNavItem[] = [
   { href: "/partner/cars", label: "My cars", icon: CarProfile },
   { href: "/partner/trips", label: "Trips", icon: MapTrifold },
   { href: "/partner/earnings", label: "Earnings & payouts", icon: Wallet },
+  { href: "/partner/contract", label: "Contract", icon: Signature },
   { href: "/partner/settings", label: "Settings", icon: GearSix },
 ];
 

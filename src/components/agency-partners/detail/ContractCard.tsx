@@ -1,0 +1,152 @@
+// src/components/agency-partners/detail/ContractCard.tsx
+// The partner's contract: send one, follow it to signing, countersign, or keep the paper copy on record.
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, DownloadSimple, FileArrowUp, FilePdf, PaperPlaneTilt, Signature, Warning } from "@phosphor-icons/react";
+import Badge from "@/components/ui/Badge";
+import SectionCard from "@/components/ui/SectionCard";
+import Spinner from "@/components/ui/Spinner";
+import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
+import { usePartnerContracts } from "@/hooks/agency-partners/usePartnerContracts";
+import { partnerPath } from "@/lib/agency-partners/format";
+import { AGENCY_CONTRACT_STATUS, contractDay, contractMoment, isOpenContract } from "@/lib/partner-contract/format";
+import type { PartnerContract } from "@/lib/partner-contract/types";
+
+interface Props {
+  partnerId: number;
+  partnerName: string;
+  live: boolean;
+  dialogs: PartnerDialogs;
+}
+
+const primary = "btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold";
+const outline =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50";
+
+function OpenContract({ contract, partnerId, partnerName, dialogs }: { contract: PartnerContract } & Omit<Props, "live">) {
+  const view = `${partnerPath(partnerId)}/contract/${contract.id}`;
+  const lead =
+    contract.status === "partner_signed"
+      ? `${contract.partner_signer_name} signed on ${contractMoment(contract.partner_signed_at)}. Countersign to confirm the partnership.`
+      : contract.status === "changes_requested"
+        ? `${partnerName} asked for changes before signing.`
+        : `Sent ${contractMoment(contract.sent_at)}. ${partnerName} will read and sign it in their partner account.`;
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-ink-secondary">{lead}</p>
+      {contract.status === "changes_requested" && contract.partner_note && (
+        <blockquote className="rounded-xl border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-text">
+          “{contract.partner_note}”
+        </blockquote>
+      )}
+      <div className="flex flex-col gap-2">
+        <Link href={view} className={primary}>
+          {contract.status === "partner_signed" ? (
+            <>
+              <Signature size={16} weight="bold" aria-hidden="true" /> Review and countersign
+            </>
+          ) : contract.status === "changes_requested" ? (
+            <>
+              <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" /> Review and send again
+            </>
+          ) : (
+            <>
+              View contract <ArrowRight size={16} weight="bold" aria-hidden="true" />
+            </>
+          )}
+        </Link>
+        <button
+          type="button"
+          onClick={() => dialogs.open({ kind: "cancelContract", contract })}
+          className="rounded-xl px-4 py-2 text-xs font-semibold text-ink-muted transition-colors hover:text-danger-text"
+        >
+          Cancel this contract
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function ContractCard({ partnerId, partnerName, live, dialogs }: Props) {
+  const data = usePartnerContracts(partnerId);
+  const { current } = data;
+  const status = current ? AGENCY_CONTRACT_STATUS[current.status] : null;
+  const send = `${partnerPath(partnerId)}/contract/new`;
+
+  return (
+    <SectionCard
+      title="Contract"
+      icon={Signature}
+      actions={status ? <Badge variant={status.variant} dot>{status.label}</Badge> : undefined}
+    >
+      {data.loading ? (
+        <div className="flex justify-center py-6">
+          <Spinner size="sm" />
+        </div>
+      ) : data.failed ? (
+        <button type="button" onClick={data.retry} className="text-sm font-semibold text-primary">
+          Couldn&apos;t load the contract. Try again
+        </button>
+      ) : current && isOpenContract(current) ? (
+        <OpenContract contract={current} partnerId={partnerId} partnerName={partnerName} dialogs={dialogs} />
+      ) : current ? (
+        <div className="space-y-4">
+          <p className="text-sm text-ink-secondary">
+            {current.method === "paper"
+              ? `Paper copy signed by both sides, on record since ${contractDay(current.created_at)}.`
+              : `Signed by both sides on ${contractMoment(current.agency_signed_at)}.`}
+          </p>
+          <div className="flex flex-col gap-2">
+            {current.method === "paper" ? (
+              <button type="button" onClick={() => void data.openPaper(current)} disabled={data.isBusy("paper", current.id)} className={outline}>
+                {data.isBusy("paper", current.id) ? <Spinner size="sm" /> : <FilePdf size={16} aria-hidden="true" />}
+                Open signed copy
+              </button>
+            ) : (
+              <>
+                <Link href={`${partnerPath(partnerId)}/contract/${current.id}`} className={outline}>
+                  View contract <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                </Link>
+                <button type="button" onClick={() => void data.downloadPdf(current)} disabled={data.isBusy("pdf", current.id)} className={outline}>
+                  {data.isBusy("pdf", current.id) ? <Spinner size="sm" /> : <DownloadSimple size={16} aria-hidden="true" />}
+                  Download PDF
+                </button>
+              </>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-surface-border pt-3">
+            <Link href={send} className="text-xs font-semibold text-ink-muted transition-colors hover:text-primary">
+              Send an updated contract
+            </Link>
+            <button type="button" onClick={() => dialogs.open({ kind: "paperContract" })} className="text-xs font-semibold text-ink-muted transition-colors hover:text-primary">
+              Upload a new paper copy
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {live ? (
+            <p className="flex items-start gap-2 rounded-xl border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-text">
+              <Warning size={16} weight="fill" aria-hidden="true" className="mt-0.5 shrink-0" />
+              This partnership has no signed contract on record yet.
+            </p>
+          ) : (
+            <p className="text-sm text-ink-secondary">
+              The partnership starts when you both sign. Send the contract to sign in the portals, or upload a paper copy you
+              both signed.
+            </p>
+          )}
+          <div className="flex flex-col gap-2">
+            <Link href={send} className={primary}>
+              <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" /> Prepare contract
+            </Link>
+            <button type="button" onClick={() => dialogs.open({ kind: "paperContract" })} className={outline}>
+              <FileArrowUp size={16} aria-hidden="true" /> Upload signed paper copy
+            </button>
+          </div>
+        </div>
+      )}
+    </SectionCard>
+  );
+}

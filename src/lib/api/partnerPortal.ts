@@ -19,6 +19,7 @@ import type {
   CarOfferStart,
   CarOfferUpdate,
 } from "@/lib/partner/types";
+import type { ContractSignInput, PartnerContract } from "@/lib/partner-contract/types";
 
 export const PORTAL_TRIPS_PAGE = 20;
 export const PORTAL_LEDGER_PAGE = 50;
@@ -121,4 +122,23 @@ export const partnerPortalApi = {
     partnerApi
       .get<CycleStatement | null>("/partner/statement", { params: cycleStart ? { cycle_start: cycleStart } : {} })
       .then((r) => r.data),
+
+  // ── Contract ──
+  contracts: () => partnerApi.get<PartnerContract[]>("/partner/contracts").then((r) => r.data),
+
+  contract: (id: number) => partnerApi.get<PartnerContract>(`/partner/contracts/${id}`).then((r) => r.data),
+
+  signContract: (id: number, data: ContractSignInput) =>
+    partnerApi.post<PartnerContract>(`/partner/contracts/${id}/sign`, data).then((r) => r.data),
+
+  requestContractChanges: (id: number, note: string) =>
+    partnerApi.post<PartnerContract>(`/partner/contracts/${id}/request-changes`, { note }).then((r) => r.data),
+
+  contractDocumentLink: (id: number) =>
+    partnerApi.get<{ url: string | null }>(`/partner/contracts/${id}/document`, { params: { link: 1 } }).then((r) => r.data.url),
+
+  contractDocumentFile: (id: number) =>
+    partnerApi.get<Blob>(`/partner/contracts/${id}/document`, { responseType: "blob" }).then((r) => r.data),
+
+  contractPdf: (id: number) => partnerApi.get<Blob>(`/partner/contracts/${id}/pdf`, { responseType: "blob" }).then((r) => r.data),
 };

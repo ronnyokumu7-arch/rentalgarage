@@ -21,6 +21,13 @@ import type {
   CarOffer,
   CarOfferApproval,
 } from "@/lib/agency-partners/types";
+import type {
+  ContractSignInput,
+  ContractTemplate,
+  ContractTerms,
+  PartnerContract,
+  TemplateClauseInput,
+} from "@/lib/partner-contract/types";
 
 const base = (id: number) => `/partners/${id}`;
 
@@ -52,21 +59,61 @@ export const agencyPartnersApi = {
     apiClient.post<PartnerResult>(`${base(id)}/access-link`).then((r) => r.data),
 
   // ── Agreement ───────────────────────────────────────────────────────────
-  activateAgreement: (id: number, data: { starts_on: string; notes?: string }) =>
-    apiClient.post<{ agreement: PartnerAgreement }>(`${base(id)}/agreement`, data).then((r) => r.data),
-
   endAgreement: (id: number, data: { ended_on: string; reason: string }) =>
     apiClient.post<{ agreement: PartnerAgreement }>(`${base(id)}/agreement/end`, data).then((r) => r.data),
 
-  uploadAgreementDocument: (id: number, file: File) => {
+  // ── Contract ────────────────────────────────────────────────────────────
+  contracts: (id: number) => apiClient.get<PartnerContract[]>(`${base(id)}/contracts`).then((r) => r.data),
+
+  previewContract: (id: number, startsOn: string | null) =>
+    apiClient
+      .get<{ starts_on: string; terms: ContractTerms }>(`${base(id)}/contracts/preview`, {
+        params: startsOn ? { starts_on: startsOn } : {},
+      })
+      .then((r) => r.data),
+
+  sendContract: (id: number, startsOn: string | null) =>
+    apiClient.post<{ contract: PartnerContract }>(`${base(id)}/contracts`, { starts_on: startsOn }).then((r) => r.data),
+
+  resendContract: (id: number, contractId: number, startsOn: string | null) =>
+    apiClient
+      .post<{ contract: PartnerContract }>(`${base(id)}/contracts/${contractId}/resend`, { starts_on: startsOn })
+      .then((r) => r.data),
+
+  countersignContract: (id: number, contractId: number, data: ContractSignInput) =>
+    apiClient.post<{ contract: PartnerContract }>(`${base(id)}/contracts/${contractId}/countersign`, data).then((r) => r.data),
+
+  cancelContract: (id: number, contractId: number, reason: string) =>
+    apiClient.post<{ contract: PartnerContract }>(`${base(id)}/contracts/${contractId}/cancel`, { reason }).then((r) => r.data),
+
+  uploadPaperContract: (id: number, file: File, startsOn: string | null) => {
     const form = new FormData();
     form.append("file", file);
+    if (startsOn) form.append("starts_on", startsOn);
     return apiClient
-      .post<{ agreement: PartnerAgreement }>(`${base(id)}/agreement/document`, form, {
+      .post<{ contract: PartnerContract }>(`${base(id)}/contracts/paper`, form, {
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then((r) => r.data);
   },
+
+  contractDocumentLink: (id: number, contractId: number) =>
+    apiClient
+      .get<{ url: string | null }>(`${base(id)}/contracts/${contractId}/document`, { params: { link: 1 } })
+      .then((r) => r.data.url),
+
+  contractDocumentFile: (id: number, contractId: number) =>
+    apiClient.get<Blob>(`${base(id)}/contracts/${contractId}/document`, { responseType: "blob" }).then((r) => r.data),
+
+  contractPdf: (id: number, contractId: number) =>
+    apiClient.get<Blob>(`${base(id)}/contracts/${contractId}/pdf`, { responseType: "blob" }).then((r) => r.data),
+
+  contractTemplate: () => apiClient.get<ContractTemplate>("/partners/contract-template").then((r) => r.data),
+
+  saveContractTemplate: (clauses: TemplateClauseInput[]) =>
+    apiClient.put<ContractTemplate>("/partners/contract-template", { clauses }).then((r) => r.data),
+
+  resetContractTemplate: () => apiClient.delete<ContractTemplate>("/partners/contract-template").then((r) => r.data),
 
   // ── Cars ────────────────────────────────────────────────────────────────
   assignableVehicles: () =>

@@ -3,7 +3,8 @@
 "use client";
 
 import { useState } from "react";
-import { Handshake } from "@phosphor-icons/react";
+import Link from "next/link";
+import { Handshake, Scroll } from "@phosphor-icons/react";
 import PageHeader from "@/components/ui/PageHeader";
 import PartnersTable from "@/components/agency-partners/list/PartnersTable";
 import PartnersCards from "@/components/agency-partners/list/PartnersCards";
@@ -25,7 +26,17 @@ export default function PartnersPage() {
   return (
     <div className="space-y-6">
       <div className="hidden sm:block">
-        <PageHeader title="Partners" subtitle={SUBTITLE} icon={Handshake} />
+        <PageHeader title="Partners" subtitle={SUBTITLE} icon={Handshake}>
+          {isAdmin && (
+            <Link
+              href="/dashboard/partners/contract-wording"
+              className="inline-flex items-center gap-2 rounded-xl border border-surface-border px-4 py-2 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+            >
+              <Scroll size={16} aria-hidden="true" />
+              Contract wording
+            </Link>
+          )}
+        </PageHeader>
       </div>
 
       {ready && !isAdmin ? (

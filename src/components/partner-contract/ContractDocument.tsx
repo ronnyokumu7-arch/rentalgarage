@@ -1,0 +1,175 @@
+// src/components/partner-contract/ContractDocument.tsx
+// The contract as both sides read it: parties, key terms, cars and rates, clauses, signatures.
+// Shared by the agency dashboard and the partner portal; it only ever shows the frozen wording.
+import { CalendarCheck, CarProfile, Fingerprint, Handshake, Wallet } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
+import { contractDay, contractMoment, contractMoney } from "@/lib/partner-contract/format";
+import type { ContractTerms, PartnerContract } from "@/lib/partner-contract/types";
+
+interface Props {
+  terms: ContractTerms;
+  /** Leave out for a preview that hasn't been sent yet. */
+  contract?: PartnerContract;
+  /** Shown above the title, e.g. a status badge. */
+  badge?: ReactNode;
+}
+
+function Party({ role, name, lines }: { role: string; name: string; lines: (string | null)[] }) {
+  return (
+    <div className="min-w-0 rounded-2xl border border-surface-border bg-surface-hover px-5 py-4">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">{role}</p>
+      <p className="mt-1 truncate text-base font-bold text-ink-primary">{name}</p>
+      {lines.filter(Boolean).map((line) => (
+        <p key={line} className="truncate text-sm text-ink-muted">
+          {line}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function KeyTerm({ icon: TermIcon, label, value }: { icon: typeof CalendarCheck; label: string; value: string }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-surface-border px-5 py-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary">
+        <TermIcon size={18} weight="duotone" aria-hidden="true" />
+      </div>
+      <div className="min-w-0">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">{label}</p>
+        <p className="text-sm font-bold text-ink-primary">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+function Signature({ who, name, at }: { who: string; name: string | null; at: string | null }) {
+  return (
+    <div className="min-w-0 rounded-2xl border border-surface-border px-5 py-4">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">{who}</p>
+      {name ? (
+        <>
+          <p className="mt-2 truncate font-serif text-lg font-semibold italic text-ink-primary">{name}</p>
+          <p className="text-xs text-ink-muted">Signed {contractMoment(at)}</p>
+        </>
+      ) : (
+        <>
+          <div className="mt-6 border-b border-dashed border-surface-border" />
+          <p className="mt-2 text-xs text-ink-subtle">Not signed yet</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function SectionTitle({ children }: { children: ReactNode }) {
+  return <h3 className="text-[11px] font-bold uppercase tracking-widest text-ink-subtle">{children}</h3>;
+}
+
+export default function ContractDocument({ terms, contract, badge }: Props) {
+  const { agency, partner } = terms;
+  return (
+    <article className="min-w-0 overflow-hidden rounded-3xl border border-surface-border bg-surface shadow-card">
+      <header className="border-b border-surface-border px-6 py-6 sm:px-10 sm:py-8">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary">
+              <Handshake size={24} weight="duotone" aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-xl font-bold text-ink-primary sm:text-2xl">{terms.title}</h2>
+              <p className="mt-0.5 text-sm text-ink-muted">
+                {agency.name} and {partner.name}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            {badge}
+            {contract && <span className="text-xs font-semibold tabular-nums text-ink-subtle">{contract.reference}</span>}
+          </div>
+        </div>
+      </header>
+
+      <div className="space-y-8 px-6 py-6 sm:px-10 sm:py-8">
+        <section className="space-y-3">
+          <SectionTitle>The parties</SectionTitle>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <Party role="The Agency" name={agency.name} lines={[agency.address, agency.phone, agency.email]} />
+            <Party
+              role="The Partner (car owner)"
+              name={partner.name}
+              lines={[partner.id_number ? `ID ${partner.id_number}` : null, partner.phone, partner.email]}
+            />
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <SectionTitle>Key terms</SectionTitle>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <KeyTerm icon={CalendarCheck} label="Starts on" value={contractDay(terms.starts_on)} />
+            <KeyTerm icon={Wallet} label="Payday" value={terms.payday} />
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <SectionTitle>Cars and the Partner&apos;s daily rates</SectionTitle>
+          {terms.cars.length > 0 ? (
+            <ul className="divide-y divide-surface-border overflow-hidden rounded-2xl border border-surface-border">
+              {terms.cars.map((car) => (
+                <li key={car.plate} className="flex items-center gap-3 px-5 py-3">
+                  <CarProfile size={18} weight="duotone" aria-hidden="true" className="shrink-0 text-ink-subtle" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-ink-primary">{car.name}</p>
+                    <p className="text-xs text-ink-muted">{car.plate}</p>
+                  </div>
+                  <p className="shrink-0 text-sm font-bold tabular-nums text-ink-primary">
+                    {contractMoney(car.daily_rate)}
+                    <span className="font-medium text-ink-muted"> /day</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-2xl border border-dashed border-surface-border px-5 py-4 text-sm text-ink-muted">
+              No cars yet. Each car the Partner places with the Agency is added with its daily rate, agreed in writing by both sides.
+            </p>
+          )}
+        </section>
+
+        <section className="space-y-4">
+          <SectionTitle>The agreement</SectionTitle>
+          <ol className="space-y-5">
+            {terms.clauses.map((clause, i) => (
+              <li key={`${i}-${clause.title}`} className="flex gap-4">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-hover text-xs font-bold tabular-nums text-ink-secondary">
+                  {i + 1}
+                </span>
+                <div className="min-w-0 pt-0.5">
+                  <h4 className="text-sm font-bold text-ink-primary">{clause.title}</h4>
+                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">{clause.content}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="space-y-3">
+          <SectionTitle>Signatures</SectionTitle>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <Signature who="For the Partner" name={contract?.partner_signer_name ?? null} at={contract?.partner_signed_at ?? null} />
+            <Signature who={`For ${agency.name}`} name={contract?.agency_signer_name ?? null} at={contract?.agency_signed_at ?? null} />
+          </div>
+        </section>
+      </div>
+
+      {contract?.fingerprint && (
+        <footer className="flex items-center gap-2 border-t border-surface-border bg-surface-hover px-6 py-4 text-xs text-ink-muted sm:px-10">
+          <Fingerprint size={16} aria-hidden="true" className="shrink-0" />
+          <span>
+            Fingerprint <span className="font-mono font-semibold text-ink-secondary">{contract.fingerprint}</span>. Any change to the
+            wording changes it.
+          </span>
+        </footer>
+      )}
+    </article>
+  );
+}

@@ -4,6 +4,7 @@
 
 import { useCallback, useState } from "react";
 import type { AssignedVehicle, CarOffer, MoneyEntry, PartnerTimeOff } from "@/lib/agency-partners/types";
+import type { PartnerContract } from "@/lib/partner-contract/types";
 
 export type PartnerDialog =
   | { kind: "edit" }
@@ -11,7 +12,8 @@ export type PartnerDialog =
   | { kind: "suspend" }
   | { kind: "reactivate" }
   | { kind: "access" }
-  | { kind: "activate" }
+  | { kind: "paperContract" }
+  | { kind: "cancelContract"; contract: PartnerContract }
   | { kind: "end" }
   | { kind: "assign" }
   | { kind: "rate"; vehicle: AssignedVehicle }
