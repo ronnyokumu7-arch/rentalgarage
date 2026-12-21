@@ -9,6 +9,7 @@ import Spinner from "@/components/ui/Spinner";
 import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import { CAR_OFFER_STATUS, formatDay } from "@/lib/agency-partners/format";
 import type { CarOffer } from "@/lib/agency-partners/types";
+import { bodyAndSeats } from "@/lib/fleet/body-types";
 
 type DocKind = "insurance" | "inspection" | "service";
 const DOCS: { kind: DocKind; label: string }[] = [
@@ -42,7 +43,7 @@ export default function CarOfferRow({ offer, blockedReason, dialogs, onOpenDocum
             </span>
           </p>
           <p className="text-xs text-ink-muted">
-            {mileage}
+            {bodyAndSeats(offer.body_type, offer.seats) ?? "body type not given"} · {mileage}
             {offer.next_service_km !== null && ` · next service ${offer.next_service_km.toLocaleString("en-KE")} km`} · insurance {offer.insurance_number ?? "—"}, expires {formatDay(offer.insurance_expiry)}
             {offer.submitted_at && ` · sent ${formatDay(offer.submitted_at)}`}
           </p>

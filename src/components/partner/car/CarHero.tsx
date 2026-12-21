@@ -5,6 +5,7 @@ import { ArrowRight, CarProfile } from "@phosphor-icons/react";
 import PlateBadge from "@/components/partner/shared/PlateBadge";
 import { CAR_STATE, formatDay, money } from "@/lib/partner/format";
 import type { PortalCarDetail } from "@/lib/partner/types";
+import { bodyAndSeats } from "@/lib/fleet/body-types";
 
 function HeroFact({ label, value, wrap = false }: { label: string; value: string; wrap?: boolean }) {
   return (
@@ -44,7 +45,9 @@ export default function CarHero({ car }: { car: PortalCarDetail }) {
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <PlateBadge plate={car.plate_number} />
-              <span className="text-sm text-on-brand/80">{car.year}</span>
+              <span className="text-sm text-on-brand/80">
+                {[String(car.year), bodyAndSeats(car.body_type, car.seats)].filter(Boolean).join(" · ")}
+              </span>
               <StatePill label={state.label} live={car.state === "on_trip"} />
             </div>
           </div>

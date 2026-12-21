@@ -9,6 +9,7 @@ import { useVehicleActions } from "@/hooks/fleet/useVehicleActions";
 import { useFleetList } from "@/hooks/fleet/useFleetList";
 import VehicleHero from "@/components/fleet/VehicleHero";
 import VehicleStatusStrip from "@/components/fleet/VehicleStatusStrip";
+import MissingBodyTypeBanner from "@/components/fleet/MissingBodyTypeBanner";
 import VehicleCurrentTripBanner from "@/components/fleet/VehicleCurrentTripBanner";
 import VehicleSpecsPanel from "@/components/fleet/VehicleSpecsPanel";
 import VehicleLeaseSidebar from "@/components/fleet/VehicleLeaseSidebar";
@@ -104,6 +105,8 @@ export default function VehicleDetailPage({
       />
 
       <VehicleStatusStrip vehicle={vehicle} stats={stats} />
+
+      <MissingBodyTypeBanner vehicle={vehicle} onAdd={openEdit} />
 
       <VehicleCurrentTripBanner
         vehicle={vehicle}

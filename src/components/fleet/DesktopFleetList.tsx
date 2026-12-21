@@ -11,6 +11,7 @@ import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import VehicleStatusPill from "@/components/fleet/VehicleStatusPill";
 import { formatPlate } from "@/lib/fleet/constants";
+import { bodyAndSeats } from "@/lib/fleet/body-types";
 import type { Vehicle, VehicleStatus, Booking } from "@/lib/types";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -287,6 +288,9 @@ export default function DesktopFleetList({
                       >
                         {v.make} {v.model}
                       </button>
+                      <span className={`truncate text-xs ${v.body_type && v.seats ? "text-ink-muted" : "text-warning-text"}`}>
+                        {bodyAndSeats(v.body_type, v.seats) ?? "Body type & seats not set"}
+                      </span>
                     </div>
                   </div>
                 );

@@ -7,12 +7,13 @@ import { vehiclesApi } from "@/lib/api/vehicles";
 import type { VehicleCreate } from "@/lib/types";
 import { useAuth } from "@/context/auth-context";
 import { useSessionDraft } from "@/hooks/useSessionDraft";
+import { parseSeats } from "@/lib/fleet/body-types";
 
 export const currentYear = new Date().getFullYear();
 export const YEARS = Array.from({ length: currentYear - 2013 + 1 }, (_, i) => currentYear - i);
 
 const EMPTY_VEHICLE_FORM = {
-  make: "", model: "", year: "", plate_number: "", vin: "",
+  make: "", model: "", year: "", plate_number: "", vin: "", body_type: "", seats: "",
   daily_rate: "", current_mileage: "", next_service_km: "",
   insurance_number: "", insurance_expiry: "", notes: "", features: "",
 };
@@ -62,8 +63,13 @@ export function useNewVehicleForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!pendingVehicleId && (!formData.make || !formData.model || !formData.year || !formData.plate_number || !formData.daily_rate)) {
+    if (!pendingVehicleId && (!formData.make || !formData.model || !formData.year || !formData.plate_number || !formData.daily_rate || !formData.body_type)) {
       toast.error(APP_MESSAGES.toastPleaseFillInAllRequiredFields);
+      return;
+    }
+    const seats = parseSeats(formData.seats);
+    if (!pendingVehicleId && seats === null) {
+      toast.error("Enter the number of seats (1 to 60).");
       return;
     }
 
@@ -81,6 +87,8 @@ export function useNewVehicleForm() {
         year: parseInt(formData.year) || currentYear,
         plate_number: formData.plate_number,
         vin: formData.vin || null,
+        body_type: formData.body_type,
+        seats: seats ?? 0,
         daily_rate: parseFloat(formData.daily_rate) || 0,
         current_mileage: formData.current_mileage ? parseInt(formData.current_mileage) : 0,
         next_service_km: formData.next_service_km ? parseInt(formData.next_service_km) : null,

@@ -10,7 +10,9 @@ import type { Vehicle, Task } from "@/lib/types";
 import Badge from "@/components/ui/Badge";
 import TaskContextBar from "../TaskContextBar";
 import OverlayPortal from "@/components/ui/OverlayPortal";
+import CarBodySeatsFields from "@/components/forms/CarBodySeatsFields";
 import CarMakeModelFields from "@/components/forms/CarMakeModelFields";
+import { bodyAndSeats } from "@/lib/fleet/body-types";
 
 interface InlineVehicleViewerProps {
   vehicle: Vehicle;
@@ -185,6 +187,7 @@ export default function InlineVehicleViewer({ vehicle, task, onRefresh }: Inline
           {!isEditing ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 sm:gap-x-8 gap-y-3.5 sm:gap-y-5">
               {[
+                { icon: Car, label: "Body type & seats", value: bodyAndSeats(vehicle.body_type, vehicle.seats) || "Not set yet", isWarning: !vehicle.body_type || !vehicle.seats, warningText: undefined },
                 { icon: Shield, label: "VIN (Chassis Number)", value: vehicle.vin || "Not provided" },
                 { icon: DollarSign, label: "Daily Rate (KES)", value: Number(vehicle.daily_rate).toLocaleString() },
                 { icon: Gauge, label: "Current Mileage", value: `${vehicle.current_mileage} km` },
@@ -216,6 +219,13 @@ export default function InlineVehicleViewer({ vehicle, task, onRefresh }: Inline
                   model={formData.model}
                   onMakeChange={(make) => setFormData({ ...formData, make, model: "" })}
                   onModelChange={(model) => setFormData({ ...formData, model })}
+                />
+                <CarBodySeatsFields
+                  bodyType={formData.body_type}
+                  seats={formData.seats}
+                  onBodyTypeChange={(body_type) => setFormData((f) => ({ ...f, body_type }))}
+                  onSeatsChange={(seats) => setFormData((f) => ({ ...f, seats }))}
+                  required={!!vehicle.body_type}
                 />
                 {[
                   { key: 'plate_number', label: 'Plate Number', type: 'text' },

@@ -9,6 +9,7 @@ import {
   getVehicleBrandLogoUrl,
 } from "@/components/fleet/vehicle-avatar";
 import type { Vehicle } from "@/lib/types";
+import { bodyAndSeats } from "@/lib/fleet/body-types";
 
 const formatPlate = (plate: string) => plate.toUpperCase();
 const formatPrice = (amount: number | string) => {
@@ -187,6 +188,10 @@ export default function FleetVehicleRow({
         <div className="flex items-center gap-3 mt-1.5 text-[10px] font-semibold text-[var(--color-ink-muted)] flex-wrap">
           <span className="font-mono tracking-tight">
             {formatPlate(item.plate_number)}
+          </span>
+
+          <span className={item.body_type && item.seats ? undefined : "text-warning-text"}>
+            {bodyAndSeats(item.body_type, item.seats) ?? "Body type not set"}
           </span>
 
           <span className="inline-flex items-center gap-1">

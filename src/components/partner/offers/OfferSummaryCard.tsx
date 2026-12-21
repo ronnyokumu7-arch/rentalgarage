@@ -4,6 +4,7 @@ import { CarProfile } from "@phosphor-icons/react";
 import PortalCard from "@/components/partner/shared/PortalCard";
 import { formatDay, km } from "@/lib/partner/format";
 import type { CarOffer } from "@/lib/partner/types";
+import { bodyTypeLabel } from "@/lib/fleet/body-types";
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
@@ -22,6 +23,8 @@ export default function OfferSummaryCard({ offer }: { offer: CarOffer }) {
         <Fact label="Model" value={offer.model} />
         <Fact label="Year" value={String(offer.year)} />
         <Fact label="Number plate" value={offer.plate_number} />
+        <Fact label="Body type" value={bodyTypeLabel(offer.body_type) ?? "—"} />
+        <Fact label="Seats" value={offer.seats ? String(offer.seats) : "—"} />
         <Fact label="Mileage" value={offer.current_mileage === null ? "—" : km(offer.current_mileage)} />
         <Fact label="Next service" value={offer.next_service_km === null ? "—" : km(offer.next_service_km)} />
         <Fact label="Insurance policy" value={offer.insurance_number ?? "—"} />

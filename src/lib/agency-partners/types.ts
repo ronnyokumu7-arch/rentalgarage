@@ -226,6 +226,9 @@ export interface CarOffer {
   /** Optional third document: the latest service record. */
   has_service_doc: boolean;
   next_service_km: number | null;
+  /** One of BODY_TYPES (src/lib/fleet/body-types.ts). */
+  body_type: string | null;
+  seats: number | null;
   features: string[];
   partner_note: string | null;
   agency_note: string | null;

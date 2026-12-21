@@ -7,7 +7,9 @@ import { X, CircleNotch as Loader2, Wrench, Shield } from "@phosphor-icons/react
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle } from "@/lib/types";
 import OverlayPortal from "@/components/ui/OverlayPortal";
+import CarBodySeatsFields from "@/components/forms/CarBodySeatsFields";
 import CarMakeModelFields from "@/components/forms/CarMakeModelFields";
+import { parseSeats } from "@/lib/fleet/body-types";
 
 interface VehicleDetailsModalProps {
   vehicle: Vehicle | null;
@@ -22,6 +24,8 @@ interface FormState {
   year: number;
   plate_number: string;
   vin: string;
+  body_type: string;
+  seats: string;
   daily_rate: string;
   current_mileage: string;
   next_service_km: string;
@@ -42,6 +46,8 @@ const EMPTY_FORM: FormState = {
   year: new Date().getFullYear(),
   plate_number: "",
   vin: "",
+  body_type: "",
+  seats: "",
   daily_rate: "",
   current_mileage: "",
   next_service_km: "",
@@ -73,6 +79,8 @@ export default function VehicleDetailsModal({
       year: vehicle.year,
       plate_number: vehicle.plate_number,
       vin: vehicle.vin ?? "",
+      body_type: vehicle.body_type ?? "",
+      seats: vehicle.seats ? String(vehicle.seats) : "",
       daily_rate: String(Number(vehicle.daily_rate)),
       current_mileage: String(vehicle.current_mileage),
       next_service_km: vehicle.next_service_km != null ? String(vehicle.next_service_km) : "",
@@ -97,6 +105,12 @@ export default function VehicleDetailsModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!vehicle) return;
+    // Body type and seats: optional here so older cars can still be edited, but never cleared.
+    const seats = parseSeats(form.seats);
+    if (form.seats.trim() && seats === null) {
+      toast.error("Seats must be a whole number from 1 to 60.");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -132,6 +146,8 @@ export default function VehicleDetailsModal({
         year: Number(form.year),
         plate_number: form.plate_number.trim().toUpperCase(),
         vin: form.vin.trim() === "" ? null : form.vin.trim().toUpperCase(),
+        ...(form.body_type ? { body_type: form.body_type } : {}),
+        ...(seats !== null ? { seats } : {}),
       });
 
       toast.success(APP_MESSAGES.toastVehicleDetailsUpdated);
@@ -224,6 +240,15 @@ export default function VehicleDetailsModal({
                       className={`${inputClass} font-mono`}
                     />
                   </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <CarBodySeatsFields
+                    bodyType={form.body_type}
+                    seats={form.seats}
+                    onBodyTypeChange={(body_type) => setForm((f) => ({ ...f, body_type }))}
+                    onSeatsChange={(seats) => setForm((f) => ({ ...f, seats }))}
+                    required={!!vehicle.body_type}
+                  />
                 </div>
                 <div>
                   <label className={labelClass}>VIN</label>

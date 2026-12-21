@@ -8,6 +8,7 @@ import {
 import type { Vehicle } from "@/lib/types";
 import type { VehicleDerivedStats } from "@/hooks/fleet/useVehicleDetail";
 import { formatMoney } from "@/lib/fleet/constants";
+import { bodyTypeLabel } from "@/lib/fleet/body-types";
 
 interface VehicleSpecsPanelProps {
   vehicle: Vehicle;
@@ -22,6 +23,8 @@ const SPEC_ROWS = (v: Vehicle) => [
   { label: "Model", value: v.model },
   { label: "Year", value: String(v.year) },
   { label: "Plate", value: v.plate_number, mono: true },
+  { label: "Body type", value: bodyTypeLabel(v.body_type) ?? "Not set yet" },
+  { label: "Seats", value: v.seats ? String(v.seats) : "Not set yet" },
   { label: "VIN", value: v.vin || "—", mono: true },
   { label: "Daily Rate", value: formatMoney(v.daily_rate) },
   { label: "Current Mileage", value: `${v.current_mileage} km` },

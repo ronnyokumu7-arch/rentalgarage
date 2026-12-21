@@ -138,6 +138,9 @@ export interface PortalCarDetail {
   daily_rate: string;
   with_partner_since: string;
   waiting_for_contract: boolean;
+  /** Set by the agency. */
+  body_type: string | null;
+  seats: number | null;
   current_mileage: number;
   next_service_km: number | null;
   service_status: ServiceStatus;
@@ -189,6 +192,8 @@ export interface CarOfferStart {
   model: string;
   year: number;
   plate_number: string;
+  body_type?: string;
+  seats?: number;
   current_mileage?: number;
   next_service_km?: number;
 }
@@ -198,6 +203,8 @@ export interface CarOfferUpdate {
   model?: string;
   year?: number;
   plate_number?: string;
+  body_type?: string | null;
+  seats?: number | null;
   current_mileage?: number | null;
   next_service_km?: number | null;
   insurance_number?: string | null;

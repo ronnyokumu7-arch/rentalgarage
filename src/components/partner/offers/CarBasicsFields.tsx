@@ -1,10 +1,12 @@
 // src/components/partner/offers/CarBasicsFields.tsx
-// Make, model, year, plate and mileage (and an optional note), laid out as one form block.
+// Make, model, year, plate, body type, seats and mileage (and an optional note), as one form block.
 "use client";
 
-import { CalendarBlank, Car, Gauge, Hash, Tag, Wrench } from "@phosphor-icons/react";
+import { Armchair, CalendarBlank, Car, CarSimple, Gauge, Hash, Tag, Wrench } from "@phosphor-icons/react";
 import AuthTextField from "@/components/auth/AuthTextField";
 import CarMakeModelFields from "@/components/forms/CarMakeModelFields";
+import SelectField from "@/components/forms/SelectField";
+import { BODY_TYPE_OPTIONS } from "@/lib/fleet/body-types";
 import TextAreaField from "@/components/forms/TextAreaField";
 import type { useCarBasicsForm } from "@/hooks/partner/portal/useCarBasicsForm";
 
@@ -47,6 +49,26 @@ export default function CarBasicsFields({ form, showNote = false, autoFocus = fa
           onChange={(e) => form.setPlate(e.target.value)}
           placeholder="e.g. KDA 123A"
           autoCapitalize="characters"
+          required
+        />
+        <SelectField
+          label="Body type"
+          icon={CarSimple}
+          options={BODY_TYPE_OPTIONS}
+          placeholder="Choose the body type"
+          value={form.bodyType}
+          onChange={(e) => form.setBodyType(e.target.value)}
+          required
+        />
+        <AuthTextField
+          label="Seats"
+          icon={Armchair}
+          inputMode="numeric"
+          value={form.seats}
+          onChange={(e) => form.setSeats(e.target.value)}
+          placeholder="e.g. 5"
+          hint="Including the driver."
+          error={form.seatsError}
           required
         />
         <AuthTextField

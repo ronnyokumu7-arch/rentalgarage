@@ -36,7 +36,14 @@ const BODY_TYPE_PATTERNS: Array<[BodyType, RegExp]> = [
   ["sedan", /\b(sedan|saloon|corolla|premio|axio|allion|mark ?x|camry|accord|civic|mazda ?3|mazda ?6|passat|benz|e-?class|c-?class|5-?series|3-?series|lexus|impreza|legacy|teana)\b/],
 ];
 
+// The stored body type (src/lib/fleet/body-types.ts) mapped to an icon shape.
+const STORED_TO_ICON: Record<string, BodyType> = {
+  hatchback: "hatchback", sedan: "sedan", station_wagon: "sedan", mid_suv: "suv", suv: "suv",
+  pickup: "pickup", van: "van", minibus: "bus", coupe: "coupe", convertible: "coupe",
+};
+
 function inferBodyType(vehicle: Vehicle): BodyType | null {
+  if (vehicle.body_type && STORED_TO_ICON[vehicle.body_type]) return STORED_TO_ICON[vehicle.body_type];
   const haystack = `${vehicle.make ?? ""} ${vehicle.model ?? ""}`.toLowerCase();
   for (const [bodyType, pattern] of BODY_TYPE_PATTERNS) {
     if (pattern.test(haystack)) return bodyType;

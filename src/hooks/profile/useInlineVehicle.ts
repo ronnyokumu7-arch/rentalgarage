@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle } from "@/lib/types";
 import toast from "@/lib/notifications";
+import { parseSeats } from "@/lib/fleet/body-types";
 
 const DOC_LABEL = { insurance: "Insurance", inspection: "Inspection report", service: "Service record" } as const;
 
@@ -21,6 +22,8 @@ export function useInlineVehicle(vehicle: Vehicle, onRefresh?: () => void) {
     year: vehicle.year,
     plate_number: vehicle.plate_number,
     vin: vehicle.vin || "",
+    body_type: vehicle.body_type ?? "",
+    seats: vehicle.seats ? String(vehicle.seats) : "",
     daily_rate: vehicle.daily_rate,
     current_mileage: vehicle.current_mileage,
     next_service_km: vehicle.next_service_km || 0,
@@ -42,6 +45,8 @@ export function useInlineVehicle(vehicle: Vehicle, onRefresh?: () => void) {
       year: vehicle.year,
       plate_number: vehicle.plate_number,
       vin: vehicle.vin || "",
+      body_type: vehicle.body_type ?? "",
+      seats: vehicle.seats ? String(vehicle.seats) : "",
       daily_rate: vehicle.daily_rate,
       current_mileage: vehicle.current_mileage,
       next_service_km: vehicle.next_service_km || 0,
@@ -55,6 +60,11 @@ export function useInlineVehicle(vehicle: Vehicle, onRefresh?: () => void) {
   const isInsuranceExpired = formData.insurance_expiry && new Date(formData.insurance_expiry) < new Date();
 
   const handleSave = async () => {
+    const seats = parseSeats(formData.seats);
+    if (formData.seats.trim() && seats === null) {
+      toast.error("Seats must be a whole number from 1 to 60.");
+      return;
+    }
     setIsSaving(true);
     try {
       await vehiclesApi.update(vehicle.id, {
@@ -63,6 +73,8 @@ export function useInlineVehicle(vehicle: Vehicle, onRefresh?: () => void) {
         year: formData.year,
         plate_number: formData.plate_number,
         vin: formData.vin || null,
+        ...(formData.body_type ? { body_type: formData.body_type } : {}),
+        ...(seats !== null ? { seats } : {}),
         daily_rate: formData.daily_rate,
         current_mileage: formData.current_mileage,
         next_service_km: formData.next_service_km || null,

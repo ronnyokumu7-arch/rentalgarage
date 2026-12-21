@@ -18,6 +18,7 @@ import {
   Wrench,
 } from "@phosphor-icons/react/ssr";
 import { YEARS } from "@/hooks/fleet/useNewVehicleForm";
+import CarBodySeatsFields from "@/components/forms/CarBodySeatsFields";
 import CarMakeModelFields from "@/components/forms/CarMakeModelFields";
 
 interface NewVehicleFormProps {
@@ -181,6 +182,13 @@ export default function NewVehicleForm({
                 </div>
               </div>
             </div>
+
+            <CarBodySeatsFields
+              bodyType={formData.body_type}
+              seats={formData.seats}
+              onBodyTypeChange={(v) => updateField("body_type", v)}
+              onSeatsChange={(v) => updateField("seats", v)}
+            />
 
             <div className="sm:col-span-2">
               <label className={labelClass}>VIN (Optional)</label>

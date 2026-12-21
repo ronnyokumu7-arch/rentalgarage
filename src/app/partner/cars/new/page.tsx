@@ -27,9 +27,11 @@ export default function NewCarPage() {
       router.replace(`/partner/cars/offers/${offer.id}`);
     },
   });
-  const form = useCarBasicsForm(null, ({ note: _note, current_mileage, next_service_km, ...basics }) =>
+  const form = useCarBasicsForm(null, ({ note: _note, current_mileage, next_service_km, body_type, seats, ...basics }) =>
     start.mutateAsync({
       ...basics,
+      ...(body_type ? { body_type } : {}),
+      ...(seats ? { seats } : {}),
       ...(current_mileage !== null && current_mileage !== undefined ? { current_mileage } : {}),
       ...(next_service_km !== null && next_service_km !== undefined ? { next_service_km } : {}),
     }),

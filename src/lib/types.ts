@@ -220,6 +220,9 @@ export interface Vehicle {
   year: number;
   plate_number: string;
   vin: string | null;
+  /** One of BODY_TYPES (src/lib/fleet/body-types.ts); null on older cars not yet filled in. */
+  body_type: string | null;
+  seats: number | null;
   status: VehicleStatus;
   daily_rate: number;
   current_mileage: number;
@@ -256,6 +259,8 @@ export interface VehicleCreate {
   year: number;
   plate_number: string;
   vin?: string | null;
+  body_type: string;
+  seats: number;
   daily_rate: number;
   current_mileage?: number;
   next_service_km?: number | null;
@@ -279,6 +284,8 @@ export interface VehicleUpdate {
   year?: number;
   plate_number?: string;
   vin?: string | null;
+  body_type?: string;
+  seats?: number;
   daily_rate?: number;
   // ✅ SECURITY: status removed (transitions via lifecycle endpoints only)
   // ✅ SECURITY: doc URLs removed (set via file upload endpoint only)
