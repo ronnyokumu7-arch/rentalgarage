@@ -62,7 +62,7 @@ export default function PartnerCarPage() {
               />
             </div>
             <div className="min-w-0 space-y-6">
-              <TimeOffCard vehicleId={id} />
+              {!car.data.waiting_for_contract && <TimeOffCard vehicleId={id} />}
               <FeaturesCard features={car.data.features} save={care.save} saving={care.saving} />
             </div>
           </div>

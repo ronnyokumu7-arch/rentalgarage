@@ -60,7 +60,11 @@ export default function CarHero({ car }: { car: PortalCarDetail }) {
       <div className="relative mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-on-brand/15 pt-6 sm:grid-cols-3">
         <HeroFact label="You earn per day" value={money(car.daily_rate)} />
         <HeroFact label="With your agency since" value={formatDay(car.with_partner_since)} />
-        <HeroFact label="Right now" value={state.line} wrap />
+        <HeroFact
+          label="Right now"
+          value={car.waiting_for_contract ? "Starts earning once your contract is signed" : state.line}
+          wrap
+        />
       </div>
     </section>
   );

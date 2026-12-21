@@ -61,6 +61,8 @@ export interface AssignedVehicle {
   status: string;
   daily_rate: string;
   assigned_at: string;
+  /** Assigned before the contract was signed: listed in it, earns nothing until it's signed. */
+  waiting_for_contract: boolean;
 }
 
 export interface CycleStatement {

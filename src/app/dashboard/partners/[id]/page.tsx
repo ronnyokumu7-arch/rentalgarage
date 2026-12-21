@@ -17,13 +17,16 @@ import PartnerDialogs from "@/components/agency-partners/dialogs/PartnerDialogs"
 import PartnersGate from "@/components/agency-partners/shared/PartnersGate";
 import { useSetPageHeader } from "@/context/page-header-context";
 import { useAgencyPartner } from "@/hooks/agency-partners/useAgencyPartner";
+import { usePartnerContracts } from "@/hooks/agency-partners/usePartnerContracts";
 import { usePartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
+import { carChangeBlock } from "@/lib/agency-partners/car-changes";
 
 export default function PartnerDetailPage() {
   const params = useParams<{ id: string }>();
   const partnerId = Number(params.id);
   const { detail, loading, notFound, failed, retry, isAdmin, ready } = useAgencyPartner(partnerId);
   const dialogs = usePartnerDialogs();
+  const contracts = usePartnerContracts(partnerId);
 
   useSetPageHeader(detail?.partner.full_name ?? "Partner", "Agreement, cars and payouts");
 
@@ -43,6 +46,8 @@ export default function PartnerDetailPage() {
   }
 
   const { partner, agreement, vehicles, statement } = detail;
+  const live = agreement?.status === "active";
+  const carsBlocked = carChangeBlock(partner, contracts.current);
 
   return (
     <div className="space-y-6">
@@ -50,8 +55,8 @@ export default function PartnerDetailPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <StatementCard statement={statement} dialogs={dialogs} />
-          <PartnerCarOffersCard partnerId={partner.id} canApprove={agreement?.status === "active"} dialogs={dialogs} />
-          <PartnerVehiclesCard vehicles={vehicles} canAssign={agreement?.status === "active"} dialogs={dialogs} />
+          <PartnerCarOffersCard partnerId={partner.id} blockedReason={carsBlocked} dialogs={dialogs} />
+          <PartnerVehiclesCard vehicles={vehicles} live={live} blockedReason={carsBlocked} dialogs={dialogs} />
           <PartnerTimeOffCard partnerId={partner.id} dialogs={dialogs} />
           <TransactionsCard partnerId={partner.id} dialogs={dialogs} />
         </div>
@@ -59,7 +64,7 @@ export default function PartnerDetailPage() {
           <ContractCard
             partnerId={partner.id}
             partnerName={partner.full_name}
-            live={agreement?.status === "active"}
+            live={live}
             dialogs={dialogs}
           />
           <AgreementCard agreement={agreement} dialogs={dialogs} />

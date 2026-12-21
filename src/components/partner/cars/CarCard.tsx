@@ -1,7 +1,7 @@
 // src/components/partner/cars/CarCard.tsx
 // One of the partner's cars: what it's doing now and what it has earned.
 import Link from "next/link";
-import { CarProfile, MapPin } from "@phosphor-icons/react";
+import { CarProfile, MapPin, Signature } from "@phosphor-icons/react";
 import Badge from "@/components/ui/Badge";
 import PlateBadge from "@/components/partner/shared/PlateBadge";
 import { CAR_STATE, dueBackText, formatDay, money } from "@/lib/partner/format";
@@ -17,6 +17,14 @@ function Figure({ label, value }: { label: string; value: string }) {
 }
 
 function StatusLine({ car }: { car: PortalCar }) {
+  if (car.waiting_for_contract) {
+    return (
+      <p className="flex min-w-0 items-center gap-1.5 text-sm text-warning-text">
+        <Signature size={15} weight="bold" className="shrink-0" aria-hidden="true" />
+        <span className="truncate">Starts earning once your contract is signed</span>
+      </p>
+    );
+  }
   const trip = car.current_trip;
   if (car.state === "on_trip" && trip) {
     const due = dueBackText(trip.due_back_at);

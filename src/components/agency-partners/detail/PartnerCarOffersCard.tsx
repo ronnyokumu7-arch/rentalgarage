@@ -13,11 +13,12 @@ import { usePartnerCarOffers } from "@/hooks/agency-partners/usePartnerCarOffers
 
 interface Props {
   partnerId: number;
-  canApprove: boolean;
+  /** Why cars can't be accepted right now, or null. */
+  blockedReason: string | null;
   dialogs: PartnerDialogs;
 }
 
-export default function PartnerCarOffersCard({ partnerId, canApprove, dialogs }: Props) {
+export default function PartnerCarOffersCard({ partnerId, blockedReason, dialogs }: Props) {
   const { offers, toReview, loading, failed, retry, openDocument, isOpening } = usePartnerCarOffers(partnerId);
   if (!loading && !failed && offers.length === 0) return null;
 
@@ -48,7 +49,7 @@ export default function PartnerCarOffersCard({ partnerId, canApprove, dialogs }:
             <CarOfferRow
               key={o.id}
               offer={o}
-              canApprove={canApprove}
+              blockedReason={blockedReason}
               dialogs={dialogs}
               onOpenDocument={(kind) => void openDocument(o.id, kind)}
               isOpening={(kind) => isOpening(o.id, kind)}

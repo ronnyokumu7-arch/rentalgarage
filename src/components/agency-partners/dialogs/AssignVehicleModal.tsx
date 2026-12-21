@@ -38,7 +38,7 @@ export default function AssignVehicleModal({ partner, onClose }: { partner: Agen
       open
       onClose={onClose}
       title="Assign a car"
-      subtitle={`Add a car owned by ${partner.full_name}`}
+      subtitle={`Add a car owned by ${partner.full_name}. Its past trips and income stay with your agency.`}
       submitLabel="Assign car"
       submitting={action.submitting}
       error={action.error}

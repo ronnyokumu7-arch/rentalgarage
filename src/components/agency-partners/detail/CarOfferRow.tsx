@@ -19,13 +19,13 @@ const DOCS: { kind: DocKind; label: string }[] = [
 
 interface Props {
   offer: CarOffer;
-  canApprove: boolean;
+  blockedReason: string | null;
   dialogs: PartnerDialogs;
   onOpenDocument: (kind: DocKind) => void;
   isOpening: (kind: DocKind) => boolean;
 }
 
-export default function CarOfferRow({ offer, canApprove, dialogs, onOpenDocument, isOpening }: Props) {
+export default function CarOfferRow({ offer, blockedReason, dialogs, onOpenDocument, isOpening }: Props) {
   const status = CAR_OFFER_STATUS[offer.status];
   const toReview = offer.status === "submitted";
   const mileage = offer.current_mileage === null ? "mileage not given" : `${offer.current_mileage.toLocaleString("en-KE")} km`;
@@ -81,10 +81,10 @@ export default function CarOfferRow({ offer, canApprove, dialogs, onOpenDocument
         )}
       </div>
 
-      {toReview && !canApprove && (
+      {toReview && blockedReason && (
         <p className="flex items-start gap-1.5 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-xs text-warning-text">
           <Warning size={14} weight="fill" aria-hidden="true" className="mt-px shrink-0" />
-          Activate this partner&apos;s agreement before accepting cars.
+          {blockedReason}
         </p>
       )}
 
@@ -93,7 +93,7 @@ export default function CarOfferRow({ offer, canApprove, dialogs, onOpenDocument
           <button
             type="button"
             onClick={() => dialogs.open({ kind: "approveCar", offer })}
-            disabled={!canApprove}
+            disabled={!!blockedReason}
             className="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             Accept
