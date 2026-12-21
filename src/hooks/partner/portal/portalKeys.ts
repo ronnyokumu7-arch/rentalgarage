@@ -17,6 +17,7 @@ type Scope = ReturnType<typeof usePortalScope>["scope"];
 export const portalKeys = {
   summary: (s: Scope) => [...s, "summary"] as const,
   cars: (s: Scope) => [...s, "cars"] as const,
+  payoutDetails: (s: Scope) => [...s, "payout-details"] as const,
   trips: (s: Scope, q: PortalTripQuery) => [...s, "trips", q] as const,
   ledger: (s: Scope, q: LedgerQuery) => [...s, "ledger", q] as const,
   ledgerFilters: (s: Scope) => [...s, "ledger-filters"] as const,

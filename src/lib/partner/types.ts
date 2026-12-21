@@ -109,3 +109,11 @@ export interface PortalTripQuery {
   status?: PortalTripStatus;
   vehicle_id?: number;
 }
+
+/** Where the agency pays the partner. Read-only; the full account number is never sent. */
+export interface PortalPayoutDetails {
+  mpesa_phone: string | null;
+  bank_name: string | null;
+  bank_account_name: string | null;
+  bank_account_last4: string | null;
+}

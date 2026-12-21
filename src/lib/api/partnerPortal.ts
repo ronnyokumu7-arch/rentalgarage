@@ -3,13 +3,15 @@
 // Read-only. Responses never include client details or the agency's client price.
 import partnerApi from "@/lib/partner/api-client";
 import type { CycleStatement, LedgerFilterOptions, LedgerQuery, MoneyEntry } from "@/lib/agency-partners/types";
-import type { PortalCar, PortalSummary, PortalTrip, PortalTripQuery } from "@/lib/partner/types";
+import type { PortalCar, PortalPayoutDetails, PortalSummary, PortalTrip, PortalTripQuery } from "@/lib/partner/types";
 
 export const PORTAL_TRIPS_PAGE = 20;
 export const PORTAL_LEDGER_PAGE = 50;
 
 export const partnerPortalApi = {
   summary: () => partnerApi.get<PortalSummary>("/partner/summary").then((r) => r.data),
+
+  payoutDetails: () => partnerApi.get<PortalPayoutDetails>("/partner/payout-details").then((r) => r.data),
 
   cars: () => partnerApi.get<PortalCar[]>("/partner/cars").then((r) => r.data),
 
