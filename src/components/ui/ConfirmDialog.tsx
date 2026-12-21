@@ -95,15 +95,17 @@ export default function ConfirmDialog({
       </div>
 
       {/* Actions */}
-      <div className="flex items-center justify-end gap-2 mt-6">
+      <div className="grid grid-cols-2 gap-3 mt-6">
         <button
+          type="button"
           onClick={onClose}
           disabled={loading}
-          className="btn btn-ghost"
+          className="btn border border-surface-border text-ink-secondary hover:bg-surface-hover"
         >
           {cancelLabel}
         </button>
         <button
+          type="button"
           onClick={onConfirm}
           disabled={loading}
           className={config.confirmClass}

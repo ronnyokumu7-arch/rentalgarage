@@ -4,7 +4,7 @@ import ThemeToggle from "@/components/layout/ThemeToggle";
 
 export default function PartnerMobileHeader({ onOpenMenu }: { onOpenMenu: () => void }) {
   return (
-    <header className="md:hidden flex items-center justify-between p-4 bg-surface border-b border-surface-border">
+    <header className="md:hidden sticky top-0 z-30 flex items-center justify-between p-4 bg-surface border-b border-surface-border">
       <button
         type="button"
         onClick={onOpenMenu}
