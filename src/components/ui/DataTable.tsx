@@ -318,7 +318,7 @@ export default function DataTable<T>({
                 return (
                   <tr
                     key={row.id}
-                    className={`transition-colors group ${isInteractive ? "cursor-pointer hover:bg-[var(--color-surface-hover)]/60" : ""}`}
+                    className={`transition-colors group hover:bg-[var(--color-surface-hover)]/60 ${isInteractive ? "cursor-pointer" : ""}`}
                     onClick={(e) => {
                       if (!isInteractive) return;
                       if (onRowClick) {
