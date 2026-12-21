@@ -69,6 +69,21 @@ export function paydayText(startsOn: string, payoutDay: number | null): string {
   return day > 28 ? `${base} (or the last day of shorter months)` : base;
 }
 
+/** What the agency should know about a pending invite: still valid, expired, or never sent. */
+export function inviteNotice(expiresAt: string | null, now: Date = new Date()): { expired: boolean; text: string } {
+  const expires = expiresAt ? new Date(expiresAt) : null;
+  if (!expires || Number.isNaN(expires.getTime())) {
+    return { expired: true, text: "No invite link is active. Use Re-send invite in the menu so they can set up their account." };
+  }
+  if (expires <= now) {
+    return {
+      expired: true,
+      text: `The invite expired on ${formatDateTime(expiresAt)}. Use Re-send invite in the menu so they can set up their account.`,
+    };
+  }
+  return { expired: false, text: `Invite sent. It expires on ${formatDateTime(expiresAt)}. Re-send it from the menu if needed.` };
+}
+
 export const ACCOUNT_STATUS: Record<PartnerAccountStatus, { label: string; variant: BadgeVariant; hint: string }> = {
   invited: { label: "Invited", variant: "warning", hint: "Hasn't set up their account yet" },
   active: { label: "Active", variant: "success", hint: "Can sign in to the partner portal" },

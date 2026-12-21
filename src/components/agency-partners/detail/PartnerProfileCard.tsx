@@ -4,7 +4,7 @@ import { Bank, Clock, IdentificationCard, Phone, Wallet } from "@phosphor-icons/
 import FormAlert from "@/components/auth/FormAlert";
 import InfoGrid from "@/components/ui/InfoGrid";
 import SectionCard from "@/components/ui/SectionCard";
-import { formatDateTime, formatDay } from "@/lib/agency-partners/format";
+import { formatDateTime, formatDay, inviteNotice } from "@/lib/agency-partners/format";
 import type { AgencyPartner } from "@/lib/agency-partners/types";
 
 const or = (value: string | null | undefined, fallback = "—") => (value && value.trim() ? value : fallback);
@@ -15,6 +15,7 @@ function bankText(p: AgencyPartner): string {
 }
 
 export default function PartnerProfileCard({ partner, onEdit }: { partner: AgencyPartner; onEdit: () => void }) {
+  const invite = partner.account_status === "invited" ? inviteNotice(partner.invite_expires_at) : null;
   return (
     <SectionCard
       title="Contact & payout details"
@@ -31,11 +32,7 @@ export default function PartnerProfileCard({ partner, onEdit }: { partner: Agenc
             Suspended{partner.suspension_reason ? `: ${partner.suspension_reason}` : "."} They can&apos;t sign in.
           </FormAlert>
         )}
-        {partner.account_status === "invited" && (
-          <FormAlert tone="info">
-            Invite sent. It expires {formatDateTime(partner.invite_expires_at)}. Re-send it from the menu if needed.
-          </FormAlert>
-        )}
+        {invite && <FormAlert tone={invite.expired ? "error" : "info"}>{invite.text}</FormAlert>}
         <InfoGrid
           columns={1}
           compact
