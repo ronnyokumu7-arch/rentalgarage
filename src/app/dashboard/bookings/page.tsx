@@ -7,6 +7,7 @@ import { Rows as LayoutList, CalendarDots as CalendarDays } from "@phosphor-icon
 import BookingsList from "@/components/bookings/BookingsList";
 import ExtendBookingModal from "@/components/bookings/ExtendBookingModal";
 import HandoverBypassModal from "@/components/bookings/HandoverBypassModal"; // ✅ NEW
+import EndTripEarlyModal from "@/components/bookings/EndTripEarlyModal";
 import FleetTimelineCalendar from "@/components/bookings/FleetTimelineCalendar";
 import { Booking } from "@/lib/types";
 import { useBookingsPage, TabMode } from "@/hooks/bookings/useBookingsPage";
@@ -46,7 +47,15 @@ export default function BookingsPage() {
     setPendingBypassBookingId,
     handleConfirmBypassAndStart,
     actionLoadingId,
+    endEarlyBookingId,
+    setEndEarlyBookingId,
+    refetch: refetchBookings,
   } = bookingsData;
+
+  const endEarlyBooking = useMemo(
+    () => bookingsData.bookings.find((b) => b.id === endEarlyBookingId) ?? null,
+    [endEarlyBookingId, bookingsData.bookings],
+  );
 
   // ✅ NEW: Find the actual booking object for the modal
   const bypassBooking = useMemo(() => {
@@ -189,6 +198,14 @@ export default function BookingsPage() {
         onConfirmBypass={handleConfirmBypassAndStart}
         isLoading={actionLoadingId === pendingBypassBookingId}
       />
+
+      {endEarlyBooking && (
+        <EndTripEarlyModal
+          booking={endEarlyBooking}
+          onClose={() => setEndEarlyBookingId(null)}
+          onEnded={() => void refetchBookings()}
+        />
+      )}
     </div>
   );
 }

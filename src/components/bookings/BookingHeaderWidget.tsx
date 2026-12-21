@@ -19,6 +19,7 @@ import {
 import { useBookingLifecycle } from "@/hooks/bookings/useBookingLifecycle";
 import HandoverBypassModal from "@/components/bookings/HandoverBypassModal"; // ✅ NEW
 import EndTripEarlyModal from "@/components/bookings/EndTripEarlyModal";
+import { endsEarly } from "@/lib/bookings/earlyEnd";
 import FloatingActionBar from "@/components/ui/FloatingActionBar";
 import type { Booking } from "@/lib/types";
 
@@ -207,7 +208,7 @@ export function BookingHeaderWidget({ booking, onRefresh }: BookingHeaderWidgetP
           {/* ACTIVE -> Complete Trip */}
           {booking.status === "active" && (
             <button
-              onClick={completeBooking}
+              onClick={() => (endsEarly(booking) ? setEndingEarly(true) : completeBooking())}
               disabled={!!loadingAction}
               aria-label="Complete trip"
               title="Complete trip"

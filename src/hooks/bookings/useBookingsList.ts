@@ -9,6 +9,7 @@ import { contractsApi } from "@/lib/api/contracts";
 import { invoicesApi } from "@/lib/api/invoices";
 import { getContractShareUrl, getInvoiceShareUrl } from "@/lib/public-links";
 import type { Booking } from "@/lib/types";
+import { endsEarly } from "@/lib/bookings/earlyEnd";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
@@ -32,6 +33,8 @@ export function useBookingsList() {
   const [actionLoadingId, setActionLoadingId] = useState<number | null>(null);
   const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
   const [pendingBypassBookingId, setPendingBypassBookingId] = useState<number | null>(null);
+  // Complete Trip well before the expected return opens End early (reason required).
+  const [endEarlyBookingId, setEndEarlyBookingId] = useState<number | null>(null);
 
   // ✅ FIX: Added 'silent' parameter.
   // If true, we update the data but DO NOT trigger the global loading spinner.
@@ -204,6 +207,8 @@ export function useBookingsList() {
     setOpenDropdownId,
     pendingBypassBookingId,
     setPendingBypassBookingId,
+    endEarlyBookingId,
+    setEndEarlyBookingId,
     handleConfirmBypassAndStart: async (id: number) => {
       setActionLoadingId(id);
       setPendingBypassBookingId(null);
@@ -237,6 +242,12 @@ export function useBookingsList() {
       }
     },
     handleCompleteTrip: async (id: number) => {
+      const booking = bookings.find((b) => b.id === id);
+      if (booking && endsEarly(booking)) {
+        setOpenDropdownId(null);
+        setEndEarlyBookingId(id);
+        return;
+      }
       setActionLoadingId(id);
       try {
         await bookingsApi.complete(id);

@@ -1,6 +1,6 @@
 // src/lib/bookings/earlyEnd.ts
 // Reasons for ending a running trip early. Values mirror the backend's EarlyEndReason.
-import type { EarlyEndReason } from "@/lib/types";
+import type { Booking, EarlyEndReason } from "@/lib/types";
 
 export interface EarlyEndOption {
   value: EarlyEndReason;
@@ -34,3 +34,17 @@ export const EARLY_END_OPTIONS: EarlyEndOption[] = [
 
 export const earlyEndLabel = (reason?: EarlyEndReason | null) =>
   EARLY_END_OPTIONS.find((option) => option.value === reason)?.label ?? null;
+
+/** Completing more than this long before the expected return needs a reason (backend enforces the same). */
+export const EARLY_END_WINDOW_HOURS = 4;
+
+/** True when finishing the trip now counts as ending it early (End early dialog, reason required). */
+export function endsEarly(
+  booking: Pick<Booking, "status" | "scheduled_return_at" | "end_date">,
+  now: Date = new Date(),
+): boolean {
+  if (booking.status !== "active") return false;
+  const expected = booking.scheduled_return_at ?? booking.end_date;
+  if (!expected) return false;
+  return new Date(expected).getTime() - now.getTime() > EARLY_END_WINDOW_HOURS * 3_600_000;
+}
