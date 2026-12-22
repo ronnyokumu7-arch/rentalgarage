@@ -1,6 +1,7 @@
 // src/components/agency-partners/dialogs/PaperContractModal.tsx
 // Keep a contract both sides signed on paper. For a new partnership it also starts it.
-// With `addendum`, keeps a signed paper add-on instead: the waiting new cars and rates apply at once.
+// With `addendum`, keeps a signed paper add-on instead: the waiting new cars and rates (and a lease
+// renewal, if chosen) apply at once.
 "use client";
 
 import { useRef, useState } from "react";
@@ -8,6 +9,8 @@ import { CalendarBlank, FileArrowUp, FileText, X } from "@phosphor-icons/react";
 import FormAlert from "@/components/auth/FormAlert";
 import FormModal from "@/components/forms/FormModal";
 import TextField from "@/components/forms/TextField";
+import LeaseField from "@/components/agency-partners/shared/LeaseField";
+import { renewalFirstDay } from "@/hooks/agency-partners/usePrepareAddendum";
 import { usePartnerAction } from "@/hooks/agency-partners/usePartnerAction";
 import { MAX_DOCUMENT_BYTES } from "@/hooks/partner/portal/useCarCare";
 import { agencyPartnersApi } from "@/lib/api/agencyPartners";
@@ -21,14 +24,19 @@ interface Props {
   live: boolean;
   /** A paper add-on for the waiting new cars and rates, not a contract. */
   addendum?: boolean;
+  /** Add-ons: the current lease's last day, to show where a renewal would run to. */
+  leaseEndsOn?: string | null;
   onClose: () => void;
 }
 
-export default function PaperContractModal({ partner, live, addendum = false, onClose }: Props) {
+export default function PaperContractModal({ partner, live, addendum = false, leaseEndsOn = null, onClose }: Props) {
   const today = todayInNairobi();
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [startsOn, setStartsOn] = useState(today);
+  // Contracts: the lease written in it (required). Add-ons: a renewal, if the paper has one.
+  const [lease, setLease] = useState("");
+  const months = Number(lease) || null;
   const [fileError, setFileError] = useState<string | null>(null);
   const action = usePartnerAction(partner.id);
   const validDate = live || /^\d{4}-\d{2}-\d{2}$/.test(startsOn);
@@ -47,8 +55,8 @@ export default function PaperContractModal({ partner, live, addendum = false, on
     if (!file) return;
     const ok = await action.submit(() =>
       addendum
-        ? agencyPartnersApi.uploadPaperAddendum(partner.id, file)
-        : agencyPartnersApi.uploadPaperContract(partner.id, file, live ? null : startsOn),
+        ? agencyPartnersApi.uploadPaperAddendum(partner.id, file, months)
+        : agencyPartnersApi.uploadPaperContract(partner.id, file, live ? null : startsOn, months ?? 0),
     );
     if (ok) onClose();
   };
@@ -63,12 +71,12 @@ export default function PaperContractModal({ partner, live, addendum = false, on
       submittingLabel="Saving…"
       submitting={action.submitting}
       error={action.error}
-      submitDisabled={!file || !validDate}
+      submitDisabled={!file || !validDate || (!addendum && !months)}
       onSubmit={submit}
     >
       <p className="text-sm text-ink-secondary">
         {addendum
-          ? `A scan or clear photo of the add-on, signed by you and ${partner.full_name}. It must list every new car and new rate waiting now: they all apply as soon as you save.`
+          ? `A scan or clear photo of the add-on, signed by you and ${partner.full_name}. It must list every new car and new pay term waiting now: they all apply as soon as you save.`
           : `A scan or clear photo of the contract, signed by you and ${partner.full_name}.`}{" "}
         They&apos;ll be able to see it in their partner account.
       </p>
@@ -107,6 +115,24 @@ export default function PaperContractModal({ partner, live, addendum = false, on
         }}
       />
       {fileError && <FormAlert tone="error">{fileError}</FormAlert>}
+      {addendum ? (
+        <LeaseField
+          label="Lease renewal in this add-on"
+          optional
+          value={lease}
+          onChange={setLease}
+          firstDay={renewalFirstDay(leaseEndsOn)}
+          error={action.fieldErrors.lease_months}
+        />
+      ) : (
+        <LeaseField
+          label="Lease period in the contract"
+          value={lease}
+          onChange={setLease}
+          firstDay={live ? today : validDate ? startsOn : null}
+          error={action.fieldErrors.lease_months}
+        />
+      )}
       {!live && (
         <>
           <TextField

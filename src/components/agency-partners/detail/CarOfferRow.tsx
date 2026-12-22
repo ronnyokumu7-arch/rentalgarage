@@ -43,6 +43,11 @@ export default function CarOfferRow({ offer, blockedReason, dialogs, onOpenDocum
             </span>
           </p>
           <p className="text-xs text-ink-muted">
+            {offer.rate_type && (
+              <span className="font-semibold text-ink-secondary">
+                {offer.rate_type === "monthly" ? "Wants a fixed monthly pay" : "Wants pay per trip day"} ·{" "}
+              </span>
+            )}
             {bodyAndSeats(offer.body_type, offer.seats) ?? "body type not given"} · {mileage}
             {offer.next_service_km !== null && ` · next service ${offer.next_service_km.toLocaleString("en-KE")} km`} · insurance {offer.insurance_number ?? "—"}, expires {formatDay(offer.insurance_expiry)}
             {offer.submitted_at && ` · sent ${formatDay(offer.submitted_at)}`}

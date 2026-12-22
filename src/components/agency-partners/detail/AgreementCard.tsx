@@ -1,22 +1,29 @@
 // src/components/agency-partners/detail/AgreementCard.tsx
-// The partnership itself: waiting for a signed contract, live (with payday), or ended.
+// The partnership itself: waiting for a signed contract, live (with payday and lease end), or ended.
 "use client";
 
-import { CalendarCheck, Handshake } from "@phosphor-icons/react";
+import Link from "next/link";
+import { CalendarCheck, CalendarX, Handshake } from "@phosphor-icons/react";
+import FormAlert from "@/components/auth/FormAlert";
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
 import InfoGrid from "@/components/ui/InfoGrid";
 import SectionCard from "@/components/ui/SectionCard";
 import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
-import { formatDay, paydayText } from "@/lib/agency-partners/format";
+import { formatDay, partnerPath, paydayText, todayInNairobi } from "@/lib/agency-partners/format";
 import type { PartnerAgreement } from "@/lib/agency-partners/types";
 
 interface AgreementCardProps {
+  partnerId: number;
   agreement: PartnerAgreement | null;
   dialogs: PartnerDialogs;
 }
 
-export default function AgreementCard({ agreement, dialogs }: AgreementCardProps) {
+/** Days from today to the lease's last day (0 = ends today). */
+const daysLeft = (lastDay: string) =>
+  Math.round((Date.parse(`${lastDay}T00:00:00Z`) - Date.parse(`${todayInNairobi()}T00:00:00Z`)) / 86_400_000);
+
+export default function AgreementCard({ partnerId, agreement, dialogs }: AgreementCardProps) {
   if (!agreement || agreement.status !== "active") {
     return (
       <SectionCard
@@ -68,10 +75,28 @@ export default function AgreementCard({ agreement, dialogs }: AgreementCardProps
           items={[
             { label: "Started", value: formatDay(agreement.starts_on), icon: CalendarCheck },
             { label: "Payday", value: paydayText(agreement.starts_on, agreement.payout_day) },
+            {
+              label: "Lease ends",
+              value: agreement.lease_ends_on ? formatDay(agreement.lease_ends_on) : "No end date",
+              icon: CalendarX,
+            },
             ...(agreement.notes ? [{ label: "Notes", value: agreement.notes }] : []),
           ]}
         />
-        <div className="border-t border-surface-border pt-4">
+        {agreement.lease_ends_on && daysLeft(agreement.lease_ends_on) <= 30 && (
+          <FormAlert tone="warning">
+            {daysLeft(agreement.lease_ends_on) <= 0
+              ? "The lease ends today."
+              : `The lease ends in ${daysLeft(agreement.lease_ends_on)} ${daysLeft(agreement.lease_ends_on) === 1 ? "day" : "days"}.`}{" "}
+            Send a renewal to keep the cars earning. If it isn&apos;t renewed, the partnership ends and the cars go back to the partner.
+          </FormAlert>
+        )}
+        <div className="flex flex-wrap items-center gap-2 border-t border-surface-border pt-4">
+          {agreement.lease_ends_on && (
+            <Link href={`${partnerPath(partnerId)}/contract/addendum`} className="btn-outline rounded-lg px-3 py-1.5 text-xs font-semibold">
+              Renew lease
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => dialogs.open({ kind: "end" })}

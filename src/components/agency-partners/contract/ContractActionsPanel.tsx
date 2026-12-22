@@ -8,6 +8,7 @@ import { CalendarBlank, Car, ChatText, CheckCircle, DownloadSimple, Megaphone, P
 import FormAlert from "@/components/auth/FormAlert";
 import SubmitButton from "@/components/auth/SubmitButton";
 import TextField from "@/components/forms/TextField";
+import LeaseField from "@/components/agency-partners/shared/LeaseField";
 import ContractSignForm from "@/components/partner-contract/ContractSignForm";
 import SectionCard from "@/components/ui/SectionCard";
 import Spinner from "@/components/ui/Spinner";
@@ -24,6 +25,11 @@ interface Props {
   live: boolean;
   startsOn: string;
   onStartsOn: (value: string) => void;
+  /** Contracts: the lease period to send it again with. */
+  lease: string;
+  onLease: (value: string) => void;
+  leaseStart: string | null;
+  leaseError?: string;
   submitting: boolean;
   error: string | null;
   dateError?: string;
@@ -128,6 +134,7 @@ export default function ContractActionsPanel(p: Props) {
               error={p.dateError}
             />
           )}
+          {!addendum && <LeaseField value={p.lease} onChange={p.onLease} firstDay={p.leaseStart} error={p.leaseError} />}
           {p.error && <FormAlert tone="error">{p.error}</FormAlert>}
           {addendum ? (
             <Link href={p.partnerHref} className={outline}>
@@ -146,7 +153,7 @@ export default function ContractActionsPanel(p: Props) {
               p.onResend();
             }}
           >
-            <SubmitButton loading={p.submitting} loadingLabel="Sending…">
+            <SubmitButton loading={p.submitting} loadingLabel="Sending…" disabled={!addendum && !p.lease}>
               <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" />
               Send again
             </SubmitButton>

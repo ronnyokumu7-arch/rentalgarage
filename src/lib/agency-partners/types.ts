@@ -44,6 +44,8 @@ export interface PartnerAgreement {
   starts_on: string;
   ended_on: string | null;
   payout_day: number | null;
+  /** Last day of the lease. Null: open-ended (partnerships from before leases). */
+  lease_ends_on: string | null;
   document_url: string | null;
   notes: string | null;
   end_reason: string | null;
@@ -65,6 +67,21 @@ export interface AssignedVehicle {
   waiting_for_contract: boolean;
   /** A new partner rate waiting for the partner to sign an add-on. The car earns daily_rate until then. */
   proposed_daily_rate: string | null;
+  /** daily_rate is per month when "monthly". */
+  rate_type: RateType;
+  /** Monthly cars: what a personal-use day costs (the agency's price, or monthly ÷ 30). */
+  personal_rate: string | null;
+  /** The agency set its own personal-use price (else monthly ÷ 30). */
+  personal_rate_set: boolean;
+  proposed_rate_type: RateType | null;
+  proposed_personal_rate: string | null;
+}
+
+/** A car's pay terms as the agency sets them. personal_rate only on monthly cars. */
+export interface CarRateInput {
+  daily_rate: string;
+  rate_type: RateType;
+  personal_rate?: string;
 }
 
 /** daily: earns its rate for every trip day. monthly: a fixed amount every month, worked or not. */
@@ -216,6 +233,8 @@ export interface PartnerTimeOff {
   created_at: string;
   /** Pending only: a live booking on those days, which blocks approval. */
   clashing_booking: string | null;
+  /** Personal use of a monthly car: what these days cost the partner (taken from their pay). */
+  cost: string | null;
 }
 
 // ── Cars partners offer to the agency ───────────────────────────────────────
@@ -256,7 +275,10 @@ export interface CarOffer {
 }
 
 export interface CarOfferApproval {
+  /** Per day or per month, as the partner chose in the offer. */
   partner_daily_rate: string;
+  /** Monthly cars: personal-use price per day (empty = monthly ÷ 30). */
+  personal_rate?: string;
   client_daily_rate: string;
   current_mileage?: number;
   note?: string;

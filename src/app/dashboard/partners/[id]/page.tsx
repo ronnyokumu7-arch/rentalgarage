@@ -78,7 +78,7 @@ export default function PartnerDetailPage() {
             pendingChanges={pendingChanges}
             dialogs={dialogs}
           />
-          <AgreementCard agreement={agreement} dialogs={dialogs} />
+          <AgreementCard partnerId={partner.id} agreement={agreement} dialogs={dialogs} />
           <PartnerProfileCard partner={partner} onEdit={() => dialogs.open({ kind: "edit" })} />
         </div>
       </div>

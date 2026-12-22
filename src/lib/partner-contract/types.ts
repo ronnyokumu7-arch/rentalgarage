@@ -99,6 +99,8 @@ export interface TemplateClause {
   content: string;
   is_active: boolean;
   is_default_wording: boolean;
+  /** A contract carries this clause only when it has cars paid this way ("all": always). */
+  applies_to: "all" | "daily" | "monthly";
 }
 
 export interface ContractTemplate {

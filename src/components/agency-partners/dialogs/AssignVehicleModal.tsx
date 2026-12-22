@@ -1,24 +1,23 @@
 // src/components/agency-partners/dialogs/AssignVehicleModal.tsx
-// Hand one of the agency's unowned cars to this partner at a daily rate.
+// Hand one of the agency's unowned cars to this partner, paid per trip day or a fixed monthly amount.
 "use client";
 
 import { useState } from "react";
 import FormAlert from "@/components/auth/FormAlert";
 import FormModal from "@/components/forms/FormModal";
 import SelectField from "@/components/forms/SelectField";
-import RateField from "@/components/agency-partners/dialogs/RateField";
+import PayFields from "@/components/agency-partners/dialogs/PayFields";
 import { useAssignableVehicles } from "@/hooks/agency-partners/useAssignableVehicles";
+import { useCarPayForm } from "@/hooks/agency-partners/useCarPayForm";
 import { usePartnerAction } from "@/hooks/agency-partners/usePartnerAction";
 import { agencyPartnersApi } from "@/lib/api/agencyPartners";
-import { parseAmount } from "@/lib/agency-partners/format";
 import type { AgencyPartner } from "@/lib/agency-partners/types";
 
 export default function AssignVehicleModal({ partner, onClose }: { partner: AgencyPartner; onClose: () => void }) {
   const { vehicles, loading, failed } = useAssignableVehicles(true);
   const [vehicleId, setVehicleId] = useState("");
-  const [rate, setRate] = useState("");
+  const pay = useCarPayForm();
   const action = usePartnerAction(partner.id);
-  const amount = parseAmount(rate);
 
   const options = vehicles.map((v) => ({
     value: String(v.id),
@@ -26,9 +25,10 @@ export default function AssignVehicleModal({ partner, onClose }: { partner: Agen
   }));
 
   const submit = async () => {
-    if (!amount || !vehicleId) return;
+    const terms = pay.payload;
+    if (!terms || !vehicleId) return;
     const ok = await action.submit(() =>
-      agencyPartnersApi.assignVehicle(partner.id, { vehicle_id: Number(vehicleId), daily_rate: amount }),
+      agencyPartnersApi.assignVehicle(partner.id, { vehicle_id: Number(vehicleId), ...terms }),
     );
     if (ok) onClose();
   };
@@ -42,7 +42,7 @@ export default function AssignVehicleModal({ partner, onClose }: { partner: Agen
       submitLabel="Assign car"
       submitting={action.submitting}
       error={action.error}
-      submitDisabled={!vehicleId || !amount}
+      submitDisabled={!vehicleId || !pay.payload}
       onSubmit={submit}
     >
       {failed && <FormAlert tone="error">We couldn&apos;t load your cars. Close this and try again.</FormAlert>}
@@ -63,7 +63,7 @@ export default function AssignVehicleModal({ partner, onClose }: { partner: Agen
           hint="Only cars no other partner owns are listed."
         />
       )}
-      <RateField value={rate} onChange={setRate} error={action.fieldErrors.daily_rate} />
+      <PayFields form={pay} rateError={action.fieldErrors.daily_rate} personalError={action.fieldErrors.personal_rate} />
     </FormModal>
   );
 }

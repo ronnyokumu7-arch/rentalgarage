@@ -10,7 +10,7 @@ import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
 import SectionCard from "@/components/ui/SectionCard";
 import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
-import { formatDay, money } from "@/lib/agency-partners/format";
+import { formatDay, money, rateText } from "@/lib/agency-partners/format";
 import type { AssignedVehicle } from "@/lib/agency-partners/types";
 
 interface PartnerVehiclesCardProps {
@@ -50,18 +50,26 @@ function VehicleRow({ vehicle, locked, underContract, dialogs }: RowProps) {
             <Badge variant="warning" size="xs">{underContract ? "Waiting for add-on" : "Waiting for contract"}</Badge>
           </div>
         ) : vehicle.proposed_daily_rate ? (
-          <p className="text-xs text-warning-text">New rate {money(vehicle.proposed_daily_rate)} waits for the partner&apos;s signature</p>
+          <p className="text-xs text-warning-text">
+            New rate {rateText(vehicle.proposed_daily_rate, vehicle.proposed_rate_type ?? vehicle.rate_type)} waits for the partner&apos;s
+            signature
+          </p>
         ) : (
           <p className="text-xs text-ink-muted">With partner since {formatDay(vehicle.assigned_at)}</p>
         )}
       </div>
       <div className="shrink-0 text-right">
         <p className="text-sm font-bold text-ink-primary">{money(vehicle.daily_rate)}</p>
-        <p className="text-xs text-ink-muted">per day</p>
+        <p className="text-xs text-ink-muted">{vehicle.rate_type === "monthly" ? "a month" : "per day"}</p>
+        {vehicle.rate_type === "monthly" && vehicle.personal_rate && (
+          <p className="text-xs text-ink-subtle" title={vehicle.personal_rate_set ? undefined : "Monthly pay ÷ 30"}>
+            Personal use {money(vehicle.personal_rate)}/day
+          </p>
+        )}
       </div>
       <ActionMenu
         items={[
-          { label: "Change rate", disabled: locked, onClick: () => dialogs.open({ kind: "rate", vehicle }) },
+          { label: "Change pay", disabled: locked, onClick: () => dialogs.open({ kind: "rate", vehicle }) },
           { label: "Take back car", variant: "danger", disabled: locked, onClick: () => dialogs.open({ kind: "remove", vehicle }) },
         ]}
       />
@@ -88,7 +96,7 @@ export default function PartnerVehiclesCard({ vehicles, live, underContract, blo
   return (
     <SectionCard
       title="Cars"
-      subtitle={`${vehicles.length} ${vehicles.length === 1 ? "car" : "cars"} · daily rates are what the partner earns`}
+      subtitle={`${vehicles.length} ${vehicles.length === 1 ? "car" : "cars"} · rates are what the partner earns`}
       icon={Car}
       actions={assign}
     >

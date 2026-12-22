@@ -7,17 +7,19 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { agencyPartnerKeys, useAgencyPartnerScope } from "@/hooks/agency-partners/agencyPartnerKeys";
 import { usePartnerAction } from "@/hooks/agency-partners/usePartnerAction";
 import { agencyPartnersApi } from "@/lib/api/agencyPartners";
-import type { ContractTemplate, TemplateClauseInput } from "@/lib/partner-contract/types";
+import type { ContractTemplate, TemplateClause, TemplateClauseInput } from "@/lib/partner-contract/types";
 
 export interface DraftClause extends TemplateClauseInput {
   /** Stable id for React lists and focus; not sent to the server. */
   uid: string;
+  /** Which cars it's about (set by the server from the clause's key; not sent back). */
+  applies_to?: TemplateClause["applies_to"];
 }
 
 let next = 0;
 const uid = () => `c${++next}`;
 const toDraft = (t: ContractTemplate): DraftClause[] =>
-  t.clauses.map(({ key, title, content, is_active }) => ({ uid: uid(), key, title, content, is_active }));
+  t.clauses.map(({ key, title, content, is_active, applies_to }) => ({ uid: uid(), key, title, content, is_active, applies_to }));
 const strip = (rows: DraftClause[]): TemplateClauseInput[] =>
   rows.map(({ key, title, content, is_active }) => ({ key, title: title.trim(), content: content.trim(), is_active }));
 
@@ -67,6 +69,36 @@ export function useContractWording() {
     return id;
   }, []);
 
+  /** Standard clauses not in the wording (removed, or added to the standard wording since it was customised). */
+  const missing = useMemo(() => {
+    const have = new Set((draft ?? []).map((c) => c.key));
+    return (query.data?.defaults ?? []).filter((d) => d.key && !have.has(d.key));
+  }, [draft, query.data]);
+
+  /** Put a standard clause back, next to where it sits in the standard wording. */
+  const addStandard = useCallback(
+    (key: string) => {
+      const order = (query.data?.defaults ?? []).map((d) => d.key);
+      const d = defaults.get(key);
+      if (!d) return;
+      const at = order.indexOf(key);
+      setDraft((rows) => {
+        if (!rows) return rows;
+        let after = -1;
+        rows.forEach((c, i) => {
+          const pos = c.key ? order.indexOf(c.key) : -1;
+          if (pos !== -1 && pos < at) after = i;
+        });
+        const copy = [...rows];
+        copy.splice(after + 1, 0, {
+          uid: uid(), key, title: d.title, content: d.content, is_active: true, applies_to: d.applies_to,
+        });
+        return copy;
+      });
+    },
+    [defaults, query.data],
+  );
+
   const restore = useCallback(
     (id: string, key: string) => {
       const d = defaults.get(key);
@@ -109,6 +141,8 @@ export function useContractWording() {
     remove,
     add,
     restore,
+    missing,
+    addStandard,
     discard: () => query.data && setDraft(toDraft(query.data)),
     save,
     resetAll,

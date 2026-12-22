@@ -13,7 +13,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import { useSetPageHeader } from "@/context/page-header-context";
 import { useAgencyPartner } from "@/hooks/agency-partners/useAgencyPartner";
-import { usePrepareAddendum } from "@/hooks/agency-partners/usePrepareAddendum";
+import { renewalFirstDay, usePrepareAddendum } from "@/hooks/agency-partners/usePrepareAddendum";
 import { partnerPath } from "@/lib/agency-partners/format";
 
 export default function PrepareAddendumPage() {
@@ -32,36 +32,38 @@ export default function PrepareAddendumPage() {
   return (
     <div className="space-y-6 pb-10">
       <BackToPartner href={partnerPath(partnerId)} name={detail.partner.full_name} />
-      {prep.preview.isError ? (
-        <div className="rounded-3xl border border-surface-border bg-surface">
-          <EmptyState
-            icon={FilePlus}
-            title="Nothing to add right now"
-            description="An add-on lists new cars and new rates waiting for the partner's signature. Assign a car or change a rate first."
-          />
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">
+          {prep.empty ? (
+            <div className="rounded-3xl border border-surface-border bg-surface">
+              <EmptyState
+                icon={FilePlus}
+                title="Nothing to add yet"
+                description="An add-on lists new cars, new pay terms or a lease renewal for the partner to sign. Choose a renewal period, or assign a car or change a car's pay first."
+              />
+            </div>
+          ) : terms ? (
+            <ContractDocument terms={terms} badge={<Badge variant="info" dot>Preview</Badge>} />
+          ) : (
+            <SkeletonCard variant="card" rows={10} />
+          )}
         </div>
-      ) : (
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-          <div className="min-w-0 xl:col-span-2">
-            {terms ? (
-              <ContractDocument terms={terms} badge={<Badge variant="info" dot>Preview</Badge>} />
-            ) : (
-              <SkeletonCard variant="card" rows={10} />
-            )}
-          </div>
-          <div className="min-w-0 xl:sticky xl:top-8">
-            <SendAddendumPanel
+        <div className="min-w-0 xl:sticky xl:top-8">
+          <SendAddendumPanel
               partnerName={detail.partner.full_name}
-              newCars={terms?.cars.length ?? 0}
-              rateChanges={terms?.rate_changes?.length ?? 0}
+              newCars={prep.empty ? 0 : (terms?.cars.length ?? 0)}
+              rateChanges={prep.empty ? 0 : (terms?.rate_changes?.length ?? 0)}
+              leaseEndsOn={detail.agreement?.lease_ends_on ?? null}
+              renew={prep.renew}
+              onRenew={prep.setRenew}
+              renewalStart={renewalFirstDay(detail.agreement?.lease_ends_on)}
               error={prep.error}
               canSend={prep.canSend}
               sending={prep.sending}
               onSend={() => void prep.send()}
             />
-          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

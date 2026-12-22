@@ -88,6 +88,28 @@ export default function ContractWordingPage() {
             <Plus size={16} weight="bold" aria-hidden="true" />
             Add a clause
           </button>
+
+          {w.missing.length > 0 && (
+            <div className="space-y-3 rounded-2xl border border-surface-border bg-surface px-5 py-4">
+              <p className="text-sm text-ink-secondary">
+                Standard clauses your wording doesn&apos;t have. Add any you want, then save.
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {w.missing.map((d) => (
+                  <li key={d.key}>
+                    <button
+                      type="button"
+                      onClick={() => d.key && w.addStandard(d.key)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-surface-border px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:border-primary hover:text-primary"
+                    >
+                      <Plus size={12} weight="bold" aria-hidden="true" />
+                      {d.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
 

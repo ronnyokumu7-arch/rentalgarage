@@ -8,7 +8,8 @@ import { Gauge, Tag } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
 import TextAreaField from "@/components/forms/TextAreaField";
 import TextField from "@/components/forms/TextField";
-import RateField from "@/components/agency-partners/dialogs/RateField";
+import PayFields from "@/components/agency-partners/dialogs/PayFields";
+import { useCarPayForm } from "@/hooks/agency-partners/useCarPayForm";
 import { usePartnerAction } from "@/hooks/agency-partners/usePartnerAction";
 import { agencyPartnersApi } from "@/lib/api/agencyPartners";
 import { parseAmount } from "@/lib/agency-partners/format";
@@ -22,18 +23,20 @@ interface Props {
 
 export default function ApproveCarOfferModal({ partner, offer, onClose }: Props) {
   const action = usePartnerAction(partner.id);
-  const [partnerRate, setPartnerRate] = useState("");
+  // The partner chose how they're paid in the offer; the agency sets the amount.
+  const pay = useCarPayForm({ rate_type: offer.rate_type ?? "daily" });
   const [clientRate, setClientRate] = useState("");
   const [mileage, setMileage] = useState(offer.current_mileage === null ? "" : String(offer.current_mileage));
   const [note, setNote] = useState("");
-  const partnerAmount = parseAmount(partnerRate);
   const clientAmount = parseAmount(clientRate);
+  const terms = pay.payload;
 
   const submit = async () => {
-    if (!partnerAmount || !clientAmount) return;
+    if (!terms || !clientAmount) return;
     const ok = await action.submit(() =>
       agencyPartnersApi.approveCarOffer(partner.id, offer.id, {
-        partner_daily_rate: partnerAmount,
+        partner_daily_rate: terms.daily_rate,
+        ...(terms.personal_rate ? { personal_rate: terms.personal_rate } : {}),
         client_daily_rate: clientAmount,
         ...(mileage ? { current_mileage: Number(mileage) } : {}),
         ...(note.trim() ? { note: note.trim() } : {}),
@@ -51,10 +54,16 @@ export default function ApproveCarOfferModal({ partner, offer, onClose }: Props)
       submitLabel="Accept car"
       submitting={action.submitting}
       error={action.error}
-      submitDisabled={!partnerAmount || !clientAmount}
+      submitDisabled={!terms || !clientAmount}
       onSubmit={submit}
     >
-      <RateField value={partnerRate} onChange={setPartnerRate} error={action.fieldErrors.partner_daily_rate} autoFocus />
+      <PayFields
+        form={pay}
+        fixedType
+        rateError={action.fieldErrors.partner_daily_rate}
+        personalError={action.fieldErrors.personal_rate}
+        autoFocus
+      />
       <TextField
         label="Client price per day (KES)"
         icon={Tag}

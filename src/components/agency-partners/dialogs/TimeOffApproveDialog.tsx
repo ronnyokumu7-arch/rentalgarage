@@ -5,7 +5,7 @@
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { usePartnerAction } from "@/hooks/agency-partners/usePartnerAction";
 import { agencyPartnersApi } from "@/lib/api/agencyPartners";
-import { dayRange } from "@/lib/agency-partners/format";
+import { dayRange, money } from "@/lib/agency-partners/format";
 import type { AgencyPartner, PartnerTimeOff } from "@/lib/agency-partners/types";
 
 interface Props {
@@ -18,6 +18,10 @@ export default function TimeOffApproveDialog({ partner, request, onClose }: Prop
   const action = usePartnerAction(partner.id);
   const car = request.plate_number ?? "The car";
   const service = request.kind === "service" ? " A maintenance task is created for the first day, assigned to you." : "";
+  const cost =
+    request.cost && Number(request.cost) > 0
+      ? ` ${money(request.cost)} is taken from ${partner.full_name}'s pay, a day at a time as the days pass.`
+      : "";
   return (
     <ConfirmDialog
       open
@@ -28,7 +32,7 @@ export default function TimeOffApproveDialog({ partner, request, onClose }: Prop
       loading={action.submitting}
       variant="success"
       title="Approve time off?"
-      message={`${car} can't be booked on ${dayRange(request.starts_on, request.ends_on)}.${service} ${partner.full_name} is told straight away.`}
+      message={`${car} can't be booked on ${dayRange(request.starts_on, request.ends_on)}.${service}${cost} ${partner.full_name} is told straight away.`}
       confirmLabel="Approve"
     />
   );

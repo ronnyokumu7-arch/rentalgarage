@@ -1,16 +1,24 @@
 // src/components/agency-partners/contract/SendAddendumPanel.tsx
-// Beside the add-on preview: what it changes, what happens next, and Send.
+// Beside the add-on preview: an optional lease renewal, what it changes, what happens next, and Send.
 "use client";
 
 import { FilePlus, PaperPlaneTilt } from "@phosphor-icons/react";
 import FormAlert from "@/components/auth/FormAlert";
 import SubmitButton from "@/components/auth/SubmitButton";
+import LeaseField from "@/components/agency-partners/shared/LeaseField";
 import SectionCard from "@/components/ui/SectionCard";
+import { formatDay } from "@/lib/agency-partners/format";
 
 interface Props {
   partnerName: string;
   newCars: number;
   rateChanges: number;
+  /** The current lease's last day. Null: open-ended. */
+  leaseEndsOn: string | null;
+  renew: string;
+  onRenew: (value: string) => void;
+  /** Where a renewal would start. */
+  renewalStart: string;
   error: string | null;
   canSend: boolean;
   sending: boolean;
@@ -20,7 +28,7 @@ interface Props {
 const STEPS = [
   "They read it in their partner account and sign, or ask for changes.",
   "You countersign here.",
-  "The changes apply: new cars earn from their next trip, and new rates apply to trips that start after.",
+  "The changes apply from then on. A renewed lease runs to its new end date.",
 ];
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -29,10 +37,21 @@ export default function SendAddendumPanel(props: Props) {
   const parts = [
     props.newCars > 0 ? plural(props.newCars, "new car", "new cars") : null,
     props.rateChanges > 0 ? plural(props.rateChanges, "new rate", "new rates") : null,
+    props.renew ? "a lease renewal" : null,
   ].filter(Boolean);
   return (
     <SectionCard title={`Send to ${props.partnerName}`} icon={FilePlus}>
       <div className="space-y-5">
+        <p className="text-sm text-ink-secondary">
+          {props.leaseEndsOn ? (
+            <>
+              The lease ends on <span className="font-semibold text-ink-primary">{formatDay(props.leaseEndsOn)}</span>.
+            </>
+          ) : (
+            "This partnership has no lease end date yet. A renewal sets one."
+          )}
+        </p>
+        <LeaseField label="Renew the lease" optional value={props.renew} onChange={props.onRenew} firstDay={props.renewalStart} />
         <p className="text-sm text-ink-secondary">
           {parts.length > 0 ? (
             <>

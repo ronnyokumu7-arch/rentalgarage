@@ -3,12 +3,13 @@
 import type { ReactNode } from "react";
 import { CheckCircle, Info, WarningCircle } from "@phosphor-icons/react";
 
-type Tone = "error" | "success" | "info";
+type Tone = "error" | "success" | "info" | "warning";
 
 const TONES: Record<Tone, { className: string; Icon: typeof Info; role: "alert" | "status" }> = {
   error: { className: "bg-danger-bg border-danger-border text-danger", Icon: WarningCircle, role: "alert" },
   success: { className: "bg-success-bg border-success-border text-success", Icon: CheckCircle, role: "status" },
   info: { className: "bg-info-bg border-info-border text-info", Icon: Info, role: "status" },
+  warning: { className: "bg-warning-bg border-warning-border text-warning-text", Icon: WarningCircle, role: "status" },
 };
 
 export default function FormAlert({ tone, children }: { tone: Tone; children: ReactNode }) {

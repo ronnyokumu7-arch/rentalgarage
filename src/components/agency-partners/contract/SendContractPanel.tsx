@@ -1,5 +1,5 @@
 // src/components/agency-partners/contract/SendContractPanel.tsx
-// Beside the preview: the start date (new partnerships), what happens next, and Send.
+// Beside the preview: the lease period, the start date (new partnerships), what happens next, and Send.
 "use client";
 
 import Link from "next/link";
@@ -7,6 +7,7 @@ import { CalendarBlank, PaperPlaneTilt, PencilSimpleLine } from "@phosphor-icons
 import FormAlert from "@/components/auth/FormAlert";
 import SubmitButton from "@/components/auth/SubmitButton";
 import TextField from "@/components/forms/TextField";
+import LeaseField from "@/components/agency-partners/shared/LeaseField";
 import SectionCard from "@/components/ui/SectionCard";
 import { addDays, firstPayday, formatDay, paydayText, todayInNairobi } from "@/lib/agency-partners/format";
 
@@ -16,6 +17,11 @@ interface Props {
   startsOn: string;
   onStartsOn: (value: string) => void;
   dateError?: string;
+  lease: string;
+  onLease: (value: string) => void;
+  /** The lease's first day: today for a live partnership, else the start date. */
+  leaseStart: string | null;
+  leaseError?: string;
   error: string | null;
   canSend: boolean;
   sending: boolean;
@@ -37,6 +43,7 @@ export default function SendContractPanel(props: Props) {
         {props.live ? (
           <p className="text-sm text-ink-secondary">
             This partnership is already running, so the contract keeps its start date and payday, and lists their cars at today&apos;s rates.
+            Its lease runs from today.
           </p>
         ) : (
           <>
@@ -58,6 +65,7 @@ export default function SendContractPanel(props: Props) {
             )}
           </>
         )}
+        <LeaseField value={props.lease} onChange={props.onLease} firstDay={props.leaseStart} error={props.leaseError} />
         <ol className="space-y-3">
           {STEPS.map((step, i) => (
             <li key={step} className="flex gap-3 text-sm text-ink-secondary">

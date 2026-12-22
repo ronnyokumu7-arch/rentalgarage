@@ -6,7 +6,7 @@ import { Warning } from "@phosphor-icons/react";
 import ActionMenu from "@/components/ui/ActionMenu";
 import Badge from "@/components/ui/Badge";
 import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
-import { dayRange, TIME_OFF_KIND, TIME_OFF_STATUS, todayInNairobi } from "@/lib/agency-partners/format";
+import { dayRange, money, TIME_OFF_KIND, TIME_OFF_STATUS, todayInNairobi } from "@/lib/agency-partners/format";
 import type { PartnerTimeOff } from "@/lib/agency-partners/types";
 
 export default function TimeOffRow({ request, dialogs }: { request: PartnerTimeOff; dialogs: PartnerDialogs }) {
@@ -30,6 +30,12 @@ export default function TimeOffRow({ request, dialogs }: { request: PartnerTimeO
             {TIME_OFF_KIND[request.kind]} · {request.plate_number ?? "Car no longer with you"}
             {request.car_name && ` · ${request.car_name}`}
           </p>
+          {request.cost && Number(request.cost) > 0 && (request.status === "pending" || request.status === "approved") && (
+            <p className="text-xs text-ink-secondary">
+              {request.status === "pending" ? "Will cost the partner" : "Costs the partner"}{" "}
+              <span className="font-semibold">{money(request.cost)}</span>, taken from their monthly pay
+            </p>
+          )}
         </div>
         <Badge variant={status.variant} size="sm">
           {status.label}

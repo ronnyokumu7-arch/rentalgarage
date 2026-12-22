@@ -3,11 +3,13 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { CalendarX } from "@phosphor-icons/react";
 import BackToPartner from "@/components/agency-partners/contract/BackToPartner";
 import SendContractPanel from "@/components/agency-partners/contract/SendContractPanel";
 import PartnersGate from "@/components/agency-partners/shared/PartnersGate";
 import ContractDocument from "@/components/partner-contract/ContractDocument";
 import Badge from "@/components/ui/Badge";
+import EmptyState from "@/components/ui/EmptyState";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import { useSetPageHeader } from "@/context/page-header-context";
 import { useAgencyPartner } from "@/hooks/agency-partners/useAgencyPartner";
@@ -32,7 +34,15 @@ export default function PrepareContractPage() {
       <BackToPartner href={partnerPath(partnerId)} name={detail.partner.full_name} />
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
-          {prep.preview.data ? (
+          {!prep.lease ? (
+            <div className="rounded-3xl border border-surface-border bg-surface">
+              <EmptyState
+                icon={CalendarX}
+                title="Choose how long the lease lasts"
+                description="Pick a lease period of 1 to 12 months to see the contract exactly as the partner will read it."
+              />
+            </div>
+          ) : prep.preview.data ? (
             <ContractDocument terms={prep.preview.data.terms} badge={<Badge variant="info" dot>Preview</Badge>} />
           ) : (
             <SkeletonCard variant="card" rows={10} />
@@ -45,6 +55,10 @@ export default function PrepareContractPage() {
             startsOn={prep.startsOn}
             onStartsOn={prep.setStartsOn}
             dateError={prep.fieldErrors.starts_on}
+            lease={prep.lease}
+            onLease={prep.setLease}
+            leaseStart={prep.leaseStart}
+            leaseError={prep.fieldErrors.lease_months}
             error={prep.error}
             canSend={prep.canSend}
             sending={prep.sending}

@@ -64,6 +64,10 @@ export default function AgencyContractPage() {
               live={live}
               startsOn={view.startsOn}
               onStartsOn={view.setStartsOn}
+              lease={view.lease}
+              onLease={view.setLease}
+              leaseStart={view.leaseStart(live)}
+              leaseError={view.fieldErrors.lease_months}
               submitting={view.submitting}
               error={view.error}
               dateError={view.fieldErrors.starts_on}

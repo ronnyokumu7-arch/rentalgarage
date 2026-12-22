@@ -40,6 +40,8 @@ export default function ClauseEditor({ clause, number, isFirst, isLast, isStanda
           ) : (
             <Badge variant="info" size="sm">Edited</Badge>
           )}
+          {clause.applies_to === "daily" && <Badge variant="neutral" size="sm">Only with daily-rate cars</Badge>}
+          {clause.applies_to === "monthly" && <Badge variant="neutral" size="sm">Only with monthly-rate cars</Badge>}
           {off && <Badge variant="warning" size="sm">Left out</Badge>}
         </div>
         <div className="flex items-center gap-1">

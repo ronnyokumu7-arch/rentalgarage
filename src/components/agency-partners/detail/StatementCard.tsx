@@ -6,6 +6,7 @@ import { Minus, Plus, Receipt } from "@phosphor-icons/react";
 import FormAlert from "@/components/auth/FormAlert";
 import EmptyState from "@/components/ui/EmptyState";
 import SectionCard from "@/components/ui/SectionCard";
+import { runningText } from "@/lib/partner/pay";
 import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import { addDays, formatDay, money } from "@/lib/agency-partners/format";
 import type { CycleStatement } from "@/lib/agency-partners/types";
@@ -96,22 +97,31 @@ export default function StatementCard({ statement, dialogs }: StatementCardProps
           {Number(statement.brought_forward) !== 0 && (
             <Line label="Brought forward" note="Unpaid balance from earlier cycles" value={statement.brought_forward} />
           )}
-          <Line
-            label="Earned"
-            note={`${days(statement.earned_days)} finished`}
-            value={statement.earned}
-            sign="+"
-          />
-          <Line label="Deductions" value={statement.deductions} sign="−" />
+          {(Number(statement.trip_earned) !== 0 || Number(statement.monthly_earned) === 0) && (
+            <Line
+              label={Number(statement.monthly_earned) !== 0 ? "Earned from trips" : "Earned"}
+              note={`${days(statement.trip_days)} finished`}
+              value={statement.trip_earned}
+              sign="+"
+            />
+          )}
+          {Number(statement.monthly_earned) !== 0 && (
+            <Line label="Monthly pay" note="Finished days of this cycle" value={statement.monthly_earned} sign="+" />
+          )}
+          {Number(statement.personal_use) > 0 && (
+            <Line label="Personal use" note="Days the partner used their car" value={statement.personal_use} sign="−" />
+          )}
+          {(Number(statement.personal_use) <= 0 || Number(statement.deductions) !== Number(statement.personal_use)) && (
+            <Line
+              label={Number(statement.personal_use) > 0 ? "Other deductions" : "Deductions"}
+              value={String(Number(statement.deductions) - Number(statement.personal_use))}
+              sign="−"
+            />
+          )}
           <Line label="Already paid" value={statement.payouts} sign="−" />
         </div>
 
-        {statement.earning_now_days > 0 && (
-          <FormAlert tone="info">
-            {days(statement.earning_now_days)} running now, worth {money(statement.earning_now)}. Added once each day
-            finishes.
-          </FormAlert>
-        )}
+        {runningText(statement) && <FormAlert tone="info">{runningText(statement)}</FormAlert>}
         {statement.trips_without_rate.length > 0 && (
           <FormAlert tone="error">
             {statement.trips_without_rate.length === 1 ? "A trip has" : `${statement.trips_without_rate.length} trips have`}{" "}

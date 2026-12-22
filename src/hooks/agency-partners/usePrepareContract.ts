@@ -1,5 +1,5 @@
 // src/hooks/agency-partners/usePrepareContract.ts
-// Prepare a contract: choose the start date (new partnerships only), preview it, send it.
+// Prepare a contract: choose the lease period and the start date (new partnerships only), preview it, send it.
 "use client";
 
 import { useState } from "react";
@@ -17,26 +17,34 @@ export function usePrepareContract(partnerId: number, live: boolean, enabled: bo
   const { scope } = useAgencyPartnerScope();
   const action = usePartnerAction(partnerId);
   const [startsOn, setStartsOn] = useState(todayInNairobi());
+  const [lease, setLease] = useState("");
   const date = live ? null : DAY.test(startsOn) ? startsOn : null;
+  const months = Number(lease) || null;
+  // A live partnership's lease runs from the day it's sent; a new one's from its start date.
+  const leaseStart = live ? todayInNairobi() : date;
 
   const preview = useQuery({
-    queryKey: agencyPartnerKeys.contractPreview(scope, partnerId, date),
-    queryFn: () => agencyPartnersApi.previewContract(partnerId, date),
-    enabled: enabled && (live || date !== null),
+    queryKey: agencyPartnerKeys.contractPreview(scope, partnerId, date, months),
+    queryFn: () => agencyPartnersApi.previewContract(partnerId, date, months ?? 0),
+    enabled: enabled && months !== null && (live || date !== null),
     retry: false,
     placeholderData: (previous) => previous,
   });
 
   const send = async () => {
-    const result = await action.submit(() => agencyPartnersApi.sendContract(partnerId, date));
+    if (!months) return;
+    const result = await action.submit(() => agencyPartnersApi.sendContract(partnerId, date, months));
     if (result) router.push(`${partnerPath(partnerId)}/contract/${result.contract.id}`);
   };
 
   return {
     startsOn,
     setStartsOn,
+    lease,
+    setLease,
+    leaseStart,
     preview,
-    canSend: Boolean(preview.data) && !preview.isFetching && (live || date !== null),
+    canSend: Boolean(preview.data) && !preview.isFetching && months !== null && (live || date !== null),
     send,
     sending: action.submitting,
     error: action.error,

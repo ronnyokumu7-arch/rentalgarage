@@ -42,7 +42,9 @@ export default function PartnerDialogs({ detail, dialogs }: { detail: PartnerDet
     case "paperContract":
       return <PaperContractModal partner={partner} live={detail.agreement?.status === "active"} onClose={close} />;
     case "paperAddendum":
-      return <PaperContractModal partner={partner} live addendum onClose={close} />;
+      return (
+        <PaperContractModal partner={partner} live addendum leaseEndsOn={detail.agreement?.lease_ends_on ?? null} onClose={close} />
+      );
     case "cancelContract":
       return <CancelContractModal partner={partner} contract={dialog.contract} onClose={close} />;
     case "end":

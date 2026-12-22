@@ -5,6 +5,7 @@ import apiClient from "@/lib/api-client";
 import type {
   AssignableVehicle,
   AssignedVehicle,
+  CarRateInput,
   DeductionInput,
   LedgerEntry,
   LedgerFilterOptions,
@@ -65,19 +66,25 @@ export const agencyPartnersApi = {
   // ── Contract ────────────────────────────────────────────────────────────
   contracts: (id: number) => apiClient.get<PartnerContract[]>(`${base(id)}/contracts`).then((r) => r.data),
 
-  previewContract: (id: number, startsOn: string | null) =>
+  previewContract: (id: number, startsOn: string | null, leaseMonths: number) =>
     apiClient
-      .get<{ starts_on: string; terms: ContractTerms }>(`${base(id)}/contracts/preview`, {
-        params: startsOn ? { starts_on: startsOn } : {},
+      .get<{ starts_on: string; ends_on: string; terms: ContractTerms }>(`${base(id)}/contracts/preview`, {
+        params: { lease_months: leaseMonths, ...(startsOn ? { starts_on: startsOn } : {}) },
       })
       .then((r) => r.data),
 
-  sendContract: (id: number, startsOn: string | null) =>
-    apiClient.post<{ contract: PartnerContract }>(`${base(id)}/contracts`, { starts_on: startsOn }).then((r) => r.data),
-
-  resendContract: (id: number, contractId: number, startsOn: string | null) =>
+  sendContract: (id: number, startsOn: string | null, leaseMonths: number) =>
     apiClient
-      .post<{ contract: PartnerContract }>(`${base(id)}/contracts/${contractId}/resend`, { starts_on: startsOn })
+      .post<{ contract: PartnerContract }>(`${base(id)}/contracts`, { starts_on: startsOn, lease_months: leaseMonths })
+      .then((r) => r.data),
+
+  /** Add-ons: leave leaseMonths out to keep the renewal it had. */
+  resendContract: (id: number, contractId: number, startsOn: string | null, leaseMonths?: number | null) =>
+    apiClient
+      .post<{ contract: PartnerContract }>(`${base(id)}/contracts/${contractId}/resend`, {
+        starts_on: startsOn,
+        ...(leaseMonths !== undefined ? { lease_months: leaseMonths } : {}),
+      })
       .then((r) => r.data),
 
   countersignContract: (id: number, contractId: number, data: ContractSignInput) =>
@@ -86,9 +93,10 @@ export const agencyPartnersApi = {
   cancelContract: (id: number, contractId: number, reason: string) =>
     apiClient.post<{ contract: PartnerContract }>(`${base(id)}/contracts/${contractId}/cancel`, { reason }).then((r) => r.data),
 
-  uploadPaperContract: (id: number, file: File, startsOn: string | null) => {
+  uploadPaperContract: (id: number, file: File, startsOn: string | null, leaseMonths: number) => {
     const form = new FormData();
     form.append("file", file);
+    form.append("lease_months", String(leaseMonths));
     if (startsOn) form.append("starts_on", startsOn);
     return apiClient
       .post<{ contract: PartnerContract }>(`${base(id)}/contracts/paper`, form, {
@@ -98,15 +106,23 @@ export const agencyPartnersApi = {
   },
 
   // ── Add-ons: new cars and new rates after the contract is signed ─────────
-  previewAddendum: (id: number) =>
-    apiClient.get<{ starts_on: string; terms: ContractTerms }>(`${base(id)}/addendums/preview`).then((r) => r.data),
+  /** leaseMonths: also renew the lease for that many months. */
+  previewAddendum: (id: number, leaseMonths: number | null) =>
+    apiClient
+      .get<{ starts_on: string; terms: ContractTerms }>(`${base(id)}/addendums/preview`, {
+        params: leaseMonths ? { lease_months: leaseMonths } : {},
+      })
+      .then((r) => r.data),
 
-  sendAddendum: (id: number) =>
-    apiClient.post<{ contract: PartnerContract }>(`${base(id)}/addendums`).then((r) => r.data),
+  sendAddendum: (id: number, leaseMonths: number | null) =>
+    apiClient
+      .post<{ contract: PartnerContract }>(`${base(id)}/addendums`, leaseMonths ? { lease_months: leaseMonths } : {})
+      .then((r) => r.data),
 
-  uploadPaperAddendum: (id: number, file: File) => {
+  uploadPaperAddendum: (id: number, file: File, leaseMonths: number | null) => {
     const form = new FormData();
     form.append("file", file);
+    if (leaseMonths) form.append("lease_months", String(leaseMonths));
     return apiClient
       .post<{ contract: PartnerContract }>(`${base(id)}/addendums/paper`, form, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -136,12 +152,12 @@ export const agencyPartnersApi = {
   assignableVehicles: () =>
     apiClient.get<AssignableVehicle[]>("/partners/vehicles/assignable").then((r) => r.data),
 
-  assignVehicle: (id: number, data: { vehicle_id: number; daily_rate: string }) =>
+  assignVehicle: (id: number, data: CarRateInput & { vehicle_id: number }) =>
     apiClient.post<{ vehicle: AssignedVehicle }>(`${base(id)}/vehicles`, data).then((r) => r.data),
 
-  changeVehicleRate: (id: number, vehicleId: number, daily_rate: string) =>
+  changeVehicleRate: (id: number, vehicleId: number, data: CarRateInput) =>
     apiClient
-      .patch<{ vehicle: AssignedVehicle }>(`${base(id)}/vehicles/${vehicleId}`, { daily_rate })
+      .patch<{ vehicle: AssignedVehicle }>(`${base(id)}/vehicles/${vehicleId}`, data)
       .then((r) => r.data),
 
   removeVehicle: (id: number, vehicleId: number) =>

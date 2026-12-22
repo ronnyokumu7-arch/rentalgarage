@@ -154,3 +154,7 @@ export const CAR_OFFER_STATUS: Record<CarOfferStatus, { label: string; variant: 
   declined: { label: "Declined", variant: "neutral" },
   withdrawn: { label: "Withdrawn", variant: "neutral" },
 };
+
+/** "KES 2,500.00 a day" / "KES 30,000.00 a month": a partner's rate with its pay type. */
+export const rateText = (rate: string | number, type: "daily" | "monthly" | null | undefined) =>
+  `${money(rate)} ${type === "monthly" ? "a month" : "a day"}`;
