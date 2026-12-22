@@ -5,6 +5,7 @@ import toast from "@/lib/notifications";
 import { usersApi } from "@/lib/api/users";
 import type { User } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { phoneMatches } from "@/lib/phone";
 
 const isExecutive = (user: User) => {
   if (user.role === "super_admin" || user.role === "tenant_admin") return true;
@@ -93,7 +94,7 @@ export function useUsersList() {
         (u) =>
           u.full_name.toLowerCase().includes(q) ||
           u.email.toLowerCase().includes(q) ||
-          (u.phone_number && u.phone_number.toLowerCase().includes(q)) ||
+          phoneMatches(u.phone_number, q) ||
           (u.job_title && u.job_title.toLowerCase().includes(q)) ||
           (u.department && u.department.toLowerCase().includes(q))
       );

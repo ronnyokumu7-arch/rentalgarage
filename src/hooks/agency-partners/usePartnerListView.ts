@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FilterOption } from "@/components/ui/FilterDropdown";
 import { ACCOUNT_STATUS } from "@/lib/agency-partners/format";
 import type { PartnerAccountStatus, PartnerListItem } from "@/lib/agency-partners/types";
+import { phoneMatches } from "@/lib/phone";
 
 export const PARTNERS_PAGE_SIZE = 10;
 
@@ -26,7 +27,7 @@ export function usePartnerListView(partners: PartnerListItem[]) {
         (!q ||
           p.full_name.toLowerCase().includes(q) ||
           p.email.toLowerCase().includes(q) ||
-          (p.phone_number ?? "").toLowerCase().includes(q)),
+          phoneMatches(p.phone_number, q)),
     );
   }, [partners, search, status]);
 

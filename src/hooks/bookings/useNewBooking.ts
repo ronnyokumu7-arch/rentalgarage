@@ -13,6 +13,7 @@ import { getApiErrorMessage } from '@/lib/api-error';
 import { useAuth } from '@/context/auth-context';
 import { useSessionDraft } from '@/hooks/useSessionDraft';
 import type { Client, Vehicle, ServiceType, PricingResult, ServiceDefinition, DriverListItem } from '@/lib/types';
+import { phoneMatches } from "@/lib/phone";
 
 export function useNewBooking() {
   const router = useRouter();
@@ -94,7 +95,7 @@ export function useNewBooking() {
       client.full_name.toLowerCase().includes(search) ||
       client.id_number?.toLowerCase().includes(search) ||
       client.dl_number?.toLowerCase().includes(search) ||
-      client.phone.toLowerCase().includes(search)
+      phoneMatches(client.phone, search)
     );
   }, [clients, clientSearch]);
 
@@ -123,7 +124,7 @@ export function useNewBooking() {
     const search = driverSearch.toLowerCase();
     return assignable.filter(driver =>
       driver.full_name.toLowerCase().includes(search) ||
-      driver.phone.toLowerCase().includes(search) ||
+      phoneMatches(driver.phone, search) ||
       driver.id_number_masked?.toLowerCase().includes(search) ||
       driver.dl_number_masked?.toLowerCase().includes(search)
     );

@@ -12,6 +12,7 @@ import type { Booking } from "@/lib/types";
 import { endsEarly } from "@/lib/bookings/earlyEnd";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { phoneMatches } from "@/lib/phone";
 
 export type ViewMode = "active" | "vault";
 
@@ -129,9 +130,9 @@ export function useBookingsList() {
           b.pickup_location?.toLowerCase().includes(q) ||
           b.return_location?.toLowerCase().includes(q) ||
           b.client_name?.toLowerCase().includes(q) ||
-          b.client_phone?.toLowerCase().includes(q) ||
+          phoneMatches(b.client_phone, q) ||
           client?.full_name?.toLowerCase().includes(q) ||
-          client?.phone?.toLowerCase().includes(q) ||
+          phoneMatches(client?.phone, q) ||
           client?.email?.toLowerCase().includes(q) ||
           client?.id_number?.toLowerCase().includes(q) ||
           client?.dl_number?.toLowerCase().includes(q) ||

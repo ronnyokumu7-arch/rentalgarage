@@ -9,6 +9,7 @@ import { buildCurrentOriginUrl } from "@/lib/public-links";
 import type { Client } from "@/lib/types";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { phoneMatches } from "@/lib/phone";
 
 type ViewMode = "active" | "vault";
 
@@ -87,7 +88,7 @@ export function useClientsList() {
           c.first_name?.toLowerCase().includes(q) ||
           c.last_name?.toLowerCase().includes(q) ||
           c.email?.toLowerCase().includes(q) ||
-          c.phone.toLowerCase().includes(q) ||
+          phoneMatches(c.phone, q) ||
           c.id_number?.toLowerCase().includes(q) ||
           c.dl_number?.toLowerCase().includes(q)
       );
