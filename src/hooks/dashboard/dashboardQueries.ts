@@ -76,7 +76,7 @@ export function useDashboardClients(identity: DashboardIdentity) {
     queryKey: dashboardQueryKeys.clients(identity),
     queryFn: () =>
       loadDashboardData("clients", () =>
-        clientsApi.list({ page_size: DASHBOARD_SHARED_PAGE_SIZE }),
+        clientsApi.list(),
       ),
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
     retry: false,

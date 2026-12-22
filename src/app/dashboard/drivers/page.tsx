@@ -111,7 +111,7 @@ export default function DriversPage() {
   useEffect(() => {
 const fetchClients = async () => {
   try {
-    const data = await clientsApi.list({ page: 1, page_size: 200 });
+    const data = await clientsApi.list();
     setClients(data);
   } catch (e) {
     console.error("Failed to load clients", e);
