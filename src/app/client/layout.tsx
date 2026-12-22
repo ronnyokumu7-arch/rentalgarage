@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ClientAuthProvider, useClientAuth } from "@/context/ClientAuthProvider";
+import AddEmailBanner from "@/components/client-portal/AddEmailBanner";
 import {
   SquaresFour as LayoutDashboard,
   Car,
@@ -164,7 +165,12 @@ function ClientContent({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      <AddEmailBanner />
+      {children}
+    </>
+  );
 }
 
 // ─── Main Client Shell ───────────────────────────────────────────────────────

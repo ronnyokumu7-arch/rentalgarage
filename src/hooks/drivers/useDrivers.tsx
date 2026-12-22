@@ -8,6 +8,7 @@ import { buildCurrentOriginUrl } from "@/lib/public-links";
 import { driversApi } from '@/lib/api/drivers';
 import type { Driver, DriverCreate, DriverListItem, DriverStatus, DriverUpdate } from '@/lib/types';
 import { useLiveRefresh } from '@/hooks/useLiveRefresh';
+import { phoneMatches } from "@/lib/phone";
 
 export function useDrivers() {
   const [loading, setLoading] = useState(false);
@@ -74,7 +75,7 @@ export function useDrivers() {
     const q = search.toLowerCase();
     return drivers.filter(d =>
       d.full_name.toLowerCase().includes(q) ||
-      d.phone.toLowerCase().includes(q) ||
+      phoneMatches(d.phone, q) ||
       d.id_number_masked?.toLowerCase().includes(q) ||
       d.dl_number_masked?.toLowerCase().includes(q)
     );

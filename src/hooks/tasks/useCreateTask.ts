@@ -5,6 +5,7 @@ import { vehiclesApi } from "@/lib/api/vehicles";
 import { bookingsApi } from "@/lib/api/bookings";
 // ✅ UPDATED: Import centralized types instead of defining them locally
 import type { User, Client, Vehicle, Booking, TaskPriority, TaskCategory } from "@/lib/types";
+import { phoneMatches } from "@/lib/phone";
 
 // ❌ REMOVED: Local Priority and Category definitions
 export type EntityType = "user" | "client" | "vehicle" | "booking";
@@ -60,7 +61,7 @@ export function useCreateTask() {
 
   const filteredClients = useMemo(() => clients.filter(c =>
     c.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    c.phone.includes(searchQuery)
+    phoneMatches(c.phone, searchQuery)
   ), [clients, searchQuery]);
 
   const filteredVehicles = useMemo(() => vehicles.filter(v =>

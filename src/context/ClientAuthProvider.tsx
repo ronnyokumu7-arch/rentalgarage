@@ -12,8 +12,11 @@ import {
 import { useRouter } from "next/navigation";
 import apiClient from "@/lib/api-client";
 import { clientsApi, type PortalClient } from "@/lib/api/clients";
+import { clientPortalLoginApi } from "@/lib/api/clientPortalLogin";
 
 const CLIENT_TOKEN_KEY = "rm_client_token";
+/** The agency last signed in to on this device (its login shortcut). */
+export const CLIENT_TENANT_KEY = "rm_tenant_id";
 
 interface ClientAuthState {
   client: PortalClient | null;
@@ -27,6 +30,8 @@ interface ClientAuthState {
 
 interface ClientAuthContextType extends ClientAuthState {
   login: (tenant_id: number, identifier: string, password: string) => Promise<void>;
+  /** Shared login link: finish with the emailed pass and the chosen agency's password. */
+  loginWithTicket: (ticket: string, tenant_id: number) => Promise<void>;
   logout: () => void;
   changePassword: (current_password: string, new_password: string) => Promise<void>;
   /** Replace the client in state (e.g. after a profile edit). */
@@ -143,20 +148,28 @@ export function ClientAuthProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const login = async (tenant_id: number, identifier: string, password: string) => {
-    const res = await clientsApi.login({ tenant_id, login_identifier: identifier, password });
-    const { access_token, client } = res;
-
+  const startSession = (access_token: string, client: unknown) => {
+    const portalClient = toPortalClient(client as Record<string, unknown>);
     setToken(access_token);
+    localStorage.setItem(CLIENT_TENANT_KEY, String(portalClient.tenant_id));
     setState({
-      client: toPortalClient(client as unknown as Record<string, unknown>),
+      client: portalClient,
       token: access_token,
       isLoading: false,
       isAuthenticated: true,
       loadError: false,
     });
-
     router.push("/client/dashboard");
+  };
+
+  const login = async (tenant_id: number, identifier: string, password: string) => {
+    const { access_token, client } = await clientsApi.login({ tenant_id, login_identifier: identifier, password });
+    startSession(access_token, client);
+  };
+
+  const loginWithTicket = async (ticket: string, tenant_id: number) => {
+    const { access_token, client } = await clientPortalLoginApi.complete(ticket, tenant_id);
+    startSession(access_token, client);
   };
 
   const logout = () => {
@@ -181,7 +194,7 @@ export function ClientAuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <ClientAuthContext.Provider
-      value={{ ...state, login, logout, changePassword, updateClient, retry: bootstrap }}
+      value={{ ...state, login, loginWithTicket, logout, changePassword, updateClient, retry: bootstrap }}
     >
       {children}
     </ClientAuthContext.Provider>

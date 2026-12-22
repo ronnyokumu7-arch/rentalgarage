@@ -18,6 +18,7 @@ import {
   statusesForEntity,
   isPureStatusQuery,
 } from "@/lib/search/status-registry";
+import { localPhone } from "@/lib/phone";
 
 /* ──────────────────────────────────────────────────────────────────────
    Public types
@@ -150,6 +151,7 @@ function matchesClientText(c: Client, tokens: string[]): boolean {
     c.first_name,
     c.last_name,
     c.phone,
+    localPhone(c.phone),
     c.email,
     c.id_number,
     c.dl_number,
@@ -158,6 +160,7 @@ function matchesClientText(c: Client, tokens: string[]): boolean {
     c.work_address,
     c.next_of_kin_name,
     c.next_of_kin_phone,
+    localPhone(c.next_of_kin_phone),
   ]);
 }
 
@@ -184,10 +187,12 @@ function matchesBookingText(b: Booking, tokens: string[]): boolean {
     b.return_location,
     b.client_name,
     b.client_phone,
+    localPhone(b.client_phone),
     client?.full_name,
     client?.first_name,
     client?.last_name,
     client?.phone,
+    localPhone(client?.phone),
     client?.email,
     client?.id_number,
     b.vehicle_name,
