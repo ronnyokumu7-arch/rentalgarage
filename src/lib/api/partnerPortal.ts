@@ -19,7 +19,14 @@ import type {
   CarOfferStart,
   CarOfferUpdate,
 } from "@/lib/partner/types";
-import type { ContractSignInput, PartnerContract } from "@/lib/partner-contract/types";
+import type {
+  ClauseChange,
+  ClauseChangeInput,
+  ContractSignInput,
+  ContractVersion,
+  ContractWording,
+  PartnerContract,
+} from "@/lib/partner-contract/types";
 
 export const PORTAL_TRIPS_PAGE = 20;
 export const PORTAL_LEDGER_PAGE = 50;
@@ -131,8 +138,21 @@ export const partnerPortalApi = {
   signContract: (id: number, data: ContractSignInput) =>
     partnerApi.post<PartnerContract>(`/partner/contracts/${id}/sign`, data).then((r) => r.data),
 
-  requestContractChanges: (id: number, note: string) =>
-    partnerApi.post<PartnerContract>(`/partner/contracts/${id}/request-changes`, { note }).then((r) => r.data),
+  /** A note, suggested wording changes, or both, instead of signing. */
+  requestContractChanges: (id: number, note: string, changes: ClauseChangeInput[] = []) =>
+    partnerApi
+      .post<PartnerContract>(`/partner/contracts/${id}/request-changes`, { note: note || null, changes })
+      .then((r) => r.data),
+
+  contractChanges: (id: number) => partnerApi.get<ClauseChange[]>(`/partner/contracts/${id}/changes`).then((r) => r.data),
+
+  contractVersions: (id: number) => partnerApi.get<ContractVersion[]>(`/partner/contracts/${id}/versions`).then((r) => r.data),
+
+  contractWording: (id: number) => partnerApi.get<ContractWording>(`/partner/contracts/${id}/wording`).then((r) => r.data),
+
+  /** Suggest wording changes to the signed contract. */
+  suggestContractChanges: (id: number, changes: ClauseChangeInput[]) =>
+    partnerApi.post<ClauseChange[]>(`/partner/contracts/${id}/suggestions`, { changes }).then((r) => r.data),
 
   contractDocumentLink: (id: number) =>
     partnerApi.get<{ url: string | null }>(`/partner/contracts/${id}/document`, { params: { link: 1 } }).then((r) => r.data.url),

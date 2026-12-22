@@ -3,8 +3,10 @@
 // Shared by the agency dashboard and the partner portal; it only ever shows the frozen wording.
 import { CalendarCheck, CalendarX, Fingerprint, Handshake, LinkSimple, Wallet } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
+import { withRefs, type RefClause } from "@/lib/partner-contract/changes";
 import { contractDay, contractMoment } from "@/lib/partner-contract/format";
-import type { ContractTerms, PartnerContract } from "@/lib/partner-contract/types";
+import type { ContractClause, ContractTerms, PartnerContract } from "@/lib/partner-contract/types";
+import ClauseDiff from "./ClauseDiff";
 import ContractCarSections, { SectionTitle } from "./ContractCarSections";
 
 interface Props {
@@ -13,6 +15,14 @@ interface Props {
   contract?: PartnerContract;
   /** Shown above the title, e.g. a status badge. */
   badge?: ReactNode;
+  /** Show these sections instead of the frozen ones (e.g. today's wording, to suggest changes on). */
+  clauses?: ContractClause[];
+  /** A note above the sections, e.g. "Suggesting changes". */
+  clausesNote?: ReactNode;
+  /** Under each section: actions or an editor (suggesting changes). */
+  clauseSlot?: (clause: RefClause, index: number) => ReactNode;
+  /** After the last section, e.g. "Suggest a new section". */
+  clausesFooter?: ReactNode;
 }
 
 function Party({ role, name, lines }: { role: string; name: string; lines: (string | null)[] }) {
@@ -96,9 +106,32 @@ function KeyTerms({ terms, contract }: { terms: ContractTerms; contract?: Partne
   );
 }
 
-export default function ContractDocument({ terms, contract, badge }: Props) {
+function WordingChanges({ terms }: { terms: ContractTerms }) {
+  const changes = terms.clause_changes ?? [];
+  if (changes.length === 0) return null;
+  return (
+    <section className="space-y-3">
+      <SectionTitle>Wording changes to {terms.parent_reference ?? "the contract"}</SectionTitle>
+      <div className="space-y-3">
+        {changes.map((c) => (
+          <ClauseDiff
+            key={c.change_id}
+            action={c.action}
+            oldTitle={c.old_title}
+            oldContent={c.old_content}
+            newTitle={c.new_title}
+            newContent={c.new_content}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default function ContractDocument({ terms, contract, badge, clauses, clausesNote, clauseSlot, clausesFooter }: Props) {
   const { agency, partner } = terms;
   const kind = terms.kind ?? "contract";
+  const sections = withRefs(clauses ?? terms.clauses);
   return (
     <article className="min-w-0 overflow-hidden rounded-3xl border border-surface-border bg-surface shadow-card">
       <header className="border-b border-surface-border px-6 py-6 sm:px-10 sm:py-8">
@@ -143,21 +176,26 @@ export default function ContractDocument({ terms, contract, badge }: Props) {
 
         <ContractCarSections terms={terms} kind={kind} />
 
+        <WordingChanges terms={terms} />
+
         <section className="space-y-4">
           <SectionTitle>{kind === "notice" ? "The notice" : "The agreement"}</SectionTitle>
+          {clausesNote}
           <ol className="space-y-5">
-            {terms.clauses.map((clause, i) => (
-              <li key={`${i}-${clause.title}`} className="flex gap-4">
+            {sections.map((clause, i) => (
+              <li key={clause.ref} className="flex gap-4">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-hover text-xs font-bold tabular-nums text-ink-secondary">
                   {i + 1}
                 </span>
-                <div className="min-w-0 pt-0.5">
+                <div className="min-w-0 flex-1 pt-0.5">
                   <h4 className="text-sm font-bold text-ink-primary">{clause.title}</h4>
                   <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">{clause.content}</p>
+                  {clauseSlot?.(clause, i)}
                 </div>
               </li>
             ))}
           </ol>
+          {clausesFooter}
         </section>
 
         {kind === "notice" ? (

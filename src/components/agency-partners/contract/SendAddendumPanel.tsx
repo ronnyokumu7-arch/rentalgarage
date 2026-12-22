@@ -13,6 +13,8 @@ interface Props {
   partnerName: string;
   newCars: number;
   rateChanges: number;
+  /** Accepted wording changes to the signed contract. */
+  wordingChanges: number;
   /** The current lease's last day. Null: open-ended. */
   leaseEndsOn: string | null;
   renew: string;
@@ -37,6 +39,7 @@ export default function SendAddendumPanel(props: Props) {
   const parts = [
     props.newCars > 0 ? plural(props.newCars, "new car", "new cars") : null,
     props.rateChanges > 0 ? plural(props.rateChanges, "new rate", "new rates") : null,
+    props.wordingChanges > 0 ? plural(props.wordingChanges, "wording change", "wording changes") : null,
     props.renew ? "a lease renewal" : null,
   ].filter(Boolean);
   return (

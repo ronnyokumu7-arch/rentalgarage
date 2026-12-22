@@ -40,6 +40,26 @@ export interface ContractRenewal {
   ends_on: string;
 }
 
+/** One section of the wording. `ref` finds it for suggested changes (missing on older contracts). */
+export interface ContractClause {
+  ref?: string;
+  title: string;
+  content: string;
+}
+
+export type ClauseChangeAction = "edit" | "add" | "remove";
+
+/** A wording change as an add-on lists it, old next to new. */
+export interface ClauseChangeEntry {
+  change_id: number;
+  action: ClauseChangeAction;
+  clause_ref: string | null;
+  old_title: string | null;
+  old_content: string | null;
+  new_title: string | null;
+  new_content: string | null;
+}
+
 /** The exact wording both sides read and sign, frozen when the contract is sent. */
 export interface ContractTerms {
   version: number;
@@ -61,7 +81,9 @@ export interface ContractTerms {
   cars: ContractCar[];
   rate_changes?: ContractRateChange[];
   removed_cars?: ContractCar[];
-  clauses: { title: string; content: string }[];
+  /** Add-ons: wording changes to the signed contract. */
+  clause_changes?: ClauseChangeEntry[];
+  clauses: ContractClause[];
 }
 
 export interface PartnerContract {
@@ -71,6 +93,8 @@ export interface PartnerContract {
   parent_reference: string | null;
   method: ContractMethod;
   status: ContractStatus;
+  /** 1 when first sent, +1 each time the agency sends it again. */
+  version: number;
   starts_on: string;
   terms: ContractTerms | null;
   fingerprint: string | null;
@@ -110,3 +134,59 @@ export interface ContractTemplate {
 }
 
 export type TemplateClauseInput = Pick<TemplateClause, "key" | "title" | "content" | "is_active">;
+
+export type ClauseChangeStatus = "open" | "accepted" | "declined" | "countered" | "withdrawn";
+
+/** A suggested change to a contract's wording (backend: app/partners/clause_changes.py). */
+export interface ClauseChange {
+  id: number;
+  contract_id: number;
+  contract_reference: string;
+  proposed_by: "partner" | "agency";
+  action: ClauseChangeAction;
+  clause_ref: string | null;
+  old_title: string | null;
+  old_content: string | null;
+  new_title: string | null;
+  new_content: string | null;
+  reason: string | null;
+  /** The contract version it was suggested on. */
+  round: number;
+  status: ClauseChangeStatus;
+  /** The agency's reason (declined) or note (replied with its own wording). */
+  answer: string | null;
+  answered_at: string | null;
+  /** Replied with own wording: the agency's change. */
+  replaced_by_id: number | null;
+  /** Before signing: the version that carried it. */
+  applied_version: number | null;
+  /** After signing: the signed add-on that carried it. */
+  applied_in_reference: string | null;
+  /** After signing: accepted, waiting for the next add-on. */
+  waiting_for_addendum: boolean;
+  created_at: string;
+}
+
+export interface ClauseChangeInput {
+  action: ClauseChangeAction;
+  clause_ref?: string | null;
+  title?: string;
+  content?: string;
+  reason?: string;
+}
+
+export interface ContractVersion {
+  version: number;
+  terms: ContractTerms;
+  sent_at: string | null;
+}
+
+/** The sections as they read now, each with its ref. */
+export interface ContractWording {
+  clauses: Required<ContractClause>[];
+  /** Partner, signed contract: a signed add-on changed it. */
+  changed_since_signing?: boolean;
+  /** Agency: the version these clauses become, and whether the contract is signed. */
+  version?: number;
+  signed?: boolean;
+}

@@ -3,7 +3,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChatText, CheckCircle, DownloadSimple, HourglassMedium, Megaphone, Signature, XCircle } from "@phosphor-icons/react";
+import { ChatText, CheckCircle, DownloadSimple, HourglassMedium, Megaphone, PencilSimpleLine, Signature, XCircle } from "@phosphor-icons/react";
 import ContractSignForm from "@/components/partner-contract/ContractSignForm";
 import PortalCard from "@/components/partner/shared/PortalCard";
 import Spinner from "@/components/ui/Spinner";
@@ -20,6 +20,8 @@ interface Props {
   pdfBusy: boolean;
   onSign: (input: ContractSignInput) => Promise<unknown>;
   onAsk: (note: string) => Promise<unknown>;
+  /** Contracts signed in the portal: start suggesting wording changes (before or after signing). */
+  onSuggest?: () => void;
   onDownload: () => void;
 }
 
@@ -76,10 +78,10 @@ export default function PartnerContractPanel(p: Props) {
             />
             <button
               type="button"
-              onClick={() => setAsking(true)}
+              onClick={() => (p.onSuggest ? p.onSuggest() : setAsking(true))}
               className="w-full rounded-xl py-2 text-sm font-semibold text-ink-muted transition-colors hover:text-primary"
             >
-              Something needs changing? Ask for changes
+              {p.onSuggest ? "Something needs changing? Suggest changes" : "Something needs changing? Ask for changes"}
             </button>
           </div>
         )}
@@ -89,7 +91,7 @@ export default function PartnerContractPanel(p: Props) {
 
   if (contract.status === "changes_requested") {
     return (
-      <PortalCard icon={ChatText} title="Changes asked for" description={`${p.agencyName} will send you an updated ${name}.`}>
+      <PortalCard icon={ChatText} title="Changes asked for" description={`${p.agencyName} will answer and send you an updated ${name}.`}>
         <blockquote className="rounded-xl border border-surface-border bg-surface-hover px-4 py-3 text-sm text-ink-secondary">
           “{contract.partner_note}”
           <span className="mt-1 block text-xs text-ink-subtle">You wrote this {contractMoment(contract.changes_requested_at)}</span>
@@ -118,8 +120,20 @@ export default function PartnerContractPanel(p: Props) {
           <p className="text-sm text-ink-secondary">
             {addendum
               ? "Its new cars and rates now apply. Its wording can no longer change."
-              : "This is your partnership contract. Its wording can no longer change."}
+              : p.onSuggest
+                ? "This is your partnership contract. To change its wording, suggest a change: it only applies once you both sign an add-on."
+                : "This is your partnership contract. Its wording can no longer change."}
           </p>
+          {p.onSuggest && (
+            <button
+              type="button"
+              onClick={p.onSuggest}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+            >
+              <PencilSimpleLine size={16} aria-hidden="true" />
+              Suggest a change
+            </button>
+          )}
           <Download busy={p.pdfBusy} onClick={p.onDownload} />
         </div>
       </PortalCard>

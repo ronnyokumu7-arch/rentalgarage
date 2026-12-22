@@ -1,12 +1,12 @@
 // src/hooks/partner/portal/usePortalContract.ts
-// One contract in the partner portal: read it, sign it, or ask for changes.
+// One contract in the partner portal: read it, sign it, or ask for changes (a note and/or suggested wording).
 "use client";
 
 import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "@/lib/notifications";
 import { partnerPortalApi } from "@/lib/api/partnerPortal";
-import type { ContractSignInput, PartnerContract } from "@/lib/partner-contract/types";
+import type { ClauseChangeInput, ContractSignInput, PartnerContract } from "@/lib/partner-contract/types";
 import { portalKeys, usePortalScope } from "./portalKeys";
 
 export function usePortalContract(id: number) {
@@ -24,6 +24,7 @@ export function usePortalContract(id: number) {
       qc.setQueryData(portalKeys.contract(scope, id), next);
       void qc.invalidateQueries({ queryKey: portalKeys.contracts(scope) });
       void qc.invalidateQueries({ queryKey: portalKeys.summary(scope) });
+      void qc.invalidateQueries({ queryKey: portalKeys.contractChanges(scope, id) });
     },
     [qc, scope, id],
   );
@@ -39,7 +40,8 @@ export function usePortalContract(id: number) {
   });
 
   const askForChanges = useMutation({
-    mutationFn: (note: string) => partnerPortalApi.requestContractChanges(id, note),
+    mutationFn: ({ note, changes }: { note: string; changes: ClauseChangeInput[] }) =>
+      partnerPortalApi.requestContractChanges(id, note, changes),
     retry: false,
     onSuccess: (next) => {
       settle(next);
@@ -51,7 +53,8 @@ export function usePortalContract(id: number) {
     contract,
     sign: (input: ContractSignInput) => sign.mutateAsync(input).catch(() => undefined),
     signing: sign.isPending,
-    askForChanges: (note: string) => askForChanges.mutateAsync(note).catch(() => undefined),
+    askForChanges: (note: string, changes: ClauseChangeInput[] = []) =>
+      askForChanges.mutateAsync({ note, changes }).catch(() => undefined),
     asking: askForChanges.isPending,
   };
 }

@@ -38,6 +38,14 @@ interface Props {
   onCountersign: (input: ContractSignInput) => Promise<unknown>;
   onDownload: () => void;
   onCancel: () => void;
+  /** Wording changes: the partner's suggestions still unanswered, and accepted/own changes not yet sent. */
+  unanswered: number;
+  unsent: number;
+  /** Shown when this contract's wording can change. */
+  onEditWording?: () => void;
+  editingWording?: boolean;
+  /** Signed contract with changes waiting: where to send the add-on. */
+  addendumHref?: string;
 }
 
 const outline =
@@ -61,6 +69,55 @@ function CancelLink({ name, onClick }: { name: string; onClick: () => void }) {
     >
       Cancel this {name}
     </button>
+  );
+}
+
+function WordingButton({ p }: { p: Props }) {
+  if (!p.onEditWording) return null;
+  return (
+    <button type="button" onClick={p.onEditWording} className={outline}>
+      <PencilSimpleLine size={16} aria-hidden="true" />
+      {p.editingWording ? "Done changing wording" : `Change wording for ${p.partnerName}`}
+    </button>
+  );
+}
+
+/** Send the contract again: start date (new partnerships), lease, then Send. */
+function Resend({ p, today, addendum }: { p: Props; today: string; addendum: boolean }) {
+  const blocked = !addendum && p.unanswered > 0;
+  return (
+    <div className="space-y-5">
+      {!p.live && !addendum && (
+        <TextField
+          label="Partnership starts on"
+          type="date"
+          icon={CalendarBlank}
+          min={addDays(today, -365)}
+          max={addDays(today, 90)}
+          value={p.startsOn}
+          onChange={(e) => p.onStartsOn(e.target.value)}
+          error={p.dateError}
+        />
+      )}
+      {!addendum && <LeaseField value={p.lease} onChange={p.onLease} firstDay={p.leaseStart} error={p.leaseError} />}
+      {blocked && (
+        <FormAlert tone="warning">
+          Answer the {p.unanswered === 1 ? "suggestion" : `${p.unanswered} suggestions`} first. Each one needs an accept, a decline or your own wording.
+        </FormAlert>
+      )}
+      {p.error && <FormAlert tone="error">{p.error}</FormAlert>}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          p.onResend();
+        }}
+      >
+        <SubmitButton loading={p.submitting} loadingLabel="Sending…" disabled={blocked || (!addendum && !p.lease)}>
+          <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" />
+          {addendum ? "Send again" : `Send version ${p.contract.version + 1}`}
+        </SubmitButton>
+      </form>
+    </div>
   );
 }
 
@@ -119,45 +176,18 @@ export default function ContractActionsPanel(p: Props) {
           <p className="text-sm text-ink-secondary">
             {addendum
               ? `Change the cars or rates on ${p.partnerName}'s page if needed, then send it again with what's waiting then.`
-              : "Update the wording if needed, then send it again."}{" "}
+              : "Answer each suggested change, change any other wording for this partner, then send the next version."}{" "}
             {p.partnerName} will read the new version.
           </p>
-          {!p.live && !addendum && (
-            <TextField
-              label="Partnership starts on"
-              type="date"
-              icon={CalendarBlank}
-              min={addDays(today, -365)}
-              max={addDays(today, 90)}
-              value={p.startsOn}
-              onChange={(e) => p.onStartsOn(e.target.value)}
-              error={p.dateError}
-            />
-          )}
-          {!addendum && <LeaseField value={p.lease} onChange={p.onLease} firstDay={p.leaseStart} error={p.leaseError} />}
-          {p.error && <FormAlert tone="error">{p.error}</FormAlert>}
           {addendum ? (
             <Link href={p.partnerHref} className={outline}>
               <Car size={16} aria-hidden="true" />
               Change cars or rates
             </Link>
           ) : (
-            <Link href="/dashboard/partners/contract-wording" className={outline}>
-              <PencilSimpleLine size={16} aria-hidden="true" />
-              Edit the wording
-            </Link>
+            <WordingButton p={p} />
           )}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              p.onResend();
-            }}
-          >
-            <SubmitButton loading={p.submitting} loadingLabel="Sending…" disabled={!addendum && !p.lease}>
-              <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" />
-              Send again
-            </SubmitButton>
-          </form>
+          <Resend p={p} today={today} addendum={addendum} />
           <CancelLink name={name} onClick={p.onCancel} />
         </div>
       </SectionCard>
@@ -172,6 +202,16 @@ export default function ContractActionsPanel(p: Props) {
             Sent {contractMoment(contract.sent_at)}. They&apos;ll read it in their partner account, then sign or ask for changes.
             You&apos;ll get a notification either way.
           </p>
+          <WordingButton p={p} />
+          {p.unsent > 0 && (
+            <>
+              <FormAlert tone="info">
+                You changed the wording. {p.partnerName} still has version {contract.version}: send version {contract.version + 1} so
+                they read your changes.
+              </FormAlert>
+              <Resend p={p} today={today} addendum={addendum} />
+            </>
+          )}
           <Download busy={p.pdfBusy} onClick={p.onDownload} />
           <CancelLink name={name} onClick={p.onCancel} />
         </div>
@@ -187,7 +227,15 @@ export default function ContractActionsPanel(p: Props) {
             {contract.partner_signer_name} signed on {contractMoment(contract.partner_signed_at)}, and {contract.agency_signer_name} countersigned
             on {contractMoment(contract.agency_signed_at)}. The wording can no longer change.
             {addendum && " Its new cars and rates now apply."}
+            {p.onEditWording && " Wording changes from now on go into an add-on both sides sign."}
           </p>
+          <WordingButton p={p} />
+          {p.addendumHref && p.unsent > 0 && (
+            <Link href={p.addendumHref} className="btn-primary flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold">
+              <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" />
+              Send an add-on ({p.unsent} {p.unsent === 1 ? "change" : "changes"} waiting)
+            </Link>
+          )}
           <Download busy={p.pdfBusy} onClick={p.onDownload} />
         </div>
       </SectionCard>

@@ -39,7 +39,7 @@ export default function PrepareAddendumPage() {
               <EmptyState
                 icon={FilePlus}
                 title="Nothing to add yet"
-                description="An add-on lists new cars, new pay terms or a lease renewal for the partner to sign. Choose a renewal period, or assign a car or change a car's pay first."
+                description="An add-on lists new cars, new pay terms, accepted wording changes or a lease renewal for the partner to sign. Choose a renewal period, or assign a car, change a car's pay or change the contract's wording first."
               />
             </div>
           ) : terms ? (
@@ -53,6 +53,7 @@ export default function PrepareAddendumPage() {
               partnerName={detail.partner.full_name}
               newCars={prep.empty ? 0 : (terms?.cars.length ?? 0)}
               rateChanges={prep.empty ? 0 : (terms?.rate_changes?.length ?? 0)}
+              wordingChanges={prep.empty ? 0 : (terms?.clause_changes?.length ?? 0)}
               leaseEndsOn={detail.agreement?.lease_ends_on ?? null}
               renew={prep.renew}
               onRenew={prep.setRenew}

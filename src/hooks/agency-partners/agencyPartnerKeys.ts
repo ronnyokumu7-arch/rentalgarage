@@ -24,6 +24,9 @@ export const agencyPartnerKeys = {
   timeOff: (scope: AgencyPartnerScope, id: number) => [...scope, "partner", id, "time-off"] as const,
   carOffers: (scope: AgencyPartnerScope, id: number) => [...scope, "partner", id, "car-offers"] as const,
   contracts: (scope: AgencyPartnerScope, id: number) => [...scope, "partner", id, "contracts"] as const,
+  /** Under the partner's key, so every partner action refreshes it. */
+  contractWording: (scope: AgencyPartnerScope, id: number, contractId: number, part: "changes" | "versions" | "wording") =>
+    [...scope, "partner", id, "contract", contractId, part] as const,
   contractPreview: (scope: AgencyPartnerScope, id: number, startsOn: string | null, leaseMonths: number | null) =>
     [...scope, "partner", id, "contract-preview", startsOn, leaseMonths] as const,
   addendumPreview: (scope: AgencyPartnerScope, id: number, leaseMonths: number | null) =>

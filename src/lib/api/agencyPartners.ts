@@ -23,9 +23,13 @@ import type {
   CarOfferApproval,
 } from "@/lib/agency-partners/types";
 import type {
+  ClauseChange,
+  ClauseChangeInput,
   ContractSignInput,
   ContractTemplate,
   ContractTerms,
+  ContractVersion,
+  ContractWording,
   PartnerContract,
   TemplateClauseInput,
 } from "@/lib/partner-contract/types";
@@ -104,6 +108,29 @@ export const agencyPartnersApi = {
       })
       .then((r) => r.data);
   },
+
+  // ── Wording changes: the partner's suggestions, the agency's answers and own wording ──
+  contractChanges: (id: number, contractId: number) =>
+    apiClient.get<ClauseChange[]>(`${base(id)}/contracts/${contractId}/changes`).then((r) => r.data),
+
+  contractVersions: (id: number, contractId: number) =>
+    apiClient.get<ContractVersion[]>(`${base(id)}/contracts/${contractId}/versions`).then((r) => r.data),
+
+  /** The wording as it will read: the next version, or (signed) after the next add-on. */
+  contractWording: (id: number, contractId: number) =>
+    apiClient.get<ContractWording>(`${base(id)}/contracts/${contractId}/wording`).then((r) => r.data),
+
+  /** The agency's own wording; with `replaces_id`, its reply to one of the partner's suggestions. */
+  addContractChange: (id: number, contractId: number, data: ClauseChangeInput & { replaces_id?: number }) =>
+    apiClient.post<{ change: ClauseChange }>(`${base(id)}/contracts/${contractId}/changes`, data).then((r) => r.data),
+
+  answerContractChange: (id: number, contractId: number, changeId: number, decision: "accept" | "decline", answer?: string) =>
+    apiClient
+      .post<{ change: ClauseChange }>(`${base(id)}/contracts/${contractId}/changes/${changeId}/answer`, { decision, answer: answer || null })
+      .then((r) => r.data),
+
+  undoContractChange: (id: number, contractId: number, changeId: number) =>
+    apiClient.post<{ change: ClauseChange }>(`${base(id)}/contracts/${contractId}/changes/${changeId}/undo`).then((r) => r.data),
 
   // ── Add-ons: new cars and new rates after the contract is signed ─────────
   /** leaseMonths: also renew the lease for that many months. */
