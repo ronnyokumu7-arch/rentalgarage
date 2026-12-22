@@ -2,7 +2,7 @@
 // Client portal sign-in.
 //   /client/login?tenant_id=…  → the agency's own link: phone/ID + password.
 //   /client/login              → the agency this device last used, if any;
-//                                otherwise the shared login (emailed code).
+//                                otherwise the shared login (email + password + emailed code).
 "use client";
 
 import { Suspense, useEffect, useState } from "react";

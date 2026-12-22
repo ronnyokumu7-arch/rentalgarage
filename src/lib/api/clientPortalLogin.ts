@@ -1,5 +1,5 @@
 // src/lib/api/clientPortalLogin.ts
-// Shared client-portal login (email code) and email confirmation.
+// Shared client-portal login (email + password + emailed code) and email confirmation.
 import apiClient from "@/lib/api-client";
 import type { PortalClient } from "@/lib/api/clients";
 
@@ -15,26 +15,49 @@ export interface PortalLoginResult {
   client: PortalClient;
 }
 
+export interface LoginStartResult {
+  /** "code_sent": enter the emailed code. "ready": this device is remembered. */
+  status: "code_sent" | "ready";
+  challenge_id?: string | null;
+  ticket?: string | null;
+  agencies?: AgencyChoice[] | null;
+  message?: string | null;
+}
+
+export interface LoginVerifyResult {
+  ticket: string;
+  agencies: AgencyChoice[];
+  device_token: string | null;
+}
+
 // Login steps show their own messages inline, so no toasts.
 const quiet = { skipToast: true } as const;
 
+/** A browser that proved a code and chose "remember" skips the code for 30 days. */
+const DEVICE_KEY = "rm_client_device";
+
+export const rememberedDevice = {
+  get: (): string | null => (typeof window === "undefined" ? null : localStorage.getItem(DEVICE_KEY)),
+  set: (token: string) => localStorage.setItem(DEVICE_KEY, token),
+};
+
 export const clientPortalLoginApi = {
-  /** Step 1. Always answers the same way, registered or not. */
-  start: (login_identifier: string) =>
+  /** Step 1. Email + password. A code is emailed unless this device is remembered. */
+  start: (email: string, password: string, device_token: string | null) =>
     apiClient
-      .post<{ challenge_id: string; message: string }>("/clients/login/start", { login_identifier }, quiet)
+      .post<LoginStartResult>("/clients/login/start", { email, password, device_token }, quiet)
       .then((r) => r.data),
 
   /** Step 2. The emailed code; returns a short-lived pass and the matching agencies. */
-  verify: (challenge_id: string, code: string) =>
+  verify: (challenge_id: string, code: string, remember_device: boolean) =>
     apiClient
-      .post<{ ticket: string; agencies: AgencyChoice[] }>("/clients/login/verify", { challenge_id, code }, quiet)
+      .post<LoginVerifyResult>("/clients/login/verify", { challenge_id, code, remember_device }, quiet)
       .then((r) => r.data),
 
-  /** Step 3. The chosen agency's password. */
-  complete: (ticket: string, tenant_id: number, password: string) =>
+  /** Step 3. Open the chosen agency's account with the pass. */
+  complete: (ticket: string, tenant_id: number) =>
     apiClient
-      .post<PortalLoginResult>("/clients/login/complete", { ticket, tenant_id, password }, quiet)
+      .post<PortalLoginResult>("/clients/login/complete", { ticket, tenant_id }, quiet)
       .then((r) => r.data),
 
   /** Name and logo for an agency's own login link. */

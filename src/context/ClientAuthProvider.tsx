@@ -31,7 +31,7 @@ interface ClientAuthState {
 interface ClientAuthContextType extends ClientAuthState {
   login: (tenant_id: number, identifier: string, password: string) => Promise<void>;
   /** Shared login link: finish with the emailed pass and the chosen agency's password. */
-  loginWithPass: (ticket: string, tenant_id: number, password: string) => Promise<void>;
+  loginWithTicket: (ticket: string, tenant_id: number) => Promise<void>;
   logout: () => void;
   changePassword: (current_password: string, new_password: string) => Promise<void>;
   /** Replace the client in state (e.g. after a profile edit). */
@@ -167,8 +167,8 @@ export function ClientAuthProvider({ children }: { children: ReactNode }) {
     startSession(access_token, client);
   };
 
-  const loginWithPass = async (ticket: string, tenant_id: number, password: string) => {
-    const { access_token, client } = await clientPortalLoginApi.complete(ticket, tenant_id, password);
+  const loginWithTicket = async (ticket: string, tenant_id: number) => {
+    const { access_token, client } = await clientPortalLoginApi.complete(ticket, tenant_id);
     startSession(access_token, client);
   };
 
@@ -194,7 +194,7 @@ export function ClientAuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <ClientAuthContext.Provider
-      value={{ ...state, login, loginWithPass, logout, changePassword, updateClient, retry: bootstrap }}
+      value={{ ...state, login, loginWithTicket, logout, changePassword, updateClient, retry: bootstrap }}
     >
       {children}
     </ClientAuthContext.Provider>

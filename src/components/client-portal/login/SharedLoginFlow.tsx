@@ -1,12 +1,12 @@
 // src/components/client-portal/login/SharedLoginFlow.tsx
-// The shared login link: phone/ID → emailed code → agency + password.
+// The shared login page: email + password → emailed code → agency (if several).
 "use client";
 
 import FormAlert from "@/components/auth/FormAlert";
 import { useSharedLogin } from "@/hooks/client-portal/useSharedLogin";
 import LoginAgencyStep from "./LoginAgencyStep";
 import LoginCodeStep from "./LoginCodeStep";
-import LoginIdentifierStep from "./LoginIdentifierStep";
+import LoginCredentialsStep from "./LoginCredentialsStep";
 
 export default function SharedLoginFlow() {
   const flow = useSharedLogin();
@@ -20,6 +20,8 @@ export default function SharedLoginFlow() {
           onCodeChange={flow.setCode}
           onSubmit={flow.submitCode}
           onResend={flow.resendCode}
+          remember={flow.remember}
+          onRememberChange={flow.setRemember}
           resendIn={flow.resendIn}
           onStartOver={flow.startOver}
           submitting={flow.submitting}
@@ -32,9 +34,7 @@ export default function SharedLoginFlow() {
           agencies={flow.agencies}
           tenantId={flow.tenantId}
           onTenantChange={flow.setTenantId}
-          password={flow.password}
-          onPasswordChange={flow.setPassword}
-          onSubmit={flow.submitPassword}
+          onSubmit={flow.submitAgency}
           onStartOver={flow.startOver}
           submitting={flow.submitting}
           error={flow.error}
@@ -44,7 +44,7 @@ export default function SharedLoginFlow() {
       return (
         <div className="space-y-4">
           <FormAlert tone="warning">
-            We couldn&apos;t find a portal account you can open with this email. Use the login link your agency
+            We couldn&apos;t find a portal account you can open with these details. Use the login link your agency
             sent you, or ask them to check your details.
           </FormAlert>
           <p className="text-center text-xs">
@@ -56,10 +56,12 @@ export default function SharedLoginFlow() {
       );
     default:
       return (
-        <LoginIdentifierStep
-          identifier={flow.identifier}
-          onIdentifierChange={flow.setIdentifier}
-          onSubmit={flow.submitIdentifier}
+        <LoginCredentialsStep
+          email={flow.email}
+          onEmailChange={flow.setEmail}
+          password={flow.password}
+          onPasswordChange={flow.setPassword}
+          onSubmit={flow.submitCredentials}
           submitting={flow.submitting}
           error={flow.error}
         />

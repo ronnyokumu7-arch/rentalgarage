@@ -1,5 +1,5 @@
 // src/components/client-portal/login/LoginCodeStep.tsx
-// Shared login, step 2: the 6-digit code from the email.
+// Shared login, step 2: the 6-digit code from the email, and whether to remember this device.
 import type { FormEvent } from "react";
 import { Key } from "@phosphor-icons/react";
 import AuthTextField from "@/components/auth/AuthTextField";
@@ -12,6 +12,8 @@ interface LoginCodeStepProps {
   onCodeChange: (value: string) => void;
   onSubmit: (event: FormEvent) => void;
   onResend: () => void;
+  remember: boolean;
+  onRememberChange: (value: boolean) => void;
   resendIn: number;
   onStartOver: () => void;
   submitting: boolean;
@@ -24,6 +26,8 @@ export default function LoginCodeStep({
   onCodeChange,
   onSubmit,
   onResend,
+  remember,
+  onRememberChange,
   resendIn,
   onStartOver,
   submitting,
@@ -50,6 +54,16 @@ export default function LoginCodeStep({
         required
       />
 
+      <label className="flex items-center gap-2.5 cursor-pointer text-sm text-ink-secondary">
+        <input
+          type="checkbox"
+          checked={remember}
+          onChange={(e) => onRememberChange(e.target.checked)}
+          className="w-4 h-4 rounded accent-primary"
+        />
+        Remember this device for 30 days
+      </label>
+
       {error && <FormAlert tone="error">{error}</FormAlert>}
 
       <SubmitButton loading={submitting} loadingLabel="Checking..." disabled={code.length !== 6}>
@@ -58,7 +72,7 @@ export default function LoginCodeStep({
 
       <div className="flex items-center justify-between text-xs">
         <button type="button" onClick={onStartOver} className="text-ink-muted hover:text-ink-primary font-semibold">
-          Use a different number
+          Use a different email
         </button>
         <button
           type="button"
