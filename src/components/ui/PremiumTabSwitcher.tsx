@@ -65,7 +65,7 @@ export function PremiumTabSwitcher({
                 className={`
                   relative z-10 transition-all duration-300
                   ${isActive 
-                    ? "text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary)]/80 font-extrabold" 
+                    ? "text-primary font-extrabold" 
                     : "text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink)] font-semibold"
                   }
                 `}

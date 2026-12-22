@@ -4,7 +4,6 @@
 
 import Link from "next/link";
 import { ArrowRight, FileText, Signature } from "@phosphor-icons/react";
-import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import ContractListItem from "@/components/partner/contract/ContractListItem";
@@ -39,7 +38,10 @@ function CurrentContract({ contract, files }: { contract: PartnerContract; files
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             {paper ? <FileText size={30} weight="duotone" aria-hidden="true" /> : <Signature size={30} weight="duotone" aria-hidden="true" />}
-            <Badge variant={status.variant}>{status.label}</Badge>
+            {/* A light pill: the usual status colours don't read on the brand gradient. */}
+            <span className="rounded-full bg-on-brand/15 px-3 py-1 text-xs font-bold text-on-brand ring-1 ring-on-brand/30">
+              {status.label}
+            </span>
           </div>
           <p className="text-2xl font-bold">{headline(contract)}</p>
           <p className="text-sm text-on-brand/80">

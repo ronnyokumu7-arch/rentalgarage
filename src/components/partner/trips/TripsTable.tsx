@@ -67,10 +67,10 @@ function DatesCell({ trip }: { trip: PortalTrip }) {
 export default function TripsTable({ trips }: { trips: PortalTrip[] }) {
   const columns = useMemo<ColumnDef<PortalTrip>[]>(
     () => [
-      { id: "trip", header: "Trip", cell: ({ row }) => <TripCell trip={row.original} />, meta: { flex: true, minWidth: 220 } },
-      { id: "car", header: "Car", cell: ({ row }) => <CarCell trip={row.original} />, meta: { width: 280 } },
-      { id: "dates", header: "When", cell: ({ row }) => <DatesCell trip={row.original} />, meta: { width: 300 } },
-      { id: "status", header: "Status", cell: ({ row }) => <StatusCell trip={row.original} />, meta: { width: 140 } },
+      { id: "trip", header: "Trip", cell: ({ row }) => <TripCell trip={row.original} />, meta: { flex: true, minWidth: 180 } },
+      { id: "car", header: "Car", cell: ({ row }) => <CarCell trip={row.original} />, meta: { width: 220 } },
+      { id: "dates", header: "When", cell: ({ row }) => <DatesCell trip={row.original} />, meta: { width: 215 } },
+      { id: "status", header: "Status", cell: ({ row }) => <StatusCell trip={row.original} />, meta: { width: 135 } },
       {
         id: "days",
         header: "Days paid",
@@ -83,7 +83,7 @@ export default function TripsTable({ trips }: { trips: PortalTrip[] }) {
               {row.original.status === "active" ? "so far" : row.original.days_earned === 1 ? "day" : "days"}
             </span>
           ),
-        meta: { align: "right", width: 120 },
+        meta: { align: "right", width: 100 },
       },
       {
         id: "earned",
@@ -94,7 +94,7 @@ export default function TripsTable({ trips }: { trips: PortalTrip[] }) {
           ) : (
             <span className="text-sm font-bold tabular-nums text-success-text">+{money(row.original.earned)}</span>
           ),
-        meta: { align: "right", width: 160 },
+        meta: { align: "right", width: 175 },
       },
     ],
     [],
