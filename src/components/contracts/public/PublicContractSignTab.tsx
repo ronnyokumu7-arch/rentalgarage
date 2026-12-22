@@ -81,7 +81,21 @@ export default function PublicContractSignTab({ contract, onSign, isSigned }: Pr
   }
 
   return (
-    <div className="p-4 sm:p-8 space-y-6">
+    <div className="p-4 sm:p-8 space-y-6 border-t" style={{ borderColor: brand.colors.light.surfaceBorder }}>
+      {/* Step 2 heading: the handover above has its own signature, so make it
+          obvious that this second signature is the one that confirms the rental. */}
+      <div>
+        <p className="text-xs font-bold uppercase tracking-wide" style={{ color: brand.colors.warning.text }}>
+          Step 2 of 2
+        </p>
+        <h3 className="text-base font-bold mt-1" style={{ color: brand.colors.ink.primary }}>
+          Sign the contract
+        </h3>
+        <p className="text-xs mt-1" style={{ color: brand.colors.ink.muted }}>
+          Your rental is confirmed only after you sign here and press Sign Contract.
+        </p>
+      </div>
+
       {/* Signature Pad Section */}
       <div>
         <div className="flex items-center justify-between mb-3">

@@ -1,7 +1,8 @@
 "use client";
 
 import { useParams, useSearchParams } from "next/navigation";
-import { FileText, CheckCircle as CheckCircle2, Download, CircleNotch as Loader2, ArrowUpRight } from "@phosphor-icons/react/ssr";
+import { useEffect, useRef } from "react";
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { brand } from "@/lib/brand";
 
 import { usePublicContract } from "@/components/contracts/public/hooks/usePublicContract";
@@ -9,6 +10,7 @@ import PublicContractCompanyHeader from "@/components/contracts/public/PublicCon
 import PublicContractDetails from "@/components/contracts/public/PublicContractDetails";
 import PublicContractTermsSection from "@/components/contracts/public/PublicContractTermsSection";
 import PublicContractSignTab from "@/components/contracts/public/PublicContractSignTab";
+import PublicContractStatusBanner, { type ContractSigningStage } from "@/components/contracts/public/PublicContractStatusBanner";
 import ContractLoadingState from "@/components/ui/ContractLoadingState";
 import ContractErrorState from "@/components/ui/ContractErrorState";
 
@@ -45,6 +47,21 @@ export default function PublicContractViewPage() {
     isDownloadingPdf
   } = usePublicContract(token);
 
+  // Right after the handover is signed, take the client straight to step 2 so
+  // the handover's own signature isn't mistaken for signing the contract.
+  const signSectionRef = useRef<HTMLDivElement>(null);
+  const scrollToSignature = () =>
+    signSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const handoverDone = Boolean(contract?.handover_signed_at);
+  const handoverWasDone = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (!contract) return;
+    if (handoverWasDone.current === false && handoverDone && !signed) {
+      requestAnimationFrame(scrollToSignature);
+    }
+    handoverWasDone.current = handoverDone;
+  }, [contract, handoverDone, signed]);
+
   if (contractLoading) return <ContractLoadingState message="Loading contract..." />;
   if (error || !contract) return <ContractErrorState message={error || "Contract not found"} />;
 
@@ -63,8 +80,9 @@ export default function PublicContractViewPage() {
     : DEFAULT_HANDOVER_ITEMS;
   const requiresHandover = handoverItems.length > 0;
   
-  const fullyExecuted = signed && (!requiresHandover || isHandoverSigned);
-  const pendingHandover = signed && requiresHandover && !isHandoverSigned;
+  const stage: ContractSigningStage = signed
+    ? requiresHandover && !isHandoverSigned ? "legacy" : "done"
+    : requiresHandover && !isHandoverSigned ? "handover" : "sign";
   const canPayNow = Boolean(contract.invoice_token)
     && contract.invoice_status !== "paid"
     && contract.invoice_status !== "void";
@@ -93,82 +111,12 @@ export default function PublicContractViewPage() {
           {/* ✅ Letterhead is now the top of the document */}
           <PublicContractCompanyHeader tenant={tenant} />
 
-          {/* ✅ Status Banner: 3 States (Green = Fully Executed, Amber = Pending Handover, Blue = Pending Terms) */}
-          <div 
-            className="p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b"
-            style={{
-              backgroundColor: fullyExecuted ? brand.colors.success.bg : pendingHandover ? brand.colors.warning.bg : brand.colors.info.bg,
-              borderColor: fullyExecuted ? brand.colors.success.border : pendingHandover ? brand.colors.warning.border : brand.colors.info.border,
-            }}
-          >
-            <div className="flex items-center gap-3">
-              {fullyExecuted ? (
-                <div 
-                  className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: brand.colors.success.bg }}
-                >
-                  <CheckCircle2 className="h-5 w-5" style={{ color: brand.colors.success.main }} aria-hidden="true" />
-                </div>
-              ) : (
-                <div 
-                  className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: pendingHandover ? brand.colors.warning.bg : brand.colors.info.bg }}
-                >
-                  <FileText className="h-5 w-5" style={{ color: pendingHandover ? brand.colors.warning.main : brand.colors.info.main }} aria-hidden="true" />
-                </div>
-              )}
-              <div>
-                <h3 
-                  className="text-sm font-bold"
-                  style={{ color: fullyExecuted ? brand.colors.success.text : pendingHandover ? brand.colors.warning.text : brand.colors.info.text }}
-                >
-                  {fullyExecuted ? "Contract Fully Executed"
-                   : pendingHandover ? "Pending Handover Signature"
-                   : "Vehicle Rental Contract"}
-                </h3>
-                <p 
-                  className="text-xs"
-                  style={{ color: fullyExecuted ? brand.colors.success.text : pendingHandover ? brand.colors.warning.text : brand.colors.info.text }}
-                >
-                  {fullyExecuted ? "All required signatures are complete."
-                   : pendingHandover ? "Terms signed — please confirm the vehicle handover checklist below."
-                   : "Review the contract and sign to proceed"}
-                </p>
-              </div>
-            </div>
-            
-            <button
-              onClick={downloadPdf}
-              disabled={isDownloadingPdf}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg
-                        text-xs font-semibold transition-all shrink-0
-                        disabled:opacity-60 disabled:cursor-not-allowed"
-              style={{
-                backgroundColor: brand.colors.light.surface,
-                border: `1px solid ${brand.colors.light.surfaceBorder}`,
-                color: brand.colors.ink.muted,
-                boxShadow: brand.colors.shadows.sm,
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = brand.colors.light.surfaceHover;
-                e.currentTarget.style.borderColor = brand.colors.light.surfaceBorderStrong;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = brand.colors.light.surface;
-                e.currentTarget.style.borderColor = brand.colors.light.surfaceBorder;
-              }}
-            >
-              {isDownloadingPdf ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Generating PDF...
-                </>
-              ) : (
-                <>
-                  <Download size={14} aria-hidden="true" /> Download Contract
-                </>
-              )}
-            </button>
-          </div>
+          <PublicContractStatusBanner
+            stage={stage}
+            onDownload={downloadPdf}
+            isDownloading={isDownloadingPdf}
+            onGoToSignature={scrollToSignature}
+          />
 
           <PublicContractDetails contract={contract} />
           
@@ -185,11 +133,13 @@ export default function PublicContractViewPage() {
           />
           
           {!signed && (!requiresHandover || isHandoverSigned) && (
-            <PublicContractSignTab 
-              contract={contract}
-              onSign={signContract}
-              isSigned={signed}
-            />
+            <div ref={signSectionRef} className="scroll-mt-4">
+              <PublicContractSignTab 
+                contract={contract}
+                onSign={signContract}
+                isSigned={signed}
+              />
+            </div>
           )}
 
         </div>

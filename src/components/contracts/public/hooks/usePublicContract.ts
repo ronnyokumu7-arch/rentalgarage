@@ -6,6 +6,15 @@ import { contractsApi } from "@/lib/api/contracts";
 import type { PublicContractView } from "@/lib/types";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { getApiErrorMessage } from "@/lib/api-error";
+
+/** The API client already shows the server's own error message as a toast. */
+function serverAlreadyShowed(err: unknown): boolean {
+  const data = (err as { response?: { data?: Record<string, unknown> } })?.response?.data;
+  return Boolean(
+    data && typeof data.type === "string" && typeof data.title === "string" && typeof data.message === "string"
+  );
+}
 
 export interface UsePublicContractReturn {
   contract: PublicContractView | null;
@@ -49,8 +58,7 @@ export function usePublicContract(token: string): UsePublicContractReturn {
       setRequestState({ token, loading: false, error: null });
     } catch (err: unknown) {
       if (currentRequestId !== requestId.current) return;
-      const apiErr = err as { response?: { status?: number; data?: { detail?: string } } };
-      const msg = apiErr.response?.data?.detail || "This contract link is invalid or has expired.";
+      const msg = getApiErrorMessage(err, "This contract link is invalid or has expired.");
       setRequestState({ token, loading: false, error: msg });
     }
   }, [token]);
@@ -101,36 +109,9 @@ export function usePublicContract(token: string): UsePublicContractReturn {
       
       return true;
     } catch (err: unknown) {
-      const apiErr = err as { 
-        response?: { 
-          status?: number; 
-          data?: { 
-            detail?: string; 
-            errors?: Array<{ msg: string; loc: string[] }>;
-          } 
-        } 
-      };
-      
-      const status = apiErr.response?.status;
-      const responseData = apiErr.response?.data;
-      
-      if (status === 422) {
-        if (responseData?.errors) {
-          const errorMessages = responseData.errors
-            .map(err => `${err.loc.join('.')}: ${err.msg}`)
-            .join(', ');
-          setSigningError(errorMessages);
-          toast.error(errorMessages);
-        } else {
-          const detail = responseData?.detail || "Validation error. Please check your input.";
-          setSigningError(detail);
-          toast.error(detail);
-        }
-      } else {
-        const detail = responseData?.detail || "Failed to sign contract. Please try again.";
-        setSigningError(detail);
-        toast.error(detail);
-      }
+      const message = getApiErrorMessage(err, "We couldn't sign the contract. Please try again.");
+      setSigningError(message);
+      if (!serverAlreadyShowed(err)) toast.error(message);
       
       return false;
     } finally {
@@ -177,25 +158,8 @@ export function usePublicContract(token: string): UsePublicContractReturn {
       
       return true;
     } catch (err: unknown) {
-      const apiErr = err as {
-        response?: {
-          status?: number;
-          data?: { detail?: string; errors?: Array<{ msg: string; loc: string[] }> };
-        };
-      };
-      
-      const status = apiErr.response?.status;
-      const responseData = apiErr.response?.data;
-      
-      if (status === 422 && responseData?.errors) {
-        const errorMessages = responseData.errors
-          .map(e => `${e.loc.join('.')}: ${e.msg}`)
-          .join(', ');
-        toast.error(errorMessages);
-      } else {
-        const detail = responseData?.detail || "Failed to submit handover. Please try again.";
-        toast.error(detail);
-      }
+      const message = getApiErrorMessage(err, "We couldn't save the handover. Please try again.");
+      if (!serverAlreadyShowed(err)) toast.error(message);
       
       return false;
     } finally {

@@ -66,6 +66,20 @@ export default function ContractStatusPill({
     );
   }
 
+  /* Sent, and the client has signed the handover checklist but not yet the
+     contract itself: show it so the agency can chase the missing step. */
+  if (status === "sent" && handoverSignedAt) {
+    return (
+      <span
+        className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400"
+        title="The client signed the handover checklist but hasn't signed the contract yet"
+      >
+        <Clock size={12} weight="bold" aria-hidden="true" />
+        Partial
+      </span>
+    );
+  }
+
   const Icon = statusIcons[status] || PenLine;
   const color = statusTextColors[status] || statusTextColors.draft;
   const label = statusLabels[status] || status;

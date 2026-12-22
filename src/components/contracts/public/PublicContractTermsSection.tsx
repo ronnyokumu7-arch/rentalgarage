@@ -73,10 +73,10 @@ export default function PublicContractTermsSection({
   const sectionDescription = isHandoverSigned
     ? isContractSigned
       ? "The contract and handover checklist are both signed."
-      : "Handover confirmed. Review and sign the contract below."
+      : "Step 1 of 2 is done. Now sign the contract below (step 2)."
     : isContractSigned
       ? "Complete and sign the handover checklist to finish the handover."
-      : "Complete and sign the handover checklist before signing the contract.";
+      : "Step 1 of 2: check the vehicle and sign the handover checklist. Then you'll sign the contract.";
 
   return (
     <div className="p-4 sm:p-8">
