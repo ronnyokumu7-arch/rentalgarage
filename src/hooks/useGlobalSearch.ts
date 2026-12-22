@@ -285,7 +285,7 @@ export function useGlobalSearch(query: string): UseGlobalSearchReturn {
     setError(null);
     try {
       const [c, b, v] = await Promise.all([
-        clientsApi.list({ page_size: 200 }),
+        clientsApi.list(),
         bookingsApi.list({ page_size: 200 }),
         vehiclesApi.list({ page_size: 200 }),
       ]);

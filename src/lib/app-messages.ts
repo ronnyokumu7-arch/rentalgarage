@@ -266,7 +266,7 @@ export const APP_MESSAGES = {
   toastThisInviteLinkIsNoLongerValid: "This invite link is no longer valid.",
   toastTheseDetailsAreAlreadyRegistered: "These details are already registered.",
   toastPleaseCheckYourInputAndTryAgain: "Please check your input and try again.",
-  toastFailedToSubmitApplication: "Failed to submit application",
+  toastFailedToSubmitApplication: "We couldn't send your details. Please check your connection and try again. Your answers are still here.",
   toastCouldNotAcceptThisQuotation: "Could not accept this quotation",
   toastCouldNotPrepareYourBookingDocuments: "Could not prepare your booking documents",
   toastInvalidOrExpiredContractLink: "Invalid or expired contract link.",

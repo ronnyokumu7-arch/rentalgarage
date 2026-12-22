@@ -1,4 +1,5 @@
 import apiClient from "@/lib/api-client";
+import { fetchAllPages } from "@/lib/api/fetchAllPages";
 import { normalizePersonName } from "@/lib/client-name";
 import type { AxiosRequestConfig } from "axios";
 import type { Client, ClientCreate, ClientUpdate, Booking, PaginatedResponse } from "@/lib/types";
@@ -147,11 +148,17 @@ const normalizeClientNames = (data: ClientCreate | ClientUpdate) => ({
 
 export const clientsApi = {
   // ── Core CRUD ──────────────────────────────────────────────────────────────
-  list: (params?: { search?: string; status?: string; page?: number; page_size?: number }) =>
-    apiClient.get<PaginatedResponse<Client>>("/clients/", { params }).then((r) => r.data.items),
-    
+  /** Every client of the agency (all pages). Pass `page` for a single page. */
+  list: (params?: { page?: number; page_size?: number }) =>
+    params?.page
+      ? apiClient.get<PaginatedResponse<Client>>("/clients/", { params }).then((r) => r.data.items)
+      : fetchAllPages<Client>("/clients/"),
+
+  /** Every archived client (all pages). Pass `page` for a single page. */
   listArchived: (params?: { page?: number; page_size?: number }) =>
-    apiClient.get<PaginatedResponse<Client>>("/clients/archived", { params }).then((r) => r.data.items),
+    params?.page
+      ? apiClient.get<PaginatedResponse<Client>>("/clients/archived", { params }).then((r) => r.data.items)
+      : fetchAllPages<Client>("/clients/archived"),
     
   get: (id: number, config?: AxiosRequestConfig) =>
     apiClient.get<Client>(`/clients/${id}`, config).then((r) => r.data),

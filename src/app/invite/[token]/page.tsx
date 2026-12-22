@@ -117,7 +117,7 @@ export default function PublicInvitePage() {
           { method: "POST", body: formData }
         );
         if (!uploadResponse.ok) {
-          const errorData = await uploadResponse.json();
+          const errorData = await uploadResponse.json().catch(() => null);
           toast.error(
             getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastWeCouldNotUploadYourIdImagePleaseTryAgain)
           );
@@ -166,10 +166,16 @@ export default function PublicInvitePage() {
         return;
       }
 
-      throw new Error("Submission failed");
-    } catch (err: any) {
+      // Any other answer (too many attempts, server error): show the server's
+      // own message when it sent one. The form and its draft stay in place.
+      const errorData = await res.json().catch(() => null);
+      toast.error(
+        getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastFailedToSubmitApplication)
+      );
+      setStatus("ready");
+    } catch (err) {
       console.error("Submission error:", err);
-      toast.error(err.message || APP_MESSAGES.toastFailedToSubmitApplication);
+      toast.error(APP_MESSAGES.toastFailedToSubmitApplication);
       setStatus("ready");
     }
   };
