@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
+import type { DeviceLimit } from "@/lib/types";
 import type { AxiosError } from "axios";
 import { partnerAuthApi } from "@/lib/api/partnerAuth";
 import { refreshPartnerSession } from "@/lib/partner/api-client";
@@ -47,7 +48,8 @@ interface PartnerAuthState {
 interface PartnerAuthContextValue extends PartnerAuthState {
   /** Resolves with a challenge when an emailed code is needed, otherwise signs in. */
   login: (input: PartnerLoginInput, redirectTo?: string) => Promise<PartnerCodeChallenge | null>;
-  verifyCode: (input: PartnerVerifyCodeInput, redirectTo?: string) => Promise<void>;
+  /** Resolves with the device list at the device limit, otherwise signs in. */
+  verifyCode: (input: PartnerVerifyCodeInput, redirectTo?: string) => Promise<DeviceLimit | null>;
   acceptInvite: (input: PartnerSetupInput) => Promise<void>;
   changePassword: (input: PartnerChangePasswordInput) => Promise<void>;
   updateContact: (input: PartnerContactInput) => Promise<void>;
@@ -144,9 +146,11 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
   const verifyCode = useCallback(
     async (input: PartnerVerifyCodeInput, redirectTo?: string) => {
       const tokens = await partnerAuthApi.verifyCode(input);
+      if ("device_limit" in tokens) return tokens;
       if (tokens.device_token) storePartnerDeviceToken(tokens.device_token);
       signedIn(tokens);
       router.replace(safePartnerRedirect(redirectTo));
+      return null;
     },
     [router, signedIn],
   );

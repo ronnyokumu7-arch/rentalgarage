@@ -21,7 +21,7 @@ export interface PartnerTokens {
   refresh_token: string;
   token_type: "bearer";
   partner: Partner;
-  /** Only after "Remember me": lets this device skip the sign-in code for 30 days. */
+  /** Only after "Remember me": this device skips the code while used at least once every 7 days. */
   device_token?: string | null;
 }
 
@@ -37,6 +37,8 @@ export interface PartnerVerifyCodeInput {
   challenge: string;
   code: string;
   remember: boolean;
+  /** At the device limit: forget this device to make room for this one. */
+  replace_device_id?: number;
 }
 
 /** What a partner may change about themself (payout details are agency-only). */

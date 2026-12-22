@@ -6,6 +6,7 @@ import PortalPageHeader from "@/components/partner/shared/PortalPageHeader";
 import PayoutDetailsCard from "@/components/partner/settings/PayoutDetailsCard";
 import ProfileCard from "@/components/partner/settings/ProfileCard";
 import ChangePasswordCard from "@/components/partner/settings/ChangePasswordCard";
+import RememberedDevicesCard from "@/components/partner/settings/RememberedDevicesCard";
 import AgencyCard from "@/components/partner/overview/AgencyCard";
 import { usePartnerAuth } from "@/context/PartnerAuthProvider";
 import { usePortalSummary } from "@/hooks/partner/portal/usePortalSummary";
@@ -27,6 +28,7 @@ export default function PartnerSettingsPage() {
         <div className="min-w-0 space-y-6 xl:col-span-2">
           <PayoutDetailsCard agency={summary.data?.agency} />
           <ChangePasswordCard />
+          <RememberedDevicesCard />
         </div>
       </div>
     </div>

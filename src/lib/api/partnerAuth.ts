@@ -15,6 +15,7 @@ import type {
   PartnerTokens,
   PartnerVerifyCodeInput,
 } from "@/lib/partner/types";
+import type { DeviceLimit } from "@/lib/types";
 
 const quiet = { skipToast: true } as const;
 
@@ -33,7 +34,9 @@ export const partnerAuthApi = {
 
   /** Second step: the code from the email. */
   verifyCode: (input: PartnerVerifyCodeInput) =>
-    partnerApi.post<PartnerTokens>("/partner/auth/verify-code", input, quiet).then((r) => r.data),
+    partnerApi
+      .post<PartnerTokens | DeviceLimit>("/partner/auth/verify-code", input, quiet)
+      .then((r) => r.data),
 
   /** Accept an invite: choose a password and sign in. */
   acceptInvite: (input: PartnerSetupInput) =>

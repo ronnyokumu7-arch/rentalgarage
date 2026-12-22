@@ -10,8 +10,8 @@
 
 export const PARTNER_ACCESS_KEY = "rm_partner_token";
 export const PARTNER_REFRESH_KEY = "rm_partner_refresh";
-// "Remember me": skips the emailed sign-in code on this device for 30 days.
-// Kept on sign-out on purpose; it is useless without the password.
+// "Remember me": skips the emailed sign-in code on this device while it's used
+// at least once every 7 days. Kept on sign-out on purpose; useless without the password.
 export const PARTNER_DEVICE_KEY = "rm_partner_device";
 
 const ACCESS_COOKIE_TTL_MS = 60 * 60 * 1000; // matches the backend access-token lifetime

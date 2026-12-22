@@ -3,14 +3,12 @@
 // device limit, the person picks a device to replace (the same code still works).
 "use client";
 
-import { useRef, useState } from "react";
 import LoginCodeForm from "@/components/auth/LoginCodeForm";
-import FormAlert from "@/components/auth/FormAlert";
-import RememberedDeviceList from "@/components/auth/RememberedDeviceList";
+import DeviceLimitPicker from "@/components/auth/DeviceLimitPicker";
 import { useAuth } from "@/context/auth-context";
 import { useLoginCodeForm } from "@/hooks/auth/useLoginCodeForm";
-import { useFormSubmission } from "@/hooks/useFormSubmission";
-import type { DeviceLimit, LoginCodeChallenge } from "@/lib/types";
+import { useDeviceLimit } from "@/hooks/auth/useDeviceLimit";
+import type { LoginCodeChallenge } from "@/lib/types";
 
 interface StaffCodeStepProps {
   challenge: LoginCodeChallenge;
@@ -21,49 +19,19 @@ interface StaffCodeStepProps {
 
 export default function StaffCodeStep({ challenge, remember, resendCode, onStartOver }: StaffCodeStepProps) {
   const { verifyCode } = useAuth();
-  const [limit, setLimit] = useState<DeviceLimit | null>(null);
-  const [replacingId, setReplacingId] = useState<number | null>(null);
-  const lastCode = useRef("");
-  const choice = useFormSubmission();
+  const devices = useDeviceLimit((code, keep, replaceId) => verifyCode(challenge.challenge, code, keep, replaceId));
+  const form = useLoginCodeForm((code) => devices.verify(code, remember), resendCode);
 
-  const form = useLoginCodeForm(async (code) => {
-    lastCode.current = code;
-    const result = await verifyCode(challenge.challenge, code, remember);
-    if (result) setLimit(result);
-  }, resendCode);
-
-  const finish = (keep: boolean, replaceId?: number) => {
-    setReplacingId(replaceId ?? null);
-    void choice.run(async () => {
-      const result = await verifyCode(challenge.challenge, lastCode.current, keep, replaceId);
-      if (result) setLimit(result);
-    });
-  };
-
-  if (limit) {
+  if (devices.limit) {
     return (
-      <div className="space-y-4">
-        <FormAlert tone="info">
-          You&apos;re already remembered on {limit.max_devices} devices, the most allowed. Remove one to remember this
-          device, or sign in just this once.
-        </FormAlert>
-        <RememberedDeviceList
-          devices={limit.devices}
-          actionLabel="Remove & use this one"
-          onAction={(d) => finish(true, d.id)}
-          busyId={choice.submitting ? replacingId : null}
-          disabled={choice.submitting}
-        />
-        {choice.error && <FormAlert tone="error">{choice.error}</FormAlert>}
-        <button
-          type="button"
-          onClick={() => finish(false)}
-          disabled={choice.submitting}
-          className="w-full rounded-lg border border-surface-border py-2.5 text-sm font-semibold text-ink-secondary hover:bg-surface-hover disabled:opacity-50"
-        >
-          Sign in without remembering this device
-        </button>
-      </div>
+      <DeviceLimitPicker
+        limit={devices.limit}
+        onReplace={devices.replace}
+        onSkip={devices.skip}
+        submitting={devices.submitting}
+        replacingId={devices.replacingId}
+        error={devices.error}
+      />
     );
   }
 

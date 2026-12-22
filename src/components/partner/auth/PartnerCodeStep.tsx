@@ -2,6 +2,7 @@
 "use client";
 
 import LoginCodeForm from "@/components/auth/LoginCodeForm";
+import DeviceLimitPicker from "@/components/auth/DeviceLimitPicker";
 import { usePartnerCodeForm } from "@/hooks/partner/usePartnerCodeForm";
 import type { PartnerCodeChallenge } from "@/lib/partner/types";
 
@@ -13,7 +14,20 @@ interface PartnerCodeStepProps {
 }
 
 export default function PartnerCodeStep({ challenge, resendCode, onStartOver, redirectTo }: PartnerCodeStepProps) {
-  const { form, remember, setRemember } = usePartnerCodeForm(challenge, resendCode, redirectTo);
+  const { form, remember, setRemember, devices } = usePartnerCodeForm(challenge, resendCode, redirectTo);
+
+  if (devices.limit) {
+    return (
+      <DeviceLimitPicker
+        limit={devices.limit}
+        onReplace={devices.replace}
+        onSkip={devices.skip}
+        submitting={devices.submitting}
+        replacingId={devices.replacingId}
+        error={devices.error}
+      />
+    );
+  }
 
   return (
     <LoginCodeForm
@@ -30,9 +44,10 @@ export default function PartnerCodeStep({ challenge, resendCode, onStartOver, re
           className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
         />
         <span className="text-sm text-ink-secondary">
-          Remember this device for 30 days
+          Remember this device
           <span className="block text-xs text-ink-subtle">
-            You won&apos;t need a code here until then. Only tick this on your own device.
+            No code needed here while you use it at least once every 7 days. Otherwise you stay signed in for 12
+            hours. Only tick this on your own device.
           </span>
         </span>
       </label>

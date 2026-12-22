@@ -6,9 +6,10 @@ import { ShieldCheck } from "@phosphor-icons/react";
 import SectionCard from "@/components/ui/SectionCard";
 import RememberedDeviceList from "@/components/auth/RememberedDeviceList";
 import { useRememberedDevices } from "@/hooks/auth/useRememberedDevices";
+import { myDevices } from "@/lib/api/devices";
 
 export default function SecuritySettings() {
-  const { devices, loading, removingId, remove } = useRememberedDevices();
+  const { devices, loading, removingId, remove } = useRememberedDevices(myDevices);
 
   return (
     <SectionCard

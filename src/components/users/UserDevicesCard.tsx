@@ -6,10 +6,12 @@
 import { ShieldCheck } from "@phosphor-icons/react";
 import SectionCard from "@/components/ui/SectionCard";
 import RememberedDeviceList from "@/components/auth/RememberedDeviceList";
+import { useMemo } from "react";
 import { useRememberedDevices } from "@/hooks/auth/useRememberedDevices";
+import { teamMemberDevices } from "@/lib/api/devices";
 
 export default function UserDevicesCard({ userId }: { userId: number }) {
-  const { devices, loading, unavailable, removingId, remove } = useRememberedDevices(userId);
+  const { devices, loading, unavailable, removingId, remove } = useRememberedDevices(useMemo(() => teamMemberDevices(userId), [userId]));
 
   if (unavailable) return null;
 

@@ -1,13 +1,18 @@
 // src/hooks/auth/useRememberedDevices.ts
-// Loads a list of remembered devices and removes them. `userId` = a team
-// member's devices (admin view); omitted = your own.
+// Loads a list of remembered devices and removes them, from any source
+// (your own agency devices, a team member's, or a partner's own).
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { devicesApi } from "@/lib/api/devices";
 import type { RememberedDevice } from "@/lib/types";
 
-export function useRememberedDevices(userId?: number) {
+export interface DeviceSource {
+  list: () => Promise<RememberedDevice[]>;
+  forget: (deviceId: number) => Promise<unknown>;
+}
+
+/** `source` must be stable (a module constant or memoised). */
+export function useRememberedDevices(source: DeviceSource) {
   const [devices, setDevices] = useState<RememberedDevice[]>([]);
   const [loading, setLoading] = useState(true);
   const [unavailable, setUnavailable] = useState(false);
@@ -16,7 +21,7 @@ export function useRememberedDevices(userId?: number) {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      setDevices(userId ? await devicesApi.forMember(userId) : await devicesApi.mine());
+      setDevices(await source.list());
       setUnavailable(false);
     } catch {
       // e.g. an admin looking at the owner's devices, which only the owner manages
@@ -24,7 +29,7 @@ export function useRememberedDevices(userId?: number) {
     } finally {
       setLoading(false);
     }
-  }, [userId]);
+  }, [source]);
 
   useEffect(() => {
     void load();
@@ -33,8 +38,7 @@ export function useRememberedDevices(userId?: number) {
   const remove = async (deviceId: number) => {
     setRemovingId(deviceId);
     try {
-      if (userId) await devicesApi.forgetForMember(userId, deviceId);
-      else await devicesApi.forget(deviceId);
+      await source.forget(deviceId);
       setDevices((list) => list.filter((d) => d.id !== deviceId));
     } catch {
       await load();
