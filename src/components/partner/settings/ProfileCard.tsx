@@ -2,6 +2,7 @@
 // Who is signed in, and the account facts they may want to check.
 import { CheckCircle, WarningCircle } from "@phosphor-icons/react";
 import Avatar from "@/components/ui/Avatar";
+import PhoneFact from "@/components/partner/settings/PhoneFact";
 import { formatDateTime } from "@/lib/partner/format";
 import type { Partner } from "@/lib/partner/types";
 
@@ -45,7 +46,7 @@ export default function ProfileCard({ partner, agencyName }: { partner: Partner;
 
         <dl className="mt-5 divide-y divide-surface-border border-t border-surface-border">
           <Fact label="Email" value={partner.email} />
-          <Fact label="Phone" value={partner.phone_number ?? "Not added"} />
+          <PhoneFact phone={partner.phone_number ?? null} agencyName={agencyName} />
           <Fact label="Last sign-in" value={partner.last_login_at ? formatDateTime(partner.last_login_at) : "—"} />
         </dl>
       </div>

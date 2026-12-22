@@ -23,6 +23,11 @@ export interface PartnerTokens {
   partner: Partner;
 }
 
+/** What a partner may change about themself (payout details are agency-only). */
+export interface PartnerContactInput {
+  phone_number: string | null;
+}
+
 export interface PartnerLoginInput {
   email: string;
   password: string;

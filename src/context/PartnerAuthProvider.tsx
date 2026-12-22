@@ -26,6 +26,7 @@ import {
 import type {
   Partner,
   PartnerChangePasswordInput,
+  PartnerContactInput,
   PartnerLoginInput,
   PartnerSetupInput,
   PartnerTokens,
@@ -43,6 +44,7 @@ interface PartnerAuthContextValue extends PartnerAuthState {
   login: (input: PartnerLoginInput, redirectTo?: string) => Promise<void>;
   acceptInvite: (input: PartnerSetupInput) => Promise<void>;
   changePassword: (input: PartnerChangePasswordInput) => Promise<void>;
+  updateContact: (input: PartnerContactInput) => Promise<void>;
   logout: () => Promise<void>;
   retry: () => Promise<void>;
 }
@@ -160,6 +162,11 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
     [router, signedIn, signOutLocally],
   );
 
+  const updateContact = useCallback(async (input: PartnerContactInput) => {
+    const partner = await partnerAuthApi.updateContact(input);
+    setState((s) => ({ ...s, partner }));
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await partnerAuthApi.logout();
@@ -172,8 +179,8 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
   }, [router, signOutLocally]);
 
   const value = useMemo<PartnerAuthContextValue>(
-    () => ({ ...state, login, acceptInvite, changePassword, logout, retry: bootstrap }),
-    [state, login, acceptInvite, changePassword, logout, bootstrap],
+    () => ({ ...state, login, acceptInvite, changePassword, updateContact, logout, retry: bootstrap }),
+    [state, login, acceptInvite, changePassword, updateContact, logout, bootstrap],
   );
 
   return <PartnerAuthContext.Provider value={value}>{children}</PartnerAuthContext.Provider>;

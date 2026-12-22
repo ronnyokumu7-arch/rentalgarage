@@ -14,6 +14,9 @@ function bankText(p: AgencyPartner): string {
   return parts.length ? parts.join(" · ") : "—";
 }
 
+const hasPayoutDetails = (p: AgencyPartner) =>
+  Boolean(p.mpesa_phone?.trim() || p.bank_account_number?.trim());
+
 export default function PartnerProfileCard({ partner, onEdit }: { partner: AgencyPartner; onEdit: () => void }) {
   const invite = partner.account_status === "invited" ? inviteNotice(partner.invite_expires_at) : null;
   return (
@@ -33,6 +36,14 @@ export default function PartnerProfileCard({ partner, onEdit }: { partner: Agenc
           </FormAlert>
         )}
         {invite && <FormAlert tone={invite.expired ? "error" : "info"}>{invite.text}</FormAlert>}
+        {!hasPayoutDetails(partner) && (
+          <FormAlert tone="warning">
+            No M-Pesa number or bank account yet, so you have nowhere to send their payouts. Only you can add these.{" "}
+            <button type="button" onClick={onEdit} className="font-semibold underline underline-offset-2">
+              Add payout details
+            </button>
+          </FormAlert>
+        )}
         <InfoGrid
           columns={1}
           compact

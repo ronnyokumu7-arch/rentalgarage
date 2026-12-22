@@ -25,7 +25,7 @@ export default function PartnerSettingsPage() {
           {summary.data && <AgencyCard agency={summary.data.agency} agreement={summary.data.agreement} />}
         </div>
         <div className="min-w-0 space-y-6 xl:col-span-2">
-          <PayoutDetailsCard agencyName={agencyName} />
+          <PayoutDetailsCard agency={summary.data?.agency} />
           <ChangePasswordCard />
         </div>
       </div>

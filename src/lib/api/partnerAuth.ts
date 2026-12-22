@@ -6,6 +6,7 @@ import { getPartnerRefreshToken } from "@/lib/partner/session";
 import type {
   Partner,
   PartnerChangePasswordInput,
+  PartnerContactInput,
   PartnerLoginInput,
   PartnerResetPasswordInput,
   PartnerSetupInput,
@@ -50,4 +51,8 @@ export const partnerAuthApi = {
       .then((r) => r.data),
 
   me: () => partnerApi.get<Partner>("/partner/me", quiet).then((r) => r.data),
+
+  /** The partner's own phone. Payout details can only be changed by the agency. */
+  updateContact: (input: PartnerContactInput) =>
+    partnerApi.patch<Partner>("/partner/me", input, quiet).then((r) => r.data),
 };

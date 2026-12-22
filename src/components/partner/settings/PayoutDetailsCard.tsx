@@ -7,7 +7,9 @@ import type { Icon } from "@phosphor-icons/react";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import PortalCard from "@/components/partner/shared/PortalCard";
 import PortalRetry from "@/components/partner/shared/PortalRetry";
-import { usePortalPayoutDetails } from "@/hooks/partner/portal/usePortalPayoutDetails";
+import SendPayoutDetails from "@/components/partner/settings/SendPayoutDetails";
+import { payoutDetailsMissing, usePortalPayoutDetails } from "@/hooks/partner/portal/usePortalPayoutDetails";
+import type { PortalAgency } from "@/lib/partner/types";
 
 function Method({ icon: MethodIcon, title, lines }: { icon: Icon; title: string; lines: string[] }) {
   const empty = lines.length === 0;
@@ -32,7 +34,8 @@ function Method({ icon: MethodIcon, title, lines }: { icon: Icon; title: string;
   );
 }
 
-export default function PayoutDetailsCard({ agencyName }: { agencyName?: string }) {
+export default function PayoutDetailsCard({ agency }: { agency?: PortalAgency }) {
+  const agencyName = agency?.name;
   const details = usePortalPayoutDetails();
   const d = details.data;
   const bankLines = d
@@ -59,10 +62,13 @@ export default function PayoutDetailsCard({ agencyName }: { agencyName?: string 
       ) : details.isError || !d ? (
         <PortalRetry what="your payout details" onRetry={() => void details.refetch()} />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Method icon={DeviceMobile} title="M-Pesa" lines={d.mpesa_phone ? [d.mpesa_phone] : []} />
-          <Method icon={Bank} title="Bank" lines={bankLines} />
-        </div>
+        <>
+          {payoutDetailsMissing(d) && <SendPayoutDetails agency={agency} />}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Method icon={DeviceMobile} title="M-Pesa" lines={d.mpesa_phone ? [d.mpesa_phone] : []} />
+            <Method icon={Bank} title="Bank" lines={bankLines} />
+          </div>
+        </>
       )}
     </PortalCard>
   );

@@ -9,12 +9,14 @@ import SignContractBanner from "@/components/partner/contract/SignContractBanner
 import AgencyCard from "@/components/partner/overview/AgencyCard";
 import NotStartedHero from "@/components/partner/overview/NotStartedHero";
 import OverviewHeader from "@/components/partner/overview/OverviewHeader";
+import PayoutDetailsBanner from "@/components/partner/overview/PayoutDetailsBanner";
 import OverviewStats from "@/components/partner/overview/OverviewStats";
 import PayoutHero from "@/components/partner/overview/PayoutHero";
 import RecentActivity from "@/components/partner/overview/RecentActivity";
 import PortalRetry from "@/components/partner/shared/PortalRetry";
 import PortalSection from "@/components/partner/shared/PortalSection";
 import { usePartnerAuth } from "@/context/PartnerAuthProvider";
+import { payoutDetailsMissing, usePortalPayoutDetails } from "@/hooks/partner/portal/usePortalPayoutDetails";
 import { usePortalContracts } from "@/hooks/partner/portal/usePortalContracts";
 import { usePortalCars } from "@/hooks/partner/portal/usePortalCars";
 import { usePortalSummary } from "@/hooks/partner/portal/usePortalSummary";
@@ -27,6 +29,7 @@ export default function PartnerOverviewPage() {
   const summary = usePortalSummary();
   const cars = usePortalCars();
   const { toSign } = usePortalContracts();
+  const payoutDetails = usePortalPayoutDetails();
 
   const plateFor = useMemo(() => {
     const plates = new Map((cars.data ?? []).map((c) => [c.vehicle_id, c.plate_number]));
@@ -40,6 +43,9 @@ export default function PartnerOverviewPage() {
       <OverviewHeader firstName={partner?.full_name.split(" ")[0]} agencyName={data?.agency.name} />
 
       {toSign && <SignContractBanner contract={toSign} agencyName={data?.agency.name} />}
+      {payoutDetailsMissing(payoutDetails.data) && data?.agreement?.status !== "ended" && (
+        <PayoutDetailsBanner agencyName={data?.agency.name} />
+      )}
 
       {summary.isPending ? (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
