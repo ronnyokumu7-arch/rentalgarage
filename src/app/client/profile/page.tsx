@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 import {
   User,
   Lock,
-  Envelope,
   Phone,
   IdentificationCard,
   MapPin,
@@ -19,17 +18,17 @@ import {
 import { useClientAuth } from "@/context/ClientAuthProvider";
 import { clientsApi, type PortalProfileUpdate } from "@/lib/api/clients";
 import Modal from "@/components/ui/Modal";
+import EmailCard from "@/components/client-portal/profile/EmailCard";
 
 type FormState = {
-  email: string;
   residential_address: string;
   work_address: string;
   next_of_kin_name: string;
   next_of_kin_phone: string;
 };
 
+// Email is not here: it changes only through EmailCard (confirmed by code).
 const EDITABLE_FIELDS = [
-  "email",
   "residential_address",
   "work_address",
   "next_of_kin_name",
@@ -47,7 +46,6 @@ export default function ClientProfilePage() {
 
   // ── Profile form ───────────────────────────────────────────────────────────
   const [form, setForm] = useState<FormState>({
-    email: client?.email ?? "",
     residential_address: client?.residential_address ?? "",
     work_address: client?.work_address ?? "",
     next_of_kin_name: client?.next_of_kin_name ?? "",
@@ -85,11 +83,6 @@ export default function ClientProfilePage() {
     setProfileError("");
     setProfileSuccess("");
 
-    if (form.email.trim() && !/^\S+@\S+\.\S+$/.test(form.email.trim())) {
-      setProfileError("Please enter a valid email address.");
-      return;
-    }
-
     const payload: PortalProfileUpdate = {};
     for (const f of changedFields) {
       payload[f] = form[f].trim() || null; // empty → clear the value
@@ -100,7 +93,6 @@ export default function ClientProfilePage() {
       const updated = await clientsApi.updateMyProfile(payload);
       updateClient(updated);
       setForm({
-        email: updated.email ?? "",
         residential_address: updated.residential_address ?? "",
         work_address: updated.work_address ?? "",
         next_of_kin_name: updated.next_of_kin_name ?? "",
@@ -222,6 +214,9 @@ export default function ClientProfilePage() {
         </div>
       </motion.div>
 
+      {/* Portal email (confirmed by code) */}
+      <EmailCard email={client.email} />
+
       {/* Editable contact details */}
       <motion.form
         onSubmit={handleProfileSave}
@@ -236,23 +231,6 @@ export default function ClientProfilePage() {
         </div>
 
         <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="md:col-span-2">
-            <label className={labelClass} htmlFor="email">
-              <Envelope size={12} className="inline mr-1 -mt-0.5" weight="bold" />
-              Email Address
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={form.email}
-              onChange={(e) => setField("email", e.target.value)}
-              placeholder="you@example.com"
-              maxLength={255}
-              autoComplete="email"
-              className={inputClass}
-            />
-          </div>
-
           <div>
             <label className={labelClass} htmlFor="residential_address">
               <MapPin size={12} className="inline mr-1 -mt-0.5" weight="bold" />
