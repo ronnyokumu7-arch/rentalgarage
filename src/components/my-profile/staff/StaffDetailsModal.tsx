@@ -1,5 +1,6 @@
 // src/components/my-profile/staff/StaffDetailsModal.tsx
-// "Edit your details": name, phone and job title saved together; email has its own step.
+// "Edit your details": name and phone saved together; email has its own step.
+// Job title and department are shown but set by the agency.
 "use client";
 
 import { Briefcase, Phone, User as UserIcon } from "@phosphor-icons/react";
@@ -18,7 +19,8 @@ interface Props {
 export default function StaffDetailsModal({ user, onClose, onChangeEmail }: Props) {
   const form = useStaffDetailsForm(user, onClose);
   const errors = form.fieldErrors;
-  const hasFieldError = Boolean(errors.full_name || errors.phone_number || errors.job_title);
+  const hasFieldError = Boolean(errors.full_name || errors.phone_number);
+  const work = [user.job_title, user.department].filter(Boolean).join(" · ");
 
   return (
     <FormModal
@@ -57,16 +59,16 @@ export default function StaffDetailsModal({ user, onClose, onChangeEmail }: Prop
         hint="Leave it empty to remove your number."
         maxLength={30}
       />
-      <TextField
-        label="Job title"
-        icon={Briefcase}
-        placeholder="Fleet manager"
-        value={form.jobTitle}
-        onChange={(e) => form.setJobTitle(e.target.value)}
-        error={errors.job_title}
-        hint="Shown under your name."
-        maxLength={100}
-      />
+      <div className="flex items-start gap-3 rounded-xl border border-surface-border p-4">
+        <Briefcase size={18} className="mt-0.5 shrink-0 text-ink-muted" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Job title</p>
+          <p className="text-sm font-semibold text-ink-primary">{work || "Not set"}</p>
+          <p className="mt-1 text-xs text-ink-subtle">
+            Set by your agency&apos;s owner or admins, because tasks are sent to people by job title.
+          </p>
+        </div>
+      </div>
       <ModalEmailRow
         email={user.email}
         note="You sign in with this. Changing it needs a code sent to the new address."

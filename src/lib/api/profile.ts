@@ -8,7 +8,6 @@ import type { LoginCodeChallenge, LoginResponse, SignInEvent, User } from "@/lib
 export interface MyProfileUpdate {
   full_name?: string;
   phone_number?: string | null;
-  job_title?: string | null;
 }
 
 const quiet = { skipToast: true } as const;

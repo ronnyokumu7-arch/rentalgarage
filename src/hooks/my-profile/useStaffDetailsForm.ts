@@ -1,5 +1,6 @@
 // src/hooks/my-profile/useStaffDetailsForm.ts
-// A staff member's own name, phone and job title, edited together and saved once.
+// A staff member's own name and phone, edited together and saved once.
+// Job title and department are set by the agency (tasks are routed by job title).
 "use client";
 
 import { useState } from "react";
@@ -13,12 +14,10 @@ export function useStaffDetailsForm(user: User, onSaved: () => void) {
   const submission = useFormSubmission();
   const [fullName, setFullName] = useState(user.full_name ?? "");
   const [phone, setPhone] = useState(user.phone_number ?? "");
-  const [jobTitle, setJobTitle] = useState(user.job_title ?? "");
 
   const changed =
     fullName.trim() !== (user.full_name ?? "") ||
-    phone.trim() !== (user.phone_number ?? "") ||
-    jobTitle.trim() !== (user.job_title ?? "");
+    phone.trim() !== (user.phone_number ?? "");
 
   const save = () =>
     void submission
@@ -27,7 +26,6 @@ export function useStaffDetailsForm(user: User, onSaved: () => void) {
           await profileApi.update({
             full_name: fullName.trim(),
             phone_number: phone.trim() || null,
-            job_title: jobTitle.trim() || null,
           }),
         );
       })
@@ -39,7 +37,6 @@ export function useStaffDetailsForm(user: User, onSaved: () => void) {
     ...submission,
     fullName, setFullName,
     phone, setPhone,
-    jobTitle, setJobTitle,
     canSave: changed && Boolean(fullName.trim()),
     save,
   };

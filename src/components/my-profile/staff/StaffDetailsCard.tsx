@@ -30,6 +30,7 @@ export default function StaffDetailsCard({ user, agencyName }: { user: User; age
           <ProfileFact label="Email" value={user.email} />
           <ProfileFact label="Phone" value={user.phone_number} />
           <ProfileFact label="Job title" value={user.job_title} />
+          {user.department && <ProfileFact label="Department" value={user.department} />}
           <ProfileFact label="Role" value={roleLabel(user)} />
           {agencyName && <ProfileFact label="Agency" value={agencyName} />}
           {user.created_at && <ProfileFact label="Member since" value={format(new Date(user.created_at), "d MMM yyyy")} />}
@@ -37,7 +38,7 @@ export default function StaffDetailsCard({ user, agencyName }: { user: User; age
         <p className="mt-5 text-xs text-ink-subtle">
           {user.role === "super_admin"
             ? "Your role is managed by the platform."
-            : "Your role and permissions are set by your agency's owner or admins."}
+            : "Your role, job title and permissions are set by your agency's owner or admins."}
         </p>
       </PortalCard>
       {editing === "details" && (
