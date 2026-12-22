@@ -70,6 +70,16 @@ export interface LoginResponse {
   refresh_token: string;
   token_type: string;
   user: User;
+  /** Only after "Remember me": lets this device skip the sign-in code for 30 days. */
+  device_token?: string | null;
+}
+
+/** The password was right; the code emailed to the user is needed next. */
+export interface LoginCodeChallenge {
+  code_required: true;
+  challenge: string;
+  sent_to: string;
+  expires_in_minutes: number;
 }
 
 export interface MessageResponse {

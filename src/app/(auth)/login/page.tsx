@@ -1,11 +1,13 @@
 // src/app/(auth)/login/page.tsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeSlash as EyeOff, Envelope as Mail, Lock, ArrowRight, CaretRight as ChevronRight } from "@phosphor-icons/react/ssr";
 import { motion } from "framer-motion";
-import { useAuth } from "@/context/auth-context";
+import { getRememberedDevice, useAuth } from "@/context/auth-context";
+import StaffCodeStep from "@/components/auth/StaffCodeStep";
+import type { LoginCodeChallenge } from "@/lib/types";
 import { getApiErrorMessage } from "@/lib/api-error";
 import "@/app/login.css";
 
@@ -17,7 +19,24 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Unticked by default; already ticked on a device that was remembered.
   const [rememberMe, setRememberMe] = useState(false);
+  const [challenge, setChallenge] = useState<LoginCodeChallenge | null>(null);
+
+  useEffect(() => {
+    if (getRememberedDevice()) setRememberMe(true);
+  }, []);
+
+  const signIn = async () => {
+    const next = await login(email, password, rememberMe);
+    if (next) setChallenge(next);
+  };
+
+  const startOver = () => {
+    setChallenge(null);
+    setPassword("");
+    setError(null);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,7 +44,7 @@ export default function LoginPage() {
     setLoading(true);
     
     try {
-      await login(email, password);
+      await signIn();
     } catch (err) {
       setError(getApiErrorMessage(err, "Unable to sign in right now. Please try again."));
     } finally {
@@ -80,8 +99,14 @@ export default function LoginPage() {
         </p>
       </motion.div>
 
+      {challenge && (
+        <motion.div variants={fadeInUp}>
+          <StaffCodeStep challenge={challenge} remember={rememberMe} resendCode={signIn} onStartOver={startOver} />
+        </motion.div>
+      )}
+
       {/* ✅ Error Message */}
-      {error && (
+      {!challenge && error && (
         <motion.div 
           variants={fadeInUp}
           className="p-4 rounded-2xl bg-rose-50/80 dark:bg-rose-950/50 border border-rose-200/60 dark:border-rose-800/30 text-rose-700 dark:text-rose-300 text-sm flex items-start gap-3"
@@ -97,6 +122,7 @@ export default function LoginPage() {
       )}
 
       {/* ✅ Form */}
+      {!challenge && (
       <motion.form 
         onSubmit={handleSubmit} 
         className="space-y-5"
@@ -184,7 +210,7 @@ export default function LoginPage() {
               </div>
             </div>
             <span className="text-sm text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
-              Remember me
+              Remember me for 30 days
             </span>
           </label>
         </motion.div>
@@ -219,6 +245,7 @@ export default function LoginPage() {
           </button>
         </motion.div>
       </motion.form>
+      )}
 
       {/* Footer */}
       <motion.div variants={fadeInUp} className="pt-2">

@@ -11,10 +11,13 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import apiClient, { registerRefreshHandler } from "@/lib/api-client";
-import { AuthState, User, Tenant, LoginResponse } from "@/lib/types";
+import { AuthState, User, Tenant, LoginResponse, LoginCodeChallenge } from "@/lib/types";
 
 interface AuthContextType extends AuthState {
-  login: (email: string, password: string) => Promise<void>;
+  /** Resolves with a challenge when an emailed code is needed, otherwise signs in. */
+  login: (email: string, password: string, remember?: boolean) => Promise<LoginCodeChallenge | null>;
+  /** Second step: the code from the email. */
+  verifyCode: (challenge: string, code: string, remember: boolean) => Promise<void>;
   logout: () => void;
   refresh: () => Promise<boolean>;
   refreshTenant: () => Promise<void>;
@@ -46,6 +49,20 @@ const channel = typeof window !== "undefined" && "BroadcastChannel" in window
 // ─── TOKEN STORAGE (localStorage + cookie for middleware) ──────────────────
 const ACCESS_KEY = "rm_token";
 const REFRESH_KEY = "rm_refresh_token";
+// "Remember me": skips the emailed sign-in code on this device for 30 days.
+// Kept on sign-out on purpose; it is useless without the password.
+const DEVICE_KEY = "rm_device";
+
+export const getRememberedDevice = (): string | null => {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(DEVICE_KEY);
+};
+
+const setRememberedDevice = (token: string | null) => {
+  if (typeof window === "undefined") return;
+  if (token) localStorage.setItem(DEVICE_KEY, token);
+  else localStorage.removeItem(DEVICE_KEY);
+};
 
 const getAccessToken = (): string | null => {
   if (typeof window === "undefined") return null;
@@ -355,35 +372,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(intervalId);
   }, [state.isAuthenticated, refreshOnce]);
 
-  const login = async (email: string, password: string) => {
-    try {
-      const res = await apiClient.post<LoginResponse>("/auth/login", { email, password });
-      const { access_token, refresh_token, user } = res.data;
+  const finishSignIn = (data: LoginResponse) => {
+    const { access_token, refresh_token, user } = data;
 
-      setTokens(access_token, refresh_token);
-      const knownTenant = user.tenant_id && cachedTenant?.id === user.tenant_id
-        ? cachedTenant
-        : null;
-      setState({
-        user,
-        tenant: knownTenant,
-        token: access_token,
-        isLoading: false,
-        isAuthenticated: true,
+    setTokens(access_token, refresh_token);
+    const knownTenant = user.tenant_id && cachedTenant?.id === user.tenant_id
+      ? cachedTenant
+      : null;
+    setState({
+      user,
+      tenant: knownTenant,
+      token: access_token,
+      isLoading: false,
+      isAuthenticated: true,
+    });
+
+    if (user.tenant_id) {
+      void fetchTenant(user.tenant_id, true).then((tenant) => {
+        if (tenant) setState((s) => ({ ...s, tenant }));
       });
-
-      if (user.tenant_id) {
-        void fetchTenant(user.tenant_id, true).then((tenant) => {
-          if (tenant) setState((s) => ({ ...s, tenant }));
-        });
-      }
-
-      if (user.role === "super_admin") router.push("/super-admin");
-      else router.push("/dashboard");
-    } catch (error) {
-      console.error("[Auth] Login failed:", error);
-      throw error;
     }
+
+    if (user.role === "super_admin") router.push("/super-admin");
+    else router.push("/dashboard");
+  };
+
+  const login = async (email: string, password: string, remember = false) => {
+    const device = remember ? getRememberedDevice() : null;
+    const res = await apiClient.post<LoginResponse | LoginCodeChallenge>(
+      "/auth/login",
+      { email, password, remember, ...(device ? { device_token: device } : {}) },
+      { skipToast: true },
+    );
+    if ("code_required" in res.data) {
+      // A remembered device that still gets a code is no longer remembered
+      // (30 days passed, the email or password changed, or Remember me was unticked).
+      if (getRememberedDevice()) setRememberedDevice(null);
+      return res.data;
+    }
+    finishSignIn(res.data);
+    return null;
+  };
+
+  const verifyCode = async (challenge: string, code: string, remember: boolean) => {
+    const res = await apiClient.post<LoginResponse>(
+      "/auth/verify-code",
+      { challenge, code, remember },
+      { skipToast: true },
+    );
+    if (res.data.device_token) setRememberedDevice(res.data.device_token);
+    finishSignIn(res.data);
   };
 
   const logout = () => {
@@ -449,7 +487,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [state.user?.tenant_id]);
 
   return (
-    <AuthContext.Provider value={{ ...state, login, logout, refresh, refreshTenant, refreshQueue }}>
+    <AuthContext.Provider value={{ ...state, login, verifyCode, logout, refresh, refreshTenant, refreshQueue }}>
       {children}
     </AuthContext.Provider>
   );
