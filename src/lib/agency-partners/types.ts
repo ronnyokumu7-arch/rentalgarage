@@ -69,9 +69,9 @@ export interface AssignedVehicle {
   proposed_daily_rate: string | null;
   /** daily_rate is per month when "monthly". */
   rate_type: RateType;
-  /** Monthly cars: what a personal-use day costs (the agency's price, or monthly ÷ 30). */
+  /** Monthly cars: what a personal-use day costs (the agency's price, or 5% of the monthly pay). */
   personal_rate: string | null;
-  /** The agency set its own personal-use price (else monthly ÷ 30). */
+  /** The agency set its own personal-use price (else 5% of the monthly pay). */
   personal_rate_set: boolean;
   proposed_rate_type: RateType | null;
   proposed_personal_rate: string | null;
@@ -277,7 +277,7 @@ export interface CarOffer {
 export interface CarOfferApproval {
   /** Per day or per month, as the partner chose in the offer. */
   partner_daily_rate: string;
-  /** Monthly cars: personal-use price per day (empty = monthly ÷ 30). */
+  /** Monthly cars: personal-use price per day (empty = 5% of the monthly pay). */
   personal_rate?: string;
   client_daily_rate: string;
   current_mileage?: number;

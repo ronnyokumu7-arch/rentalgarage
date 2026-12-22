@@ -75,12 +75,12 @@ export default function PayFields({ form, fixedType = false, rateError, personal
           icon={User}
           inputMode="decimal"
           autoComplete="off"
-          placeholder={form.fallback ? `${Number(form.fallback).toLocaleString("en-KE")} (monthly ÷ 30)` : "Optional"}
+          placeholder={form.fallback ? `${Number(form.fallback).toLocaleString("en-KE")} (5% of the monthly pay)` : "Optional"}
           value={form.personal}
           onChange={(e) => form.setPersonal(e.target.value)}
           error={form.personalError ?? personalError}
           hint={`Taken from the partner's pay for each day they use the car themselves.${
-            form.fallback ? ` Leave empty to charge ${money(form.fallback)} (the monthly pay ÷ 30).` : " Leave empty to charge the monthly pay ÷ 30."
+            form.fallback ? ` Leave empty to charge ${money(form.fallback)} (5% of the monthly pay).` : " Leave empty to charge 5% of the monthly pay."
           } The partner sees this price, so it doesn't have to be your client price.`}
         />
       )}

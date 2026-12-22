@@ -99,7 +99,7 @@ export interface PortalCar {
   /** What the partner earns: per trip day, or per month when rate_type is "monthly". */
   daily_rate: string;
   rate_type: RateType;
-  /** Monthly cars: what one personal-use day costs (agency price, or monthly ÷ 30). */
+  /** Monthly cars: what one personal-use day costs (agency price, or 5% of the monthly pay). */
   personal_rate: string | null;
   with_partner_since: string;
   /** Earns once the contract (or an add-on listing it) is signed by both sides. */

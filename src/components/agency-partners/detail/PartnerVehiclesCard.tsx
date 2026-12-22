@@ -62,7 +62,7 @@ function VehicleRow({ vehicle, locked, underContract, dialogs }: RowProps) {
         <p className="text-sm font-bold text-ink-primary">{money(vehicle.daily_rate)}</p>
         <p className="text-xs text-ink-muted">{vehicle.rate_type === "monthly" ? "a month" : "per day"}</p>
         {vehicle.rate_type === "monthly" && vehicle.personal_rate && (
-          <p className="text-xs text-ink-subtle" title={vehicle.personal_rate_set ? undefined : "Monthly pay ÷ 30"}>
+          <p className="text-xs text-ink-subtle" title={vehicle.personal_rate_set ? undefined : "5% of the monthly pay"}>
             Personal use {money(vehicle.personal_rate)}/day
           </p>
         )}

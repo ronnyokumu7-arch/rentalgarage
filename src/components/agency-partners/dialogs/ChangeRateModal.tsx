@@ -24,7 +24,7 @@ interface ChangeRateModalProps {
 interface Terms {
   rate: string;
   type: RateType;
-  /** Only a price the agency set; null = monthly ÷ 30. */
+  /** Only a price the agency set; null = 5% of the monthly pay. */
   personal: string | null;
 }
 
