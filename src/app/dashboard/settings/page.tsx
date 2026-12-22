@@ -14,6 +14,7 @@ import BusinessProfileSettings from "@/components/settings/BusinessProfileSettin
 import BusinessPoliciesSettings from "@/components/settings/BusinessPoliciesSettings";
 import AppearanceSettings from "@/components/settings/AppearanceSettings";
 import TeamRolesSettings from "@/components/settings/TeamRolesSettings";
+import SecuritySettings from "@/components/settings/SecuritySettings";
 import UserManagementSettings from "@/components/settings/UserManagementSettings";
 import BillingSubscriptionSettings from "@/components/settings/BillingSubscriptionSettings";
 import PaymentMethodsSettings from "@/components/settings/PaymentMethodsSettings";
@@ -51,7 +52,7 @@ const SETTINGS_MODULES: SettingModule[] = [
   { id: "regional", title: "Regional Settings", description: "Set timezone, currency, date formats, and language preferences.", icon: Globe, theme: "emerald", tab: "general" },
   { id: "roles", title: "Team & Roles", description: "Configure staff access, job titles, and granular permission matrices.", icon: ShieldCheck, theme: "emerald", tab: "team" },
   { id: "users", title: "User Management", description: "Invite, activate, suspend, and manage team member accounts.", icon: UserCheck, theme: "blue", tab: "team" },
-  { id: "auth", title: "Authentication", description: "Configure 2FA, session timeouts, and password policies.", icon: Lock, theme: "rose", tab: "team" },
+  { id: "auth", title: "Authentication", description: "Your remembered devices: browsers that sign in without a code.", icon: Lock, theme: "rose", tab: "team" },
   { id: "billing", title: "Billing & Subscription", description: "Manage your subscription plan, payment methods, and invoices.", icon: CreditCard, theme: "rose", tab: "financials" },
   { id: "invoices", title: "Invoice Settings", description: "Configure invoice templates, tax rates, and payment terms.", icon: Receipt, theme: "blue", tab: "financials", badge: "New" },
   { id: "payments", title: "Payment Methods", description: "Add and manage accepted payment methods and gateways.", icon: Landmark, theme: "emerald", tab: "financials" },
@@ -252,6 +253,8 @@ export default function SettingsPage() {
             <AppearanceSettings />
           ) : activeModule.id === "roles" ? (
             <TeamRolesSettings />
+          ) : activeModule.id === "auth" ? (
+            <SecuritySettings />
           ) : activeModule.id === "users" ? (
             <UserManagementSettings />
           ) : activeModule.id === "billing" ? (

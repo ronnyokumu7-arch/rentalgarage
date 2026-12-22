@@ -11,13 +11,18 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import apiClient, { registerRefreshHandler } from "@/lib/api-client";
-import { AuthState, User, Tenant, LoginResponse, LoginCodeChallenge } from "@/lib/types";
+import { AuthState, User, Tenant, LoginResponse, LoginCodeChallenge, DeviceLimit } from "@/lib/types";
 
 interface AuthContextType extends AuthState {
   /** Resolves with a challenge when an emailed code is needed, otherwise signs in. */
   login: (email: string, password: string, remember?: boolean) => Promise<LoginCodeChallenge | null>;
-  /** Second step: the code from the email. */
-  verifyCode: (challenge: string, code: string, remember: boolean) => Promise<void>;
+  /** Second step: the code from the email. Resolves with the device list at the device limit. */
+  verifyCode: (
+    challenge: string,
+    code: string,
+    remember: boolean,
+    replaceDeviceId?: number,
+  ) => Promise<DeviceLimit | null>;
   logout: () => void;
   refresh: () => Promise<boolean>;
   refreshTenant: () => Promise<void>;
@@ -49,8 +54,8 @@ const channel = typeof window !== "undefined" && "BroadcastChannel" in window
 // ─── TOKEN STORAGE (localStorage + cookie for middleware) ──────────────────
 const ACCESS_KEY = "rm_token";
 const REFRESH_KEY = "rm_refresh_token";
-// "Remember me": skips the emailed sign-in code on this device for 30 days.
-// Kept on sign-out on purpose; it is useless without the password.
+// "Remember me": skips the emailed sign-in code on this device while it's used
+// at least once every 7 days. Kept on sign-out on purpose; useless without the password.
 const DEVICE_KEY = "rm_device";
 
 export const getRememberedDevice = (): string | null => {
@@ -414,14 +419,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return null;
   };
 
-  const verifyCode = async (challenge: string, code: string, remember: boolean) => {
-    const res = await apiClient.post<LoginResponse>(
+  const verifyCode = async (challenge: string, code: string, remember: boolean, replaceDeviceId?: number) => {
+    const res = await apiClient.post<LoginResponse | DeviceLimit>(
       "/auth/verify-code",
-      { challenge, code, remember },
+      { challenge, code, remember, ...(replaceDeviceId ? { replace_device_id: replaceDeviceId } : {}) },
       { skipToast: true },
     );
+    if ("device_limit" in res.data) return res.data;
     if (res.data.device_token) setRememberedDevice(res.data.device_token);
     finishSignIn(res.data);
+    return null;
   };
 
   const logout = () => {

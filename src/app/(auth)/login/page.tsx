@@ -210,7 +210,7 @@ export default function LoginPage() {
               </div>
             </div>
             <span className="text-sm text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
-              Remember me for 30 days
+              Remember me on this device
             </span>
           </label>
         </motion.div>

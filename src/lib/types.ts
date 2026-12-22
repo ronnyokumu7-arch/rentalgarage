@@ -74,6 +74,23 @@ export interface LoginResponse {
   device_token?: string | null;
 }
 
+/** A browser someone chose to remember. Drops off after 7 days without use. */
+export interface RememberedDevice {
+  id: number;
+  label: string;
+  created_at: string;
+  last_used_at: string;
+  last_ip?: string | null;
+  is_current: boolean;
+}
+
+/** The code was right, but the person already has the most remembered devices. */
+export interface DeviceLimit {
+  device_limit: true;
+  max_devices: number;
+  devices: RememberedDevice[];
+}
+
 /** The password was right; the code emailed to the user is needed next. */
 export interface LoginCodeChallenge {
   code_required: true;

@@ -20,6 +20,7 @@ import toast from "@/lib/notifications";
 import ProfileLayout from "@/components/profile/ProfileLayout";
 import UserPersonalInfoCard from "@/components/profile/UserPersonalInfoCard";
 import UserStatusCard from "@/components/profile/UserStatusCard";
+import UserDevicesCard from "@/components/users/UserDevicesCard";
 import OperationsTab from "@/components/profile/OperationsTab";
 
 import { useUserProfile } from "@/hooks/useUserProfile";
@@ -224,7 +225,10 @@ export default function UserProfilePage() {
           </div>
 
           <div className="lg:col-span-1">
-            <UserStatusCard user={user} onStatusAction={handleStatusAction} isSelfView={false} />
+            <div className="space-y-6">
+              <UserStatusCard user={user} onStatusAction={handleStatusAction} isSelfView={false} />
+              <UserDevicesCard userId={user.id} />
+            </div>
           </div>
         </div>
       )}
