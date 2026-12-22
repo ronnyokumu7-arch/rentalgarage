@@ -78,7 +78,8 @@ export function who(by: ClauseChange["proposed_by"], side: Side, partnerName: st
   return by === "partner" ? partnerName : agencyName;
 }
 
-const quoted = (text: string | null) => (text ? `: “${text}”.` : ".");
+/** `: “reason”.` (no second full stop when the reason already ends a sentence), or just `.` */
+const quoted = (text: string | null) => (text ? `: “${text}”${/[.!?]$/.test(text.trim()) ? "" : "."}` : ".");
 
 /** One line saying why a section changed. Empty when no suggestion or edit explains it. */
 export function whyLine(item: ExplainedChange, side: Side, partnerName: string, agencyName: string): string {

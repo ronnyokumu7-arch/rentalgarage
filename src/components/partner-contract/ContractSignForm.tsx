@@ -3,6 +3,7 @@
 "use client";
 
 import { ArrowCounterClockwise, PenNib, UserCircle } from "@phosphor-icons/react";
+import FormAlert from "@/components/auth/FormAlert";
 import SubmitButton from "@/components/auth/SubmitButton";
 import SignaturePad from "@/components/public-docs/SignaturePad";
 import { useSignForm } from "@/hooks/partner-contract/useSignForm";
@@ -43,7 +44,7 @@ export default function ContractSignForm({ signerName, agreeText, submitLabel, s
           )}
         </div>
         <div className="overflow-hidden rounded-xl border border-surface-border">
-          <SignaturePad onChange={form.setHasSignature} />
+          <SignaturePad ref={form.pad} onChange={form.setHasSignature} />
         </div>
         <p className="mt-1.5 text-xs text-ink-subtle">Sign with your finger, a stylus or the mouse.</p>
       </div>
@@ -56,6 +57,7 @@ export default function ContractSignForm({ signerName, agreeText, submitLabel, s
         />
         <span className="text-sm text-ink-secondary">{agreeText}</span>
       </label>
+      {form.problem && <FormAlert tone="error">{form.problem}</FormAlert>}
       <SubmitButton loading={submitting} loadingLabel="Signing…" disabled={!form.ready}>
         <span className="inline-flex items-center gap-2">
           <PenNib size={16} weight="bold" aria-hidden="true" />
