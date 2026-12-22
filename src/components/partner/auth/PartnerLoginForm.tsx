@@ -8,9 +8,21 @@ import PasswordField from "@/components/auth/PasswordField";
 import FormAlert from "@/components/auth/FormAlert";
 import SubmitButton from "@/components/auth/SubmitButton";
 import { usePartnerLoginForm } from "@/hooks/partner/usePartnerLoginForm";
+import PartnerCodeStep from "./PartnerCodeStep";
 
 export default function PartnerLoginForm({ redirectTo }: { redirectTo?: string | null }) {
   const form = usePartnerLoginForm(redirectTo);
+
+  if (form.challenge) {
+    return (
+      <PartnerCodeStep
+        challenge={form.challenge}
+        resendCode={form.resendCode}
+        onStartOver={form.startOver}
+        redirectTo={redirectTo}
+      />
+    );
+  }
 
   return (
     <form onSubmit={form.onSubmit} className="space-y-4">

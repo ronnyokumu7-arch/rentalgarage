@@ -19,6 +19,7 @@ import { PARTNER_LOGIN_PATH } from "@/lib/partner/routes";
 // Requests that must never trigger a refresh-and-retry.
 const AUTH_ENDPOINTS = [
   "/partner/auth/login",
+  "/partner/auth/verify-code",
   "/partner/auth/refresh",
   "/partner/auth/logout",
   "/partner/auth/setup",

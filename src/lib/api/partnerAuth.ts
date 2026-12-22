@@ -6,12 +6,14 @@ import { getPartnerRefreshToken } from "@/lib/partner/session";
 import type {
   Partner,
   PartnerChangePasswordInput,
+  PartnerCodeChallenge,
   PartnerContactInput,
   PartnerEmailChangeInput,
   PartnerLoginInput,
   PartnerResetPasswordInput,
   PartnerSetupInput,
   PartnerTokens,
+  PartnerVerifyCodeInput,
 } from "@/lib/partner/types";
 
 const quiet = { skipToast: true } as const;
@@ -23,8 +25,15 @@ export interface PartnerNotice {
 }
 
 export const partnerAuthApi = {
+  /** Signs in straight away on a remembered device; otherwise emails a code. */
   login: (input: PartnerLoginInput) =>
-    partnerApi.post<PartnerTokens>("/partner/auth/login", input, quiet).then((r) => r.data),
+    partnerApi
+      .post<PartnerTokens | PartnerCodeChallenge>("/partner/auth/login", input, quiet)
+      .then((r) => r.data),
+
+  /** Second step: the code from the email. */
+  verifyCode: (input: PartnerVerifyCodeInput) =>
+    partnerApi.post<PartnerTokens>("/partner/auth/verify-code", input, quiet).then((r) => r.data),
 
   /** Accept an invite: choose a password and sign in. */
   acceptInvite: (input: PartnerSetupInput) =>

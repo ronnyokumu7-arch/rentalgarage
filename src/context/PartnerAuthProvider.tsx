@@ -18,7 +18,9 @@ import { PARTNER_HOME_PATH, PARTNER_LOGIN_PATH, safePartnerRedirect } from "@/li
 import {
   clearPartnerTokens,
   getPartnerAccessToken,
+  getPartnerDeviceToken,
   getPartnerRefreshToken,
+  storePartnerDeviceToken,
   storePartnerTokens,
   broadcastPartnerSession,
   subscribePartnerSession,
@@ -26,10 +28,12 @@ import {
 import type {
   Partner,
   PartnerChangePasswordInput,
+  PartnerCodeChallenge,
   PartnerContactInput,
   PartnerLoginInput,
   PartnerSetupInput,
   PartnerTokens,
+  PartnerVerifyCodeInput,
 } from "@/lib/partner/types";
 
 interface PartnerAuthState {
@@ -41,7 +45,9 @@ interface PartnerAuthState {
 }
 
 interface PartnerAuthContextValue extends PartnerAuthState {
-  login: (input: PartnerLoginInput, redirectTo?: string) => Promise<void>;
+  /** Resolves with a challenge when an emailed code is needed, otherwise signs in. */
+  login: (input: PartnerLoginInput, redirectTo?: string) => Promise<PartnerCodeChallenge | null>;
+  verifyCode: (input: PartnerVerifyCodeInput, redirectTo?: string) => Promise<void>;
   acceptInvite: (input: PartnerSetupInput) => Promise<void>;
   changePassword: (input: PartnerChangePasswordInput) => Promise<void>;
   updateContact: (input: PartnerContactInput) => Promise<void>;
@@ -120,7 +126,26 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (input: PartnerLoginInput, redirectTo?: string) => {
-      signedIn(await partnerAuthApi.login(input));
+      const remembered = getPartnerDeviceToken();
+      const result = await partnerAuthApi.login(remembered ? { ...input, device_token: remembered } : input);
+      if ("code_required" in result) {
+        // A remembered device that still gets a code is no longer remembered
+        // (30 days passed, or the email or password changed).
+        if (remembered) storePartnerDeviceToken(null);
+        return result;
+      }
+      signedIn(result);
+      router.replace(safePartnerRedirect(redirectTo));
+      return null;
+    },
+    [router, signedIn],
+  );
+
+  const verifyCode = useCallback(
+    async (input: PartnerVerifyCodeInput, redirectTo?: string) => {
+      const tokens = await partnerAuthApi.verifyCode(input);
+      if (tokens.device_token) storePartnerDeviceToken(tokens.device_token);
+      signedIn(tokens);
       router.replace(safePartnerRedirect(redirectTo));
     },
     [router, signedIn],
@@ -179,8 +204,8 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
   }, [router, signOutLocally]);
 
   const value = useMemo<PartnerAuthContextValue>(
-    () => ({ ...state, login, acceptInvite, changePassword, updateContact, logout, retry: bootstrap }),
-    [state, login, acceptInvite, changePassword, updateContact, logout, bootstrap],
+    () => ({ ...state, login, verifyCode, acceptInvite, changePassword, updateContact, logout, retry: bootstrap }),
+    [state, login, verifyCode, acceptInvite, changePassword, updateContact, logout, bootstrap],
   );
 
   return <PartnerAuthContext.Provider value={value}>{children}</PartnerAuthContext.Provider>;

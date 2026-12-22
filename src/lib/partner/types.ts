@@ -21,6 +21,22 @@ export interface PartnerTokens {
   refresh_token: string;
   token_type: "bearer";
   partner: Partner;
+  /** Only after "Remember me": lets this device skip the sign-in code for 30 days. */
+  device_token?: string | null;
+}
+
+/** The password was right; the code emailed to the partner is needed next. */
+export interface PartnerCodeChallenge {
+  code_required: true;
+  challenge: string;
+  sent_to: string;
+  expires_in_minutes: number;
+}
+
+export interface PartnerVerifyCodeInput {
+  challenge: string;
+  code: string;
+  remember: boolean;
 }
 
 /** What a partner may change about themself (payout details are agency-only). */
@@ -37,6 +53,7 @@ export interface PartnerEmailChangeInput {
 export interface PartnerLoginInput {
   email: string;
   password: string;
+  device_token?: string;
 }
 
 export interface PartnerSetupInput {

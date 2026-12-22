@@ -10,6 +10,9 @@
 
 export const PARTNER_ACCESS_KEY = "rm_partner_token";
 export const PARTNER_REFRESH_KEY = "rm_partner_refresh";
+// "Remember me": skips the emailed sign-in code on this device for 30 days.
+// Kept on sign-out on purpose; it is useless without the password.
+export const PARTNER_DEVICE_KEY = "rm_partner_device";
 
 const ACCESS_COOKIE_TTL_MS = 60 * 60 * 1000; // matches the backend access-token lifetime
 const CHANNEL_NAME = "rm_partner_session";
@@ -35,6 +38,16 @@ export function storePartnerTokens(accessToken: string, refreshToken?: string | 
   localStorage.setItem(PARTNER_ACCESS_KEY, accessToken);
   writeAccessCookie(accessToken);
   if (refreshToken) localStorage.setItem(PARTNER_REFRESH_KEY, refreshToken);
+}
+
+export function getPartnerDeviceToken(): string | null {
+  return isBrowser() ? localStorage.getItem(PARTNER_DEVICE_KEY) : null;
+}
+
+export function storePartnerDeviceToken(token: string | null) {
+  if (!isBrowser()) return;
+  if (token) localStorage.setItem(PARTNER_DEVICE_KEY, token);
+  else localStorage.removeItem(PARTNER_DEVICE_KEY);
 }
 
 export function clearPartnerTokens() {
