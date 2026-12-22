@@ -1,5 +1,6 @@
 // src/components/partner/contract/PartnerSuggestionsCard.tsx
-// The partner's suggestions on a contract and the agency's answers, plus the agency's own changes after signing.
+// The partner's suggestions that still matter now and the agency's answers, plus the agency's own changes
+// after signing. Settled ones move to the contract history at the bottom of the page.
 import { ChatsCircle } from "@phosphor-icons/react";
 import ClauseChangeCard from "@/components/partner-contract/ClauseChangeCard";
 import PortalCard from "@/components/partner/shared/PortalCard";

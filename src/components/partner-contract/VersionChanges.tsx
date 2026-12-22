@@ -1,18 +1,21 @@
 // src/components/partner-contract/VersionChanges.tsx
-// What changed in the wording from the previous version to this one, old next to new.
+// Before signing: what changed in the newest version and why, in one card. Once the contract is
+// signed this card goes away; the same detail stays in the contract history.
 import { ClockCounterClockwise } from "@phosphor-icons/react";
-import { plural, versionDiff } from "@/lib/partner-contract/changes";
-import type { ContractClause } from "@/lib/partner-contract/types";
-import ClauseDiff from "./ClauseDiff";
+import { plural } from "@/lib/partner-contract/changes";
+import { declinedBefore, explainVersion } from "@/lib/partner-contract/history";
+import VersionChangeList, { type VersionChangeListProps } from "./VersionChangeList";
 
-interface Props {
-  version: number;
-  previous: ContractClause[];
-  current: ContractClause[];
-}
-
-export default function VersionChanges({ version, previous, current }: Props) {
-  const items = versionDiff(previous, current);
+export default function VersionChanges(props: VersionChangeListProps) {
+  const { version, previous, current, changes } = props;
+  const changed = explainVersion(previous, current, changes, version).length;
+  const declined = declinedBefore(changes, version).length;
+  const summary = [
+    changed === 0 ? `The wording is the same as version ${version - 1}` : `${plural(changed, "section", "sections")} changed`,
+    declined > 0 ? `${plural(declined, "suggestion", "suggestions")} not taken` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <section className="min-w-0 space-y-4 rounded-3xl border border-surface-border bg-surface p-6 shadow-card sm:p-8">
       <header className="flex items-start gap-4">
@@ -21,27 +24,10 @@ export default function VersionChanges({ version, previous, current }: Props) {
         </div>
         <div className="min-w-0">
           <h2 className="text-base font-bold text-ink-primary">What changed in version {version}</h2>
-          <p className="mt-0.5 text-sm text-ink-muted">
-            {items.length === 0
-              ? `The wording is the same as version ${version - 1}.`
-              : `${plural(items.length, "section", "sections")} differ from version ${version - 1}.`}
-          </p>
+          <p className="mt-0.5 text-sm text-ink-muted">{summary}.</p>
         </div>
       </header>
-      {items.length > 0 && (
-        <div className="space-y-3">
-          {items.map((item) => (
-            <ClauseDiff
-              key={`${item.kind}-${item.key}`}
-              action={item.kind === "added" ? "add" : item.kind === "removed" ? "remove" : "edit"}
-              oldTitle={item.before?.title}
-              oldContent={item.before?.content}
-              newTitle={item.after?.title}
-              newContent={item.after?.content}
-            />
-          ))}
-        </div>
-      )}
+      {(changed > 0 || declined > 0) && <VersionChangeList {...props} />}
     </section>
   );
 }

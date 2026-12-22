@@ -14,6 +14,7 @@ import AddSectionFooter from "@/components/partner-contract/AddSectionFooter";
 import ClauseSuggestSlot from "@/components/partner-contract/ClauseSuggestSlot";
 import ContractDocument from "@/components/partner-contract/ContractDocument";
 import SlotMarker from "@/components/partner-contract/SlotMarker";
+import ContractHistory from "@/components/partner-contract/ContractHistory";
 import VersionChanges from "@/components/partner-contract/VersionChanges";
 import FormAlert from "@/components/auth/FormAlert";
 import PartnerContractPanel from "@/components/partner/contract/PartnerContractPanel";
@@ -26,6 +27,7 @@ import { useContractFiles, usePortalContracts } from "@/hooks/partner/portal/use
 import { useContractWording } from "@/hooks/partner/portal/useContractWording";
 import { useSuggestionDraft } from "@/hooks/partner/portal/useSuggestionDraft";
 import { ACTION_LABEL } from "@/lib/partner-contract/changes";
+import { currentChanges } from "@/lib/partner-contract/history";
 import { PARTNER_CONTRACT_STATUS, signedContract } from "@/lib/partner-contract/format";
 
 export default function PartnerContractPage() {
@@ -84,11 +86,19 @@ export default function PartnerContractPage() {
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
           <div className="min-w-0 space-y-6 xl:col-span-2">
             {data.version > 1 && wording.previous && data.status !== "signed" && data.status !== "cancelled" && (
-              <VersionChanges version={data.version} previous={wording.previous.terms.clauses} current={data.terms.clauses} />
+              <VersionChanges
+                version={data.version}
+                previous={wording.previous.terms.clauses}
+                current={data.terms.clauses}
+                changes={wording.changes}
+                side="partner"
+                partnerName={partner?.full_name ?? ""}
+                agencyName={data.terms.agency.name}
+              />
             )}
             {!suggesting && (
               <PartnerSuggestionsCard
-                changes={wording.changes}
+                changes={currentChanges(wording.changes, data)}
                 partnerName={partner?.full_name ?? ""}
                 agencyName={data.terms.agency.name}
                 signed={data.status === "signed"}
@@ -155,6 +165,16 @@ export default function PartnerContractPage() {
                 ) : undefined
               }
             />
+            {!suggesting && (
+              <ContractHistory
+                contract={data}
+                versions={wording.versions}
+                changes={wording.changes}
+                side="partner"
+                partnerName={partner?.full_name ?? ""}
+                agencyName={data.terms.agency.name}
+              />
+            )}
           </div>
           <div className="min-w-0 space-y-6 xl:sticky xl:top-8">
             {suggesting ? (

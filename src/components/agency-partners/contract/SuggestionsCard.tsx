@@ -1,6 +1,7 @@
 // src/components/agency-partners/contract/SuggestionsCard.tsx
 // The partner's suggested wording changes and the agency's answers: accept, decline (saying why),
 // or reply with its own wording. Also the agency's own changes for this partner, until they're sent.
+// Settled ones move to the contract history at the bottom of the page.
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -19,7 +20,6 @@ interface Props {
   signed: boolean;
   open: ClauseChange[];
   answered: ClauseChange[];
-  settled: ClauseChange[];
   busy: boolean;
   error: string | null;
   onAccept: (c: ClauseChange) => unknown;
@@ -66,7 +66,7 @@ export default function SuggestionsCard(p: Props) {
     </button>
   );
 
-  if (p.open.length + p.answered.length + p.settled.length === 0) return null;
+  if (p.open.length + p.answered.length === 0) return null;
   const nextStep = p.signed ? "the next add-on" : "the next version you send";
 
   return (
@@ -128,14 +128,6 @@ export default function SuggestionsCard(p: Props) {
           ),
         )}
         {p.answered.map((c) => card(c, c.status === "countered" ? undefined : undo(c)))}
-        {p.settled.length > 0 && (
-          <details className="group rounded-2xl border border-surface-border">
-            <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-ink-secondary">
-              Earlier changes ({p.settled.length})
-            </summary>
-            <div className="space-y-3 border-t border-surface-border p-4">{p.settled.map((c) => card(c))}</div>
-          </details>
-        )}
       </div>
     </SectionCard>
   );

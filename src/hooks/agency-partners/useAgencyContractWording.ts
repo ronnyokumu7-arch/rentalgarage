@@ -11,6 +11,7 @@ import type { SlotMode } from "@/components/partner-contract/ClauseSuggestSlot";
 import type { ClauseChangeValues } from "@/components/partner-contract/ClauseChangeForm";
 import { agencyPartnersApi } from "@/lib/api/agencyPartners";
 import type { RefClause } from "@/lib/partner-contract/changes";
+import { currentChanges } from "@/lib/partner-contract/history";
 import type { ClauseChange, PartnerContract } from "@/lib/partner-contract/types";
 
 /** Contracts whose wording can still change: out for signature, or signed and backing the running partnership. */
@@ -46,8 +47,7 @@ export function useAgencyContractWording(partnerId: number, contract: PartnerCon
   });
 
   const list = changes.data ?? [];
-  const round = contract?.version ?? 1;
-  const signed = contract?.status === "signed";
+  const current = contract ? currentChanges(list, contract) : [];
 
   const saveSection = async (clause: RefClause, mode: SlotMode, values: ClauseChangeValues) => {
     const done = await action.submit(() =>
@@ -87,16 +87,12 @@ export function useAgencyContractWording(partnerId: number, contract: PartnerCon
     loading: changes.isPending && digital,
     /** Partner suggestions still waiting for an answer. */
     open: list.filter((c) => c.status === "open"),
-    /** This round's answers and the agency's own changes, not yet sent (or, signed, not yet in an add-on). */
-    answered: list.filter(
-      (c) => c.status !== "open" && c.status !== "withdrawn" && (signed ? !c.applied_in_reference : c.round === round && !c.applied_version),
-    ),
-    /** Settled: in a version or signed add-on, or declined in an earlier round. */
-    settled: list.filter(
-      (c) => c.status !== "open" && c.status !== "withdrawn" && (signed ? Boolean(c.applied_in_reference) : c.round !== round || Boolean(c.applied_version)),
-    ),
+    /** Answers and the agency's own changes that still matter now; settled ones live in the contract history. */
+    answered: current.filter((c) => c.status !== "open"),
     unsent: list.filter(isWaiting).length,
     previous: versions.data?.[versions.data.length - 1] ?? null,
+    /** Earlier versions, oldest first (the current one is the contract itself). */
+    versions: versions.data ?? [],
     draftClauses: wording.data?.clauses,
     editing,
     openEditor: (ref: string, mode: SlotMode) => {

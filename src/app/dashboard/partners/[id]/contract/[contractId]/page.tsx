@@ -12,6 +12,7 @@ import SuggestionsCard from "@/components/agency-partners/contract/SuggestionsCa
 import FormAlert from "@/components/auth/FormAlert";
 import AddSectionFooter from "@/components/partner-contract/AddSectionFooter";
 import ClauseSuggestSlot from "@/components/partner-contract/ClauseSuggestSlot";
+import ContractHistory from "@/components/partner-contract/ContractHistory";
 import VersionChanges from "@/components/partner-contract/VersionChanges";
 import PartnerDialogs from "@/components/agency-partners/dialogs/PartnerDialogs";
 import PartnersGate from "@/components/agency-partners/shared/PartnersGate";
@@ -68,7 +69,6 @@ export default function AgencyContractPage() {
               signed={contract.status === "signed"}
               open={canChange ? wording.open : []}
               answered={wording.answered}
-              settled={wording.settled}
               busy={wording.busy}
               error={wording.error}
               onAccept={wording.accept}
@@ -77,7 +77,15 @@ export default function AgencyContractPage() {
               onUndo={wording.undo}
             />
             {contract.version > 1 && wording.previous && contract.status !== "signed" && contract.status !== "cancelled" && (
-              <VersionChanges version={contract.version} previous={wording.previous.terms.clauses} current={contract.terms.clauses} />
+              <VersionChanges
+                version={contract.version}
+                previous={wording.previous.terms.clauses}
+                current={contract.terms.clauses}
+                changes={wording.changes}
+                side="agency"
+                partnerName={detail.partner.full_name}
+                agencyName={contract.terms.agency.name}
+              />
             )}
             <ContractDocument
               terms={contract.terms}
@@ -125,6 +133,16 @@ export default function AgencyContractPage() {
                 ) : undefined
               }
             />
+            {!editing && (
+              <ContractHistory
+                contract={contract}
+                versions={wording.versions}
+                changes={wording.changes}
+                side="agency"
+                partnerName={detail.partner.full_name}
+                agencyName={contract.terms.agency.name}
+              />
+            )}
           </div>
           <div className="min-w-0 xl:sticky xl:top-8">
             <ContractActionsPanel

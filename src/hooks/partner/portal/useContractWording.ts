@@ -45,6 +45,8 @@ export function useContractWording(contract: PartnerContract | undefined, sugges
   return {
     changes: changes.data ?? [],
     previous,
+    /** Earlier versions, oldest first (the current one is the contract itself). */
+    versions: versions.data ?? [],
     /** Signed contract: the wording today (signed add-ons applied). */
     signedWording: suggestingOnSigned || contract?.status === "signed" ? (wording.data ?? null) : null,
     suggest: (items: ClauseChangeInput[]) => suggest.mutateAsync(items).catch(() => null),
