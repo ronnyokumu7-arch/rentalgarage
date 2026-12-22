@@ -7,6 +7,7 @@ import type {
   Partner,
   PartnerChangePasswordInput,
   PartnerContactInput,
+  PartnerEmailChangeInput,
   PartnerLoginInput,
   PartnerResetPasswordInput,
   PartnerSetupInput,
@@ -55,4 +56,12 @@ export const partnerAuthApi = {
   /** The partner's own phone. Payout details can only be changed by the agency. */
   updateContact: (input: PartnerContactInput) =>
     partnerApi.patch<Partner>("/partner/me", input, quiet).then((r) => r.data),
+
+  /** Sends a confirmation link to the new address; nothing changes until it's opened. */
+  requestEmailChange: (input: PartnerEmailChangeInput) =>
+    partnerApi.post<PartnerNotice>("/partner/auth/change-email", input, quiet).then((r) => r.data),
+
+  /** From the link in the new inbox. Works without being signed in. */
+  confirmEmail: (token: string) =>
+    partnerApi.post<Partner>("/partner/auth/confirm-email", { token }, quiet).then((r) => r.data),
 };

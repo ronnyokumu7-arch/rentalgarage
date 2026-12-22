@@ -11,6 +11,7 @@ export const PARTNER_PUBLIC_PATHS = [
   "/partner/setup",
   "/partner/forgot-password",
   "/partner/reset-password",
+  "/partner/confirm-email",
 ];
 
 export const isPartnerPath = (pathname: string) => pathname === "/partner" || pathname.startsWith("/partner/");

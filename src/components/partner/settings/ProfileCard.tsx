@@ -1,8 +1,12 @@
 // src/components/partner/settings/ProfileCard.tsx
 // Who is signed in, and the account facts they may want to check.
+"use client";
+
 import { CheckCircle, WarningCircle } from "@phosphor-icons/react";
 import Avatar from "@/components/ui/Avatar";
-import PhoneFact from "@/components/partner/settings/PhoneFact";
+import EditableFact from "@/components/partner/settings/EditableFact";
+import EmailModal from "@/components/partner/settings/EmailModal";
+import PhoneModal from "@/components/partner/settings/PhoneModal";
 import { formatDateTime } from "@/lib/partner/format";
 import type { Partner } from "@/lib/partner/types";
 
@@ -45,8 +49,16 @@ export default function ProfileCard({ partner, agencyName }: { partner: Partner;
         </p>
 
         <dl className="mt-5 divide-y divide-surface-border border-t border-surface-border">
-          <Fact label="Email" value={partner.email} />
-          <PhoneFact phone={partner.phone_number ?? null} agencyName={agencyName} />
+          <EditableFact
+            label="Email"
+            value={partner.email}
+            dialog={(close) => <EmailModal currentEmail={partner.email} onClose={close} />}
+          />
+          <EditableFact
+            label="Phone"
+            value={partner.phone_number ?? null}
+            dialog={(close) => <PhoneModal agencyName={agencyName} onClose={close} />}
+          />
           <Fact label="Last sign-in" value={partner.last_login_at ? formatDateTime(partner.last_login_at) : "—"} />
         </dl>
       </div>

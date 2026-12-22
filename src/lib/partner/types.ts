@@ -28,6 +28,12 @@ export interface PartnerContactInput {
   phone_number: string | null;
 }
 
+/** Move sign-in to a new email; finished from the link sent to that address. */
+export interface PartnerEmailChangeInput {
+  email: string;
+  current_password: string;
+}
+
 export interface PartnerLoginInput {
   email: string;
   password: string;
