@@ -7,7 +7,9 @@ import Spinner from "@/components/ui/Spinner";
 import PortalCard from "@/components/partner/shared/PortalCard";
 import type { CarOffer } from "@/lib/partner/types";
 
+// Must match the backend's wording (app/partners/car_submissions.py missing_items).
 const ALL = [
+  "How you want to be paid",
   "Mileage now",
   "Insurance policy number",
   "Insurance expiry date",

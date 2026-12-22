@@ -1,8 +1,10 @@
 // src/components/partner/overview/PayoutHero.tsx
 // The one number a partner cares about most: what they'll be paid on payday.
+// Daily-rate partners see trip days; monthly-rate partners see their fixed pay building up.
 import { CalendarCheck, Clock } from "@phosphor-icons/react";
 import type { CycleStatement } from "@/lib/agency-partners/types";
 import { addDays, cycleProgress, formatDay, money, plural } from "@/lib/partner/format";
+import { runningText, statementMix, type PayMix } from "@/lib/partner/pay";
 
 function MiniFigure({ label, value, sign }: { label: string; value: string; sign?: "+" | "−" }) {
   return (
@@ -16,9 +18,28 @@ function MiniFigure({ label, value, sign }: { label: string; value: string; sign
   );
 }
 
-export default function PayoutHero({ statement }: { statement: CycleStatement }) {
+interface Props {
+  statement: CycleStatement;
+  mix: PayMix;
+  /** Fixed pay of all monthly cars, per month. */
+  monthlyPay: string;
+}
+
+function earnedFigures(statement: CycleStatement, mix: PayMix) {
+  const show = statementMix(statement, mix);
+  if (!show.monthly) return [{ label: `Earned · ${plural(statement.trip_days, "day")}`, value: statement.trip_earned }];
+  if (!show.daily) return [{ label: "Monthly pay so far", value: statement.monthly_earned }];
+  return [
+    { label: `Trips · ${plural(statement.trip_days, "day")}`, value: statement.trip_earned },
+    { label: "Monthly pay", value: statement.monthly_earned },
+  ];
+}
+
+export default function PayoutHero({ statement, mix, monthlyPay }: Props) {
   const progress = cycleProgress(statement.cycle_start, statement.cycle_end);
   const owed = Number(statement.expected_payout);
+  const earned = earnedFigures(statement, mix);
+  const running = runningText(statement);
 
   return (
     <div className="relative min-w-0 overflow-hidden rounded-3xl bg-gradient-brand p-6 text-on-brand shadow-xl sm:p-8">
@@ -44,6 +65,11 @@ export default function PayoutHero({ statement }: { statement: CycleStatement })
           <p className="mt-2 text-4xl font-bold tabular-nums tracking-tight text-on-brand sm:text-5xl">
             {money(Math.abs(owed))}
           </p>
+          {mix.monthly && Number(monthlyPay) > 0 && (
+            <p className="mt-2 text-sm text-on-brand/80">
+              Your fixed pay is {money(monthlyPay)} a month, added day by day.
+            </p>
+          )}
         </div>
 
         <div>
@@ -58,16 +84,18 @@ export default function PayoutHero({ statement }: { statement: CycleStatement })
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-4 border-t border-on-brand/15 pt-5">
-          <MiniFigure label={`Earned · ${plural(statement.earned_days, "day")}`} value={statement.earned} sign="+" />
+        <div className={`grid gap-4 border-t border-on-brand/15 pt-5 ${earned.length > 1 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
+          {earned.map((f) => (
+            <MiniFigure key={f.label} label={f.label} value={f.value} sign="+" />
+          ))}
           <MiniFigure label="Deductions" value={statement.deductions} sign="−" />
           <MiniFigure label="Already paid" value={statement.payouts} sign="−" />
         </div>
 
-        {statement.earning_now_days > 0 && (
+        {running && (
           <p className="inline-flex items-center gap-2 rounded-xl bg-on-brand/10 px-3 py-2 text-xs text-on-brand">
-            <Clock size={14} weight="bold" aria-hidden="true" />
-            {plural(statement.earning_now_days, "day")} running now, worth {money(statement.earning_now)}. Added once each day finishes.
+            <Clock size={14} weight="bold" aria-hidden="true" className="shrink-0" />
+            {running}
           </p>
         )}
       </div>

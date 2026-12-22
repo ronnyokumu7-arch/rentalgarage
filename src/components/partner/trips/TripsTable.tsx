@@ -74,20 +74,26 @@ export default function TripsTable({ trips }: { trips: PortalTrip[] }) {
       {
         id: "days",
         header: "Days paid",
-        cell: ({ row }) => (
-          <span className="text-sm text-ink-secondary">
-            <span className="tabular-nums">{row.original.days_earned}</span>{" "}
-            {row.original.status === "active" ? "so far" : row.original.days_earned === 1 ? "day" : "days"}
-          </span>
-        ),
+        cell: ({ row }) =>
+          row.original.rate_type === "monthly" ? (
+            <span className="text-sm text-ink-subtle">—</span>
+          ) : (
+            <span className="text-sm text-ink-secondary">
+              <span className="tabular-nums">{row.original.days_earned}</span>{" "}
+              {row.original.status === "active" ? "so far" : row.original.days_earned === 1 ? "day" : "days"}
+            </span>
+          ),
         meta: { align: "right", width: 120 },
       },
       {
         id: "earned",
         header: "You earned",
-        cell: ({ row }) => (
-          <span className="text-sm font-bold tabular-nums text-success-text">+{money(row.original.earned)}</span>
-        ),
+        cell: ({ row }) =>
+          row.original.rate_type === "monthly" ? (
+            <span className="text-sm text-ink-muted">In your monthly pay</span>
+          ) : (
+            <span className="text-sm font-bold tabular-nums text-success-text">+{money(row.original.earned)}</span>
+          ),
         meta: { align: "right", width: 160 },
       },
     ],

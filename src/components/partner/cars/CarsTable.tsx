@@ -11,6 +11,7 @@ import Badge from "@/components/ui/Badge";
 import DataTable from "@/components/ui/DataTable";
 import PlateBadge from "@/components/partner/shared/PlateBadge";
 import { CAR_STATE, dueBackText, formatDay, money } from "@/lib/partner/format";
+import { per } from "@/lib/partner/pay";
 import type { PortalCar } from "@/lib/partner/types";
 
 function CarCell({ car }: { car: PortalCar }) {
@@ -71,7 +72,16 @@ export default function CarsTable({ cars }: { cars: PortalCar[] }) {
       { id: "car", header: "Car", cell: ({ row }) => <CarCell car={row.original} />, meta: { flex: true, minWidth: 240 } },
       { id: "status", header: "Status", cell: ({ row }) => <StatusCell car={row.original} />, meta: { width: 150 } },
       { id: "now", header: "Right now", cell: ({ row }) => <RightNowCell car={row.original} />, meta: { width: 260 } },
-      { id: "rate", header: "Per day", cell: ({ row }) => amount(row.original.daily_rate), meta: { align: "right", width: 150 } },
+      {
+        id: "rate",
+        header: "Your rate",
+        cell: ({ row }) => (
+          <span className="text-sm tabular-nums text-ink-secondary">
+            {money(row.original.daily_rate)} <span className="text-xs text-ink-muted">{per(row.original.rate_type)}</span>
+          </span>
+        ),
+        meta: { align: "right", width: 190 },
+      },
       {
         id: "cycle",
         header: "This cycle",

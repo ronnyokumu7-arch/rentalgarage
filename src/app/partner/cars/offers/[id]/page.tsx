@@ -14,6 +14,7 @@ import FeaturesCard from "@/components/partner/car/FeaturesCard";
 import InsuranceCard from "@/components/partner/car/InsuranceCard";
 import OfferDetailsCard from "@/components/partner/offers/OfferDetailsCard";
 import OfferHero from "@/components/partner/offers/OfferHero";
+import OfferPayCard from "@/components/partner/offers/OfferPayCard";
 import OfferSendCard from "@/components/partner/offers/OfferSendCard";
 import OfferStatusCard from "@/components/partner/offers/OfferStatusCard";
 import OfferSummaryCard from "@/components/partner/offers/OfferSummaryCard";
@@ -56,6 +57,7 @@ export default function CarOfferPage() {
               {care.editable ? (
                 <>
                   <OfferDetailsCard offer={offer.data} save={care.save} saving={care.saving} />
+                  <OfferPayCard offer={offer.data} save={care.save} saving={care.saving} />
                   <InsuranceCard
                     car={offer.data}
                     save={care.save}

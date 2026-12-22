@@ -7,11 +7,17 @@ export type ContractMethod = "digital" | "paper";
 /** contract: the partnership itself. addendum: new cars or new rates after signing. notice: a car taken back. */
 export type ContractKind = "contract" | "addendum" | "notice";
 
+export type ContractRateType = "daily" | "monthly";
+
 export interface ContractCar {
   plate: string;
   name: string;
-  /** The PARTNER's daily rate, as a decimal string. */
+  /** The PARTNER's rate (per day, or per month when rate_type is "monthly"), as a decimal string. */
   daily_rate: string;
+  /** Missing on contracts from before monthly rates: daily. */
+  rate_type?: ContractRateType;
+  /** Monthly cars: what one personal-use day costs. */
+  personal_rate?: string | null;
 }
 
 export interface ContractRateChange {
@@ -19,6 +25,19 @@ export interface ContractRateChange {
   name: string;
   old_rate: string;
   new_rate: string;
+  old_rate_type?: ContractRateType;
+  new_rate_type?: ContractRateType;
+  old_personal_rate?: string | null;
+  new_personal_rate?: string | null;
+}
+
+/** An add-on that renews the lease. */
+export interface ContractRenewal {
+  lease_months: number;
+  /** The lease's last day before this renewal. */
+  old_ends_on: string;
+  starts_on: string;
+  ends_on: string;
 }
 
 /** The exact wording both sides read and sign, frozen when the contract is sent. */
@@ -33,6 +52,11 @@ export interface ContractTerms {
   starts_on: string;
   /** Contracts only. */
   payday?: string;
+  /** Contracts from lease periods on: how long it lasts, and its last day. */
+  lease_months?: number;
+  ends_on?: string;
+  /** Add-ons that renew the lease. */
+  renewal?: ContractRenewal | null;
   /** Contracts: every car. Add-ons: cars joining. */
   cars: ContractCar[];
   rate_changes?: ContractRateChange[];

@@ -1,9 +1,11 @@
 // src/components/partner/earnings/StatementPanel.tsx
 // One payout cycle, added up line by line, so the partner can check the sum.
+// Lines follow how the partner is paid: trip days, monthly pay, or both.
 import { CheckCircle, Clock } from "@phosphor-icons/react";
 import Badge from "@/components/ui/Badge";
 import type { CycleStatement } from "@/lib/agency-partners/types";
 import { addDays, formatDay, money, plural } from "@/lib/partner/format";
+import { runningText, statementMix, type PayMix } from "@/lib/partner/pay";
 
 function Line({ label, note, value, sign, strong }: { label: string; note?: string; value: string; sign?: "+" | "−"; strong?: boolean }) {
   return (
@@ -20,7 +22,45 @@ function Line({ label, note, value, sign, strong }: { label: string; note?: stri
   );
 }
 
-export default function StatementPanel({ statement, current }: { statement: CycleStatement; current: boolean }) {
+function EarnedLines({ statement, mix }: { statement: CycleStatement; mix: PayMix }) {
+  const show = statementMix(statement, mix);
+  return (
+    <>
+      {show.daily && (
+        <Line
+          label={show.monthly ? "Earned from trips" : "Earned"}
+          note={plural(statement.trip_days, "finished day")}
+          value={statement.trip_earned}
+          sign="+"
+        />
+      )}
+      {show.monthly && (
+        <Line label="Monthly pay" note="For the finished days of this cycle" value={statement.monthly_earned} sign="+" />
+      )}
+    </>
+  );
+}
+
+function DeductionLines({ statement }: { statement: CycleStatement }) {
+  const personal = Number(statement.personal_use);
+  if (personal <= 0) return <Line label="Deductions" value={statement.deductions} sign="−" />;
+  const other = Number(statement.deductions) - personal;
+  return (
+    <>
+      <Line label="Personal use" note="Days you used your car" value={statement.personal_use} sign="−" />
+      {other !== 0 && <Line label="Other deductions" value={String(other)} sign="−" />}
+    </>
+  );
+}
+
+interface Props {
+  statement: CycleStatement;
+  current: boolean;
+  mix: PayMix;
+}
+
+export default function StatementPanel({ statement, current, mix }: Props) {
+  const running = current ? runningText(statement) : null;
   const balance = Number(statement.expected_payout);
   const settled = !current && balance === 0;
   const headline = current ? "Expected payout" : balance > 0 ? "Still to be paid" : balance < 0 ? "Carried to next cycle" : "Paid in full";
@@ -43,10 +83,10 @@ export default function StatementPanel({ statement, current }: { statement: Cycl
           {current ? "Payday" : "Payday was"} <span className="font-semibold text-ink-primary">{formatDay(statement.cycle_end)}</span>
           {" · "}for {formatDay(statement.cycle_start)} – {formatDay(addDays(statement.cycle_end, -1))}
         </p>
-        {current && statement.earning_now_days > 0 && (
+        {running && (
           <p className="inline-flex items-start gap-2 rounded-xl bg-primary-subtle px-3 py-2 text-xs text-ink-secondary">
             <Clock size={14} weight="bold" aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
-            {plural(statement.earning_now_days, "day")} running now, worth {money(statement.earning_now)}. Each day is added once it finishes.
+            {running}
           </p>
         )}
       </div>
@@ -55,8 +95,8 @@ export default function StatementPanel({ statement, current }: { statement: Cycl
         {Number(statement.brought_forward) !== 0 && (
           <Line label="From earlier cycles" note="Left over from before this cycle" value={statement.brought_forward} />
         )}
-        <Line label="Earned" note={plural(statement.earned_days, "finished day")} value={statement.earned} sign="+" />
-        <Line label="Deductions" value={statement.deductions} sign="−" />
+        <EarnedLines statement={statement} mix={mix} />
+        <DeductionLines statement={statement} />
         <Line label="Already paid to you" value={statement.payouts} sign="−" />
         <Line label={current ? "Expected payout" : "Balance"} value={statement.expected_payout} strong />
       </dl>

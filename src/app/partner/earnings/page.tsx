@@ -18,6 +18,7 @@ import { usePortalStatement } from "@/hooks/partner/portal/usePortalStatement";
 import { usePortalSummary } from "@/hooks/partner/portal/usePortalSummary";
 import { useTransactionFilters } from "@/hooks/partner-money/useTransactionFilters";
 import { partnerPortalApi } from "@/lib/api/partnerPortal";
+import { payMix } from "@/lib/partner/pay";
 
 export default function PartnerEarningsPage() {
   const { scope, ready } = usePortalScope();
@@ -51,7 +52,7 @@ export default function PartnerEarningsPage() {
             ) : statement.isError ? (
               <PortalRetry what="this cycle" onRetry={() => void statement.refetch()} />
             ) : statement.data ? (
-              <StatementPanel statement={statement.data} current={chosen?.current ?? false} />
+              <StatementPanel statement={statement.data} current={chosen?.current ?? false} mix={payMix(summary.data)} />
             ) : null}
           </PortalSection>
         </div>

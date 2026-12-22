@@ -18,6 +18,7 @@ import { usePartnerAuth } from "@/context/PartnerAuthProvider";
 import { usePortalContracts } from "@/hooks/partner/portal/usePortalContracts";
 import { usePortalCars } from "@/hooks/partner/portal/usePortalCars";
 import { usePortalSummary } from "@/hooks/partner/portal/usePortalSummary";
+import { payMix } from "@/lib/partner/pay";
 
 const CARS_ON_OVERVIEW = 3;
 
@@ -51,7 +52,7 @@ export default function PartnerOverviewPage() {
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
           <div className="min-w-0 xl:col-span-2">
             {data.statement ? (
-              <PayoutHero statement={data.statement} />
+              <PayoutHero statement={data.statement} mix={payMix(data)} monthlyPay={data.monthly_pay} />
             ) : (
               <NotStartedHero agreement={data.agreement} agencyName={data.agency.name} />
             )}

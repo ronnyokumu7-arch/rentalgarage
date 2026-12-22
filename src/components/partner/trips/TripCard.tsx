@@ -1,5 +1,6 @@
 // src/components/partner/trips/TripCard.tsx
 // One trip: where the car went, when, and what it earned the partner.
+// A monthly-rate car's trip earns nothing itself: it's covered by the car's monthly pay.
 import { ArrowRight, Info, MapPin } from "@phosphor-icons/react";
 import Badge from "@/components/ui/Badge";
 import PlateBadge from "@/components/partner/shared/PlateBadge";
@@ -55,10 +56,19 @@ export default function TripCard({ trip }: { trip: PortalTrip }) {
         </div>
 
         <div className="shrink-0 text-right">
-          <p className="text-base font-bold tabular-nums text-success-text">+{money(trip.earned)}</p>
-          <p className="mt-0.5 text-xs text-ink-muted">
-            {plural(trip.days_earned, "day")} {running ? "so far" : "paid"}
-          </p>
+          {trip.rate_type === "monthly" ? (
+            <>
+              <p className="text-sm font-semibold text-ink-primary">Monthly pay</p>
+              <p className="mt-0.5 text-xs text-ink-muted">Covered by your monthly pay</p>
+            </>
+          ) : (
+            <>
+              <p className="text-base font-bold tabular-nums text-success-text">+{money(trip.earned)}</p>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                {plural(trip.days_earned, "day")} {running ? "so far" : "paid"}
+              </p>
+            </>
+          )}
           {due && <p className="mt-0.5 text-xs font-semibold text-ink-secondary">{due}</p>}
         </div>
       </div>

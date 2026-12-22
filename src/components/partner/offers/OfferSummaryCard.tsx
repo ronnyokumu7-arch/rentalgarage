@@ -5,6 +5,7 @@ import PortalCard from "@/components/partner/shared/PortalCard";
 import { formatDay, km } from "@/lib/partner/format";
 import type { CarOffer } from "@/lib/partner/types";
 import { bodyTypeLabel } from "@/lib/fleet/body-types";
+import { payChoiceLabel } from "@/lib/partner/pay";
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
@@ -29,6 +30,7 @@ export default function OfferSummaryCard({ offer }: { offer: CarOffer }) {
         <Fact label="Next service" value={offer.next_service_km === null ? "—" : km(offer.next_service_km)} />
         <Fact label="Insurance policy" value={offer.insurance_number ?? "—"} />
         <Fact label="Insurance expires" value={formatDay(offer.insurance_expiry)} />
+        <Fact label="How you want to be paid" value={payChoiceLabel(offer.rate_type)} />
       </dl>
       {offer.features.length > 0 && (
         <ul className="mt-6 flex flex-wrap gap-2">

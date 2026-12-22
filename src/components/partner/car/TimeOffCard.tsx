@@ -9,7 +9,13 @@ import TimeOffForm from "@/components/partner/car/TimeOffForm";
 import TimeOffList from "@/components/partner/car/TimeOffList";
 import { usePortalTimeOff } from "@/hooks/partner/portal/usePortalTimeOff";
 
-export default function TimeOffCard({ vehicleId }: { vehicleId: number }) {
+interface Props {
+  vehicleId: number;
+  /** Monthly cars: what a personal-use day costs. Null on a daily car (nothing is charged). */
+  personalPrice: string | null;
+}
+
+export default function TimeOffCard({ vehicleId, personalPrice }: Props) {
   const timeOff = usePortalTimeOff(vehicleId);
   const requests = timeOff.list.data ?? [];
 
@@ -29,7 +35,7 @@ export default function TimeOffCard({ vehicleId }: { vehicleId: number }) {
         ) : null
       }
     >
-      <TimeOffForm ask={timeOff.ask} asking={timeOff.asking} />
+      <TimeOffForm ask={timeOff.ask} asking={timeOff.asking} personalPrice={personalPrice} />
     </PortalCard>
   );
 }

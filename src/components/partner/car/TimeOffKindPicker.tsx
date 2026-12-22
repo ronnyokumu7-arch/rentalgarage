@@ -3,6 +3,7 @@
 "use client";
 
 import { User, Wrench, type Icon } from "@phosphor-icons/react";
+import { money } from "@/lib/partner/format";
 import type { TimeOffKind } from "@/lib/partner/types";
 
 const OPTIONS: { value: TimeOffKind; label: string; hint: string; icon: Icon }[] = [
@@ -13,9 +14,11 @@ const OPTIONS: { value: TimeOffKind; label: string; hint: string; icon: Icon }[]
 interface Props {
   value: TimeOffKind;
   onChange: (kind: TimeOffKind) => void;
+  /** Monthly cars: shown on the personal-use option. */
+  personalPrice?: string | null;
 }
 
-export default function TimeOffKindPicker({ value, onChange }: Props) {
+export default function TimeOffKindPicker({ value, onChange, personalPrice }: Props) {
   return (
     <div role="radiogroup" aria-label="Reason" className="grid grid-cols-2 gap-3">
       {OPTIONS.map(({ value: option, label, hint, icon: OptionIcon }) => {
@@ -41,7 +44,9 @@ export default function TimeOffKindPicker({ value, onChange }: Props) {
             />
             <span className="min-w-0">
               <span className={`block text-sm font-semibold ${selected ? "text-primary" : "text-ink-primary"}`}>{label}</span>
-              <span className="block text-xs text-ink-muted">{hint}</span>
+              <span className="block text-xs text-ink-muted">
+                {personalPrice ? (option === "personal" ? `${money(personalPrice)} a day` : "Free") : hint}
+              </span>
             </span>
           </button>
         );

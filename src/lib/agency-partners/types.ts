@@ -67,6 +67,9 @@ export interface AssignedVehicle {
   proposed_daily_rate: string | null;
 }
 
+/** daily: earns its rate for every trip day. monthly: a fixed amount every month, worked or not. */
+export type RateType = "daily" | "monthly";
+
 export interface CycleStatement {
   cycle_start: string;
   /** The payday: the cycle runs up to, but not including, this date. */
@@ -80,6 +83,14 @@ export interface CycleStatement {
   payouts: string;
   expected_payout: string;
   trips_without_rate: number[];
+  /** The same money split by how it was earned: earned = trip_earned + monthly_earned. */
+  trip_earned: string;
+  trip_days: number;
+  monthly_earned: string;
+  /** Today's share of monthly pay, added once the day ends. Part of earning_now. */
+  monthly_earning_now: string;
+  /** Personal-use charges on monthly cars. Part of deductions. */
+  personal_use: string;
 }
 
 export interface PartnerDetail {
@@ -231,6 +242,8 @@ export interface CarOffer {
   /** One of BODY_TYPES (src/lib/fleet/body-types.ts). */
   body_type: string | null;
   seats: number | null;
+  /** How the partner wants to be paid. Null until they choose. */
+  rate_type: RateType | null;
   features: string[];
   partner_note: string | null;
   agency_note: string | null;

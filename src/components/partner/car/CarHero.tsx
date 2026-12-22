@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, CarProfile } from "@phosphor-icons/react";
 import PlateBadge from "@/components/partner/shared/PlateBadge";
 import { CAR_STATE, formatDay, money } from "@/lib/partner/format";
+import { newRateText, rateLabel } from "@/lib/partner/pay";
 import type { PortalCarDetail } from "@/lib/partner/types";
 import { bodyAndSeats } from "@/lib/fleet/body-types";
 
@@ -60,8 +61,13 @@ export default function CarHero({ car }: { car: PortalCarDetail }) {
           <ArrowRight size={16} weight="bold" aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
-      <div className="relative mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-on-brand/15 pt-6 sm:grid-cols-3">
-        <HeroFact label="You earn per day" value={money(car.daily_rate)} />
+      <div
+        className={`relative mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-on-brand/15 pt-6 ${
+          car.personal_rate ? "sm:grid-cols-4" : "sm:grid-cols-3"
+        }`}
+      >
+        <HeroFact label={rateLabel(car.rate_type)} value={money(car.daily_rate)} />
+        {car.personal_rate && <HeroFact label="Personal use, a day" value={money(car.personal_rate)} />}
         <HeroFact label="With your agency since" value={formatDay(car.with_partner_since)} />
         <HeroFact
           label="Right now"
@@ -69,7 +75,7 @@ export default function CarHero({ car }: { car: PortalCarDetail }) {
             car.waiting_for_contract
               ? "Starts earning once you both sign for it"
               : car.proposed_daily_rate
-                ? `New rate ${money(car.proposed_daily_rate)} once you both sign the add-on`
+                ? newRateText(car.proposed_daily_rate, car.proposed_rate_type ?? car.rate_type)
                 : state.line
           }
           wrap

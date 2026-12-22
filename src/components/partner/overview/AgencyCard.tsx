@@ -1,7 +1,7 @@
 // src/components/partner/overview/AgencyCard.tsx
-// Who the partner works with, how to reach them, and when payday is.
-import { EnvelopeSimple, Handshake, Phone } from "@phosphor-icons/react";
-import { formatDay, paydayText } from "@/lib/partner/format";
+// Who the partner works with, how to reach them, when payday is and when the lease ends.
+import { CalendarBlank, EnvelopeSimple, Handshake, Phone } from "@phosphor-icons/react";
+import { formatDay, paydayText, plural, todayInNairobi } from "@/lib/partner/format";
 import type { PortalAgency, PortalAgreement } from "@/lib/partner/types";
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -10,6 +10,23 @@ function Fact({ label, value }: { label: string; value: string }) {
       <dt className="text-sm text-ink-muted">{label}</dt>
       <dd className="text-right text-sm font-semibold text-ink-primary">{value}</dd>
     </div>
+  );
+}
+
+/** Days from today to the lease's last day (0 = ends today). */
+function daysLeft(lastDay: string): number {
+  return Math.round((Date.parse(`${lastDay}T00:00:00Z`) - Date.parse(`${todayInNairobi()}T00:00:00Z`)) / 86_400_000);
+}
+
+function LeaseSoon({ lastDay }: { lastDay: string }) {
+  const left = daysLeft(lastDay);
+  if (left > 30 || left < 0) return null;
+  return (
+    <p className="mt-4 flex items-start gap-2 rounded-xl bg-warning-bg px-3 py-2.5 text-xs text-warning-text">
+      <CalendarBlank size={14} weight="bold" aria-hidden="true" className="mt-0.5 shrink-0" />
+      {left === 0 ? "Your lease ends today." : `Your lease ends in ${plural(left, "day")}.`} To continue, your agency sends a
+      renewal for you both to sign. If it isn&apos;t renewed, your cars come back to you after the end date.
+    </p>
   );
 }
 
@@ -30,8 +47,12 @@ export default function AgencyCard({ agency, agreement }: { agency: PortalAgency
         <dl className="mt-6 divide-y divide-surface-border border-y border-surface-border">
           <Fact label={agreement.status === "active" ? "Partners since" : "Partnership ended"} value={formatDay(agreement.ended_on ?? agreement.starts_on)} />
           {agreement.status === "active" && <Fact label="Payday" value={paydayText(agreement.starts_on, agreement.payout_day)} />}
+          {agreement.status === "active" && agreement.lease_ends_on && (
+            <Fact label="Lease ends" value={formatDay(agreement.lease_ends_on)} />
+          )}
         </dl>
       )}
+      {agreement?.status === "active" && agreement.lease_ends_on && <LeaseSoon lastDay={agreement.lease_ends_on} />}
 
       {(agency.phone || agency.email) && (
         <div className="mt-6 flex flex-col gap-2 sm:flex-row xl:mt-auto xl:flex-col xl:pt-6">

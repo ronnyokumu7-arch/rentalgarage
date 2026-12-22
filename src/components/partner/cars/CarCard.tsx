@@ -5,6 +5,7 @@ import { CarProfile, MapPin, Signature } from "@phosphor-icons/react";
 import Badge from "@/components/ui/Badge";
 import PlateBadge from "@/components/partner/shared/PlateBadge";
 import { CAR_STATE, dueBackText, formatDay, money } from "@/lib/partner/format";
+import { newRateText, rateLabel } from "@/lib/partner/pay";
 import type { PortalCar } from "@/lib/partner/types";
 
 function Figure({ label, value }: { label: string; value: string }) {
@@ -42,7 +43,7 @@ function StatusLine({ car }: { car: PortalCar }) {
     return (
       <p className="flex min-w-0 items-center gap-1.5 text-sm text-warning-text">
         <Signature size={15} weight="bold" className="shrink-0" aria-hidden="true" />
-        <span className="truncate">New rate {money(car.proposed_daily_rate)} once you both sign the add-on</span>
+        <span className="truncate">{newRateText(car.proposed_daily_rate, car.proposed_rate_type ?? car.rate_type)}</span>
       </p>
     );
   }
@@ -81,9 +82,10 @@ export default function CarCard({ car, detailed = false }: { car: PortalCar; det
 
       <div className="grid grid-cols-2 gap-4 border-t border-surface-border pt-4">
         <Figure label="This cycle" value={money(car.earned_this_cycle)} />
-        <Figure label="You earn per day" value={money(car.daily_rate)} />
+        <Figure label={rateLabel(car.rate_type)} value={money(car.daily_rate)} />
         {detailed && <Figure label="Earned in total" value={money(car.earned_total)} />}
         {detailed && <Figure label="Trips" value={String(car.trips_total)} />}
+        {detailed && car.personal_rate && <Figure label="Personal use, a day" value={money(car.personal_rate)} />}
       </div>
 
       {detailed && (

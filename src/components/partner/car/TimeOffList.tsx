@@ -4,7 +4,7 @@
 
 import Badge from "@/components/ui/Badge";
 import Spinner from "@/components/ui/Spinner";
-import { dayRange, plural, TIME_OFF_KIND, TIME_OFF_STATUS } from "@/lib/partner/format";
+import { dayRange, money, plural, TIME_OFF_KIND, TIME_OFF_STATUS } from "@/lib/partner/format";
 import type { PortalTimeOff } from "@/lib/partner/types";
 
 interface Props {
@@ -25,6 +25,8 @@ export default function TimeOffList({ requests, cancelling, onCancel }: Props) {
                 <p className="text-sm font-semibold text-ink-primary">{dayRange(r.starts_on, r.ends_on)}</p>
                 <p className="text-xs text-ink-muted">
                   {TIME_OFF_KIND[r.kind]} · {plural(r.days, "day")}
+                  {r.cost && Number(r.cost) > 0 && r.status === "pending" && <> · will cost {money(r.cost)}</>}
+                  {r.cost && Number(r.cost) > 0 && r.status === "approved" && <> · {money(r.cost)} from your pay</>}
                 </p>
               </div>
               <Badge variant={status.variant} size="sm">

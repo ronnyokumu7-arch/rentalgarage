@@ -1,7 +1,7 @@
 // src/components/partner-contract/ContractDocument.tsx
 // A contract, add-on or notice as both sides read it: parties, key terms, cars and rates, clauses, signatures.
 // Shared by the agency dashboard and the partner portal; it only ever shows the frozen wording.
-import { CalendarCheck, Fingerprint, Handshake, LinkSimple, Wallet } from "@phosphor-icons/react";
+import { CalendarCheck, CalendarX, Fingerprint, Handshake, LinkSimple, Wallet } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { contractDay, contractMoment } from "@/lib/partner-contract/format";
 import type { ContractTerms, PartnerContract } from "@/lib/partner-contract/types";
@@ -68,6 +68,13 @@ function KeyTerms({ terms, contract }: { terms: ContractTerms; contract?: Partne
     return (
       <>
         <KeyTerm icon={CalendarCheck} label="Starts on" value={contractDay(terms.starts_on)} />
+        {terms.ends_on && (
+          <KeyTerm
+            icon={CalendarX}
+            label="Lease"
+            value={`${terms.lease_months ?? ""} ${terms.lease_months === 1 ? "month" : "months"} · ends ${contractDay(terms.ends_on)}`.trim()}
+          />
+        )}
         <KeyTerm icon={Wallet} label="Payday" value={terms.payday ?? "—"} />
       </>
     );
@@ -129,7 +136,7 @@ export default function ContractDocument({ terms, contract, badge }: Props) {
 
         <section className="space-y-3">
           <SectionTitle>Key terms</SectionTitle>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className={`grid grid-cols-1 gap-3 ${kind === "contract" && terms.ends_on ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
             <KeyTerms terms={terms} contract={contract} />
           </div>
         </section>

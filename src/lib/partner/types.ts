@@ -1,9 +1,9 @@
 // src/lib/partner/types.ts
 // Shapes returned by /api/v1/partner/*. Partners only ever receive data about
 // themselves: never client details and never the agency's client price.
-import type { CarOffer, CarOfferStatus, CycleStatement, TimeOffKind, TimeOffStatus } from "@/lib/agency-partners/types";
+import type { CarOffer, CarOfferStatus, CycleStatement, RateType, TimeOffKind, TimeOffStatus } from "@/lib/agency-partners/types";
 
-export type { CarOffer, CarOfferStatus, TimeOffKind, TimeOffStatus };
+export type { CarOffer, CarOfferStatus, RateType, TimeOffKind, TimeOffStatus };
 
 export interface Partner {
   id: number;
@@ -58,6 +58,8 @@ export interface PortalAgreement {
   starts_on: string;
   ended_on: string | null;
   payout_day: number | null;
+  /** Last day of the lease. Null: open-ended (partnerships from before leases). */
+  lease_ends_on: string | null;
 }
 
 export interface PortalSummary {
@@ -67,6 +69,11 @@ export interface PortalSummary {
   cars_total: number;
   cars_on_trip: number;
   earned_total: string;
+  /** How the partner's current cars are paid, so screens show only what fits. */
+  daily_cars: number;
+  monthly_cars: number;
+  /** Fixed pay of all monthly cars together, per month. */
+  monthly_pay: string;
 }
 
 export type CarState = "on_trip" | "available" | "in_service" | "not_ready" | "retired";
@@ -78,13 +85,17 @@ export interface PortalCar {
   year: number;
   plate_number: string;
   state: CarState;
-  /** What the partner earns per day. */
+  /** What the partner earns: per trip day, or per month when rate_type is "monthly". */
   daily_rate: string;
+  rate_type: RateType;
+  /** Monthly cars: what one personal-use day costs (agency price, or monthly ÷ 30). */
+  personal_rate: string | null;
   with_partner_since: string;
   /** Earns once the contract (or an add-on listing it) is signed by both sides. */
   waiting_for_contract: boolean;
-  /** A new daily rate in an add-on waiting for signatures. The car earns daily_rate until then. */
+  /** A new rate in an add-on waiting for signatures. The car earns daily_rate until then. */
   proposed_daily_rate: string | null;
+  proposed_rate_type: RateType | null;
   current_trip: { destination: string | null; started_at: string; due_back_at: string | null } | null;
   earned_this_cycle: string;
   earned_total: string;
@@ -107,6 +118,8 @@ export interface PortalTrip {
   ended_early: boolean;
   end_note: string | null;
   rate: string | null;
+  /** monthly: the trip earns nothing itself; it's covered by the car's monthly pay. */
+  rate_type: RateType;
   days_earned: number;
   earned: string;
 }
@@ -136,11 +149,14 @@ export interface PortalCarDetail {
   year: number;
   plate_number: string;
   state: CarState;
-  /** What the partner earns per day. */
+  /** What the partner earns: per trip day, or per month when rate_type is "monthly". */
   daily_rate: string;
+  rate_type: RateType;
+  personal_rate: string | null;
   with_partner_since: string;
   waiting_for_contract: boolean;
   proposed_daily_rate: string | null;
+  proposed_rate_type: RateType | null;
   /** Set by the agency. */
   body_type: string | null;
   seats: number | null;
@@ -180,6 +196,8 @@ export interface PortalTimeOff {
   agency_note: string | null;
   decided_at: string | null;
   created_at: string;
+  /** Personal use of a monthly car: what these days cost, taken from pay. Null when free. */
+  cost: string | null;
 }
 
 export interface TimeOffRequest {
@@ -210,6 +228,7 @@ export interface CarOfferUpdate {
   seats?: number | null;
   current_mileage?: number | null;
   next_service_km?: number | null;
+  rate_type?: RateType | null;
   insurance_number?: string | null;
   /** YYYY-MM-DD */
   insurance_expiry?: string | null;
