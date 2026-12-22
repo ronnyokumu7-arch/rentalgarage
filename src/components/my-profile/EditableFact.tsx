@@ -1,5 +1,5 @@
-// src/components/partner/settings/EditableFact.tsx
-// A profile row the partner can add or change themself; the dialog opens on demand.
+// src/components/my-profile/EditableFact.tsx
+// A profile row the person can add or change themself; the dialog opens on demand.
 "use client";
 
 import { useState, type ReactNode } from "react";

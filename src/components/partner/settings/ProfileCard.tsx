@@ -1,54 +1,22 @@
 // src/components/partner/settings/ProfileCard.tsx
-// Who is signed in, and the account facts they may want to check.
+// The partner's own details: what they can change, and what they can check.
 "use client";
 
-import { CheckCircle, WarningCircle } from "@phosphor-icons/react";
-import Avatar from "@/components/ui/Avatar";
-import EditableFact from "@/components/partner/settings/EditableFact";
+import { IdentificationCard } from "@phosphor-icons/react";
+import PortalCard from "@/components/partner/shared/PortalCard";
+import EditableFact from "@/components/my-profile/EditableFact";
+import ProfileFact from "@/components/my-profile/ProfileFact";
 import EmailModal from "@/components/partner/settings/EmailModal";
 import PhoneModal from "@/components/partner/settings/PhoneModal";
 import { formatDateTime } from "@/lib/partner/format";
 import type { Partner } from "@/lib/partner/types";
 
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 py-3">
-      <dt className="shrink-0 text-sm text-ink-muted">{label}</dt>
-      <dd className="min-w-0 truncate text-right text-sm font-semibold text-ink-primary" title={value}>
-        {value}
-      </dd>
-    </div>
-  );
-}
-
 export default function ProfileCard({ partner, agencyName }: { partner: Partner; agencyName?: string }) {
   return (
-    <section className="min-w-0 overflow-hidden rounded-3xl border border-surface-border bg-surface shadow-card">
-      <div className="relative bg-gradient-brand px-6 pb-12 pt-6 sm:px-8">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-on-brand/10 blur-2xl" />
-        <p className="relative text-xs font-semibold uppercase tracking-widest text-on-brand/80">
-          {agencyName ? `Partner of ${agencyName}` : "Partner account"}
-        </p>
-      </div>
-      <div className="-mt-8 px-6 pb-6 sm:px-8 sm:pb-8">
-        <div className="inline-flex rounded-full bg-surface p-1 shadow-md">
-          <Avatar name={partner.full_name} src={partner.avatar_url} size="xl" />
-        </div>
-        <p className="mt-3 truncate text-xl font-bold text-ink-primary">{partner.full_name}</p>
-        <p
-          className={`mt-1 inline-flex items-center gap-1.5 text-xs font-semibold ${
-            partner.email_verified ? "text-success-text" : "text-warning-text"
-          }`}
-        >
-          {partner.email_verified ? (
-            <CheckCircle size={14} weight="fill" aria-hidden="true" />
-          ) : (
-            <WarningCircle size={14} weight="fill" aria-hidden="true" />
-          )}
-          {partner.email_verified ? "Email verified" : "Email not verified"}
-        </p>
-
-        <dl className="mt-5 divide-y divide-surface-border border-t border-surface-border">
+    <div id="details" className="scroll-mt-24">
+      <PortalCard icon={IdentificationCard} title="Your details" description="How you sign in and how your agency reaches you.">
+        <dl className="-my-3 divide-y divide-surface-border">
+          <ProfileFact label="Name" value={partner.full_name} />
           <EditableFact
             label="Email"
             value={partner.email}
@@ -59,9 +27,12 @@ export default function ProfileCard({ partner, agencyName }: { partner: Partner;
             value={partner.phone_number ?? null}
             dialog={(close) => <PhoneModal agencyName={agencyName} onClose={close} />}
           />
-          <Fact label="Last sign-in" value={partner.last_login_at ? formatDateTime(partner.last_login_at) : "—"} />
+          <ProfileFact label="Last sign-in" value={partner.last_login_at ? formatDateTime(partner.last_login_at) : "—"} />
         </dl>
-      </div>
-    </section>
+        <p className="mt-5 text-xs text-ink-subtle">
+          Your name is on your contract, so {agencyName ?? "your agency"} changes it for you.
+        </p>
+      </PortalCard>
+    </div>
   );
 }

@@ -14,6 +14,8 @@ export interface Partner {
   avatar_url: string | null;
   email_verified: boolean;
   last_login_at: string | null;
+  password_changed_at?: string | null;
+  created_at?: string | null;
 }
 
 export interface PartnerTokens {

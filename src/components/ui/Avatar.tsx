@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 
-export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 export type AvatarStatus = "online" | "offline" | "away" | "busy";
 
 interface AvatarProps {
@@ -19,6 +19,7 @@ const sizeMap: Record<AvatarSize, { container: string; text: string; dot: string
   md: { container: "w-10 h-10", text: "text-sm",     dot: "w-2.5 h-2.5 border-2" },
   lg: { container: "w-12 h-12", text: "text-base",   dot: "w-3 h-3 border-2" },
   xl: { container: "w-16 h-16", text: "text-xl",     dot: "w-3.5 h-3.5 border-2" },
+  "2xl": { container: "w-24 h-24 sm:w-28 sm:h-28", text: "text-3xl", dot: "w-4 h-4 border-2" },
 };
 
 // Semantic status colors
@@ -63,7 +64,7 @@ export default function Avatar({
   const { container, text, dot } = sizeMap[size];
   const radius = shape === "circle" ? "rounded-full" : "rounded-xl";
   const gradient = getGradient(name);
-  const sizeNum = { xs: 24, sm: 32, md: 40, lg: 48, xl: 64 }[size];
+  const sizeNum = { xs: 24, sm: 32, md: 40, lg: 48, xl: 64, "2xl": 112 }[size];
 
   return (
     <div className={`relative inline-flex flex-shrink-0 ${className}`}>

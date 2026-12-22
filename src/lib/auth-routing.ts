@@ -13,8 +13,9 @@ export function getHomePathForRole(role?: UserRole | string | null): string {
   }
 }
 
-export function getProfilePathForRole(role?: UserRole | string | null, userId?: number | null): string {
-  if (role === "super_admin" && userId) return `/super-admin/users/${userId}`;
-  if (userId) return `/dashboard/users/${userId}`;
+/** Your own My Profile page. (userId is kept for existing callers.) */
+export function getProfilePathForRole(role?: UserRole | string | null, _userId?: number | null): string {
+  if (role === "super_admin") return "/super-admin/profile";
+  if (role === "tenant_admin" || role === "tenant_staff") return "/dashboard/profile";
   return getHomePathForRole(role);
 }

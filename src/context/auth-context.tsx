@@ -24,6 +24,10 @@ interface AuthContextType extends AuthState {
     replaceDeviceId?: number,
   ) => Promise<DeviceLimit | null>;
   logout: () => void;
+  /** After a password or email change: the server sent fresh tokens for this device. */
+  adoptSession: (data: LoginResponse) => void;
+  /** After editing your own profile: show the saved details everywhere. */
+  updateUser: (user: User) => void;
   refresh: () => Promise<boolean>;
   refreshTenant: () => Promise<void>;
   /**
@@ -402,6 +406,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     else router.push("/dashboard");
   };
 
+  const adoptSession = useCallback((data: LoginResponse) => {
+    setTokens(data.access_token, data.refresh_token);
+    channel?.postMessage({ type: "tokens_rotated", access_token: data.access_token, refresh_token: data.refresh_token });
+    setState((s) => ({ ...s, user: data.user, token: data.access_token, isAuthenticated: true }));
+  }, []);
+
+  const updateUser = useCallback((user: User) => {
+    setState((s) => ({ ...s, user }));
+  }, []);
+
   const login = async (email: string, password: string, remember = false) => {
     const device = remember ? getRememberedDevice() : null;
     const res = await apiClient.post<LoginResponse | LoginCodeChallenge>(
@@ -494,7 +508,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [state.user?.tenant_id]);
 
   return (
-    <AuthContext.Provider value={{ ...state, login, verifyCode, logout, refresh, refreshTenant, refreshQueue }}>
+    <AuthContext.Provider
+      value={{ ...state, login, verifyCode, logout, adoptSession, updateUser, refresh, refreshTenant, refreshQueue }}
+    >
       {children}
     </AuthContext.Provider>
   );

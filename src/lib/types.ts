@@ -25,6 +25,7 @@ export interface User {
   permissions?: string[];
   two_factor_enabled?: boolean;
   last_login_at?: string | null;
+  password_changed_at?: string | null;
   
   // Compliance
   id_number?: string | null;
@@ -70,7 +71,7 @@ export interface LoginResponse {
   refresh_token: string;
   token_type: string;
   user: User;
-  /** Only after "Remember me": lets this device skip the sign-in code for 30 days. */
+  /** Only after "Remember me": lets this device skip the sign-in code while used at least once every 7 days. */
   device_token?: string | null;
 }
 
@@ -82,6 +83,16 @@ export interface RememberedDevice {
   last_used_at: string;
   last_ip?: string | null;
   is_current: boolean;
+}
+
+/** One line of someone's own sign-in history (My Profile). */
+export interface SignInEvent {
+  id: number;
+  created_at: string;
+  outcome: "signed_in" | "wrong_password" | "wrong_code";
+  method?: "code" | "remembered" | null;
+  label: string;
+  ip?: string | null;
 }
 
 /** The code was right, but the person already has the most remembered devices. */

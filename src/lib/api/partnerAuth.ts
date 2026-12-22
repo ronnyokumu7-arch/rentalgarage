@@ -2,7 +2,7 @@
 // Partner portal authentication endpoints (/api/v1/partner/auth/*).
 // Auth screens show their own inline messages, so toasts are skipped here.
 import partnerApi from "@/lib/partner/api-client";
-import { getPartnerRefreshToken } from "@/lib/partner/session";
+import { getPartnerDeviceToken, getPartnerRefreshToken } from "@/lib/partner/session";
 import type {
   Partner,
   PartnerChangePasswordInput,
@@ -15,7 +15,7 @@ import type {
   PartnerTokens,
   PartnerVerifyCodeInput,
 } from "@/lib/partner/types";
-import type { DeviceLimit } from "@/lib/types";
+import type { DeviceLimit, SignInEvent } from "@/lib/types";
 
 const quiet = { skipToast: true } as const;
 
@@ -58,10 +58,19 @@ export const partnerAuthApi = {
       .then((r) => r.data),
 
   /** Signs out every other device; returns fresh tokens for this one. */
-  changePassword: (input: PartnerChangePasswordInput) =>
-    partnerApi
-      .post<PartnerTokens>("/partner/auth/change-password", input, quiet)
-      .then((r) => r.data),
+  // Sends this browser's device secret so a remembered device stays remembered.
+  changePassword: (input: PartnerChangePasswordInput) => {
+    const device = getPartnerDeviceToken();
+    return partnerApi
+      .post<PartnerTokens>(
+        "/partner/auth/change-password",
+        input,
+        device ? { ...quiet, headers: { "X-Device-Token": device } } : quiet,
+      )
+      .then((r) => r.data);
+  },
+
+  signIns: () => partnerApi.get<SignInEvent[]>("/partner/sign-ins", quiet).then((r) => r.data),
 
   me: () => partnerApi.get<Partner>("/partner/me", quiet).then((r) => r.data),
 
