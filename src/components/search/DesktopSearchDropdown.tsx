@@ -1,6 +1,7 @@
 // src/components/search/DesktopSearchDropdown.tsx
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   MagnifyingGlass as SearchIcon,
@@ -76,6 +77,7 @@ interface DesktopSearchDropdownProps {
 export default function DesktopSearchDropdown({ query, scope, onSubmit, onResultClick }: DesktopSearchDropdownProps) {
   const router = useRouter();
   const { loading, results } = useGlobalSearch(query);
+  const listHeight = useNoShrinkHeight<HTMLDivElement>();
 
   const hasQuery = query.trim().length > 0;
   if (!hasQuery) return null;
@@ -118,7 +120,11 @@ export default function DesktopSearchDropdown({ query, scope, onSubmit, onResult
       </button>
 
       {/* ── Results ──────────────────────────────────────────────── */}
-      <div className="max-h-[60vh] overflow-y-auto custom-scrollbar">
+      <div
+        ref={listHeight.ref}
+        style={listHeight.style}
+        className="max-h-[60vh] overflow-y-auto custom-scrollbar [scrollbar-gutter:stable]"
+      >
         {!hasAnyResults && !loading && (
           <div className="px-4 py-10 text-center">
             <p className="text-sm font-bold text-ink mb-1">No matches for &ldquo;{query}&rdquo;</p>
@@ -160,6 +166,23 @@ export default function DesktopSearchDropdown({ query, scope, onSubmit, onResult
       </div>
     </div>
   );
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+   Steady height — while the box is open it may grow but never shrinks, so
+   each keystroke doesn't bounce it up and down. It resets when it closes
+   (the dropdown unmounts).
+────────────────────────────────────────────────────────────────────── */
+
+function useNoShrinkHeight<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [minHeight, setMinHeight] = useState(0);
+  useLayoutEffect(() => {
+    const h = ref.current?.offsetHeight ?? 0;
+    if (h > minHeight) setMinHeight(h);
+  });
+  const cap = typeof window === "undefined" ? minHeight : Math.min(minHeight, window.innerHeight * 0.6);
+  return { ref, style: cap ? { minHeight: cap } : undefined };
 }
 
 /* ──────────────────────────────────────────────────────────────────────

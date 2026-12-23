@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { MapPin, User, Airplane as Plane, CircleNotch as Loader2, CheckCircle } from "@phosphor-icons/react/ssr";
-import { useNewBooking } from "@/hooks/bookings/useNewBooking";
+import { useNewBooking, type NewBookingPrefill } from "@/hooks/bookings/useNewBooking";
 import ClientSearch from "./ClientSearch";
 import VehicleSearch from "./VehicleSearch";
 import DriverSearch from "./DriverSearch";
@@ -16,9 +16,10 @@ const sectionClass = "bg-[var(--color-surface)] rounded-ui border border-[var(--
 interface AirportTransferFormProps {
   formId?: string;
   onClose?: () => void;
+  prefill?: NewBookingPrefill;
 }
 
-export default function AirportTransferForm({ formId, onClose }: AirportTransferFormProps) {
+export default function AirportTransferForm({ formId, onClose, prefill }: AirportTransferFormProps) {
   const {
     loading,
     clients,
@@ -41,7 +42,7 @@ export default function AirportTransferForm({ formId, onClose }: AirportTransfer
     allClients,
     allVehicles,
     allDrivers, // ✅ full lists for display resolution
-  } = useNewBooking();
+  } = useNewBooking(prefill);
 
   const selectedClient = getSelectedClient();
   const selectedVehicle = getSelectedVehicle();

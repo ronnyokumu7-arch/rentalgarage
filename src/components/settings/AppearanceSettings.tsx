@@ -14,6 +14,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import { userPreferencesApi, type UserPreferences } from "@/lib/api/user-preferences";
+import { FloatingDock } from "@/components/ui/FloatingDock";
 
 export default function AppearanceSettings() {
   const [isLoading, setIsLoading] = useState(true);
@@ -212,10 +213,15 @@ export default function AppearanceSettings() {
 
       {/* ─── Saving indicator ─────────────────────────────────── */}
       {isSaving && (
-        <div className="fixed bottom-6 right-4 sm:right-6 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-lg px-3.5 py-2.5 flex items-center gap-2 animate-in slide-in-from-bottom-2 z-50">
-          <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--color-primary)]" aria-hidden="true" />
-          <span className="text-xs font-semibold text-[var(--color-ink)]">Saving…</span>
-        </div>
+        <FloatingDock>
+          <div
+            role="status"
+            className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-lg px-3.5 py-2.5 flex items-center gap-2 animate-in slide-in-from-bottom-2"
+          >
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--color-primary)]" aria-hidden="true" />
+            <span className="text-xs font-semibold text-[var(--color-ink)]">Saving…</span>
+          </div>
+        </FloatingDock>
       )}
     </div>
   );

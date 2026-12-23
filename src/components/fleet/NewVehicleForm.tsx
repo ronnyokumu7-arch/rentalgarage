@@ -308,6 +308,21 @@ export default function NewVehicleForm({
                 required
               />
             </div>
+            <div>
+              <label className={labelClass}>Deposit (KES)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.deposit_amount}
+                onChange={(e) => updateField("deposit_amount", e.target.value)}
+                placeholder="0 = no deposit"
+                className={inputClass}
+              />
+              <p className="mt-1 text-xs text-ink-muted">
+                Held for the client on each booking and given back at return, less any extra charges.
+              </p>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className={labelClass}>Current Mileage</label>

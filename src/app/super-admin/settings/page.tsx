@@ -19,6 +19,7 @@ import {
 import PlatformCommissionSettings from "@/components/admin/PlatformCommissionSettings";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import StatusBadge from "@/components/ui/StatusBadge";
+import PageHeader from "@/components/ui/PageHeader";
 
 type TabId = "platform" | "revenue" | "access";
 
@@ -150,38 +151,18 @@ export default function SuperAdminSettingsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Premium Header & Tab Switcher */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="flex items-center gap-4">
-          {activeModule && (
-            <button
-              onClick={() => setActiveModule(null)}
-              className="p-2.5 rounded-ui text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] transition-all active:scale-95"
-              title="Back to Settings Hub"
-            >
-              <ChevronLeft size={18} aria-hidden="true" />
-            </button>
-          )}
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] flex items-center gap-3">
-              {!activeModule && (
-                <div className="w-9 h-9 sm:w-10 h-10 rounded-ui bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)]">
-                  {currentTabInfo.icon}
-                </div>
-              )}
-              {activeModule ? activeModule.title : currentTabInfo.title}
-            </h1>
-            <p className="ml-10 text-sm sm:text-base leading-relaxed text-[var(--color-ink-muted)] mt-1">
-              {activeModule ? activeModule.description : currentTabInfo.description}
-            </p>
-          </div>
-        </div>
-
-        {/* ✅ Imported Reusable Premium Tab Switcher */}
+      <PageHeader
+        title={activeModule ? activeModule.title : currentTabInfo.title}
+        subtitle={activeModule ? activeModule.description : currentTabInfo.description}
+        icon={activeModule ? undefined : currentTabInfo.icon}
+        onBack={activeModule ? () => setActiveModule(null) : undefined}
+        backLabel="Back to Settings"
+        stackBelow="lg"
+      >
         {!activeModule && (
           <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={(tabId) => setActiveTab(tabId as TabId)} />
         )}
-      </div>
+      </PageHeader>
 
       {/* MAIN CONTENT AREA: Hub vs Workspace */}
       {!activeModule ? (

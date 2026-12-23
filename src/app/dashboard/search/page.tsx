@@ -9,7 +9,6 @@ import {
   User,
   CalendarDots as CalendarDays,
   Car,
-  ArrowLeft,
 } from "@phosphor-icons/react/ssr";
 import { useGlobalSearch, type SearchScope } from "@/hooks/useGlobalSearch";
 import {
@@ -18,6 +17,7 @@ import {
   VehicleResultRow,
   PageResultRow,
 } from "@/components/search/SearchResultRow";
+import SharedPageHeader from "@/components/ui/PageHeader";
 
 const CATEGORIES: { id: SearchScope; label: string; icon: React.ElementType }[] = [
   { id: "all", label: "All", icon: SearchIcon },
@@ -220,32 +220,23 @@ function FilterChips({
    Page header
 ────────────────────────────────────────────────────────────────────── */
 
+/** The shared page header, titled with the query and the match count. */
 function PageHeader({ query, count }: { query?: string; count?: number }) {
+  const router = useRouter();
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div className="min-w-0">
-        <div className="flex items-center gap-3">
-          <span className="hidden sm:inline-flex">
-            <SearchIcon size={24} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />
-          </span>
-          <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight truncate">
-            {query ? `Results for "${query}"` : "Search"}
-          </h1>
-        </div>
-        {query && count !== undefined && (
-          <p className="text-xs text-[var(--color-ink-muted)] mt-1">
-            {count === 0 ? "No matches found" : `${count} match${count === 1 ? "" : "es"} found`}
-          </p>
-        )}
-      </div>
-      <Link
-        href="/dashboard"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] transition-colors self-start sm:self-auto"
-      >
-        <ArrowLeft size={14} aria-hidden="true" />
-        Back to Dashboard
-      </Link>
-    </div>
+    <SharedPageHeader
+      title={query ? `Results for "${query}"` : "Search"}
+      subtitle={
+        query && count !== undefined
+          ? count === 0
+            ? "No matches found"
+            : `${count} match${count === 1 ? "" : "es"} found`
+          : undefined
+      }
+      icon={SearchIcon}
+      onBack={() => router.push("/dashboard")}
+      backLabel="Back to Dashboard"
+    />
   );
 }
 

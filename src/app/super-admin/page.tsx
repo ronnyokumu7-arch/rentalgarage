@@ -18,6 +18,7 @@ import type { Tenant } from "@/lib/types";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { SUBSCRIPTION_STATUS, statusOf, AVATAR_TONE } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import PageHeader from "@/components/ui/PageHeader";
 
 export default function SuperAdminPage() {
   const router = useRouter();
@@ -96,26 +97,18 @@ export default function SuperAdminPage() {
 
   return (
     <div className="space-y-6">
-      {/* Premium Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--color-ink)] flex items-center gap-3">
-            <div className="w-10 h-10 rounded-ui bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)]">
-              <TrendingUp size={20} aria-hidden="true" />
-            </div>
-            System Overview
-          </h1>
-          <p className="text-sm text-[var(--color-ink-muted)] mt-1">
-            Monitor platform health, agency activity, and subscription status
-          </p>
-        </div>
+      <PageHeader
+        title="System Overview"
+        subtitle="Monitor platform health, agency activity, and subscription status"
+        icon={TrendingUp}
+      >
         <button
           onClick={() => router.push("/super-admin/agencies")}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-ui text-sm font-semibold text-[var(--color-primary)] bg-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/20 transition-all"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-ui text-sm font-semibold text-[var(--color-primary)] bg-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/20 transition-colors"
         >
           View All Agencies <ArrowRight size={16} aria-hidden="true" />
         </button>
-      </div>
+      </PageHeader>
 
       {/* Real Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

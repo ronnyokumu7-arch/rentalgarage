@@ -11,7 +11,9 @@ import {
   Warning as AlertTriangle,
   ShieldCheck,
   AddressBook as Contact,
+  ArrowUUpLeft,
 } from "@phosphor-icons/react/ssr";
+import RefundsOwedList from "@/components/dashboard/RefundsOwedList";
 import type {
   NeedsAttentionData,
   ServiceDueAlert,
@@ -22,7 +24,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 
 const INNER_CAROUSEL_CAP = 8;
 
-type AlertTab = "overdue" | "service" | "dls" | "insurance";
+type AlertTab = "refunds" | "overdue" | "service" | "dls" | "insurance";
 
 interface TabDef {
   id: AlertTab;
@@ -37,6 +39,7 @@ interface MobileAlertsSlideProps {
 
 export default function MobileAlertsSlide({ alerts }: MobileAlertsSlideProps) {
   const allTabs: TabDef[] = [
+    { id: "refunds", label: "Refunds", icon: ArrowUUpLeft, count: alerts.refundsOwed.length },
     { id: "overdue", label: "Late", icon: Clock, count: alerts.overdueReturns.length },
     { id: "service", label: "Service", icon: Wrench, count: alerts.serviceDue.length },
     { id: "dls", label: "DLs", icon: Contact, count: alerts.expiringClientDls.length },
@@ -69,6 +72,7 @@ export default function MobileAlertsSlide({ alerts }: MobileAlertsSlideProps) {
 
         {/* Active list */}
         <div>
+          {activeTab === "refunds" && alerts.refundsOwed.length > 0 && <RefundsOwedList items={alerts.refundsOwed} />}
           {activeTab === "overdue" && alerts.overdueReturns.length > 0 && <OverdueList items={alerts.overdueReturns} />}
           {activeTab === "service" && alerts.serviceDue.length > 0 && <ServiceList items={alerts.serviceDue} />}
           {activeTab === "dls" && alerts.expiringClientDls.length > 0 && (

@@ -17,6 +17,7 @@ import {
   Car,
   CaretDown as ChevronDown,
   Buildings as Building2,
+  X,
 } from "@phosphor-icons/react/ssr";
 import { useAuth } from "@/context/auth-context";
 import MobileSearchModal from "@/components/search/MobileSearchModal";
@@ -160,10 +161,20 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
     router.push(`/dashboard/search?q=${encodeURIComponent(q)}${scope}`);
   };
 
+  /** Empties the search and closes the results, keeping the cursor in the box. */
+  const clearSearch = () => {
+    setSearchQuery("");
+    setDesktopDropdownOpen(false);
+    searchInputRef.current?.focus();
+  };
+
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       e.preventDefault();
       handleSearchSubmit();
+    } else if (e.key === "Escape" && searchQuery) {
+      e.preventDefault();
+      clearSearch();
     }
   };
 
@@ -293,7 +304,7 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
               >
                 <div
                   className={`
-                    flex items-center gap-1.5 h-9 pl-1.5 pr-3 rounded-full
+                    flex items-center gap-1.5 h-10 pl-1.5 pr-3 rounded-full
                     border transition-all duration-200
                     ${
                       searchFocused
@@ -306,7 +317,7 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
                     <button
                       type="button"
                       onClick={() => setShowScopeMenu(!showScopeMenu)}
-                      className={`flex items-center gap-1 h-7 pl-2 pr-1.5 rounded-full transition-colors ${
+                      className={`flex items-center gap-1 h-7.5 pl-2 pr-1.5 rounded-full transition-colors ${
                         showScopeMenu ? "bg-primary/15" : "bg-primary/8 hover:bg-primary/12"
                       }`}
                       aria-label={`Search scope: ${activeScope.label}`}
@@ -377,14 +388,27 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
                     onBlur={() => setSearchFocused(false)}
                   />
 
-                  <div className="flex items-center gap-1 flex-shrink-0">
-                    <kbd className="flex items-center justify-center w-5 h-5 rounded-ui text-2xs font-semibold text-ink-subtle border border-surface-border bg-surface-hover">
-                      <Command size={9} weight="bold" aria-hidden="true" />
-                    </kbd>
-                    <kbd className="flex items-center justify-center px-1.5 h-5 rounded-ui text-2xs font-semibold text-ink-subtle border border-surface-border bg-surface-hover">
-                      K
-                    </kbd>
-                  </div>
+                  {searchQuery ? (
+                    <button
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={clearSearch}
+                      aria-label="Clear search"
+                      title="Clear search (Esc)"
+                      className="flex items-center justify-center w-6 h-6 -mr-1.5 rounded-full flex-shrink-0 text-ink-muted cursor-pointer transition-colors duration-150 hover:bg-surface-hover hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                    >
+                      <X size={14} weight="bold" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      <kbd className="flex items-center justify-center w-5 h-5 rounded-ui text-2xs font-semibold text-ink-subtle border border-surface-border bg-surface-hover">
+                        <Command size={9} weight="bold" aria-hidden="true" />
+                      </kbd>
+                      <kbd className="flex items-center justify-center px-1.5 h-5 rounded-ui text-2xs font-semibold text-ink-subtle border border-surface-border bg-surface-hover">
+                        K
+                      </kbd>
+                    </div>
+                  )}
                 </div>
 
                 {desktopDropdownOpen && searchQuery.trim().length > 0 && (

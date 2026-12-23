@@ -27,6 +27,7 @@ interface FormState {
   body_type: string;
   seats: string;
   daily_rate: string;
+  deposit_amount: string;
   current_mileage: string;
   next_service_km: string;
   notes: string;
@@ -49,6 +50,7 @@ const EMPTY_FORM: FormState = {
   body_type: "",
   seats: "",
   daily_rate: "",
+  deposit_amount: "",
   current_mileage: "",
   next_service_km: "",
   notes: "",
@@ -77,6 +79,7 @@ export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSucces
       body_type: vehicle.body_type ?? "",
       seats: vehicle.seats ? String(vehicle.seats) : "",
       daily_rate: String(Number(vehicle.daily_rate)),
+      deposit_amount: String(Number(vehicle.deposit_amount ?? 0)),
       current_mileage: String(vehicle.current_mileage),
       next_service_km: vehicle.next_service_km != null ? String(vehicle.next_service_km) : "",
       notes: vehicle.notes ?? "",
@@ -115,6 +118,7 @@ export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSucces
 
       const common = {
         daily_rate: Number(form.daily_rate) || 0,
+        deposit_amount: Number(form.deposit_amount) || 0,
         current_mileage: Number(form.current_mileage) || 0,
         next_service_km: form.next_service_km.trim() === "" ? null : Number(form.next_service_km),
         notes: form.notes.trim() === "" ? null : form.notes.trim(),
@@ -260,6 +264,18 @@ export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSucces
                   step="0.01"
                   value={form.daily_rate}
                   onChange={(e) => setForm({ ...form, daily_rate: e.target.value })}
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <label className={labelClass}>Deposit (KES)</label>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={form.deposit_amount}
+                  onChange={(e) => setForm({ ...form, deposit_amount: e.target.value })}
+                  placeholder="0 = no deposit"
                   className={inputClass}
                 />
               </div>

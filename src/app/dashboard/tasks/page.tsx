@@ -14,6 +14,7 @@ import TaskProfileModal from "@/components/tasks/TaskProfileModal";
 import TasksTab from "@/components/tasks/TasksTab";
 import AssignedToTab from "@/components/tasks/AssignedTo";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
+import PageHeader from "@/components/ui/PageHeader";
 import MobileFloatingSegment from "@/components/ui/MobileFloatingSegment";
 import { useSetPageHeader } from "@/context/page-header-context";
 
@@ -87,25 +88,19 @@ export default function TasksPage() {
   return (
     <div className="space-y-6">
       {/* Header & Premium Tab Switcher */}
-      <div className="hidden sm:flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex">{currentTabInfo.icon}</span>
-            <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight">
-              {currentTabInfo.title}
-            </h1>
-          </div>
-          <p className="text-sm sm:text-base leading-relaxed text-[var(--color-ink-muted)] mt-1">
-            {currentTabInfo.description}
-          </p>
-        </div>
-
+      <PageHeader
+        className="hidden sm:block"
+        title={currentTabInfo.title}
+        subtitle={currentTabInfo.description}
+        icon={currentTabInfo.icon}
+        stackBelow="lg"
+      >
         <PremiumTabSwitcher
           tabs={TABS}
           activeTab={activeTab}
           onTabChange={(tabId) => setActiveTab(tabId as typeof activeTab)}
         />
-      </div>
+      </PageHeader>
 
       {/* Main Content Card */}
       {/* Card from md up; on phones each tab draws its own pinned bar and card. */}
@@ -162,6 +157,7 @@ export default function TasksPage() {
             onStatusChange={handleStatusChange}
             onArchive={handleArchive}
             onReopen={handleReopen}
+            onEdit={handleEditTask}
           />
         )}
       </div>
@@ -175,18 +171,14 @@ export default function TasksPage() {
       />
 
       {/* Floating tab switch — phones only, as on Financials */}
-      <div data-fab-stack className="lg:hidden fixed right-4 bottom-[108px] z-[65] pointer-events-none">
-        <div className="pointer-events-auto">
-          <MobileFloatingSegment
-            segments={TABS}
-            active={activeTab}
-            onChange={(id) => setActiveTab(id as typeof activeTab)}
-            toggleTarget={otherTab.id}
-            triggerIcon={otherTab.icon}
-            triggerAriaLabel={`Show ${otherTab.label}`}
-          />
-        </div>
-      </div>
+      <MobileFloatingSegment
+        segments={TABS}
+        active={activeTab}
+        onChange={(id) => setActiveTab(id as typeof activeTab)}
+        toggleTarget={otherTab.id}
+        triggerIcon={otherTab.icon}
+        triggerAriaLabel={`Show ${otherTab.label}`}
+      />
     </div>
   );
 }

@@ -23,6 +23,7 @@ import PublicInvoiceHeader from "@/components/public-docs/PublicInvoiceHeader";
 import PublicInvoiceDetails from "@/components/public-docs/PublicInvoiceDetails";
 import PublicInvoicePaymentChannels from "@/components/public-docs/PublicInvoicePaymentChannels";
 import PublicInvoicePaymentForm from "@/components/public-docs/PublicInvoicePaymentForm";
+import PublicDepositLine from "@/components/public-docs/PublicDepositLine";
 import PublicBookingConfirmation from "@/components/public-docs/PublicBookingConfirmation";
 import PublicQuotationActions from "@/components/public-docs/PublicQuotationActions";
 import PublicRescheduleModal from "@/components/public-docs/PublicRescheduleModal";
@@ -167,8 +168,16 @@ export default function PublicInvoicePage() {
         icon: (
           <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: brand.colors.success.main }} aria-hidden="true" />
         ),
-        title: "Invoice Fully Paid",
-        subtitle: "Thank you for your payment.",
+        title:
+          invoice.invoice_kind === "deposit"
+            ? "Deposit Paid"
+            : invoice.invoice_kind === "extras"
+              ? "Extra Charges Paid"
+              : "Invoice Fully Paid",
+        subtitle:
+          invoice.invoice_kind === "deposit"
+            ? "It's held for you and given back when you return the car, less any extra charges."
+            : "Thank you for your payment.",
         textColor: brand.colors.success.text,
       };
     }
@@ -191,8 +200,18 @@ export default function PublicInvoicePage() {
       bg: brand.colors.info.bg,
       iconBg: brand.colors.info.bg,
       icon: <FileText className="h-5 w-5 shrink-0" style={{ color: brand.colors.info.main }} aria-hidden="true" />,
-      title: "Pending Payment",
-      subtitle: "Please review the details below and arrange payment.",
+      title:
+        invoice.invoice_kind === "deposit"
+          ? "Security Deposit"
+          : invoice.invoice_kind === "extras"
+            ? "Extra Charges"
+            : "Pending Payment",
+      subtitle:
+        invoice.invoice_kind === "deposit"
+          ? "Held for you and given back when you return the car, less any extra charges."
+          : invoice.invoice_kind === "extras"
+            ? "Charges added when the car came back. Please arrange payment."
+            : "Please review the details below and arrange payment.",
       textColor: brand.colors.info.text,
     };
   })();
@@ -309,6 +328,7 @@ export default function PublicInvoicePage() {
                   isConfirming={isConfirmingBooking}
                   onConfirm={handleConfirmBooking}
                 />
+                <PublicDepositLine invoice={invoice} portalToken={portalToken} />
                 {!isPaid && !isVoid && unreportedAmount > 0 && (
                   // ✅ Form always available while there's an unreported balance.
                   <>

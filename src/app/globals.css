@@ -48,6 +48,8 @@
   --color-surface-border-subtle: var(--color-surface-border-subtle);
   --color-surface-hover: var(--color-surface-hover);
   --color-surface-sunken: var(--color-surface-sunken);
+  --color-tooltip: var(--color-tooltip);
+  --color-tooltip-ink: var(--color-tooltip-ink);
   --color-surface-warm: var(--color-surface-warm);
   --color-warning: var(--color-warning);
   --color-warning-bg: var(--color-warning-bg);
@@ -238,6 +240,10 @@
   --color-surface-active: #f5f2ed;
   --color-surface-sunken: #f0ede8;
 
+  /* Tooltips: black on white pages, white on dark ones */
+  --color-tooltip: #000000;
+  --color-tooltip-ink: #ffffff;
+
   --color-surface-border: rgba(44, 38, 32, 0.08);
   --color-surface-border-strong: rgba(44, 38, 32, 0.14);
   --color-surface-border-subtle: rgba(44, 38, 32, 0.04);
@@ -373,6 +379,10 @@
   --color-surface-hover: #2c2823;
   --color-surface-active: #332f29;
   --color-surface-sunken: #12100e;
+
+  /* Tooltips: white chip, black text */
+  --color-tooltip: #ffffff;
+  --color-tooltip-ink: #000000;
 
   --color-surface-border: rgba(255, 248, 240, 0.06);
   --color-surface-border-strong: rgba(255, 248, 240, 0.1);
@@ -861,6 +871,32 @@ html[data-density="comfortable"] {
 .animate-gradient-shift {
   background-size: 200% 200%;
   animation: gradient-shift 6s ease-in-out infinite;
+}
+
+/* Tooltips: appear in place with a quick fade and slight scale-up.
+   Animates opacity and scale only, never position, so a tooltip can't
+   glide in from where it was measured. */
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-tooltip-in,
+.animate-menu-in {
+  animation: tooltip-in 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tooltip-in,
+  .animate-menu-in {
+    animation: none;
+  }
 }
 
 /* ── Premium Text Gradients ────────────────────────────────── */

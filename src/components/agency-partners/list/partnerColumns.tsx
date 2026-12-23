@@ -5,7 +5,8 @@ import type { ColumnMeta } from "@/components/ui/DataTable";
 import PartnerAvatar from "@/components/agency-partners/shared/PartnerAvatar";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, PARTNER_ACCOUNT_STATUS } from "@/lib/status";
-import { formatDay } from "@/lib/agency-partners/format";
+import { formatDay, partnerPath } from "@/lib/agency-partners/format";
+import TableLink from "@/components/ui/TableLink";
 import type { PartnerListItem } from "@/lib/agency-partners/types";
 
 function agreementText(p: PartnerListItem): string {
@@ -26,8 +27,10 @@ export const partnerColumns: ColumnDef<PartnerListItem, unknown>[] = [
           size="sm"
           status={statusOf(PARTNER_ACCOUNT_STATUS, row.original.account_status)}
         />
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-ink-primary truncate">{row.original.full_name}</p>
+        <div className="min-w-0 flex flex-col">
+          <TableLink href={partnerPath(row.original.id)}>
+            {row.original.full_name}
+          </TableLink>
           <p className="text-xs text-ink-muted truncate">{row.original.email}</p>
         </div>
       </div>

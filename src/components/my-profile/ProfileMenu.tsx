@@ -2,7 +2,7 @@
 // The "⋮" actions menu in a profile's header. Danger items sit under a divider.
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Icon } from "@phosphor-icons/react";
 import { DotsThreeVertical } from "@phosphor-icons/react";
 
@@ -27,7 +27,21 @@ export default function ProfileMenu({
   busy?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // Opens down and to the left of the button, unless that would leave the screen
+  // (e.g. on a phone, where the button sits near the left edge).
+  const [place, setPlace] = useState({ fromLeft: false, up: false });
   const ref = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !ref.current || !menuRef.current) return;
+    const button = ref.current.getBoundingClientRect();
+    const menu = menuRef.current.getBoundingClientRect();
+    const margin = 8;
+    const fromLeft = button.right - menu.width < margin && button.left + menu.width <= window.innerWidth - margin;
+    const up = button.bottom + menu.height + margin > window.innerHeight && button.top - menu.height - margin > 0;
+    setPlace({ fromLeft, up });
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -45,7 +59,10 @@ export default function ProfileMenu({
     <div ref={ref} className="relative">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setPlace({ fromLeft: false, up: false });
+          setOpen((v) => !v);
+        }}
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -55,8 +72,9 @@ export default function ProfileMenu({
       </button>
       {open && (
         <div
+          ref={menuRef}
           role="menu"
-          className="absolute right-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-ui border border-surface-border bg-surface py-1 shadow-card"
+          className={`absolute z-30 w-64 ${place.fromLeft ? "left-0" : "right-0"} ${place.up ? "bottom-full mb-2" : "top-full mt-2"} overflow-hidden rounded-ui border border-surface-border bg-surface py-1 shadow-card`}
         >
           {items.map((item, i) => (
             <div key={item.label}>

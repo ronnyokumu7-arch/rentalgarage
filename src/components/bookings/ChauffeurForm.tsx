@@ -9,7 +9,7 @@ import {
   CircleNotch as Loader2,
   CheckCircle,
 } from "@phosphor-icons/react/ssr";
-import { useNewBooking } from "@/hooks/bookings/useNewBooking";
+import { useNewBooking, type NewBookingPrefill } from "@/hooks/bookings/useNewBooking";
 import ClientSearch from "./ClientSearch";
 import VehicleSearch from "./VehicleSearch";
 import DriverSearch from "./DriverSearch";
@@ -28,9 +28,10 @@ const sectionClass = "bg-[var(--color-surface)] rounded-ui border border-[var(--
 interface ChauffeurFormProps {
   formId?: string;
   onClose?: () => void;
+  prefill?: NewBookingPrefill;
 }
 
-export default function ChauffeurForm({ formId, onClose }: ChauffeurFormProps) {
+export default function ChauffeurForm({ formId, onClose, prefill }: ChauffeurFormProps) {
   const {
     loading,
     clients,
@@ -54,7 +55,7 @@ export default function ChauffeurForm({ formId, onClose }: ChauffeurFormProps) {
     allClients,
     allVehicles,
     allDrivers,
-  } = useNewBooking();
+  } = useNewBooking(prefill);
 
   const selectedClient = getSelectedClient();
   const selectedVehicle = getSelectedVehicle();

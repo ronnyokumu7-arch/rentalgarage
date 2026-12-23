@@ -19,6 +19,7 @@ import { AVATAR_TONE, vehicleStatus } from "@/lib/status";
 import { formatPlate } from "@/lib/fleet/constants";
 import { bodyAndSeats } from "@/lib/fleet/body-types";
 import type { Vehicle, VehicleStatus, Booking } from "@/lib/types";
+import TableLink from "@/components/ui/TableLink";
 
 /* ──────────────────────────────────────────────────────────────────────
    Static config
@@ -266,7 +267,7 @@ export default function DesktopFleetList({
                 const status = vehicleStatus(v.status, v.is_archived);
 
                 return (
-                  <div className="flex items-center gap-3 min-w-0" title={tooltip}>
+                  <div className="flex items-center gap-3 min-w-0">
                     <div
                       className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors ${AVATAR_TONE[status.tone]}`}
                       title={status.label}
@@ -274,16 +275,9 @@ export default function DesktopFleetList({
                       <Car size={16} aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex flex-col">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          router.push(`/dashboard/fleet/${v.id}`);
-                        }}
-                        className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-                      >
+                      <TableLink href={`/dashboard/fleet/${v.id}`} title={tooltip}>
                         {v.make} {v.model}
-                      </button>
+                      </TableLink>
                       <span
                         className={`truncate text-xs ${v.body_type && v.seats ? "text-ink-muted" : "text-warning-text"}`}
                       >

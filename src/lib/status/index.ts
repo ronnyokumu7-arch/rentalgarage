@@ -31,6 +31,7 @@ import {
   Wrench,
   XCircle,
 } from "@phosphor-icons/react/ssr";
+import type { Quotation } from "@/lib/api/invoices";
 import type {
   BookingStatus,
   ContractStatus,
@@ -142,6 +143,15 @@ export const INVOICE_STATUS: StatusMap<InvoiceStatus> = {
   paid: { label: "Paid", tone: "success", icon: CheckCircle },
   overdue: { label: "Overdue", tone: "danger", icon: WarningCircle },
   void: { label: "Void", tone: "danger", icon: XCircle },
+};
+
+export const QUOTATION_STATUS: StatusMap<Quotation["status"]> = {
+  draft: { label: "Draft", tone: "neutral", icon: PencilLine },
+  sent: { label: "Sent", tone: "info", icon: PaperPlaneTilt, hint: "Waiting for the client to accept" },
+  accepted: { label: "Accepted", tone: "success", icon: CheckCircle },
+  declined: { label: "Declined", tone: "danger", icon: XCircle },
+  expired: { label: "Expired", tone: "neutral", icon: Clock },
+  cancelled: { label: "Cancelled", tone: "danger", icon: Prohibit },
 };
 
 export const PAYMENT_STATUS: StatusMap<PaymentStatus> = {

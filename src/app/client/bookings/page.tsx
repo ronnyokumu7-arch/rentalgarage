@@ -11,6 +11,7 @@ import { clientsApi, type PortalBooking } from "@/lib/api/clients";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, BOOKING_STATUS, statusOf } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import PageHeader from "@/components/ui/PageHeader";
 
 // Flip to true once /client/bookings/new exists.
 const NEW_BOOKING_ENABLED = false;
@@ -74,12 +75,11 @@ export default function ClientBookingsPage() {
 
   return (
     <div className="space-y-6 pb-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight">My Bookings</h1>
-          <p className="text-sm text-ink-muted mt-1">Track your upcoming trips and view your rental history.</p>
-        </div>
+      <PageHeader
+        title="My Bookings"
+        subtitle="Track your upcoming trips and view your rental history."
+        icon={CalendarBlank}
+      >
         {NEW_BOOKING_ENABLED && (
           <Link
             href="/client/bookings/new"
@@ -89,7 +89,7 @@ export default function ClientBookingsPage() {
             New Booking
           </Link>
         )}
-      </div>
+      </PageHeader>
 
       {/* Load error */}
       {error && (

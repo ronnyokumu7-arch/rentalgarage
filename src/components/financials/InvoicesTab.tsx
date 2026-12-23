@@ -2,7 +2,12 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
-import { FileText, FilePlus, Copy, Funnel } from "@phosphor-icons/react/ssr";
+import { FilePlus, Copy, Funnel, Receipt, Scroll } from "@phosphor-icons/react/ssr";
+import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
+import EmptyState from "@/components/ui/EmptyState";
+import SectionCard from "@/components/ui/SectionCard";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { QUOTATION_STATUS, statusOf } from "@/lib/status";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import { useInvoices } from "@/hooks/financials/useInvoices";
@@ -116,14 +121,9 @@ export default function InvoicesTab() {
           },
         ]}
         primaryAction={
-          <button
-            type="button"
-            onClick={() => setCreateModalOpen(true)}
-            className="w-full h-10 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer touch-manipulation active:scale-[0.99]"
-          >
-            <FilePlus size={16} weight="bold" aria-hidden="true" />
+          <PrimaryActionButton onClick={() => setCreateModalOpen(true)} icon={FilePlus} fullWidth>
             Generate Invoice
-          </button>
+          </PrimaryActionButton>
         }
       />
       <div className="mt-3 md:mt-0 bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
@@ -146,14 +146,9 @@ export default function InvoicesTab() {
               { label: "Void", value: "void" },
             ]}
             action={
-              <button
-                type="button"
-                onClick={() => setCreateModalOpen(true)}
-                className="h-9 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
-              >
-                <FilePlus size={14} weight="bold" aria-hidden="true" />
+              <PrimaryActionButton onClick={() => setCreateModalOpen(true)} icon={FilePlus}>
                 Generate Invoice
-              </button>
+              </PrimaryActionButton>
             }
           />
         </div>
@@ -164,17 +159,15 @@ export default function InvoicesTab() {
             Loading invoices...
           </div>
         ) : filteredInvoices.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
-              <FileText size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-            </div>
-            <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No invoices found</h3>
-            <p className="text-sm text-[var(--color-ink-muted)] mb-4">
-              {search || statusFilter !== "all"
-                ? "Try adjusting your search query or status filter."
-                : "No invoices yet. Create a quotation to start a client booking."}
-            </p>
-          </div>
+          <EmptyState
+            icon={Receipt}
+            title={search || statusFilter !== "all" ? "No invoices match" : "No invoices yet"}
+            description={
+              search || statusFilter !== "all"
+                ? "Try a different search or status filter."
+                : "Create a quotation to start a client booking, or generate an invoice directly."
+            }
+          />
         ) : (
           <>
             <InvoicesTable
@@ -202,56 +195,59 @@ export default function InvoicesTab() {
       </div>
 
       {quotations.length > 0 && (
-        <div className="mt-5 bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[var(--color-surface-border)]">
-            <h2 className="text-sm font-bold text-[var(--color-ink)]">Quotations</h2>
-            <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">
-              Share one client portal link for each quotation.
-            </p>
-          </div>
-          <div className="divide-y divide-[var(--color-surface-border)]">
-            {quotations.map((quotation) => (
-              <div
-                key={quotation.id}
-                className="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3 justify-between"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[var(--color-ink)] truncate">
-                    {quotation.client_name}{" "}
-                    <span className="text-[var(--color-ink-muted)] font-normal">· {quotation.quotation_number}</span>
-                  </p>
-                  <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">
-                    {quotation.status.replaceAll("_", " ")} · {quotation.currency_code}{" "}
-                    {Number(quotation.amount_due).toLocaleString()} ·{" "}
-                    {new Date(quotation.pickup_at).toLocaleDateString()} –{" "}
-                    {new Date(quotation.scheduled_return_at).toLocaleDateString()}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(`${window.location.origin}/portal/${quotation.share_token}`);
-                      toast.success(APP_MESSAGES.toastClientPortalLinkCopied);
-                    } catch {
-                      toast.error(APP_MESSAGES.toastCouldNotCopyTheLink);
-                    }
-                  }}
-                  disabled={["expired", "declined", "cancelled"].includes(quotation.status)}
-                  title={
-                    ["expired", "declined", "cancelled"].includes(quotation.status)
-                      ? "This quotation link is no longer active"
-                      : undefined
-                  }
-                  className="shrink-0 px-3 py-2 rounded-ui border border-[var(--color-surface-border)] text-xs font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+        <SectionCard
+          title="Quotations"
+          subtitle="Share one client portal link for each quotation."
+          icon={Scroll}
+          padding={false}
+          className="mt-6"
+        >
+          <div className="divide-y divide-surface-border">
+            {quotations.map((quotation) => {
+              const inactive = ["expired", "declined", "cancelled"].includes(quotation.status);
+              return (
+                <div
+                  key={quotation.id}
+                  className="px-6 py-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between"
                 >
-                  <Copy size={14} aria-hidden="true" />{" "}
-                  {quotation.status === "expired" ? "Expired link" : "Copy portal link"}
-                </button>
-              </div>
-            ))}
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-2 min-w-0">
+                      <span className="text-sm font-semibold text-ink-primary truncate">{quotation.client_name}</span>
+                      <span className="text-xs font-mono text-ink-muted flex-shrink-0">
+                        {quotation.quotation_number}
+                      </span>
+                      <StatusBadge {...statusOf(QUOTATION_STATUS, quotation.status)} size="sm" />
+                    </p>
+                    <p className="text-xs text-ink-muted mt-1 tabular-nums">
+                      {quotation.currency_code} {Number(quotation.amount_due).toLocaleString()} ·{" "}
+                      {new Date(quotation.pickup_at).toLocaleDateString()} –{" "}
+                      {new Date(quotation.scheduled_return_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(
+                          `${window.location.origin}/portal/${quotation.share_token}`
+                        );
+                        toast.success(APP_MESSAGES.toastClientPortalLinkCopied);
+                      } catch {
+                        toast.error(APP_MESSAGES.toastCouldNotCopyTheLink);
+                      }
+                    }}
+                    disabled={inactive}
+                    title={inactive ? "This quotation link is no longer active" : undefined}
+                    className="shrink-0 h-9 px-3 rounded-ui border border-surface-border bg-surface text-sm font-medium text-ink-secondary inline-flex items-center gap-1.5 cursor-pointer transition-[color,border-color] duration-200 hover:border-primary/40 hover:text-ink-primary disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-surface-border"
+                  >
+                    <Copy size={14} aria-hidden="true" />
+                    {quotation.status === "expired" ? "Expired link" : "Copy portal link"}
+                  </button>
+                </div>
+              );
+            })}
           </div>
-        </div>
+        </SectionCard>
       )}
 
       <CreateInvoiceModal open={createModalOpen} onClose={() => setCreateModalOpen(false)} onCreated={refetch} />

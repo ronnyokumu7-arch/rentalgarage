@@ -8,10 +8,10 @@ import {
   Wallet,
   PaperPlaneTilt as Send,
   Bank as Landmark,
-  CreditCard,
   Info,
 } from "@phosphor-icons/react/ssr";
 import type { PublicInvoiceView } from "@/lib/types";
+import PaymentStepHeading from "./PaymentStepHeading";
 
 interface PublicInvoicePaymentChannelsProps {
   invoice: PublicInvoiceView;
@@ -60,19 +60,6 @@ export default function PublicInvoicePaymentChannels({ invoice }: PublicInvoiceP
     border: "1px solid rgba(28, 25, 23, 0.06)",
   };
 
-  const sectionTitleStyle: React.CSSProperties = {
-    fontSize: "0.875rem",
-    fontWeight: 700,
-    color: "#1C1917",
-    marginBottom: "0.25rem",
-  };
-
-  const sectionSubtitleStyle: React.CSSProperties = {
-    fontSize: "0.75rem",
-    color: "#57534E",
-    marginBottom: "1rem",
-  };
-
   const activeTabStyle: React.CSSProperties = {
     background: "#FFFFFF",
     borderColor: "#6D28D9",
@@ -116,14 +103,15 @@ export default function PublicInvoicePaymentChannels({ invoice }: PublicInvoiceP
 
   return (
     <div style={containerStyle}>
-      <h4 className="flex items-center gap-2" style={sectionTitleStyle}>
-        <CreditCard size={16} style={{ color: "#57534E" }} aria-hidden="true" /> How to Complete Payment
-      </h4>
-      <p style={sectionSubtitleStyle}>
-        {availableChannels.length > 0
-          ? "Pay using your preferred channel, then record the transaction reference below."
-          : "Payment instructions have not been configured for this agency."}
-      </p>
+      <PaymentStepHeading
+        step={1}
+        title="Pay the agency"
+        hint={
+          availableChannels.length > 0
+            ? "Pay using any of these. Then tell the agency below, with your payment's code."
+            : "Payment instructions have not been set up for this agency yet."
+        }
+      />
 
       {availableChannels.length === 0 ? (
         <div

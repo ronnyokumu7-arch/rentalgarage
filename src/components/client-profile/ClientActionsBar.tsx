@@ -92,7 +92,7 @@ export default function ClientActionsBar({
           </a>
         </>
       )}
-      {!suspended && !client.is_archived && <NewBookingButton />}
+      {!suspended && !client.is_archived && <NewBookingButton prefill={{ clientId: client.id }} />}
       <div ref={ref} className="relative">
         <button
           type="button"

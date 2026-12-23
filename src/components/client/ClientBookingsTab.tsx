@@ -4,7 +4,7 @@ import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
-import { Calendar, CaretRight as ChevronRight, Money as Banknote } from "@phosphor-icons/react/ssr";
+import { Calendar } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import { bookingsApi } from "@/lib/api/bookings";
 import { vehiclesApi } from "@/lib/api/vehicles";
@@ -15,6 +15,8 @@ import Pagination from "@/components/ui/Pagination";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, BOOKING_STATUS } from "@/lib/status";
 import Spinner from "@/components/ui/Spinner";
+import EmptyState from "@/components/ui/EmptyState";
+import TableLink from "@/components/ui/TableLink";
 
 export default function ClientBookingsTab({ clientId }: { clientId: number }) {
   const router = useRouter();
@@ -52,9 +54,11 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
       accessorKey: "id",
       header: "Booking",
       cell: ({ row }) => (
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-gray-900">#{row.original.id}</p>
-          <p className="text-xs text-gray-500">{new Date(row.original.created_at).toLocaleDateString()}</p>
+        <div className="min-w-0 flex flex-col">
+          <TableLink href={`/dashboard/bookings/${row.original.id}`}>
+            {row.original.booking_number || `BK-${row.original.id}`}
+          </TableLink>
+          <span className="text-xs text-ink-muted">{new Date(row.original.created_at).toLocaleDateString()}</span>
         </div>
       ),
     },
@@ -64,11 +68,11 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
       cell: ({ row }) => {
         const vehicle = vehicleMap.get(row.original.vehicle_id);
         return (
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-gray-900 truncate">
+          <div className="min-w-0 flex flex-col">
+            <TableLink href={`/dashboard/fleet/${row.original.vehicle_id}`}>
               {vehicle ? `${vehicle.make} ${vehicle.model}` : `Vehicle #${row.original.vehicle_id}`}
-            </p>
-            <p className="text-xs text-gray-500 truncate">{vehicle?.plate_number || "No plate"}</p>
+            </TableLink>
+            <span className="text-xs text-ink-muted truncate">{vehicle?.plate_number || "No plate"}</span>
           </div>
         );
       },
@@ -82,10 +86,10 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
         const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
         return (
           <div className="min-w-0">
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-ink-muted">
               {start.toLocaleDateString()} → {end.toLocaleDateString()}
             </p>
-            <p className="text-xs font-medium text-gray-700">{days} days</p>
+            <p className="text-xs font-medium text-ink-secondary">{days} days</p>
           </div>
         );
       },
@@ -99,27 +103,13 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
       accessorKey: "total_amount",
       header: "Amount",
       cell: ({ row }) => (
-        <span className="text-sm font-semibold text-gray-900 flex items-center gap-1">
-          <Banknote size={12} className="text-emerald-600" aria-hidden="true" />
+        <span className="text-sm font-semibold text-ink-primary tabular-nums">
           {new Intl.NumberFormat("en-US", {
             style: "currency",
             currency: row.original.currency_code,
             maximumFractionDigits: 0,
           }).format(row.original.total_amount)}
         </span>
-      ),
-    },
-    {
-      accessorKey: "actions",
-      header: "",
-      cell: ({ row }) => (
-        <button
-          onClick={() => router.push(`/dashboard/bookings/${row.original.id}`)}
-          className="w-7 h-7 flex items-center justify-center rounded-ui bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors"
-          title="View Booking"
-        >
-          <ChevronRight size={14} aria-hidden="true" />
-        </button>
       ),
     },
   ];
@@ -132,19 +122,20 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
     );
 
   return (
-    <SectionCard className="!p-0 bg-white border-slate-200 shadow-sm overflow-hidden">
-      <div className="p-4 border-b border-slate-100 flex items-center gap-2">
-        <Calendar size={16} className="text-gray-500" aria-hidden="true" />
-        <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Rental History</h3>
-      </div>
+    <SectionCard title="Rental History" subtitle="Every booking this client has made" icon={Calendar} padding={false}>
       {bookings.length === 0 ? (
-        <div className="p-8 text-center text-gray-500 text-sm">No bookings found for this client.</div>
+        <EmptyState
+          icon={Calendar}
+          title="No bookings yet"
+          description="This client's bookings will appear here."
+          compact
+        />
       ) : (
         <>
           <div className="hidden md:block">
             <DataTable data={paginated} columns={columns} />
           </div>
-          <div className="md:hidden divide-y divide-slate-100">
+          <div className="md:hidden divide-y divide-surface-border">
             {bookings.map((booking) => {
               const vehicle = vehicleMap.get(booking.vehicle_id);
               return (
@@ -152,17 +143,17 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
                   key={booking.id}
                   type="button"
                   onClick={() => router.push(`/dashboard/bookings/${booking.id}`)}
-                  className="w-full p-4 text-left flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors"
+                  className="w-full p-4 text-left flex items-center justify-between gap-3 hover:bg-surface-hover transition-colors"
                 >
                   <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-slate-900 truncate">
+                    <span className="block text-sm font-semibold text-ink-primary truncate">
                       {vehicle ? `${vehicle.make} ${vehicle.model}` : `Vehicle #${booking.vehicle_id}`}
                     </span>
-                    <span className="block mt-1 text-xs text-slate-500">
+                    <span className="block mt-1 text-xs text-ink-muted">
                       {new Date(booking.start_date).toLocaleDateString()} →{" "}
                       {new Date(booking.end_date).toLocaleDateString()}
                     </span>
-                    <span className="block mt-1 text-xs font-semibold text-slate-700">
+                    <span className="block mt-1 text-xs font-semibold text-ink-secondary">
                       {booking.currency_code} {Number(booking.total_amount).toLocaleString()}
                     </span>
                   </span>
@@ -172,7 +163,7 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
             })}
           </div>
           {totalPages > 1 && (
-            <div className="hidden md:block p-3 border-t border-slate-100">
+            <div className="hidden md:block p-3 border-t border-surface-border">
               <Pagination
                 currentPage={currentPage}
                 totalPages={totalPages}

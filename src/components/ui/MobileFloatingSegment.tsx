@@ -3,7 +3,9 @@
 
 import { useState, useEffect, useRef } from "react";
 import { CarProfile as CarFront } from "@phosphor-icons/react/ssr";
+import type { Icon } from "@phosphor-icons/react";
 import OverlayBackdrop from "./OverlayBackdrop";
+import { FloatingButton, FloatingDock, floatingMenuItem, floatingPanel } from "./FloatingDock";
 
 /* ──────────────────────────────────────────────────────────────────────
    Types
@@ -95,63 +97,48 @@ export default function MobileFloatingSegment({
     }
   };
 
+  // Lives in the shared floating dock (same spot as every floating button, above
+  // the phone's bottom bars). Phones only: wider screens show the page's tabs.
   return (
-    <div className="md:hidden">
-      <div
-        ref={containerRef}
-        className={`fixed right-4 ${isOpen ? "z-[64]" : "z-40"}`}
-        style={{
-          bottom: "calc(env(safe-area-inset-bottom, 0px) + 5rem)",
-        }}
-      >
-        {/* Floating trigger */}
-        <button
-          type="button"
-          onClick={handleTriggerClick}
-          aria-label={ariaLabel}
-          aria-haspopup={isToggle ? undefined : "true"}
-          aria-expanded={isToggle ? undefined : isOpen}
-          className="w-12 h-12 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)] hover:shadow-[0_10px_28px_-8px_rgba(0,0,0,0.45)] active:scale-95 transition-all duration-200 flex items-center justify-center"
-        >
-          <TriggerIcon size={20} className="text-[var(--color-primary)]" aria-hidden="true" />
-        </button>
-
+    <FloatingDock hiddenFrom="md">
+      <div ref={containerRef} className="flex flex-col items-end gap-3">
         {/* Popover — only in non-toggle mode */}
         {!isToggle && isOpen && (
           <>
             {/* Touch backdrop for reliable outside-tap on mobile */}
             <OverlayBackdrop onDismiss={() => setIsOpen(false)} zIndexClassName="z-40" />
-
-            <div
-              className="absolute right-0 bottom-[calc(100%+8px)] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-dropdown)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
-              role="menu"
-            >
-              <div className="py-1">
-                {destinations.map((segment) => {
-                  const Icon = segment.icon;
-                  return (
-                    <button
-                      key={segment.id}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        onChange(segment.id);
-                        setIsOpen(false);
-                      }}
-                      className="w-full flex items-center gap-3 px-4 py-3 text-xs font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] transition-colors"
-                    >
-                      {Icon && (
-                        <Icon size={15} className="text-[var(--color-primary)] flex-shrink-0" aria-hidden="true" />
-                      )}
-                      <span className="flex-1 text-left">{segment.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+            <div role="menu" aria-label="Switch view" className={`relative z-50 w-56 ${floatingPanel}`}>
+              {destinations.map((segment) => {
+                const SegmentIcon = segment.icon;
+                return (
+                  <button
+                    key={segment.id}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      onChange(segment.id);
+                      setIsOpen(false);
+                    }}
+                    className={`${floatingMenuItem} text-sm font-medium text-ink-primary`}
+                  >
+                    {SegmentIcon && <SegmentIcon size={18} className="shrink-0 text-primary" aria-hidden="true" />}
+                    <span className="flex-1 text-left">{segment.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </>
         )}
+
+        <FloatingButton
+          variant="secondary"
+          icon={TriggerIcon as Icon}
+          label={ariaLabel}
+          onClick={handleTriggerClick}
+          hasMenu={!isToggle}
+          expanded={isOpen}
+        />
       </div>
-    </div>
+    </FloatingDock>
   );
 }

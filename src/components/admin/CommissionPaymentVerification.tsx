@@ -17,10 +17,18 @@ import { tenantsApi } from "@/lib/api/tenants";
 import CardGrid from "@/components/ui/CardGrid";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import StatusBadge from "@/components/ui/StatusBadge";
+import FilterDropdown from "@/components/ui/FilterDropdown";
 import { AVATAR_TONE, COMMISSION_PAYMENT_STATUS, statusOf } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import TableLink from "@/components/ui/TableLink";
 
 type QueueStatus = "pending" | "verified" | "rejected";
+
+const QUEUE_OPTIONS = [
+  { label: "Pending", value: "pending" },
+  { label: "Verified", value: "verified" },
+  { label: "Rejected", value: "rejected" },
+];
 
 export default function CommissionPaymentVerification() {
   const [payments, setPayments] = useState<CommissionPayment[]>([]);
@@ -149,18 +157,17 @@ export default function CommissionPaymentVerification() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <select
+          <FilterDropdown
+            filterId="commission-queue-status"
+            label="Status"
+            options={QUEUE_OPTIONS}
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as QueueStatus)}
-            className="px-3 py-1.5 rounded-ui text-xs font-semibold border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] focus:outline-none"
-          >
-            <option value="pending">Pending</option>
-            <option value="verified">Verified</option>
-            <option value="rejected">Rejected</option>
-          </select>
+            onChange={(value) => value && setStatusFilter(value as QueueStatus)}
+            allowClear={false}
+          />
           <button
             onClick={() => fetchPayments()}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-ui text-xs font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] transition-all"
+            className="flex items-center gap-2 h-10 px-3 rounded-ui text-sm font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] bg-[var(--color-surface)] border border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/40 transition-[color,border-color] duration-200"
           >
             <RefreshCw size={14} aria-hidden="true" /> Refresh
           </button>
@@ -290,10 +297,10 @@ export default function CommissionPaymentVerification() {
                     header: "Tenant",
                     accessorKey: "tenant_id",
                     cell: ({ row }) => (
-                      <div>
-                        <div className="font-semibold text-[var(--color-ink)]">
+                      <div className="flex flex-col">
+                        <TableLink href={`/super-admin/agencies/${row.original.tenant_id}`}>
                           {tenantNames[row.original.tenant_id] || `Tenant #${row.original.tenant_id}`}
-                        </div>
+                        </TableLink>
                         <div className="text-2xs text-[var(--color-ink-subtle)] font-mono">
                           ID: {row.original.tenant_id}
                         </div>

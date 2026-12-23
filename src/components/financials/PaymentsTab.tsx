@@ -2,7 +2,9 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
-import { FileText, Upload, Calendar, Funnel } from "@phosphor-icons/react/ssr";
+import { Upload, Calendar, Funnel, CreditCard } from "@phosphor-icons/react/ssr";
+import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
+import EmptyState from "@/components/ui/EmptyState";
 import axios from "axios";
 import toast from "@/lib/notifications";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
@@ -159,6 +161,26 @@ export default function PaymentsTab() {
     },
   ];
 
+  const filtering = !!search || hasActiveFilter;
+  const paymentsEmpty = (
+    <EmptyState
+      icon={CreditCard}
+      title={filtering ? "No payments match" : "No payments yet"}
+      description={filtering ? "Try a different search or filters." : "Payments will appear here once recorded."}
+      action={
+        hasActiveFilter ? (
+          <button
+            type="button"
+            onClick={clearAllFilters}
+            className="h-9 px-3 rounded-ui border border-surface-border bg-surface text-sm font-medium text-ink-secondary cursor-pointer transition-[color,border-color] duration-200 hover:border-primary/40 hover:text-ink-primary"
+          >
+            Clear filters
+          </button>
+        ) : undefined
+      }
+    />
+  );
+
   return (
     <>
       {/* ────────────────────────────────────────────────────────────
@@ -188,14 +210,14 @@ export default function PaymentsTab() {
             },
           ]}
           primaryAction={
-            <button
-              type="button"
+            <PrimaryActionButton
               onClick={handleExportAllCsv}
+              icon={Upload}
+              fullWidth
               disabled={filteredPayments.length === 0}
-              className="w-full h-10 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99]"
             >
-              <Upload size={16} aria-hidden="true" /> Export CSV
-            </button>
+              Export CSV
+            </PrimaryActionButton>
           }
         />
 
@@ -206,26 +228,7 @@ export default function PaymentsTab() {
               Loading payments...
             </div>
           ) : filteredPayments.length === 0 ? (
-            <div className="p-12 text-center">
-              <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
-                <FileText size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-              </div>
-              <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No payments found</h3>
-              <p className="text-sm text-[var(--color-ink-muted)] mb-4">
-                {search || hasActiveFilter
-                  ? "Try adjusting your search or filters."
-                  : "Payment transactions will appear here once recorded."}
-              </p>
-              {hasActiveFilter && (
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="text-xs font-bold px-3 py-1.5 rounded-ui bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20 transition-colors"
-                >
-                  Clear Filters
-                </button>
-              )}
-            </div>
+            paymentsEmpty
           ) : (
             <PaymentsTable
               data={filteredPayments}
@@ -264,14 +267,14 @@ export default function PaymentsTab() {
             />
           }
           action={
-            <button
+            <PrimaryActionButton
               onClick={handleExportAllCsv}
+              icon={Upload}
               disabled={filteredPayments.length === 0}
-              className="h-9 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Export All to CSV"
+              title="Export all to CSV"
             >
-              <Upload size={14} aria-hidden="true" /> Export CSV
-            </button>
+              Export CSV
+            </PrimaryActionButton>
           }
         />
 
@@ -281,17 +284,7 @@ export default function PaymentsTab() {
             Loading payments...
           </div>
         ) : filteredPayments.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
-              <FileText size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-            </div>
-            <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No payments found</h3>
-            <p className="text-sm text-[var(--color-ink-muted)] mb-4">
-              {search || hasActiveFilter
-                ? "Try adjusting your search or filters."
-                : "Payment transactions will appear here once recorded."}
-            </p>
-          </div>
+          paymentsEmpty
         ) : (
           <>
             <PaymentsTable

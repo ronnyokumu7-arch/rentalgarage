@@ -256,11 +256,28 @@ function pageMatches(
    Hook
 ────────────────────────────────────────────────────────────────────── */
 
+/**
+ * The searchable lists, kept in memory for the session (per signed-in user and
+ * agency) so the search box opens with results ready instead of starting empty
+ * and jumping taller once the lists arrive. Refreshed quietly in the background.
+ */
+interface SearchData {
+  key: string;
+  clients: Client[];
+  bookings: Booking[];
+  vehicles: Vehicle[];
+  at: number;
+}
+let searchCache: SearchData | null = null;
+const CACHE_FRESH_MS = 60_000;
+
 export function useGlobalSearch(query: string): UseGlobalSearchReturn {
   const { user } = useAuth();
-  const [clients, setClients] = useState<Client[]>([]);
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const cacheKey = `${user?.id ?? ""}:${user?.tenant_id ?? ""}`;
+  const cached = searchCache?.key === cacheKey ? searchCache : null;
+  const [clients, setClients] = useState<Client[]>(cached?.clients ?? []);
+  const [bookings, setBookings] = useState<Booking[]>(cached?.bookings ?? []);
+  const [vehicles, setVehicles] = useState<Vehicle[]>(cached?.vehicles ?? []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -271,7 +288,9 @@ export function useGlobalSearch(query: string): UseGlobalSearchReturn {
   const fetchAll = useCallback(async () => {
     if (inFlight.current) return;
     inFlight.current = true;
-    setLoading(true);
+    // A spinner only when there is nothing to show yet; a refresh stays silent.
+    const hasData = searchCache?.key === cacheKey;
+    if (!hasData) setLoading(true);
     setError(null);
     try {
       const [c, b, v] = await Promise.all([
@@ -279,21 +298,23 @@ export function useGlobalSearch(query: string): UseGlobalSearchReturn {
         bookingsApi.list({ page_size: 200 }),
         vehiclesApi.list({ page_size: 200 }),
       ]);
+      searchCache = { key: cacheKey, clients: c ?? [], bookings: b ?? [], vehicles: v ?? [], at: Date.now() };
       setClients(c ?? []);
       setBookings(b ?? []);
       setVehicles(v ?? []);
     } catch (err) {
       console.error("Global search fetch failed:", err);
-      setError("Failed to load search data. Try again.");
+      if (!hasData) setError("Failed to load search data. Try again.");
     } finally {
       inFlight.current = false;
       setLoading(false);
     }
-  }, []);
+  }, [cacheKey]);
 
   useEffect(() => {
+    if (searchCache?.key === cacheKey && Date.now() - searchCache.at < CACHE_FRESH_MS) return;
     fetchAll();
-  }, [fetchAll]);
+  }, [fetchAll, cacheKey]);
 
   const results = useMemo<GroupedResults>(() => {
     const raw = query.trim();

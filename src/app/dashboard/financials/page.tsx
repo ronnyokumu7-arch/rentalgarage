@@ -19,6 +19,7 @@ import ContractsTab from "@/components/financials/ContractsTab";
 import PaymentsTab from "@/components/financials/PaymentsTab";
 import OverviewTab from "@/components/financials/OverviewTab";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
+import PageHeader from "@/components/ui/PageHeader";
 import MobileFloatingSegment from "@/components/ui/MobileFloatingSegment";
 import { useSetPageHeader } from "@/context/page-header-context";
 
@@ -114,28 +115,16 @@ export default function FinancialsPage() {
 
   return (
     <div className="space-y-6 antialiased">
-      {/* ── Header — Desktop only (mobile uses TopBar) ─────────────
-          ✅ FIXED: aligned to the standard pattern (Bookings/Fleet/Clients).
-          Title block on the left, PremiumTabSwitcher parked in the right slot.
-          The redundant top-right stats block was removed (Overview already
-          renders these numbers in its own card). */}
-      <div className="hidden sm:flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex">{currentTabInfo.icon}</span>
-            <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight">
-              {currentTabInfo.title}
-            </h1>
-          </div>
-          <p className="text-sm sm:text-base leading-relaxed text-[var(--color-ink-muted)] mt-1">
-            {currentTabInfo.description}
-          </p>
-        </div>
-
-        <div className="hidden md:block">
-          <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
-        </div>
-      </div>
+      {/* Header — desktop only (the phone top bar carries the title) */}
+      <PageHeader
+        className="hidden sm:block"
+        title={currentTabInfo.title}
+        subtitle={currentTabInfo.description}
+        icon={currentTabInfo.icon}
+        actionsFrom="md"
+      >
+        <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
+      </PageHeader>
 
       {/* ─── Tab content ─────────────────────────────────────────── */}
       {/* ✅ FIX: pt-0 on mobile eliminates the gap between TopBar and sticky toolbar */}
@@ -147,20 +136,13 @@ export default function FinancialsPage() {
       </div>
 
       {/* ─── Floating segment — mobile only ─────────────────────── */}
-      <div
-        data-fab-stack
-        className="lg:hidden fixed right-4 bottom-[108px] z-[65] pointer-events-none transition-all duration-200"
-      >
-        <div className="pointer-events-auto">
-          <MobileFloatingSegment
-            segments={MOBILE_TABS.map((t) => ({ id: t.id, label: t.label, icon: t.icon }))}
-            active={floatingActive}
-            onChange={(id) => handleTabChange(id)}
-            toggleTarget={floatingToggleTarget}
-            triggerIcon={FloatingTriggerIcon}
-          />
-        </div>
-      </div>
+      <MobileFloatingSegment
+        segments={MOBILE_TABS.map((t) => ({ id: t.id, label: t.label, icon: t.icon }))}
+        active={floatingActive}
+        onChange={(id) => handleTabChange(id)}
+        toggleTarget={floatingToggleTarget}
+        triggerIcon={FloatingTriggerIcon}
+      />
     </div>
   );
 }

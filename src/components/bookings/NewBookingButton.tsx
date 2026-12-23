@@ -2,7 +2,16 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { CalendarPlus, Airplane as Plane, Users, CaretDown as ChevronDown, Plus, X } from "@phosphor-icons/react/ssr";
+import { AirplaneTilt, CalendarPlus, CaretDown as ChevronDown, Key, SteeringWheel, X } from "@phosphor-icons/react/ssr";
+import type { Icon } from "@phosphor-icons/react";
+import {
+  FloatingButton,
+  FloatingDock,
+  FloatingMenuRow,
+  floatingMenuItem,
+  floatingPanel,
+} from "@/components/ui/FloatingDock";
+import type { NewBookingPrefill } from "@/hooks/bookings/useNewBooking";
 
 import SelfDriveBookingModal from "./SelfDriveBookingModal";
 import AirportTransferModal from "./AirportTransferModal";
@@ -14,48 +23,33 @@ interface BookingOption {
   id: BookingType;
   label: string;
   description: string;
-  icon: React.ElementType;
-  bg: string;
-  iconColor: string;
+  icon: Icon;
 }
 
 const BOOKING_OPTIONS: BookingOption[] = [
-  {
-    id: "selfdrive",
-    label: "Self-Drive",
-    description: "Client drives themselves",
-    icon: Users,
-    bg: "bg-blue-500/10",
-    iconColor: "text-blue-500",
-  },
-  {
-    id: "airport",
-    label: "Airport Transfer",
-    description: "Pickup or drop-off service",
-    icon: Plane,
-    bg: "bg-emerald-500/10",
-    iconColor: "text-emerald-500",
-  },
-  {
-    id: "chauffeur",
-    label: "Chauffeur Service",
-    description: "Weddings & corporate transport",
-    icon: Users,
-    bg: "bg-purple-500/10",
-    iconColor: "text-purple-500",
-  },
+  { id: "selfdrive", label: "Self-Drive", description: "The client drives themselves", icon: Key },
+  { id: "airport", label: "Airport Transfer", description: "Pickup or drop-off service", icon: AirplaneTilt },
+  { id: "chauffeur", label: "Chauffeur Service", description: "Weddings & corporate transport", icon: SteeringWheel },
 ];
 
 /* ──────────────────────────────────────────────────────────────────────
    Shared modal host
 ────────────────────────────────────────────────────────────────────── */
 
-function BookingModals({ activeModal, onClose }: { activeModal: BookingType | null; onClose: () => void }) {
+function BookingModals({
+  activeModal,
+  onClose,
+  prefill,
+}: {
+  activeModal: BookingType | null;
+  onClose: () => void;
+  prefill?: NewBookingPrefill;
+}) {
   return (
     <>
-      <SelfDriveBookingModal isOpen={activeModal === "selfdrive"} onClose={onClose} />
-      <AirportTransferModal isOpen={activeModal === "airport"} onClose={onClose} />
-      <ChauffeurBookingModal isOpen={activeModal === "chauffeur"} onClose={onClose} />
+      <SelfDriveBookingModal isOpen={activeModal === "selfdrive"} onClose={onClose} prefill={prefill} />
+      <AirportTransferModal isOpen={activeModal === "airport"} onClose={onClose} prefill={prefill} />
+      <ChauffeurBookingModal isOpen={activeModal === "chauffeur"} onClose={onClose} prefill={prefill} />
     </>
   );
 }
@@ -64,7 +58,8 @@ function BookingModals({ activeModal, onClose }: { activeModal: BookingType | nu
    Desktop button
 ────────────────────────────────────────────────────────────────────── */
 
-export function NewBookingButton() {
+/** On a car's or client's page, pass `prefill` so that car/client is already chosen. */
+export function NewBookingButton({ prefill }: { prefill?: NewBookingPrefill } = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<BookingType | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -88,7 +83,7 @@ export function NewBookingButton() {
     <div className="relative w-full md:w-auto" ref={menuRef}>
       <button
         onClick={() => setMenuOpen(!menuOpen)}
-        className="w-full md:w-auto h-9 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99] shrink-0"
+        className="w-full md:w-auto h-9 px-4 rounded-ui bg-primary hover:bg-primary-hover text-on-brand text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99] shrink-0"
       >
         <CalendarPlus size={16} weight="bold" aria-hidden="true" />
         New Booking
@@ -96,31 +91,22 @@ export function NewBookingButton() {
       </button>
 
       {menuOpen && (
-        <div className="absolute right-0 top-full mt-2 w-full md:w-64 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-lg z-40 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
-          {BOOKING_OPTIONS.map((opt, idx) => {
-            const Icon = opt.icon;
-            return (
-              <div key={opt.id}>
-                {idx > 0 && <div className="border-t border-[var(--color-surface-border)]" />}
-                <button
-                  onClick={() => handleSelect(opt.id)}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] transition-colors"
-                >
-                  <div className={`w-8 h-8 rounded-ui ${opt.bg} ${opt.iconColor} flex items-center justify-center`}>
-                    <Icon size={16} aria-hidden="true" />
-                  </div>
-                  <div className="text-left">
-                    <div className="text-sm">{opt.label}</div>
-                    <div className="text-2xs text-[var(--color-ink-muted)] font-normal">{opt.description}</div>
-                  </div>
-                </button>
-              </div>
-            );
-          })}
+        <div role="menu" className={`absolute right-0 top-full z-40 mt-2 w-full md:w-64 ${floatingPanel}`}>
+          {BOOKING_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              role="menuitem"
+              onClick={() => handleSelect(opt.id)}
+              className={floatingMenuItem}
+            >
+              <FloatingMenuRow icon={opt.icon} label={opt.label} detail={opt.description} />
+            </button>
+          ))}
         </div>
       )}
 
-      <BookingModals activeModal={activeModal} onClose={() => setActiveModal(null)} />
+      <BookingModals activeModal={activeModal} onClose={() => setActiveModal(null)} prefill={prefill} />
     </div>
   );
 }
@@ -152,56 +138,35 @@ export function NewBookingFab() {
 
   return (
     <>
-      <div ref={wrapRef} className="fixed right-4 bottom-[108px] z-[65] flex flex-col items-end gap-3">
-        {/* Options popover */}
-        {open && (
-          <div className="flex flex-col gap-2 min-w-[220px] animate-in slide-in-from-bottom-2 fade-in duration-200">
-            {BOOKING_OPTIONS.map((opt) => {
-              const Icon = opt.icon;
-              return (
+      <FloatingDock hiddenFrom="lg">
+        <div ref={wrapRef} className="flex flex-col items-end gap-3">
+          {open && (
+            <div role="menu" aria-label="New booking" className={`w-64 ${floatingPanel}`}>
+              <p className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                New booking
+              </p>
+              {BOOKING_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
+                  role="menuitem"
                   onClick={() => handleSelect(opt.id)}
-                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-ui bg-[var(--color-surface)]/95 backdrop-blur-xl border border-[var(--color-surface-border)] shadow-[0_8px_32px_rgba(0,0,0,0.25)] hover:bg-[var(--color-surface-hover)] active:scale-95 transition-all text-left"
+                  className={floatingMenuItem}
                 >
-                  <div
-                    className={`w-8 h-8 rounded-ui ${opt.bg} ${opt.iconColor} flex items-center justify-center flex-shrink-0`}
-                  >
-                    <Icon size={14} weight="regular" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[var(--color-ink)] truncate">{opt.label}</p>
-                    <p className="text-2xs text-[var(--color-ink-muted)] truncate">{opt.description}</p>
-                  </div>
+                  <FloatingMenuRow icon={opt.icon} label={opt.label} detail={opt.description} />
                 </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* FAB */}
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "Close booking options" : "New Booking"}
-          aria-expanded={open}
-          className="w-14 h-14 rounded-ui bg-[var(--color-primary)]/20 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-primary)]/30 transition-all"
-        >
-          <div className="relative flex items-center justify-center">
-            {open ? (
-              <X size={22} weight="bold" className="text-[var(--color-primary)]" aria-hidden="true" />
-            ) : (
-              <>
-                <CalendarPlus size={22} weight="bold" className="text-[var(--color-primary)]" aria-hidden="true" />
-                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center shadow-sm">
-                  <Plus size={9} weight="bold" aria-hidden="true" />
-                </span>
-              </>
-            )}
-          </div>
-        </button>
-      </div>
+              ))}
+            </div>
+          )}
+          <FloatingButton
+            icon={open ? X : CalendarPlus}
+            label={open ? "Close booking options" : "New Booking"}
+            onClick={() => setOpen((v) => !v)}
+            hasMenu
+            expanded={open}
+          />
+        </div>
+      </FloatingDock>
 
       <BookingModals activeModal={activeModal} onClose={() => setActiveModal(null)} />
     </>

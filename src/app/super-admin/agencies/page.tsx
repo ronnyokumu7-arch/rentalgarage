@@ -10,6 +10,7 @@ import CommissionPaymentVerification from "@/components/admin/CommissionPaymentV
 import ConfirmDestructiveModal from "@/components/ui/ConfirmDestructiveModal";
 import { Buildings as Building2, Wallet, ShieldCheck } from "@phosphor-icons/react/ssr";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
+import PageHeader from "@/components/ui/PageHeader";
 
 type HubTab = "directory" | "subscriptions" | "commission";
 
@@ -46,25 +47,15 @@ export default function SuperAdminAgenciesPage() {
   useSetPageHeader(currentTabInfo.title, currentTabInfo.description);
   return (
     <div className="space-y-4 sm:space-y-6 pb-6">
-      {/* ✅ HERO HEADER & TAB SWITCHER - Matches Dashboard Design DNA */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="hidden sm:flex items-center gap-3">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-ui bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] flex-shrink-0">
-            {currentTabInfo.icon}
-          </div>
-          <div>
-            <h1 className="text-lg sm:text-xl font-bold text-[var(--color-ink)] font-display tracking-tight">
-              {currentTabInfo.title}
-            </h1>
-            <p className="ml-10 text-sm sm:text-base leading-relaxed text-[var(--color-ink-muted)] hidden sm:block">
-              {currentTabInfo.description}
-            </p>
-          </div>
-        </div>
-
-        {/* ✅ Imported Reusable Premium Tab Switcher - Optimized for Mobile & Desktop */}
+      <PageHeader
+        title={currentTabInfo.title}
+        subtitle={currentTabInfo.description}
+        icon={currentTabInfo.icon}
+        hideTitleOnPhone
+        stackBelow="lg"
+      >
         <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={(tabId) => setActiveTab(tabId as HubTab)} />
-      </div>
+      </PageHeader>
 
       {/* ✅ MAIN CONTENT - Fills remaining space without heavy borders */}
       <main className="space-y-6">

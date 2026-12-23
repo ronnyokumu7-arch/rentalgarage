@@ -18,6 +18,7 @@ import CardGrid from "@/components/ui/CardGrid";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, INVOICE_STATUS, AVATAR_TONE } from "@/lib/status";
 import type { Invoice } from "@/lib/types";
+import TableLink from "@/components/ui/TableLink";
 
 interface InvoicesTableProps {
   data: Invoice[];
@@ -254,18 +255,11 @@ export default function InvoicesTable({
                 const tooltip = invoice.invoice_number ? `Invoice ${invoice.invoice_number}` : undefined;
 
                 return (
-                  <div className="min-w-0" title={tooltip}>
+                  <div className="min-w-0">
                     {bookingId ? (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          router.push(`/dashboard/bookings/${bookingId}`);
-                        }}
-                        className="text-sm font-semibold text-[var(--color-ink)] font-mono truncate hover:text-[var(--color-primary)] transition-colors text-left"
-                      >
+                      <TableLink href={`/dashboard/bookings/${bookingId}`} title={tooltip} className="font-mono">
                         {bookingRef ? `#${bookingRef}` : `#${bookingId}`}
-                      </button>
+                      </TableLink>
                     ) : (
                       <span className="text-sm text-[var(--color-ink-muted)] italic">Orphaned</span>
                     )}
@@ -285,17 +279,13 @@ export default function InvoicesTable({
                 const clientId = (invoice as any).client?.id || (invoice as any).client_id;
 
                 return clientId ? (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      router.push(`/dashboard/clients/${clientId}`);
-                    }}
-                    className="flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-                    title="View Client Profile"
+                  <TableLink
+                    href={`/dashboard/clients/${clientId}`}
+                   
+                    leading={<User size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
                   >
-                    <User size={12} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-                    <span className="truncate">{clientName}</span>
-                  </button>
+                    {clientName}
+                  </TableLink>
                 ) : (
                   <span className="text-sm text-[var(--color-ink-muted)] italic">Unknown</span>
                 );

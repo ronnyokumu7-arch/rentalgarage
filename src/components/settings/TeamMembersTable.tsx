@@ -6,6 +6,7 @@ import { ShieldWarning as ShieldAlert, UserCheck } from "@phosphor-icons/react/s
 import DataTable, { type ColumnMeta, type RowAction } from "@/components/ui/DataTable";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, type StatusInfo } from "@/lib/status";
+import TableLink from "@/components/ui/TableLink";
 
 export interface TeamMember {
   id: number;
@@ -58,7 +59,9 @@ export default function TeamMembersTable({ users, getInitials, onSuspend, onReac
             </div>
             <div className="min-w-0">
               <div className="font-semibold text-[var(--color-ink)] flex items-center gap-2">
-                <span className="truncate">{u.full_name}</span>
+                <TableLink href={`/dashboard/users/${u.id}`}>
+                  {u.full_name}
+                </TableLink>
                 {!u.is_onboarded && <StatusBadge label="Pending" tone="warning" size="sm" />}
               </div>
               <div className="text-xs text-[var(--color-ink-muted)] truncate">{u.email}</div>

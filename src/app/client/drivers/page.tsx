@@ -32,6 +32,7 @@ import Modal from "@/components/ui/Modal";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, type StatusInfo } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import PageHeader from "@/components/ui/PageHeader";
 
 // ─── Shared styles ───────────────────────────────────────────────────────────
 const inputClass =
@@ -270,14 +271,11 @@ export default function ClientDriversPage() {
 
   return (
     <div className="space-y-6 pb-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight">My Drivers</h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Add your own drivers. Your agency verifies each one before they can drive.
-          </p>
-        </div>
+      <PageHeader
+        title="My Drivers"
+        subtitle="Add your own drivers. Your agency verifies each one before they can drive."
+        icon={Users}
+      >
         <button
           onClick={openAdd}
           className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-sm font-semibold"
@@ -285,7 +283,7 @@ export default function ClientDriversPage() {
           <Plus size={18} weight="bold" />
           Add Driver
         </button>
-      </div>
+      </PageHeader>
 
       {/* Errors */}
       {loadError && (

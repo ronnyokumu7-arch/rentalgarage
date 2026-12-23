@@ -15,67 +15,51 @@ interface PremiumTabSwitcherProps {
   className?: string;
 }
 
+/**
+ * Page sub-tabs, used app-wide. Same shape as the page header buttons
+ * (e.g. Partners → Contract wording): fine border, rounded, semibold.
+ * Hover lifts calmly (border warms, soft purple-tinted shadow, icon turns
+ * purple); nothing moves. The selected tab has a faint purple tint and border.
+ * Only colour, background, border and shadow transition.
+ */
+const TAB_BASE =
+  "group inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-ui border px-4 py-2 text-sm font-semibold whitespace-nowrap cursor-pointer touch-manipulation transition-[color,background-color,border-color,box-shadow] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30";
+const TAB_IDLE =
+  "border-surface-border text-ink-secondary hover:border-primary/30 hover:bg-surface hover:text-ink-primary hover:shadow-[var(--shadow-card-hover)]";
+const TAB_ACTIVE = "border-primary/40 bg-primary/5 text-primary shadow-[var(--shadow-card)] ring-1 ring-primary/10";
+
 export function PremiumTabSwitcher({ tabs, activeTab, onTabChange, className = "" }: PremiumTabSwitcherProps) {
   return (
-    <div className={`relative w-full sm:w-auto ${className}`}>
-      {/* Tab Container */}
-      <div
-        className="relative z-10 flex w-full sm:w-auto flex-nowrap items-center gap-2 sm:gap-1 overflow-x-auto scrollbar-hide pb-1 -mb-1"
-        style={{
-          WebkitOverflowScrolling: "touch",
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-        }}
-      >
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => onTabChange(tab.id)}
-              className={`
-                group relative flex-1 sm:flex-none flex items-center justify-center 
-                px-5 py-3 rounded-ui text-sm font-bold whitespace-nowrap
-                transition-all duration-300 ease-out cursor-pointer touch-manipulation
-                ${tab.hiddenOnMobile ? "hidden md:flex" : "flex"}
-              `}
-            >
-              {Icon && (
-                <Icon
-                  size={18}
-                  className={`
-                    mr-2 transition-all duration-300
-                    ${
-                      isActive
-                        ? "text-[var(--color-primary)] drop-shadow-[0_0_8px_rgba(139,92,246,0.5)] scale-110"
-                        : "text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink)] opacity-70 group-hover:opacity-100"
-                    }
-                  `}
-                  aria-hidden="true"
-                />
-              )}
-
-              <span
-                className={`
-                  relative z-10 transition-all duration-300
-                  ${
-                    isActive
-                      ? "text-primary font-extrabold"
-                      : "text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink)] font-semibold"
-                  }
-                `}
-              >
-                {tab.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ✅ REMOVED: No bottom border line here to match other pages */}
+    <div
+      role="tablist"
+      className={`flex w-full sm:w-auto flex-nowrap items-center gap-2 overflow-x-auto scrollbar-hide ${className}`}
+    >
+      {tabs.map((tab) => {
+        const Icon = tab.icon;
+        const isActive = activeTab === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onTabChange(tab.id)}
+            className={`${TAB_BASE} ${isActive ? TAB_ACTIVE : TAB_IDLE} ${tab.hiddenOnMobile ? "hidden md:inline-flex" : ""}`}
+          >
+            {Icon && (
+              <Icon
+                size={16}
+                weight={isActive ? "bold" : "regular"}
+                className={`shrink-0 transition-colors duration-200 ${
+                  isActive ? "text-primary" : "text-ink-muted group-hover:text-primary"
+                }`}
+                aria-hidden="true"
+              />
+            )}
+            {tab.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

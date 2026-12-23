@@ -2,7 +2,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   Calendar,
   Tag,
@@ -21,7 +20,6 @@ import {
   Plus,
   PencilSimple as Pencil,
   CaretRight,
-  ArrowSquareOut as ExternalLink,
   UserPlus,
   Check,
 } from "@phosphor-icons/react/ssr";
@@ -36,6 +34,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, TASK_STATUS, AVATAR_TONE } from "@/lib/status";
 import { getDueDateState } from "@/components/tasks/dueDateState";
 import type { Task, User } from "@/lib/types";
+import TableLink from "@/components/ui/TableLink";
 
 interface TasksTabProps {
   tasks: Task[];
@@ -138,8 +137,6 @@ export default function TasksTab({
   onOpenCreateModal,
   onEdit,
 }: TasksTabProps) {
-  const router = useRouter();
-
   // ── Inline assign picker state ──────────────────────────────────────────
   const [assignTaskId, setAssignTaskId] = useState<number | null>(null);
   const [assignPos, setAssignPos] = useState<{ top: number; right: number } | null>(null);
@@ -374,10 +371,7 @@ export default function TasksTab({
                 // The avatar takes the task status colour; the corner dot is its priority.
                 const status = statusOf(TASK_STATUS, item.status);
                 return (
-                  <div
-                    className="flex items-center justify-between w-full cursor-pointer"
-                    onClick={() => router.push(`/dashboard/tasks/${item.id}`)}
-                  >
+                  <div className="flex items-center justify-between w-full cursor-pointer" onClick={() => onEdit(item)}>
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       <div className="relative flex-shrink-0">
                         <div
@@ -535,21 +529,7 @@ export default function TasksTab({
                             <CategoryIcon size={16} aria-hidden="true" />
                           </div>
                           <div className="min-w-0">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                router.push(`/dashboard/tasks/${task.id}`);
-                              }}
-                              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-                            >
-                              <span className="truncate">{task.title}</span>
-                              <ExternalLink
-                                size={12}
-                                className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
-                                aria-hidden="true"
-                              />
-                            </button>
+                            <TableLink onClick={() => onEdit(task)}>{task.title}</TableLink>
                             <p className="text-xs text-[var(--color-ink-muted)] truncate capitalize flex items-center gap-1 mt-0.5">
                               <Tag size={10} aria-hidden="true" /> {task.category}
                             </p>

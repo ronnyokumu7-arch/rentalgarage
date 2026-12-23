@@ -100,12 +100,8 @@ export default function VehicleProfileView({ vehicleId }: { vehicleId: number })
         cover={photos.cover}
         photoCount={photos.photos?.length ?? 0}
         readiness={readiness}
-        actions={
-          <>
-            {bookable && <NewBookingButton />}
-            <VehicleActionsMenu vehicle={vehicle} actions={menu} />
-          </>
-        }
+        primary={bookable ? <NewBookingButton prefill={{ vehicleId: vehicle.id }} /> : null}
+        menu={<VehicleActionsMenu vehicle={vehicle} actions={menu} />}
       />
 
       <VehicleKeyNumbers numbers={numbers} />

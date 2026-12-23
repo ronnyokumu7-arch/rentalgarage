@@ -8,7 +8,7 @@ import {
   Clock,
   Calendar,
   CalendarDots as CalendarDays,
-  RocketLaunch as Rocket,
+  ClockCounterClockwise,
   Lightning as Zap,
 } from "@phosphor-icons/react/ssr";
 import { useFinancialOverview } from "@/hooks/financials/useFinancialOverview";
@@ -18,6 +18,7 @@ import InvoiceStatusWidget from "./overview/InvoiceStatusWidget";
 import ContractHealthWidget from "./overview/ContractHealthWidget";
 import ActivityFeed from "./overview/ActivityFeed";
 import QuickActions from "./overview/QuickActions";
+import SectionCard from "@/components/ui/SectionCard";
 
 // ✅ NEW: Import the modals
 import CreateQuotationModal from "./invoices/CreateQuotationModal";
@@ -25,6 +26,12 @@ import RecordPaymentModal from "./invoices/RecordPaymentModal";
 import GenerateContractModal from "./contracts/GenerateContractModal";
 
 type TimeFilter = "today" | "week" | "month";
+
+const TIME_FILTERS: { id: TimeFilter; label: string; icon: React.ElementType }[] = [
+  { id: "today", label: "Today", icon: Clock },
+  { id: "week", label: "This week", icon: Calendar },
+  { id: "month", label: "This month", icon: CalendarDays },
+];
 
 export default function OverviewTab() {
   // ✅ REMOVED: useRouter (no longer needed for quick actions)
@@ -108,80 +115,47 @@ export default function OverviewTab() {
       </div>
 
       <div className="space-y-6">
-        {/* ✅ Activity Feed Container with Premium Header */}
-        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
-          <div className="p-5 border-b border-[var(--color-surface-border)] flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-ui bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 flex items-center justify-center text-[var(--color-primary)]">
-                <Rocket size={16} aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                  Recent Activity
-                </p>
-                <p className="text-2xs text-[var(--color-ink-subtle)]">Live feed of your business</p>
-              </div>
+        <SectionCard
+          title="Recent Activity"
+          subtitle="Live feed of your business"
+          icon={ClockCounterClockwise}
+          padding={false}
+          actions={
+            <div
+              className="flex items-center gap-0.5 p-0.5 rounded-ui border border-surface-border bg-surface"
+              role="group"
+              aria-label="Time range"
+            >
+              {TIME_FILTERS.map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setTimeFilter(id)}
+                  aria-pressed={timeFilter === id}
+                  title={label}
+                  className={`w-7 h-7 flex items-center justify-center rounded-ui cursor-pointer transition-[color,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
+                    timeFilter === id
+                      ? "bg-primary text-white"
+                      : "text-ink-muted hover:bg-surface-hover hover:text-ink-primary"
+                  }`}
+                >
+                  <Icon size={15} aria-hidden="true" />
+                </button>
+              ))}
             </div>
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => setTimeFilter("today")}
-                className={`p-1.5 rounded-ui transition-all ${
-                  timeFilter === "today"
-                    ? "bg-[var(--color-primary)] text-white"
-                    : "text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)]"
-                }`}
-                title="Today"
-              >
-                <Clock size={14} aria-hidden="true" />
-              </button>
-              <button
-                onClick={() => setTimeFilter("week")}
-                className={`p-1.5 rounded-ui transition-all ${
-                  timeFilter === "week"
-                    ? "bg-[var(--color-primary)] text-white"
-                    : "text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)]"
-                }`}
-                title="This Week"
-              >
-                <Calendar size={14} aria-hidden="true" />
-              </button>
-              <button
-                onClick={() => setTimeFilter("month")}
-                className={`p-1.5 rounded-ui transition-all ${
-                  timeFilter === "month"
-                    ? "bg-[var(--color-primary)] text-white"
-                    : "text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)]"
-                }`}
-                title="This Month"
-              >
-                <CalendarDays size={14} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          {/* ✅ ActivityFeed handles its own scrolling - shows 3 full cards + half of 4th */}
+          }
+        >
+          {/* ActivityFeed scrolls on its own: about three cards, then the rest */}
           <ActivityFeed activities={filteredActivities} />
-        </div>
+        </SectionCard>
 
-        {/* ✅ Quick Actions Container with Premium Header */}
-        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden p-5">
-          <div className="flex items-center gap-2.5 mb-4">
-            <div className="w-8 h-8 rounded-ui bg-gradient-to-br from-amber-500/20 to-orange-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400">
-              <Zap size={16} aria-hidden="true" />
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">Quick Actions</p>
-              <p className="text-2xs text-[var(--color-ink-subtle)]">Common tasks at your fingertips</p>
-            </div>
-          </div>
-
-          {/* ✅ NEW: Open modals instead of redirecting to tabs */}
+        <SectionCard title="Quick Actions" subtitle="Common tasks at your fingertips" icon={Zap}>
           <QuickActions
             onOpenCreateQuotation={() => setIsQuotationModalOpen(true)}
             onOpenRecordPayment={() => setIsPaymentModalOpen(true)}
             onOpenGenerateContract={() => setIsContractModalOpen(true)}
           />
-        </div>
+        </SectionCard>
       </div>
 
       {/* ✅ NEW: Render Modals at the bottom */}

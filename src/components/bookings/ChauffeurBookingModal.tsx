@@ -3,13 +3,15 @@
 import { CheckCircle } from "@phosphor-icons/react/ssr";
 import ChauffeurForm from "./ChauffeurForm";
 import Modal from "@/components/ui/Modal";
+import type { NewBookingPrefill } from "@/hooks/bookings/useNewBooking";
 
 interface ChauffeurBookingModalProps {
   isOpen: boolean;
   onClose: () => void;
+  prefill?: NewBookingPrefill;
 }
 
-export default function ChauffeurBookingModal({ isOpen, onClose }: ChauffeurBookingModalProps) {
+export default function ChauffeurBookingModal({ isOpen, onClose, prefill }: ChauffeurBookingModalProps) {
   if (!isOpen) return null;
 
   return (
@@ -39,7 +41,7 @@ export default function ChauffeurBookingModal({ isOpen, onClose }: ChauffeurBook
         </div>
       }
     >
-      <ChauffeurForm onClose={onClose} />
+      <ChauffeurForm onClose={onClose} prefill={prefill} />
     </Modal>
   );
 }

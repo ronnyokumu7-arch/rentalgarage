@@ -113,10 +113,11 @@ export default function ListToolbar({
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:flex-1 lg:justify-end">
         <div className="flex items-center gap-2 w-full sm:w-auto sm:flex-1 lg:max-w-xl">
-          <div className="relative flex-1 min-w-[200px]">
+          {/* Hover matches the filter button: border warms, icon darkens. */}
+          <div className="group relative flex-1 min-w-[200px]">
             <Search
               size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none transition-colors group-hover:text-[var(--color-ink-muted)] group-focus-within:text-[var(--color-primary)]"
               aria-hidden="true"
             />
             <input
@@ -124,7 +125,7 @@ export default function ListToolbar({
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={searchPlaceholder}
-              className="w-full h-10 pl-9 pr-9 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
+              className="w-full h-10 pl-9 pr-9 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] hover:border-[var(--color-primary)]/40 focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-[border-color,box-shadow] duration-200 text-sm"
             />
             {search && (
               <button

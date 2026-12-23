@@ -3,7 +3,8 @@ import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
 import { invoicesApi } from "@/lib/api/invoices";
 import toast from "@/lib/notifications";
-import type { PublicInvoiceView } from "@/lib/types";
+import { getApiErrorMessage } from "@/lib/api-error";
+import type { PaymentMethod, PublicInvoiceView } from "@/lib/types";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
@@ -42,15 +43,19 @@ export function usePublicInvoice(token: string) {
     [token]
   );
 
-  const handleRecordPayment = async (amount: number, method: "mpesa" | "manual", reference: string) => {
+  const handleRecordPayment = async (amount: number, method: PaymentMethod, reference: string) => {
     if (!invoice) return;
     setIsPaying(true);
     try {
-      const updatedInvoice = await invoicesApi.recordPaymentByToken(token, { amount, method, reference });
+      const updatedInvoice = await invoicesApi.recordPaymentByToken(token, {
+        amount,
+        method,
+        reference: reference || undefined,
+      });
       setInvoice(updatedInvoice);
       toast.success(APP_MESSAGES.toastPaymentReportedItWillUpdateAfterTheAgencyConfirmsRe);
     } catch (err: any) {
-      toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToRecordPayment2);
+      toast.error(getApiErrorMessage(err, APP_MESSAGES.toastFailedToRecordPayment2));
     } finally {
       setIsPaying(false);
     }

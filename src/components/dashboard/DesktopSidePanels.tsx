@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   AddressBook as Contact,
   Warning as AlertTriangle,
+  ArrowUUpLeft,
 } from "@phosphor-icons/react/ssr";
 import type {
   NeedsAttentionData,
@@ -21,6 +22,7 @@ import type {
   ExpiringDocAlert,
 } from "@/hooks/dashboard/useNeedsAttention";
 import StatusBadge from "@/components/ui/StatusBadge";
+import RefundsOwedList from "@/components/dashboard/RefundsOwedList";
 
 /* ──────────────────────────────────────────────────────────────────────
    Fleet Status — unchanged
@@ -84,7 +86,7 @@ export function DesktopFleetStatus({ vehicles }: { vehicles: any[] }) {
    Alerts — tabbed structure, amber-dominant, rose badges only
 ────────────────────────────────────────────────────────────────────── */
 
-type AlertTab = "overdue" | "service" | "dls" | "insurance";
+type AlertTab = "refunds" | "overdue" | "service" | "dls" | "insurance";
 
 interface TabDef {
   id: AlertTab;
@@ -93,6 +95,7 @@ interface TabDef {
 }
 
 const TAB_DEFS: TabDef[] = [
+  { id: "refunds", label: "Refunds", icon: ArrowUUpLeft },
   { id: "overdue", label: "Late", icon: Clock },
   { id: "service", label: "Service", icon: Wrench },
   { id: "dls", label: "DLs", icon: Contact },
@@ -105,13 +108,15 @@ export function DesktopAlerts({ alerts }: { alerts: NeedsAttentionData }) {
   // Build the list of tabs that actually have items
   const activeTabs: (TabDef & { count: number })[] = TAB_DEFS.map((def) => {
     const count =
-      def.id === "overdue"
-        ? alerts.overdueReturns.length
-        : def.id === "service"
-          ? alerts.serviceDue.length
-          : def.id === "dls"
-            ? alerts.expiringClientDls.length
-            : alerts.expiringVehicleInsurance.length;
+      def.id === "refunds"
+        ? alerts.refundsOwed.length
+        : def.id === "overdue"
+          ? alerts.overdueReturns.length
+          : def.id === "service"
+            ? alerts.serviceDue.length
+            : def.id === "dls"
+              ? alerts.expiringClientDls.length
+              : alerts.expiringVehicleInsurance.length;
     return { ...def, count };
   }).filter((t) => t.count > 0);
 
@@ -154,6 +159,7 @@ export function DesktopAlerts({ alerts }: { alerts: NeedsAttentionData }) {
 
           {/* Active tab content */}
           <div className="mt-3">
+            {activeTab === "refunds" && alerts.refundsOwed.length > 0 && <RefundsOwedList items={alerts.refundsOwed} />}
             {activeTab === "overdue" && alerts.overdueReturns.length > 0 && (
               <OverdueList items={alerts.overdueReturns} />
             )}

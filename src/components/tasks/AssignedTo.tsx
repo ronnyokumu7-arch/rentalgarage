@@ -3,7 +3,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Calendar,
   Tag,
@@ -20,7 +19,6 @@ import {
   Archive,
   Flag,
   CaretRight,
-  ArrowSquareOut as ExternalLink,
   ArrowCounterClockwise as RotateCcw,
   Funnel as Filter,
 } from "@phosphor-icons/react/ssr";
@@ -29,11 +27,11 @@ import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import FilterDropdown from "@/components/ui/FilterDropdown";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
-import UserFilterSelector from "@/components/ui/UserFilterSelector";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, TASK_STATUS, AVATAR_TONE } from "@/lib/status";
 import { getDueDateState } from "@/components/tasks/dueDateState";
 import type { Task, User } from "@/lib/types";
+import TableLink from "@/components/ui/TableLink";
 
 interface AssignedToTabProps {
   tasks: Task[];
@@ -57,6 +55,8 @@ interface AssignedToTabProps {
   onStatusChange: (taskId: number, status: Task["status"]) => void;
   onArchive: (taskId: number) => void;
   onReopen: (taskId: number) => void;
+  /** Opens the task in its window. */
+  onEdit: (task: Task) => void;
 }
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
@@ -146,8 +146,8 @@ export default function AssignedToTab({
   onStatusChange,
   onArchive,
   onReopen,
+  onEdit,
 }: AssignedToTabProps) {
-  const router = useRouter();
   const priorityOptions = PRIORITIES.map((p) => ({ label: p.charAt(0).toUpperCase() + p.slice(1), value: p }));
 
   // ✅ Local status filter — narrows the already-filtered list (completed tasks included).
@@ -265,7 +265,14 @@ export default function AssignedToTab({
                 onChange={(value: string | null) => setStatusFilter(value || "")}
                 icon={Filter}
               />
-              <UserFilterSelector users={users} selectedUserId={selectedUserId} onChange={setSelectedUserId} />
+              <FilterDropdown
+                filterId="assigned-user"
+                label="Team member"
+                options={users.map((user) => ({ label: user.full_name, value: user.id.toString() }))}
+                value={selectedUserId || null}
+                onChange={(value: string | null) => setSelectedUserId(value || "")}
+                icon={Users}
+              />
             </>
           }
         />
@@ -285,10 +292,7 @@ export default function AssignedToTab({
               const priorityColor = PRIORITY_COLORS[item.priority] || "bg-[var(--color-ink-subtle)]";
               const iconColor = statusIconColor(item.status);
               return (
-                <div
-                  className="flex items-center justify-between w-full cursor-pointer"
-                  onClick={() => router.push(`/dashboard/tasks/${item.id}`)}
-                >
+                <div className="flex items-center justify-between w-full cursor-pointer" onClick={() => onEdit(item)}>
                   <div className="flex items-center gap-2 min-w-0 flex-1">
                     <div className="relative flex-shrink-0">
                       <div className={`w-8 h-8 rounded-ui border flex items-center justify-center ${iconColor}`}>
@@ -333,13 +337,13 @@ export default function AssignedToTab({
                         <Link
                           href={`/dashboard/users/${item.user_id}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="group flex items-center gap-1.5 min-w-0 flex-1"
+                          className="group/assignee flex items-center gap-1.5 min-w-0 flex-1"
                         >
                           <div className="w-5 h-5 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-3xs font-bold text-[var(--color-primary)] flex-shrink-0">
                             {getAssigneeInitials(item.user_id, users)}
                           </div>
                           <div className="min-w-0">
-                            <p className="text-xs font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-primary)] transition-colors truncate leading-tight">
+                            <p className="text-xs font-semibold text-[var(--color-ink)] group-hover/assignee:text-[var(--color-primary)] transition-colors truncate leading-tight">
                               {assigneeName}
                             </p>
                             <span className="text-3xs text-[var(--color-ink-muted)] font-medium">Assignee</span>
@@ -360,13 +364,13 @@ export default function AssignedToTab({
                       <div className="min-w-0">
                         <p
                           className={`text-xs font-semibold truncate leading-tight ${
-                            dateInfo.isOverdue ? "text-rose-500" : "text-[var(--color-ink)]"
+                            dateInfo.isOverdue ? "text-danger-text" : "text-[var(--color-ink)]"
                           }`}
                         >
                           {dateInfo.text}
                         </p>
                         <span className="text-3xs text-[var(--color-ink-muted)] font-medium">
-                          {dateInfo.isOverdue ? "⚠️ Overdue" : "Due Date"}
+                          {dateInfo.isOverdue ? "Overdue" : "Due Date"}
                         </span>
                       </div>
                     </div>
@@ -381,7 +385,7 @@ export default function AssignedToTab({
                           e.stopPropagation();
                           onReopen(item.id);
                         }}
-                        className="text-2xs font-semibold text-blue-600 hover:underline flex items-center gap-1"
+                        className="text-2xs font-semibold text-info-text hover:underline inline-flex items-center gap-1"
                       >
                         <RotateCcw size={11} aria-hidden="true" />
                         Reopen
@@ -392,7 +396,7 @@ export default function AssignedToTab({
                           e.stopPropagation();
                           onStatusChange(item.id, "completed");
                         }}
-                        className="text-2xs font-semibold text-emerald-600 hover:underline flex items-center gap-1"
+                        className="text-2xs font-semibold text-success-text hover:underline inline-flex items-center gap-1"
                       >
                         <CheckCircle2 size={11} aria-hidden="true" />
                         Complete
@@ -429,21 +433,7 @@ export default function AssignedToTab({
                           <CategoryIcon size={16} aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              router.push(`/dashboard/tasks/${task.id}`);
-                            }}
-                            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-                          >
-                            <span className="truncate">{task.title}</span>
-                            <ExternalLink
-                              size={12}
-                              className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
-                              aria-hidden="true"
-                            />
-                          </button>
+                          <TableLink onClick={() => onEdit(task)}>{task.title}</TableLink>
                           <p className="text-xs text-[var(--color-ink-muted)] truncate capitalize flex items-center gap-1 mt-0.5">
                             <Tag size={10} aria-hidden="true" /> {task.category}
                           </p>
@@ -531,19 +521,14 @@ export default function AssignedToTab({
                     }
 
                     return (
-                      <Link
-                        href={`/dashboard/users/${task.user_id}`}
-                        onClick={(e) => e.stopPropagation()}
-                        title={fullName}
-                        className="group flex items-center justify-end gap-2.5 min-w-0"
-                      >
-                        <span className="text-sm font-medium text-[var(--color-ink)] group-hover:text-[var(--color-primary)] transition-colors truncate">
+                      <div className="flex items-center justify-end gap-2.5 min-w-0">
+                        <TableLink href={`/dashboard/users/${task.user_id}`} title={fullName}>
                           {firstName}
-                        </span>
+                        </TableLink>
                         <div className="w-7 h-7 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center text-2xs font-bold text-[var(--color-primary)] flex-shrink-0">
                           {getAssigneeInitials(task.user_id, users)}
                         </div>
-                      </Link>
+                      </div>
                     );
                   },
                 },

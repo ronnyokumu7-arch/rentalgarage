@@ -33,6 +33,7 @@ import { MobileHeroEarnings } from "@/components/dashboard/MobileDashboardCards"
 import MobileCarouselCard from "@/components/dashboard/mobile-carousel/MobileCarouselCard";
 import { DesktopFleetStatus, DesktopAlerts } from "@/components/dashboard/DesktopSidePanels";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
+import PageHeader from "@/components/ui/PageHeader";
 
 const TABS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -127,23 +128,15 @@ export default function DashboardPage() {
   return (
     <div className="space-y-4 sm:space-y-6 pb-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            {currentTabInfo?.icon}
-            <h1 className="hidden sm:block text-lg sm:text-xl font-bold text-ink font-display tracking-tight">
-              {currentTabInfo?.title}
-            </h1>
-          </div>
-          <p className="text-sm sm:text-base leading-relaxed text-ink-muted hidden sm:block mt-1">
-            {currentTabInfo?.description}
-          </p>
-        </div>
-
-        <div className="hidden lg:block">
-          <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={(tabId) => setActiveTab(tabId)} />
-        </div>
-      </div>
+      <PageHeader
+        className="hidden sm:block"
+        title={currentTabInfo.title}
+        subtitle={currentTabInfo.description}
+        icon={currentTabInfo.icon}
+        actionsFrom="lg"
+      >
+        <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={(tabId) => setActiveTab(tabId)} />
+      </PageHeader>
 
       <AnimatePresence mode="wait">
         {activeTab === "overview" && (

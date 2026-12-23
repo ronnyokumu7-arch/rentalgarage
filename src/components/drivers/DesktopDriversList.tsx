@@ -14,6 +14,7 @@ import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, DRIVER_STATUS, AVATAR_TONE } from "@/lib/status";
 import type { DriverListItem, DriverStatus } from "@/lib/types";
+import TableLink from "@/components/ui/TableLink";
 
 /* — same helpers — */
 const PAY_LABELS: Record<string, string> = {
@@ -81,7 +82,6 @@ export default function DesktopDriversList({
   pageSize,
   driverMetrics,
   onAddDriver,
-  onEditDriver,
   getDriverActions,
 }: DesktopDriversListProps) {
   const isFiltering = search.trim() !== "" || statusFilter !== null;
@@ -170,16 +170,9 @@ export default function DesktopDriversList({
                       </div>
                       <div className="min-w-0 flex flex-col">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onEditDriver(driver.id);
-                            }}
-                            className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-                          >
+                          <TableLink href={`/dashboard/drivers/${driver.id}`}>
                             {driver.full_name}
-                          </button>
+                          </TableLink>
                         </div>
                       </div>
                     </div>
@@ -191,12 +184,18 @@ export default function DesktopDriversList({
                 header: "Phone",
                 accessorKey: "phone",
                 meta: { width: 150 } as ColumnMeta,
-                cell: ({ row }) => (
-                  <div className="flex items-center gap-2 text-sm text-[var(--color-ink)]">
-                    <Phone size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                    <span className="font-medium">{row.original.phone || "—"}</span>
-                  </div>
-                ),
+                cell: ({ row }) =>
+                  row.original.phone ? (
+                    <TableLink
+                      variant="contact"
+                      href={`tel:${String(row.original.phone).replace(/\s/g, "")}`}
+                      leading={<Phone size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
+                    >
+                      {row.original.phone}
+                    </TableLink>
+                  ) : (
+                    <span className="text-sm text-ink-subtle">—</span>
+                  ),
               },
               /* 3. Driving License — 130px — status only */
               {

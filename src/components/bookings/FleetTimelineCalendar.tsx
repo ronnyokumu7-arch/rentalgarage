@@ -1,5 +1,6 @@
 "use client";
 
+import { TOOLTIP_CARD } from "@/components/ui/Tooltip";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { format, isToday as checkIsToday, startOfDay, endOfDay, isBefore } from "date-fns";
 import {
@@ -455,7 +456,7 @@ export default function FleetTimelineCalendar({
       {/* Popover Tooltip */}
       {tooltip && (
         <div className="fixed z-[9999] pointer-events-none" style={{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }}>
-          <div className="w-64 bg-[var(--color-bg-elevated)]/95 backdrop-blur-xl border border-[var(--color-surface-border-strong)] rounded-ui shadow-[var(--shadow-2xl)] p-4">
+          <div className={`w-64 p-4 animate-tooltip-in ${TOOLTIP_CARD}`}>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <div className={`w-2 h-2 rounded-full ${getStatusBadgeColor(tooltip.booking.status)}`}></div>

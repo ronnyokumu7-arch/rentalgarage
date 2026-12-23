@@ -41,6 +41,7 @@ import BillingSubscriptionSettings from "@/components/settings/BillingSubscripti
 import PaymentMethodsSettings from "@/components/settings/PaymentMethodsSettings";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import StatusBadge from "@/components/ui/StatusBadge";
+import PageHeader from "@/components/ui/PageHeader";
 
 /* ─── Types & config ──────────────────────────────────────────────── */
 
@@ -327,49 +328,17 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       {/* ─── HEADER ──────────────────────────────────────────────── */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:gap-4 min-w-0">
-          {/* Mobile back — plain text + icon, no pill */}
-          {activeModule && (
-            <button
-              onClick={handleModuleClose}
-              className="lg:hidden self-start flex items-center gap-1 text-xs font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] transition-colors mb-2"
-            >
-              <ChevronLeft size={14} aria-hidden="true" />
-              Settings
-            </button>
-          )}
-
-          {/* Desktop back — plain icon only */}
-          {activeModule && (
-            <button
-              onClick={handleModuleClose}
-              className="hidden lg:flex p-2 rounded-ui text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-colors shrink-0"
-              title="Back to Settings Hub"
-            >
-              <ChevronLeft size={18} aria-hidden="true" />
-            </button>
-          )}
-
-          <div className="min-w-0">
-            <div className="flex items-center gap-3">
-              <span className="hidden sm:inline-flex">{!activeModule && currentTabInfo.icon}</span>
-              <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight truncate">
-                {activeModule ? activeModule.title : currentTabInfo.title}
-              </h1>
-            </div>
-            <p className="text-sm sm:text-base leading-relaxed text-[var(--color-ink-muted)] mt-1">
-              {activeModule ? activeModule.description : currentTabInfo.description}
-            </p>
-          </div>
-        </div>
-
-        {!activeModule && (
-          <div className="hidden lg:block">
-            <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
-          </div>
-        )}
-      </div>
+      <PageHeader
+        title={activeModule ? activeModule.title : currentTabInfo.title}
+        subtitle={activeModule ? activeModule.description : currentTabInfo.description}
+        icon={activeModule ? undefined : currentTabInfo.icon}
+        onBack={activeModule ? handleModuleClose : undefined}
+        backLabel="Back to Settings"
+        stackBelow="lg"
+        actionsFrom="lg"
+      >
+        {!activeModule && <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />}
+      </PageHeader>
 
       {/* ─── MAIN CONTENT ────────────────────────────────────────── */}
       {!activeModule ? (

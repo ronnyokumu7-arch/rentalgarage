@@ -1,10 +1,11 @@
 // src/components/vehicle-profile/VehicleProfileHero.tsx
 // The top of a car's page: its cover photo, name, status at a glance and how road-ready it is.
+// Same layout as a booking's top: the "⋮" sits on the title row; on phones the
+// main button goes full width under the title.
 "use client";
 
 import type { ReactNode } from "react";
-import { Camera, Car, Gauge, Wrench } from "@phosphor-icons/react";
-import ProtectionRing from "@/components/my-profile/ProtectionRing";
+import { Camera, Car, CaretRight, Gauge, SealCheck, Wrench } from "@phosphor-icons/react";
 import SecureImage from "@/components/ui/SecureImage";
 import { formatMoney, formatPlate } from "@/lib/fleet/constants";
 import { bodyAndSeats } from "@/lib/fleet/body-types";
@@ -17,13 +18,59 @@ import type { Vehicle } from "@/lib/types";
 
 const LEVEL_TEXT = { strong: "Ready", good: "Almost ready", attention: "Needs attention" } as const;
 const LEVEL_TONE = { strong: "text-success-text", good: "text-primary", attention: "text-warning-text" } as const;
+const LEVEL_FILL = { strong: "bg-success", good: "bg-primary", attention: "bg-warning" } as const;
 
 interface Props {
   vehicle: Vehicle;
   cover: VehiclePhoto | null;
   photoCount: number;
   readiness: RoadReady;
-  actions: ReactNode;
+  /** The main button (New Booking). Beside the menu on wider screens, full width under the title on phones. */
+  primary: ReactNode;
+  /** The "⋮" menu: always on the title's row, at the right. */
+  menu: ReactNode;
+}
+
+/** A slim "Road-ready" row: how many checks are done, as a segmented bar. Links to the checklist. */
+function RoadReadyRow({ readiness }: { readiness: RoadReady }) {
+  const { score, total, level, ready } = readiness;
+  return (
+    <a
+      href="#road-ready"
+      className="flex w-full items-center gap-3 rounded-ui border border-surface-border bg-surface-sunken px-3 py-2 transition-colors hover:border-surface-border-strong sm:w-72"
+    >
+      <SealCheck
+        size={20}
+        weight="fill"
+        aria-hidden="true"
+        className={`shrink-0 ${ready ? LEVEL_TONE[level] : "text-ink-subtle"}`}
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm">
+          <span className="font-medium text-ink-muted">Road-ready · </span>
+          <span className={`font-bold ${ready ? LEVEL_TONE[level] : "text-ink-subtle"}`}>
+            {ready ? LEVEL_TEXT[level] : "Checking..."}
+          </span>
+        </span>
+        <span className="mt-1.5 flex items-center gap-2">
+          <span className="flex flex-1 gap-1" aria-hidden="true">
+            {Array.from({ length: total }, (_, i) => (
+              <span
+                key={i}
+                className={`h-1.5 flex-1 rounded-full ${ready && i < score ? LEVEL_FILL[level] : "bg-surface-border"}`}
+              />
+            ))}
+          </span>
+          {ready && (
+            <span className="shrink-0 text-xs font-semibold text-ink-muted">
+              {score} of {total}
+            </span>
+          )}
+        </span>
+      </span>
+      <CaretRight size={16} weight="bold" aria-hidden="true" className="shrink-0 text-ink-subtle" />
+    </a>
+  );
 }
 
 function BrandCover() {
@@ -46,7 +93,7 @@ function BrandCover() {
   );
 }
 
-export default function VehicleProfileHero({ vehicle, cover, photoCount, readiness, actions }: Props) {
+export default function VehicleProfileHero({ vehicle, cover, photoCount, readiness, primary, menu }: Props) {
   const status = vehicleStatus(vehicle.status, vehicle.is_archived);
   const kind = bodyAndSeats(vehicle.body_type, vehicle.seats);
   const kmLeft = vehicle.next_service_km !== null ? vehicle.next_service_km - vehicle.current_mileage : null;
@@ -91,8 +138,8 @@ export default function VehicleProfileHero({ vehicle, cover, photoCount, readine
       </div>
 
       <div className="px-6 pb-6 pt-5 sm:px-8 sm:pb-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <h1
               className="truncate text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl"
               title={`${vehicle.make} ${vehicle.model}`}
@@ -107,24 +154,14 @@ export default function VehicleProfileHero({ vehicle, cover, photoCount, readine
               <span>per day</span>
             </p>
           </div>
-
-          <a
-            href="#road-ready"
-            className="flex w-fit items-center gap-3 rounded-ui border border-surface-border bg-surface-sunken px-4 py-3 transition-colors hover:border-surface-border-strong"
-          >
-            <ProtectionRing score={readiness.score} total={readiness.total} level={readiness.level} />
-            <span className="min-w-0">
-              <span className="block text-xs font-medium text-ink-muted">Road-ready</span>
-              <span
-                className={`block text-base font-bold ${readiness.ready ? LEVEL_TONE[readiness.level] : "text-ink-subtle"}`}
-              >
-                {readiness.ready ? LEVEL_TEXT[readiness.level] : "Checking..."}
-              </span>
-            </span>
-          </a>
+          <div className="flex shrink-0 items-center gap-2">
+            {primary && <div className="hidden sm:block">{primary}</div>}
+            {menu}
+          </div>
         </div>
+        {primary && <div className="mt-4 sm:hidden">{primary}</div>}
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:items-center sm:justify-between">
           <ul className="flex flex-wrap gap-2">
             <li>
               <StatusBadge {...status} size="md" />
@@ -143,7 +180,7 @@ export default function VehicleProfileHero({ vehicle, cover, photoCount, readine
               </li>
             )}
           </ul>
-          <div className="flex shrink-0 items-center gap-2">{actions}</div>
+          <RoadReadyRow readiness={readiness} />
         </div>
       </div>
     </section>

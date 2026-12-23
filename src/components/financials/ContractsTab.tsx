@@ -7,6 +7,8 @@ import { useSearchParams, useRouter } from "next/navigation";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import { useContracts } from "@/hooks/financials/useContracts";
 import ContractsTable from "./contracts/ContractsTable";
+import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
+import EmptyState from "@/components/ui/EmptyState";
 import GenerateContractModal from "./contracts/GenerateContractModal";
 import type { ContractStatus } from "@/lib/types";
 import Pagination from "@/components/ui/Pagination";
@@ -129,17 +131,16 @@ export default function ContractsTab() {
           },
         ]}
         primaryAction={
-          <button
-            type="button"
+          <PrimaryActionButton
             onClick={() => {
               setGenerateForId(null);
               setShowGenerateModal(true);
             }}
-            className="w-full h-10 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer touch-manipulation active:scale-[0.99]"
+            icon={FileSignature}
+            fullWidth
           >
-            <FileSignature size={16} weight="bold" aria-hidden="true" />
             Generate Contract
-          </button>
+          </PrimaryActionButton>
         }
       />
       <div className="mt-3 md:mt-0 bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
@@ -160,17 +161,15 @@ export default function ContractsTab() {
               { label: "Void", value: "void" },
             ]}
             action={
-              <button
-                type="button"
+              <PrimaryActionButton
                 onClick={() => {
                   setGenerateForId(null);
                   setShowGenerateModal(true);
                 }}
-                className="h-9 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
+                icon={FileSignature}
               >
-                <FileSignature size={14} weight="bold" aria-hidden="true" />
                 Generate Contract
-              </button>
+              </PrimaryActionButton>
             }
           />
         </div>
@@ -181,17 +180,15 @@ export default function ContractsTab() {
             Loading contracts...
           </div>
         ) : filteredContracts.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
-              <FileText size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-            </div>
-            <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No contracts found</h3>
-            <p className="text-sm text-[var(--color-ink-muted)] mb-4">
-              {search || statusFilter !== "all"
-                ? "Try adjusting your search query or status filter."
-                : "Click 'Generate Contract' above to create contracts for pending or confirmed bookings."}
-            </p>
-          </div>
+          <EmptyState
+            icon={FileText}
+            title={search || statusFilter !== "all" ? "No contracts match" : "No contracts yet"}
+            description={
+              search || statusFilter !== "all"
+                ? "Try a different search or status filter."
+                : "Generate a contract for a pending or confirmed booking."
+            }
+          />
         ) : (
           <>
             <ContractsTable

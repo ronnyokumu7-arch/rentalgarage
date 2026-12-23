@@ -30,6 +30,7 @@ import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import type { FilterOption } from "@/components/ui/FilterDropdown";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, SUBSCRIPTION_STATUS, type StatusInfo } from "@/lib/status";
+import TableLink from "@/components/ui/TableLink";
 
 const STATUS_OPTIONS: FilterOption[] = [
   { label: "Active", value: "ACTIVE" },
@@ -418,7 +419,9 @@ export function TenantsTable({
                         <Building2 size={18} aria-hidden="true" />
                       </div>
                       <div>
-                        <div className="font-semibold text-[var(--color-ink)]">{tenant.name}</div>
+                        <TableLink href={`/super-admin/agencies/${tenant.id}`}>
+                          {tenant.name}
+                        </TableLink>
                         <div className="flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)] mt-0.5">
                           <Mail size={12} aria-hidden="true" /> {tenant.email}
                         </div>
@@ -441,10 +444,20 @@ export function TenantsTable({
                       <User size={12} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
                       <span>{row.original.admin_name || "Not Set"}</span>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <Phone size={12} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-                      <span>{row.original.admin_phone || "—"}</span>
-                    </div>
+                    {row.original.admin_phone ? (
+                      <TableLink
+                        variant="contact"
+                        href={`tel:${String(row.original.admin_phone).replace(/\s/g, "")}`}
+                        leading={<Phone size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
+                      >
+                        {row.original.admin_phone}
+                      </TableLink>
+                    ) : (
+                      <div className="flex items-center gap-1.5">
+                        <Phone size={12} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
+                        <span>—</span>
+                      </div>
+                    )}
                   </div>
                 ),
               },

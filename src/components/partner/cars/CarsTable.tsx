@@ -13,6 +13,7 @@ import PlateBadge from "@/components/partner/shared/PlateBadge";
 import { CAR_STATE, dueBackText, formatDay, money } from "@/lib/partner/format";
 import { per } from "@/lib/partner/pay";
 import type { PortalCar } from "@/lib/partner/types";
+import TableLink from "@/components/ui/TableLink";
 
 function CarCell({ car }: { car: PortalCar }) {
   return (
@@ -20,10 +21,10 @@ function CarCell({ car }: { car: PortalCar }) {
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-ui bg-primary-subtle text-primary">
         <CarProfile size={20} weight="duotone" aria-hidden="true" />
       </div>
-      <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-ink-primary">
+      <div className="min-w-0 flex flex-col">
+        <TableLink href={`/partner/cars/${car.vehicle_id}`}>
           {car.make} {car.model}
-        </p>
+        </TableLink>
         <div className="mt-1 flex items-center gap-2">
           <PlateBadge plate={car.plate_number} />
           <span className="text-xs text-ink-subtle">{car.year}</span>

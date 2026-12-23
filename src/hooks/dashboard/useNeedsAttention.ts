@@ -2,7 +2,8 @@
 "use client";
 
 import { useMemo, useEffect, useCallback, useRef } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { refundApi, type OwedRefund } from "@/lib/api/bookingDetail";
 import { useAuth } from "@/context/auth-context";
 import {
   dashboardQueryKeys,
@@ -47,6 +48,8 @@ export interface ExpiringDocAlert {
 }
 
 export interface NeedsAttentionData {
+  /** Bookings where money is owed back to the client. */
+  refundsOwed: OwedRefund[];
   serviceDue: ServiceDueAlert[];
   overdueReturns: OverdueReturnAlert[];
   expiringClientDls: ExpiringDocAlert[];
@@ -103,6 +106,20 @@ export function useNeedsAttention(): NeedsAttentionData {
   const vehicles = useMemo(() => vehiclesQuery.data ?? [], [vehiclesQuery.data]);
   const bookings = useMemo(() => bookingsQuery.data ?? [], [bookingsQuery.data]);
   const clients = useMemo(() => clientsQuery.data ?? [], [clientsQuery.data]);
+  // Named by what changes it ("payments", "invoices"), so live updates re-read it.
+  const refundsQuery = useQuery({
+    queryKey: [
+      "dashboard-data",
+      identity.userId ?? null,
+      identity.tenantId ?? null,
+      "refunds-owed",
+      "payments",
+      "invoices",
+    ],
+    queryFn: refundApi.owed,
+    enabled: Boolean(identity.tenantId),
+  });
+  const refundsOwed = useMemo(() => refundsQuery.data ?? [], [refundsQuery.data]);
   const lastFetchAt = useRef<number>(0);
   const inFlight = useRef<boolean>(false);
 
@@ -256,9 +273,14 @@ export function useNeedsAttention(): NeedsAttentionData {
   );
 
   const totalCount =
-    serviceDue.length + overdueReturns.length + expiringClientDls.length + expiringVehicleInsurance.length;
+    refundsOwed.length +
+    serviceDue.length +
+    overdueReturns.length +
+    expiringClientDls.length +
+    expiringVehicleInsurance.length;
 
   return {
+    refundsOwed,
     serviceDue,
     overdueReturns,
     expiringClientDls,

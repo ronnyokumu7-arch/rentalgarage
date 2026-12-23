@@ -1,6 +1,7 @@
 // src/components/partner/shared/PortalPageHeader.tsx
-// Title block for portal pages after the overview.
+// Title block for portal pages after the overview, built on the shared page header.
 import type { ReactNode } from "react";
+import PageHeader from "@/components/ui/PageHeader";
 
 export default function PortalPageHeader({
   title,
@@ -12,12 +13,8 @@ export default function PortalPageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0 space-y-1">
-        <h1 className="text-2xl font-bold text-ink-primary sm:text-3xl">{title}</h1>
-        <p className="text-sm text-ink-muted">{description}</p>
-      </div>
+    <PageHeader title={title} subtitle={description}>
       {children}
-    </header>
+    </PageHeader>
   );
 }

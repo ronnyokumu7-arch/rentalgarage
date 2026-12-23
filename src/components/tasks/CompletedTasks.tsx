@@ -17,7 +17,6 @@ import {
   Shield,
   Car,
   CaretRight,
-  ArrowSquareOut as ExternalLink,
 } from "@phosphor-icons/react/ssr";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import FilterDropdown from "@/components/ui/FilterDropdown";
@@ -27,6 +26,7 @@ import { getDueDateState } from "@/components/tasks/dueDateState";
 import type { Task, User } from "@/lib/types";
 import type { TimeFilter } from "@/hooks/tasks/useTasksList";
 import { AVATAR_TONE, TASK_STATUS } from "@/lib/status";
+import TableLink from "@/components/ui/TableLink";
 
 interface CompletedTasksTabProps {
   tasks: Task[];
@@ -305,21 +305,12 @@ export default function CompletedTasksTab({
                           <CategoryIcon size={16} aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              router.push(`/dashboard/tasks/${task.id}`);
-                            }}
-                            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)] truncate line-through decoration-[var(--color-ink-subtle)]/50 hover:text-[var(--color-primary)] transition-colors text-left"
+                          <TableLink
+                            href={`/dashboard/tasks/${task.id}`}
+                            className="line-through decoration-ink-subtle/50"
                           >
-                            <span className="truncate">{task.title}</span>
-                            <ExternalLink
-                              size={12}
-                              className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 no-underline"
-                              aria-hidden="true"
-                            />
-                          </button>
+                            {task.title}
+                          </TableLink>
                           <p className="text-xs text-[var(--color-ink-muted)] truncate capitalize flex items-center gap-1 mt-0.5">
                             <Tag size={10} aria-hidden="true" /> {task.category}
                           </p>

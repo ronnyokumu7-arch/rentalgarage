@@ -34,6 +34,10 @@ export default function VehicleDetailsCard({ vehicle, onEdit }: { vehicle: Vehic
           <ProfileFact label="Plate" value={formatPlate(v.plate_number)} />
           <ProfileFact label="Body and seats" value={bodyAndSeats(v.body_type, v.seats)} />
           <ProfileFact label="Daily rate" value={Number(v.daily_rate) > 0 ? formatMoney(v.daily_rate) : null} />
+          <ProfileFact
+            label="Deposit"
+            value={Number(v.deposit_amount ?? 0) > 0 ? formatMoney(Number(v.deposit_amount)) : "None"}
+          />
           <ProfileFact label="Mileage" value={`${v.current_mileage.toLocaleString()} km`} />
           <ProfileFact
             label="Next service"

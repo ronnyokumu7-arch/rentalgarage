@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { ArrowLeft, FloppyDisk, Plus, Scroll } from "@phosphor-icons/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import ClauseEditor from "@/components/agency-partners/contract/ClauseEditor";
 import PartnersGate from "@/components/agency-partners/shared/PartnersGate";
 import FormAlert from "@/components/auth/FormAlert";
@@ -20,6 +21,7 @@ import { PARTNERS_PATH } from "@/lib/agency-partners/format";
 const SUBTITLE = "What partners read and sign. New contracts use it; contracts already sent keep their wording.";
 
 export default function ContractWordingPage() {
+  const router = useRouter();
   const { isAdmin, ready } = useAgencyPartnerScope();
   const w = useContractWording();
   const [confirmReset, setConfirmReset] = useState(false);
@@ -34,7 +36,7 @@ export default function ContractWordingPage() {
     <div className="space-y-6 pb-28">
       <Link
         href={PARTNERS_PATH}
-        className="group inline-flex items-center gap-2 text-sm font-semibold text-ink-muted transition-colors hover:text-primary"
+        className="group inline-flex items-center gap-2 text-sm font-semibold text-ink-muted transition-colors hover:text-primary sm:hidden"
       >
         <ArrowLeft
           size={16}
@@ -44,9 +46,14 @@ export default function ContractWordingPage() {
         />
         Partners
       </Link>
-      <div className="hidden sm:block">
-        <PageHeader title="Contract wording" subtitle={SUBTITLE} icon={Scroll} />
-      </div>
+      <PageHeader
+        title="Contract wording"
+        subtitle={SUBTITLE}
+        icon={Scroll}
+        onBack={() => router.push(PARTNERS_PATH)}
+        backLabel="Back to partners"
+        className="hidden sm:block"
+      />
 
       {w.loading || !w.draft ? (
         <SkeletonCard variant="card" rows={8} />

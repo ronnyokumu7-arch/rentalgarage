@@ -26,6 +26,7 @@ import MobileFleetList from "@/components/fleet/MobileFleetList";
 import DesktopFleetList from "@/components/fleet/DesktopFleetList";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import PageHeader from "@/components/ui/PageHeader";
 
 type TabMode = "fleet" | "performance" | "garage";
 
@@ -187,23 +188,15 @@ export default function FleetPage() {
   return (
     <div className="space-y-6">
       {/* DESKTOP-ONLY HEADER */}
-      <div className="hidden sm:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex">{currentTabInfo.icon}</span>
-            <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight">
-              {currentTabInfo.title}
-            </h1>
-          </div>
-          <p className="text-sm sm:text-base leading-relaxed text-[var(--color-ink-muted)] mt-1">
-            {currentTabInfo.description}
-          </p>
-        </div>
-
-        <div className="hidden md:block">
-          <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
-        </div>
-      </div>
+      <PageHeader
+        className="hidden sm:block"
+        title={currentTabInfo.title}
+        subtitle={currentTabInfo.description}
+        icon={currentTabInfo.icon}
+        actionsFrom="md"
+      >
+        <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
+      </PageHeader>
 
       {/* TAB CONTENT */}
       {activeTab === "fleet" && (

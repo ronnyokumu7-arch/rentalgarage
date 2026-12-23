@@ -18,6 +18,8 @@ import {
   CarProfile as CarFront,
   PencilSimple as Pencil,
 } from "@phosphor-icons/react/ssr";
+import { Plus } from "@phosphor-icons/react/ssr";
+import { FloatingButton, FloatingDock } from "@/components/ui/FloatingDock";
 import CardGrid, { RowAction } from "@/components/ui/CardGrid";
 import CollectionsModal from "@/components/fleet/CollectionsModal";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
@@ -489,29 +491,17 @@ export default function MobileFleetList({
 
       {/* FAB stack */}
       {!isSelecting && !searchFocused && (
-        <div data-fab-stack className="fixed right-4 bottom-[108px] z-[65] flex flex-col items-end gap-3">
+        <FloatingDock hiddenFrom="lg">
           {activeTab !== "fleet" && (
-            <button
-              type="button"
+            <FloatingButton
+              variant="secondary"
+              icon={CarFront}
+              label="Back to Vehicles"
               onClick={() => handleTabChange("fleet")}
-              aria-label="Back to Vehicles"
-              className="w-12 h-12 rounded-ui bg-[var(--color-surface)]/80 backdrop-blur-xl border border-[var(--color-surface-border)] shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-surface-hover)]/90 transition-all"
-            >
-              <CarFront size={18} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
-            </button>
+            />
           )}
-
-          <button
-            type="button"
-            onClick={onAddVehicle}
-            aria-label="Add Vehicle"
-            className="w-14 h-14 rounded-ui bg-[var(--color-primary)]/20 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-primary)]/30 transition-all"
-          >
-            <div className="relative flex items-center justify-center">
-              <CarFront size={22} weight="regular" className="text-[var(--color-primary)]" aria-hidden="true" />
-            </div>
-          </button>
-        </div>
+          <FloatingButton icon={Plus} label="Add Vehicle" onClick={onAddVehicle} />
+        </FloatingDock>
       )}
 
       {/* Collections modal */}

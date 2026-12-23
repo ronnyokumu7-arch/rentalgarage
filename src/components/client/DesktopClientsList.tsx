@@ -32,6 +32,7 @@ import Modal from "@/components/ui/Modal";
 import { clientsApi } from "@/lib/api/clients";
 import { getClientDisplayName } from "@/lib/client-name";
 import { useState } from "react";
+import TableLink from "@/components/ui/TableLink";
 
 /* ──────────────────────────────────────────────────────────────────────
    Shared config
@@ -325,7 +326,7 @@ export default function DesktopClientsList({
                     const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
 
                     return (
-                      <div className="flex items-center gap-3 min-w-0" title={tooltip}>
+                      <div className="flex items-center gap-3 min-w-0">
                         <div
                           className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors ${avatar.className}`}
                           title={avatar.label}
@@ -334,16 +335,9 @@ export default function DesktopClientsList({
                         </div>
                         <div className="min-w-0 flex flex-col">
                           <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                router.push(`/dashboard/clients/${client.id}`);
-                              }}
-                              className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-                            >
+                            <TableLink href={`/dashboard/clients/${client.id}`} title={tooltip}>
                               {getClientDisplayName(client.full_name)}
-                            </button>
+                            </TableLink>
                           </div>
                         </div>
                       </div>
@@ -355,12 +349,18 @@ export default function DesktopClientsList({
                   header: "Phone Number",
                   accessorKey: "phone",
                   meta: { flex: true, minWidth: 150 } as ColumnMeta,
-                  cell: ({ row }) => (
-                    <div className="flex items-center gap-2 text-sm text-[var(--color-ink)]">
-                      <Phone size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                      <span className="font-medium">{row.original.phone}</span>
-                    </div>
-                  ),
+                  cell: ({ row }) =>
+                    row.original.phone ? (
+                      <TableLink
+                        variant="contact"
+                        href={`tel:${String(row.original.phone).replace(/\s/g, "")}`}
+                        leading={<Phone size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
+                      >
+                        {row.original.phone}
+                      </TableLink>
+                    ) : (
+                      <span className="text-sm text-ink-subtle">—</span>
+                    ),
                 },
                 /* 3. Arrangement — 150px */
                 {

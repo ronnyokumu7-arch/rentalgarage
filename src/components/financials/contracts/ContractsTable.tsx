@@ -19,6 +19,7 @@ import CardGrid from "@/components/ui/CardGrid";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, contractStatus } from "@/lib/status";
 import type { ContractStatus } from "@/lib/types";
+import TableLink from "@/components/ui/TableLink";
 
 export type { ContractStatus } from "@/lib/types";
 
@@ -27,6 +28,7 @@ export interface ContractItem {
   contract_number: string;
   booking_id?: number;
   booking_number?: string;
+  client_id?: number | null;
   client_name?: string;
   client_phone?: string;
   status: ContractStatus;
@@ -274,16 +276,13 @@ export default function ContractsTable({
                 return (
                   <div className="min-w-0" title={tooltip}>
                     {c.booking_id ? (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          router.push(`/dashboard/bookings/${c.booking_id}`);
-                        }}
-                        className="text-sm font-semibold text-[var(--color-ink)] font-mono truncate hover:text-[var(--color-primary)] transition-colors text-left"
+                      <TableLink
+                        href={`/dashboard/bookings/${c.booking_id}`}
+                       
+                        className="font-mono"
                       >
                         {bookingRef}
-                      </button>
+                      </TableLink>
                     ) : (
                       <span className="text-sm text-[var(--color-ink-muted)] font-mono">—</span>
                     )}
@@ -296,13 +295,18 @@ export default function ContractsTable({
               header: "Client",
               accessorKey: "client_name",
               meta: { width: 220 } as ColumnMeta,
-              cell: ({ row }) => (
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[var(--color-ink)] truncate">
-                    {row.original.client_name || "Unassigned Client"}
-                  </p>
-                </div>
-              ),
+              cell: ({ row }) => {
+                const { client_id: clientId, client_name: clientName } = row.original;
+                return clientId && clientName ? (
+                  <TableLink href={`/dashboard/clients/${clientId}`}>
+                    {clientName}
+                  </TableLink>
+                ) : (
+                  <span className="text-sm text-[var(--color-ink-muted)] truncate">
+                    {clientName || "Unassigned Client"}
+                  </span>
+                );
+              },
             },
             /* 3. Status — 130px — StatusBadge with signed sub-states */
             {

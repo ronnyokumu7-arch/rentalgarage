@@ -1,7 +1,7 @@
 // src/components/ui/DataTable.tsx
 "use client";
 
-import { Fragment, useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -12,8 +12,7 @@ import {
 } from "@tanstack/react-table";
 import { ArrowUp, ArrowDown, ArrowsDownUp as ArrowUpDown } from "@phosphor-icons/react/ssr";
 import Pagination from "./Pagination";
-import OverlayPortal from "./OverlayPortal";
-import OverlayBackdrop from "./OverlayBackdrop";
+import ContextMenu from "./ContextMenu";
 
 /* ──────────────────────────────────────────────────────────────────────
    Types
@@ -121,7 +120,8 @@ const densityMap: Record<
   }
 > = {
   compact: {
-    cellY: "py-2",
+    // 13px above and below: rows sit about 20% taller than the old 8px (≈50px → 60px).
+    cellY: "py-3.25",
     cellX: "px-4",
     headY: "py-2",
     text: "text-sm",
@@ -168,78 +168,37 @@ export default function DataTable<T>({
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [openActionId, setOpenActionId] = useState<string | number | null>(null);
-  const [dropdownPos, setDropdownPos] = useState<{ top: number; right: number } | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!openActionId) return;
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as HTMLElement;
-      const isInsideTrigger = target.closest(`[data-row-actions="${openActionId}"]`);
-      const isInsideMenu = target.closest(`[data-dropdown-menu="${openActionId}"]`);
-      if (!isInsideTrigger && !isInsideMenu) {
-        setOpenActionId(null);
-        setDropdownPos(null);
-      }
-    };
-    document.addEventListener("click", handleClickOutside);
-    return () => document.removeEventListener("click", handleClickOutside);
-  }, [openActionId]);
-
-  useEffect(() => {
-    if (openActionId === null) return;
-    const close = () => {
-      setOpenActionId(null);
-      setDropdownPos(null);
-    };
-    window.addEventListener("scroll", close, true);
-    window.addEventListener("resize", close);
-    return () => {
-      window.removeEventListener("scroll", close, true);
-      window.removeEventListener("resize", close);
-    };
-  }, [openActionId]);
+  const [menuPoint, setMenuPoint] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (openActionId === null) return;
     const stillPresent = data.some((d) => getRowId(d) === openActionId);
     if (!stillPresent) {
       setOpenActionId(null);
-      setDropdownPos(null);
+      setMenuPoint(null);
     }
   }, [data, openActionId, getRowId]);
 
-  /** Opens the actions menu anchored to the clicked row (right edge). */
-  const openActionsForRow = (item: T, rowEl: HTMLElement | null) => {
+  const closeMenu = () => {
+    setOpenActionId(null);
+    setMenuPoint(null);
+  };
+
+  /**
+   * Opens the actions menu at the pointer. A left click on the row that already has the menu open closes it;
+   * a right-click always (re)opens it where the pointer is.
+   */
+  const openActionsForRow = (item: T, x: number, y: number, toggle: boolean) => {
     if (!rowActions) return;
     const id = getRowId(item);
-    if (openActionId === id) {
-      setOpenActionId(null);
-      setDropdownPos(null);
+    if (toggle && openActionId === id) {
+      closeMenu();
       return;
     }
-
     const acts = typeof rowActions === "function" ? rowActions(item) : rowActions || [];
     if (acts.length === 0) return;
-    const separators = acts.filter((a) => a.separator).length;
-    const estHeight = acts.length * 41 + separators * 9 + 8;
-
-    let rect: DOMRect | null = rowEl?.getBoundingClientRect() ?? null;
-    if (!rect) {
-      const w = window.innerWidth,
-        h = window.innerHeight;
-      rect = new DOMRect(w / 2, h / 2, 0, 0);
-    }
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const top = spaceBelow < estHeight + 12 ? Math.max(8, rect.top - estHeight - 8) : rect.bottom + 8;
-    const right = Math.max(8, window.innerWidth - rect.right);
-
     setOpenActionId(id);
-    setDropdownPos({ top, right });
+    setMenuPoint({ x, y });
   };
 
   const table = useReactTable({
@@ -343,14 +302,25 @@ export default function DataTable<T>({
                 return (
                   <tr
                     key={row.id}
-                    className={`transition-colors group hover:bg-[var(--color-surface-hover)]/60 ${isInteractive ? "cursor-pointer" : ""}`}
+                    data-row-actions={getRowId(item)}
+                    className={`transition-colors group hover:bg-[var(--color-surface-hover)]/60 ${isInteractive ? "cursor-pointer" : ""} ${
+                      openActionId === getRowId(item) ? "bg-[var(--color-surface-hover)]/60" : ""
+                    }`}
                     onClick={(e) => {
                       if (!isInteractive) return;
                       if (onRowClick) {
                         onRowClick(item);
                       } else if (rowActions && rowActionsTrigger === "row") {
-                        openActionsForRow(item, e.currentTarget as HTMLElement);
+                        openActionsForRow(item, e.clientX, e.clientY, true);
                       }
+                    }}
+                    onContextMenu={(e) => {
+                      // Right-click opens the same actions menu at the pointer (rows without actions keep the browser menu).
+                      if (!rowActions) return;
+                      const acts = typeof rowActions === "function" ? rowActions(item) : rowActions;
+                      if (!acts || acts.length === 0) return;
+                      e.preventDefault();
+                      openActionsForRow(item, e.clientX, e.clientY, false);
                     }}
                   >
                     {row.getVisibleCells().map((cell) => {
@@ -386,65 +356,26 @@ export default function DataTable<T>({
         )}
       </div>
 
-      {mounted && openActionId !== null && dropdownPos && rowActions && (
-        <OverlayPortal
-          onClose={() => {
-            setOpenActionId(null);
-            setDropdownPos(null);
-          }}
-          lockScroll={false}
-        >
-          <>
-            <OverlayBackdrop
-              onDismiss={() => {
-                setOpenActionId(null);
-                setDropdownPos(null);
-              }}
-              zIndexClassName="z-[9998]"
-            />
-            <div
-              data-dropdown-menu={openActionId}
-              className="fixed z-[9999] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
-              style={{ top: dropdownPos.top, right: dropdownPos.right }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {(() => {
-                const item = data.find((d) => getRowId(d) === openActionId);
-                if (!item) return null;
-                const actions = typeof rowActions === "function" ? rowActions(item) : rowActions || [];
-                return actions.map((action, index) => (
-                  <Fragment key={`${action.label}-${index}`}>
-                    {action.separator && index > 0 && <div className="h-px bg-[var(--color-surface-border)] my-1" />}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        e.preventDefault();
-                        setOpenActionId(null);
-                        setDropdownPos(null);
-                        if (typeof action.onClick === "function") action.onClick(item);
-                      }}
-                      disabled={action.disabled}
-                      className={`w-full flex items-center gap-2 px-4 py-2.5 text-xs font-medium transition-colors ${
-                        action.disabled
-                          ? "text-[var(--color-ink-subtle)] cursor-not-allowed"
-                          : action.variant === "danger"
-                            ? "text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)]"
-                            : action.variant === "primary"
-                              ? "text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
-                              : "text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)]"
-                      }`}
-                    >
-                      {action.icon && <action.icon size={14} aria-hidden="true" />}
-                      {action.label}
-                    </button>
-                  </Fragment>
-                ));
-              })()}
-            </div>
-          </>
-        </OverlayPortal>
-      )}
+      {(() => {
+        const item = openActionId !== null ? data.find((d) => getRowId(d) === openActionId) : undefined;
+        const actions = item && rowActions ? (typeof rowActions === "function" ? rowActions(item) : rowActions) : [];
+        return (
+          <ContextMenu
+            key={menuPoint ? `${openActionId}-${menuPoint.x}-${menuPoint.y}` : "closed"}
+            point={item ? menuPoint : null}
+            onClose={closeMenu}
+            ignoreSelector={openActionId !== null ? `[data-row-actions="${openActionId}"]` : undefined}
+            items={actions.map((action) => ({
+              label: action.label,
+              icon: action.icon,
+              variant: action.variant,
+              disabled: action.disabled,
+              separator: action.separator,
+              onSelect: () => item && action.onClick(item),
+            }))}
+          />
+        );
+      })()}
     </>
   );
 }

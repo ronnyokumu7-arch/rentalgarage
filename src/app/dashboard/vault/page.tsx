@@ -14,6 +14,7 @@ import {
   Archive,
 } from "@phosphor-icons/react/ssr";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
+import PageHeader from "@/components/ui/PageHeader";
 
 const VAULT_TABS = [
   { id: "bookings", label: "Bookings", icon: CalendarDays },
@@ -31,25 +32,11 @@ export default function VaultPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header — Vault signature icon container, aligned to standard pattern */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            {/* ✅ Vault signature: tinted container kept, hidden on mobile */}
-            <span className="hidden sm:inline-flex">
-              <div className="p-3 rounded-ui bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20">
-                <Archive size={24} className="text-[var(--color-primary)]" aria-hidden="true" />
-              </div>
-            </span>
-
-            <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight">History Library</h1>
-          </div>
-          {/* ✅ Subheading aligns to container's left edge */}
-          <p className="text-sm sm:text-base leading-relaxed text-[var(--color-ink-muted)] mt-1">
-            Access archived records, voided documents, and completed history.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="History Library"
+        subtitle="Access archived records, voided documents, and completed history."
+        icon={Archive}
+      />
 
       {/* Tab Navigation + Content Card */}
       <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">

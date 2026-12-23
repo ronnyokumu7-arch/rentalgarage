@@ -171,10 +171,10 @@ export default function MobilePageToolbar({
           /* ── Row 1: Search + grouped segment/filters ─────────────── */
           <div className="flex items-center gap-2">
             {/* Search — flex-1, its own inset container */}
-            <div className="relative flex-1 min-w-0">
+            <div className="group relative flex-1 min-w-0">
               <Search
                 size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none transition-colors group-hover:text-[var(--color-ink-muted)] group-focus-within:text-[var(--color-primary)]"
                 aria-hidden="true"
               />
               <input
@@ -185,7 +185,7 @@ export default function MobilePageToolbar({
                 onFocus={onSearchFocus}
                 onBlur={onSearchBlur}
                 placeholder={searchPlaceholder}
-                className="w-full h-10 pl-9 pr-9 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
+                className="w-full h-10 pl-9 pr-9 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] hover:border-[var(--color-primary)]/40 focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-[border-color,box-shadow] duration-200 text-sm"
               />
               {search && (
                 <button

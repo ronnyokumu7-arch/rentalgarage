@@ -12,7 +12,7 @@ import {
   CheckCircle,
   CurrencyDollar as DollarSign,
 } from "@phosphor-icons/react/ssr";
-import { useNewBooking } from "@/hooks/bookings/useNewBooking";
+import { useNewBooking, type NewBookingPrefill } from "@/hooks/bookings/useNewBooking";
 import ClientSearch from "../ClientSearch";
 import VehicleSearch from "../VehicleSearch";
 import DriverSearch from "../DriverSearch";
@@ -32,9 +32,10 @@ const sectionClass = "bg-[var(--color-surface)] rounded-ui border border-[var(--
 interface BookingFormProps {
   formId?: string;
   onClose?: () => void;
+  prefill?: NewBookingPrefill;
 }
 
-export default function BookingForm({ formId, onClose }: BookingFormProps) {
+export default function BookingForm({ formId, onClose, prefill }: BookingFormProps) {
   const {
     loading,
     clients,
@@ -61,7 +62,7 @@ export default function BookingForm({ formId, onClose }: BookingFormProps) {
     draftReady,
     draftStorageAvailable,
     clearDraft,
-  } = useNewBooking();
+  } = useNewBooking(prefill);
 
   const selectedClient = getSelectedClient();
   const selectedVehicle = getSelectedVehicle();

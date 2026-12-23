@@ -11,6 +11,7 @@ import { clientsApi, type PortalBooking } from "@/lib/api/clients";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, BOOKING_STATUS, statusOf } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import PageHeader from "@/components/ui/PageHeader";
 
 // Flip to true once /client/bookings/new exists.
 const NEW_BOOKING_ENABLED = false;
@@ -63,18 +64,10 @@ export default function ClientDashboardPage() {
 
   return (
     <div className="space-y-6 pb-6">
-      {/* Welcome Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+      <PageHeader
+        title={`Welcome back, ${client?.full_name?.split(" ")[0] || "Client"}`}
+        subtitle="Here's what's happening with your rentals and drivers."
       >
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight">
-            Welcome back, {client?.full_name?.split(" ")[0] || "Client"}
-          </h1>
-          <p className="text-sm text-ink-muted mt-1">Here's what's happening with your rentals and drivers.</p>
-        </div>
         {NEW_BOOKING_ENABLED && (
           <Link
             href="/client/bookings/new"
@@ -84,7 +77,7 @@ export default function ClientDashboardPage() {
             New Booking
           </Link>
         )}
-      </motion.div>
+      </PageHeader>
 
       {/* Load error */}
       {error && (

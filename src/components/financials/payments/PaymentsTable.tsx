@@ -12,7 +12,6 @@ import {
   Upload,
   FileText,
   ArrowCounterClockwise as RotateCcw,
-  ArrowSquareOut as ExternalLink,
   Download,
   CalendarDots as CalendarDays,
   User,
@@ -27,6 +26,7 @@ import CardGrid from "@/components/ui/CardGrid";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, PAYMENT_STATUS, AVATAR_TONE } from "@/lib/status";
 import type { Payment, PaymentMethod } from "@/lib/types";
+import TableLink from "@/components/ui/TableLink";
 
 interface PaymentsTableProps {
   data: Payment[];
@@ -52,10 +52,10 @@ const methodIcons: Record<PaymentMethod, Icon> = {
 
 const methodStyles: Record<PaymentMethod, { bg: string; text: string }> = {
   mpesa: { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" },
-  airtel_money: { bg: "bg-pink-500/10", text: "text-pink-600 dark:text-pink-400" },
-  card: { bg: "bg-indigo-500/10", text: "text-indigo-600 dark:text-indigo-400" },
-  paypal: { bg: "bg-sky-500/10", text: "text-sky-600 dark:text-sky-400" },
-  bank: { bg: "bg-violet-500/10", text: "text-violet-600 dark:text-violet-400" },
+  airtel_money: { bg: "bg-[var(--color-danger-bg)]", text: "text-[var(--color-danger-text)]" },
+  card: { bg: "bg-[var(--color-info-bg)]", text: "text-[var(--color-info-text)]" },
+  paypal: { bg: "bg-[var(--color-info-bg)]", text: "text-[var(--color-info-text)]" },
+  bank: { bg: "bg-[var(--color-primary)]/10", text: "text-[var(--color-primary)]" },
   manual: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
 };
 
@@ -302,21 +302,9 @@ export default function PaymentsTable({
                     </div>
                     <div className="min-w-0">
                       {bookingId ? (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            router.push(`/dashboard/bookings/${bookingId}`);
-                          }}
-                          className="group flex items-center gap-1.5 text-sm font-bold text-[var(--color-ink)] hover:text-[var(--color-primary)] transition-all text-left"
-                          title="View Booking Profile"
-                        >
+                        <TableLink href={`/dashboard/bookings/${bookingId}`}>
                           {invoiceRef}
-                          <ExternalLink
-                            size={12}
-                            className="opacity-0 group-hover:opacity-100 transition-opacity"
-                            aria-hidden="true"
-                          />
-                        </button>
+                        </TableLink>
                       ) : (
                         <span className="text-sm font-bold text-[var(--color-ink)]">{invoiceRef}</span>
                       )}
@@ -337,21 +325,9 @@ export default function PaymentsTable({
                 const clientId = (payment as any).client?.id || (payment as any).client_id;
 
                 return clientId ? (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      router.push(`/dashboard/clients/${clientId}`);
-                    }}
-                    className="group flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)] hover:text-[var(--color-primary)] transition-all text-left"
-                    title="View Client Profile"
-                  >
-                    <span className="truncate">{clientName}</span>
-                    <ExternalLink
-                      size={12}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity"
-                      aria-hidden="true"
-                    />
-                  </button>
+                  <TableLink href={`/dashboard/clients/${clientId}`}>
+                    {clientName}
+                  </TableLink>
                 ) : (
                   <span className="text-sm text-[var(--color-ink-muted)] italic">{clientName}</span>
                 );

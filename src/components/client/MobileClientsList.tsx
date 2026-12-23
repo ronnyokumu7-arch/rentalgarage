@@ -10,13 +10,14 @@ import {
   ChatCircle as MessageCircle,
   Shield,
   Archive,
-  Plus,
   Buildings as Building2,
   Clock,
   Phone,
   Prohibit as Ban,
   Funnel as Filter,
 } from "@phosphor-icons/react/ssr";
+import { UserPlus } from "@phosphor-icons/react/ssr";
+import { FloatingButton, FloatingDock } from "@/components/ui/FloatingDock";
 import CardGrid, { RowAction } from "@/components/ui/CardGrid";
 import ReviewVerificationModal from "@/components/client/ReviewVerificationModal";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
@@ -378,34 +379,15 @@ export default function MobileClientsList({
 
         {/* FAB stack */}
         {!isSelecting && !searchFocused && (
-          <div data-fab-stack className="fixed right-4 bottom-[108px] z-[65] flex flex-col items-end gap-3">
-            <button
-              type="button"
+          <FloatingDock hiddenFrom="lg">
+            <FloatingButton
+              variant="secondary"
+              icon={activeTab === "individual" ? Building2 : UserIcon}
+              label={activeTab === "individual" ? "Switch to Corporate" : "Switch to Individual"}
               onClick={() => handleTabChange(activeTab === "individual" ? "corporate" : "individual")}
-              aria-label={activeTab === "individual" ? "Switch to Corporate" : "Switch to Individual"}
-              className="w-12 h-12 rounded-ui bg-[var(--color-surface)]/80 backdrop-blur-xl border border-[var(--color-surface-border)] shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-surface-hover)]/90 transition-all"
-            >
-              {activeTab === "individual" ? (
-                <Building2 size={18} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
-              ) : (
-                <UserIcon size={18} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={onAddClient}
-              aria-label="Add Client"
-              className="w-14 h-14 rounded-ui bg-[var(--color-primary)]/20 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-primary)]/30 transition-all"
-            >
-              <div className="relative flex items-center justify-center">
-                <UserIcon size={22} weight="regular" className="text-[var(--color-primary)]" aria-hidden="true" />
-                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center shadow-sm">
-                  <Plus size={10} weight="bold" aria-hidden="true" />
-                </span>
-              </div>
-            </button>
-          </div>
+            />
+            <FloatingButton icon={UserPlus} label="Add Client" onClick={onAddClient} />
+          </FloatingDock>
         )}
       </div>
 

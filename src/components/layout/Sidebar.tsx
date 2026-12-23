@@ -24,6 +24,7 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import { useAuth } from "@/context/auth-context";
 import SecureImage from "@/components/ui/SecureImage";
+import { TOOLTIP_INVERSE, TooltipArrow } from "@/components/ui/Tooltip";
 import type { NavItem } from "@/lib/nav-config";
 import { getProfilePathForRole } from "@/lib/auth-routing";
 
@@ -53,7 +54,7 @@ const iconMap: Record<string, Icon> = {
 const RAIL_ICON = 26;
 const railButton = (on: boolean) =>
   `relative flex items-center justify-center w-10 h-10 mx-auto rounded-ui outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-primary/40 ${
-    on ? "bg-surface-hover text-primary" : "text-ink-muted hover:bg-surface-hover hover:text-ink"
+    on ? "bg-primary-muted text-primary" : "text-ink-muted hover:bg-ink-primary/6 hover:text-ink-primary"
   }`;
 
 function getIcon(iconName?: string): Icon | null {
@@ -418,16 +419,14 @@ export default function Sidebar({ navItems, isMobile = false, onClose }: Sidebar
         !openGroup &&
         createPortal(
           <div
-            className="pointer-events-none fixed whitespace-nowrap text-xs font-normal tracking-wide px-3 py-1.5 rounded-ui z-[9999] 
-                     bg-[var(--color-ink-primary)] text-[var(--color-surface)]
-                     shadow-[var(--shadow-dropdown)] animate-in fade-in zoom-in-95 duration-150"
+            role="tooltip"
+            className={`pointer-events-none fixed whitespace-nowrap text-xs font-semibold px-3 py-1.5 z-[9999] -translate-y-1/2 animate-tooltip-in origin-left ${TOOLTIP_INVERSE}`}
             style={{
               left: `${railEdge()}px`,
               top: `${hoveredItem.top}px`,
-              transform: "translateY(-50%)",
             }}
           >
-            <span className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-[var(--color-ink-primary)]" />
+            <TooltipArrow side="right" />
             {hoveredItem.label}
           </div>,
           document.body

@@ -14,6 +14,8 @@ interface FormModalProps {
   title: string;
   subtitle?: string;
   submitLabel: string;
+  /** The close button's words. Default "Cancel"; change it when the form itself cancels something. */
+  cancelLabel?: string;
   submittingLabel?: string;
   submitting: boolean;
   /** The server's message when the last attempt failed. */
@@ -30,6 +32,7 @@ export default function FormModal({
   title,
   subtitle,
   submitLabel,
+  cancelLabel = "Cancel",
   submittingLabel = "Saving…",
   submitting,
   error,
@@ -64,7 +67,7 @@ export default function FormModal({
             disabled={submitting}
             className="rounded-ui border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50"
           >
-            Cancel
+            {cancelLabel}
           </button>
           <button
             type="submit"

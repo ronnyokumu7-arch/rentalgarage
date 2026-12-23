@@ -4,13 +4,15 @@
 import { CheckCircle } from "@phosphor-icons/react/ssr";
 import BookingForm from "./BookingForm";
 import Modal from "@/components/ui/Modal";
+import type { NewBookingPrefill } from "@/hooks/bookings/useNewBooking";
 
 interface SelfDriveBookingModalProps {
   isOpen: boolean;
   onClose: () => void;
+  prefill?: NewBookingPrefill;
 }
 
-export default function SelfDriveBookingModal({ isOpen, onClose }: SelfDriveBookingModalProps) {
+export default function SelfDriveBookingModal({ isOpen, onClose, prefill }: SelfDriveBookingModalProps) {
   if (!isOpen) return null;
 
   return (
@@ -41,7 +43,7 @@ export default function SelfDriveBookingModal({ isOpen, onClose }: SelfDriveBook
         </div>
       }
     >
-      <BookingForm formId="selfdrive-booking-form" onClose={onClose} />
+      <BookingForm formId="selfdrive-booking-form" onClose={onClose} prefill={prefill} />
     </Modal>
   );
 }

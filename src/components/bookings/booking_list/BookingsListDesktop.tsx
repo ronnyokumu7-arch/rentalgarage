@@ -12,6 +12,7 @@ import { getBookingActions, type BookingActionsContext } from "./getBookingActio
 import { formatDateShort } from "./constants";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, BOOKING_STATUS, AVATAR_TONE } from "@/lib/status";
+import TableLink from "@/components/ui/TableLink";
 
 /* ──────────────────────────────────────────────────────────────────────
    Duration helpers
@@ -87,7 +88,7 @@ function firstInitials(firstName?: string | null, lastName?: string | null): str
   return (a + b).toUpperCase() || "?";
 }
 
-function ClientCell({ client, fallbackId, onOpen }: { client?: Client; fallbackId: number; onOpen: () => void }) {
+function ClientCell({ client, fallbackId, href }: { client?: Client; fallbackId: number; href: string }) {
   const first = (client?.first_name || getClientDisplayName(client?.full_name || "").split(" ")[0] || "").trim();
   const last = client?.last_name || "";
   const initials = firstInitials(first, last);
@@ -97,17 +98,10 @@ function ClientCell({ client, fallbackId, onOpen }: { client?: Client; fallbackI
   const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
 
   return (
-    <div className="flex items-center justify-end gap-2.5 min-w-0" title={tooltip}>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onOpen();
-        }}
-        className="text-sm font-medium text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-      >
+    <div className="flex items-center justify-end gap-2.5 min-w-0">
+      <TableLink href={href} title={tooltip}>
         {name}
-      </button>
+      </TableLink>
       <div className="w-7 h-7 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-subtle)] flex-shrink-0 overflow-hidden text-2xs font-bold">
         {client?.avatar_image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -175,16 +169,9 @@ export default function BookingsListDesktop({
               <CalendarDays size={16} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  router.push(`/dashboard/bookings/${booking.id}`);
-                }}
-                className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-              >
+              <TableLink href={`/dashboard/bookings/${booking.id}`}>
                 {booking.booking_number || `BK-${booking.id}`}
-              </button>
+              </TableLink>
             </div>
           </div>
         );
@@ -222,23 +209,16 @@ export default function BookingsListDesktop({
         const vehicleId = vehicle?.id ?? row.original.vehicle_id;
 
         const tooltipParts = [
-          vehicle?.plate_number ? formatPlate(vehicle.plate_number) : null,
-          vehicle?.year ? `YOM-${vehicle.year}` : null,
+          vehicle?.plate_number ? `Plate: ${formatPlate(vehicle.plate_number)}` : null,
+          vehicle?.year ? `YOM: ${vehicle.year}` : null,
         ].filter(Boolean) as string[];
         const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
 
         return (
-          <div className="min-w-0" title={tooltip}>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                router.push(`/dashboard/fleet/${vehicleId}`);
-              }}
-              className="text-sm font-medium text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-            >
+          <div className="min-w-0">
+            <TableLink href={`/dashboard/fleet/${vehicleId}`} title={tooltip}>
               {vehicle ? `${vehicle.make} ${vehicle.model}` : `Vehicle #${row.original.vehicle_id}`}
-            </button>
+            </TableLink>
           </div>
         );
       },
@@ -279,11 +259,7 @@ export default function BookingsListDesktop({
         const client = getClient(clientMap, row.original.client_id);
         const clientId = client?.id ?? row.original.client_id;
         return (
-          <ClientCell
-            client={client}
-            fallbackId={row.original.client_id}
-            onOpen={() => router.push(`/dashboard/clients/${clientId}`)}
-          />
+          <ClientCell client={client} fallbackId={row.original.client_id} href={`/dashboard/clients/${clientId}`} />
         );
       },
     },

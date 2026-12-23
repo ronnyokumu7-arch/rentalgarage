@@ -13,6 +13,13 @@ import {
   Plus as PlusIcon,
 } from "@phosphor-icons/react/ssr";
 import { format, parseISO } from "date-fns";
+import FilterDropdown from "@/components/ui/FilterDropdown";
+
+const STATUS_OPTIONS = [
+  { label: "To Do", value: "todo" },
+  { label: "In Progress", value: "in_progress" },
+  { label: "Completed", value: "completed" },
+];
 
 interface SchedulerHeaderProps {
   viewStartDate: string;
@@ -123,10 +130,10 @@ export default function SchedulerHeader({
       {/* Right: Search, Filter, CTA */}
       <div className="flex items-center gap-3">
         {/* Search */}
-        <div className="relative">
+        <div className="group relative">
           <Search
-            size={14}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+            size={16}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none transition-colors group-hover:text-[var(--color-ink-muted)] group-focus-within:text-[var(--color-primary)]"
             aria-hidden="true"
           />
           <input
@@ -134,34 +141,25 @@ export default function SchedulerHeader({
             placeholder="Filter staff..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-44 h-9 pl-9 pr-3 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 text-xs text-[var(--color-ink)] outline-none focus:border-[var(--color-primary)]"
+            className="w-48 h-10 pl-9 pr-3 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-sm text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] hover:border-[var(--color-primary)]/40 focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-[border-color,box-shadow] duration-200"
           />
         </div>
 
         {/* Status Filter */}
-        <div className="relative flex items-center">
-          <Filter
-            size={13}
-            className="absolute left-3 text-[var(--color-ink-subtle)] pointer-events-none"
-            aria-hidden="true"
-          />
-          <select
-            value={statusFilter}
-            onChange={(e) => onStatusFilterChange(e.target.value)}
-            className="h-9 pl-8 pr-8 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 text-xs font-semibold text-[var(--color-ink)] outline-none focus:border-[var(--color-primary)] appearance-none cursor-pointer"
-          >
-            <option value="all">All Statuses</option>
-            <option value="todo">To Do</option>
-            <option value="in_progress">In Progress</option>
-            <option value="completed">Completed</option>
-          </select>
-        </div>
+        <FilterDropdown
+          filterId="scheduler-status"
+          label="Status"
+          options={STATUS_OPTIONS}
+          value={statusFilter === "all" ? null : statusFilter}
+          onChange={(value) => onStatusFilterChange(value ?? "all")}
+          icon={Filter}
+        />
 
         {/* Schedule Workflow Button */}
         <button
           type="button"
           onClick={onToggleCreateMode}
-          className={`h-9 px-4 rounded-ui text-xs font-bold flex items-center gap-2 ${
+          className={`h-10 px-4 rounded-ui text-xs font-bold flex items-center gap-2 ${
             isCreateMode ? "bg-amber-50 text-amber-700 border border-amber-200" : "bg-[var(--color-primary)] text-white"
           }`}
         >

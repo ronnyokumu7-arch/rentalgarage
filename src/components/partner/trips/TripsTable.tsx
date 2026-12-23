@@ -10,6 +10,7 @@ import DataTable from "@/components/ui/DataTable";
 import PlateBadge from "@/components/partner/shared/PlateBadge";
 import { TRIP_STATUS, dueBackText, money, shortDateTime } from "@/lib/partner/format";
 import type { PortalTrip } from "@/lib/partner/types";
+import TableLink from "@/components/ui/TableLink";
 
 function StatusCell({ trip }: { trip: PortalTrip }) {
   const status = TRIP_STATUS[trip.status];
@@ -35,7 +36,14 @@ function CarCell({ trip }: { trip: PortalTrip }) {
   return (
     <div className="flex min-w-0 items-center gap-2">
       <PlateBadge plate={trip.plate_number} />
-      {trip.car_name && <span className="truncate text-xs text-ink-muted">{trip.car_name}</span>}
+      {trip.car_name &&
+        (trip.vehicle_id ? (
+          <TableLink href={`/partner/cars/${trip.vehicle_id}`}>
+            {trip.car_name}
+          </TableLink>
+        ) : (
+          <span className="truncate text-xs text-ink-muted">{trip.car_name}</span>
+        ))}
     </div>
   );
 }

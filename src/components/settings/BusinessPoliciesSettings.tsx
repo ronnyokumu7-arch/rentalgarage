@@ -19,6 +19,7 @@ import {
 import { useTenantPolicies } from "@/hooks/settings/useTenantPolicies";
 import { PolicyCategory } from "@/lib/api/policies";
 import { MarkdownLitePreview } from "@/lib/markdownLite";
+import CancellationRulesCard from "@/components/settings/CancellationRulesCard";
 import ClauseBlockEditor from "@/components/settings/ClauseBlockEditor";
 import StatusBadge from "@/components/ui/StatusBadge";
 
@@ -70,6 +71,8 @@ export default function BusinessPoliciesSettings() {
 
   return (
     <div className="space-y-4 sm:space-y-5 animate-in fade-in duration-300">
+      <CancellationRulesCard />
+
       {/* Category switcher */}
       <div className="overflow-x-auto scrollbar-none -mx-1 px-1">
         <div className="flex items-center gap-1.5 min-w-max p-1 bg-[var(--color-surface-hover)]/60 rounded-ui border border-[var(--color-surface-border)]">

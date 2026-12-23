@@ -261,6 +261,8 @@ export interface Vehicle {
   seats: number | null;
   status: VehicleStatus;
   daily_rate: number;
+  /** Security deposit a client pays for this car (0 = none). New bookings copy it. */
+  deposit_amount?: number | string | null;
   current_mileage: number;
   next_service_km: number | null;
 
@@ -298,6 +300,7 @@ export interface VehicleCreate {
   body_type: string;
   seats: number;
   daily_rate: number;
+  deposit_amount?: number;
   current_mileage?: number;
   next_service_km?: number | null;
   insurance_number?: string | null;
@@ -323,6 +326,7 @@ export interface VehicleUpdate {
   body_type?: string;
   seats?: number;
   daily_rate?: number;
+  deposit_amount?: number;
   // ✅ SECURITY: status removed (transitions via lifecycle endpoints only)
   // ✅ SECURITY: doc URLs removed (set via file upload endpoint only)
   current_mileage?: number;
@@ -586,6 +590,12 @@ export interface Booking {
   // ✅ MILESTONE 2: Driver assignment (scalar FK)
   driver_id?: number | null;
 
+  // Close-out: deposit asked, odometer readings (km), check-in.
+  deposit_amount?: number | string | null;
+  pickup_mileage?: number | null;
+  return_mileage?: number | null;
+  checked_in_at?: string | null;
+
   // ✅ MILESTONE 3: Service-specific details (JSON)
   // Stores add-ons and configurations specific to the service_type
   // (e.g., wedding extra hours, decoration fees, airport tolls).
@@ -808,7 +818,7 @@ export interface Invoice {
   invoice_number: string;
   status: InvoiceStatus;
   doc_type: InvoiceDocType; // ✅ LIFECYCLE: quotation | invoice (legacy defaults to invoice)
-  invoice_kind: "booking" | "extension";
+  invoice_kind: "booking" | "extension" | "cancellation";
   share_token?: string | null;
   share_token_expires_at?: string | null;
   amount_due: number;
@@ -881,6 +891,14 @@ export interface PublicPaymentDetails {
   tenant_phone?: string | null;
 }
 
+export interface PublicDepositLine {
+  amount_due: number | string;
+  amount_paid: number | string;
+  remaining_balance: number | string;
+  payment_reported: boolean;
+  token: string | null;
+}
+
 export interface PublicInvoiceView {
   id: number;
   invoice_number: string;
@@ -897,9 +915,11 @@ export interface PublicInvoiceView {
   currency_code: string;
   status: InvoiceStatus;
   doc_type: InvoiceDocType; // ✅ LIFECYCLE: drives morphing page (quotation vs invoice mode)
-  invoice_kind: "booking" | "extension";
+  invoice_kind: "booking" | "extension" | "cancellation" | "deposit" | "extras";
   due_date: string;
   remaining_balance?: number | string | null;
+  /** Rent invoice only: the booking's security deposit, paid through its own link. */
+  deposit?: PublicDepositLine | null;
 
   // ✅ NEW: The exact amount of the pending payment awaiting confirmation.
   // Backend always returns this (defaults to Decimal("0")), so it's required here.

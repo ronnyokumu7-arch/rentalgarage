@@ -15,7 +15,13 @@ import { useSessionDraft } from "@/hooks/useSessionDraft";
 import type { Client, Vehicle, ServiceType, PricingResult, ServiceDefinition, DriverListItem } from "@/lib/types";
 import { phoneMatches } from "@/lib/phone";
 
-export function useNewBooking() {
+/** Opened from a car's or client's page: that car/client is already chosen. */
+export interface NewBookingPrefill {
+  vehicleId?: number;
+  clientId?: number;
+}
+
+export function useNewBooking(prefill?: NewBookingPrefill) {
   const router = useRouter();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -27,7 +33,11 @@ export function useNewBooking() {
   const [vehicleSearch, setVehicleSearch] = useState("");
   const [driverSearch, setDriverSearch] = useState("");
 
-  const [formData, setFormData] = useState({
+  const prefilled = {
+    ...(prefill?.clientId ? { client_id: String(prefill.clientId) } : {}),
+    ...(prefill?.vehicleId ? { vehicle_id: String(prefill.vehicleId) } : {}),
+  };
+  const blankForm = () => ({
     client_id: "",
     vehicle_id: "",
     driver_id: "",
@@ -44,31 +54,21 @@ export function useNewBooking() {
     toll_fees: 0,
     parking_fees: 0,
     delivery_fee: 0, // ✅ NEW: Delivery fee state
+    ...prefilled,
   });
-  const bookingDraftKey = user?.id && user.tenant_id ? `rg:draft:booking:${user.tenant_id}:${user.id}` : null;
+  const [formData, setFormData] = useState(blankForm);
+  // A form opened from a car's or client's page starts fresh and isn't saved as the
+  // general draft (otherwise that car/client would reappear in the next New Booking).
+  const usesDraft = !prefill?.vehicleId && !prefill?.clientId;
+  const bookingDraftKey =
+    usesDraft && user?.id && user.tenant_id ? `rg:draft:booking:${user.tenant_id}:${user.id}` : null;
   const bookingDraft = useSessionDraft(bookingDraftKey, formData, (saved) => {
-    setFormData((current) => ({ ...current, ...saved }));
+    // A saved draft never overrides the car/client this form was opened for.
+    setFormData((current) => ({ ...current, ...saved, ...prefilled }));
   });
   const clearDraft = () => {
     bookingDraft.clear();
-    setFormData({
-      client_id: "",
-      vehicle_id: "",
-      driver_id: "",
-      service_type: "selfdrive",
-      is_past_booking: false,
-      historical_is_returned: false,
-      pickup_at: "",
-      scheduled_return_at: "",
-      actual_return_at: "",
-      pickup_location: "",
-      return_location: "",
-      destination: "",
-      service_details: {},
-      toll_fees: 0,
-      parking_fees: 0,
-      delivery_fee: 0,
-    });
+    setFormData(blankForm());
   };
 
   const [quote, setQuote] = useState<PricingResult | null>(null);
@@ -300,24 +300,7 @@ export function useNewBooking() {
 
       await bookingsApi.create(payload);
       bookingDraft.clear();
-      setFormData({
-        client_id: "",
-        vehicle_id: "",
-        driver_id: "",
-        service_type: "selfdrive",
-        is_past_booking: false,
-        historical_is_returned: false,
-        pickup_at: "",
-        scheduled_return_at: "",
-        actual_return_at: "",
-        pickup_location: "",
-        return_location: "",
-        destination: "",
-        service_details: {},
-        toll_fees: 0,
-        parking_fees: 0,
-        delivery_fee: 0,
-      });
+      setFormData(blankForm());
       toast.success(APP_MESSAGES.toastBookingCreatedSuccessfully);
 
       // ✅ AUTO-REFRESH: notify bookings list to refetch

@@ -24,6 +24,7 @@ import CardGrid from "@/components/ui/CardGrid";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, userStatus } from "@/lib/status";
 import type { User } from "@/lib/types";
+import TableLink from "@/components/ui/TableLink";
 
 // Helpers
 const getRoleDisplay = (role: string, department?: string | null, jobTitle?: string | null) => {
@@ -325,16 +326,7 @@ export default function UsersTable({
                       <UserIcon size={16} aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          router.push(`/dashboard/users/${user.id}`);
-                        }}
-                        className="text-sm font-semibold text-[var(--color-ink)] truncate hover:text-[var(--color-primary)] transition-colors text-left"
-                      >
-                        {user.full_name}
-                      </button>
+                      <TableLink href={`/dashboard/users/${user.id}`}>{user.full_name}</TableLink>
                     </div>
                   </div>
                 );
@@ -355,14 +347,13 @@ export default function UsersTable({
                   );
                 }
                 return (
-                  <a
+                  <TableLink
+                    variant="contact"
                     href={`mailto:${user.email}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="flex items-center gap-1.5 text-sm text-[var(--color-ink)] hover:text-[var(--color-primary)] transition-colors truncate"
+                    leading={<Mail size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
                   >
-                    <Mail size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                    <span className="truncate">{user.email}</span>
-                  </a>
+                    {user.email}
+                  </TableLink>
                 );
               },
             },
@@ -373,15 +364,18 @@ export default function UsersTable({
               meta: { width: 150 } as ColumnMeta,
               cell: ({ row }) => {
                 const user = row.original;
-                return (
-                  <div className="flex items-center gap-2 text-sm">
-                    <Phone size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                    {user.phone_number ? (
-                      <span className="font-medium text-[var(--color-ink)]">{user.phone_number}</span>
-                    ) : (
-                      <span className="text-[var(--color-ink-subtle)]">—</span>
-                    )}
-                  </div>
+                return user.phone_number ? (
+                  <TableLink
+                    variant="contact"
+                    href={`tel:${String(user.phone_number).replace(/\s/g, "")}`}
+                    leading={<Phone size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
+                  >
+                    {user.phone_number}
+                  </TableLink>
+                ) : (
+                  <span className="flex items-center gap-1.5 text-sm text-ink-subtle">
+                    <Phone size={12} className="flex-shrink-0" aria-hidden="true" />—
+                  </span>
                 );
               },
             },

@@ -20,6 +20,7 @@ import CardGrid from "@/components/ui/CardGrid";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { AVATAR_TONE, type StatusInfo } from "@/lib/status";
+import TableLink from "@/components/ui/TableLink";
 
 /** Avatar tint per request status, the same tones as the status pills. */
 const REQUEST_STATUS: Record<"pending" | "approved" | "rejected", StatusInfo> = {
@@ -287,10 +288,10 @@ export default function TenantSubscriptionVerification() {
                     header: "Tenant",
                     accessorKey: "tenant_name",
                     cell: ({ row }) => (
-                      <div>
-                        <div className="font-semibold text-[var(--color-ink)]">
+                      <div className="flex flex-col">
+                        <TableLink href={`/super-admin/agencies/${row.original.tenant_id}`}>
                           {row.original.tenant_name || `Tenant #${row.original.tenant_id}`}
-                        </div>
+                        </TableLink>
                         <div className="text-2xs text-[var(--color-ink-subtle)] font-mono">
                           ID: {row.original.tenant_id}
                         </div>
