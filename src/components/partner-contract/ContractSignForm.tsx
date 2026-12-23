@@ -22,16 +22,16 @@ export default function ContractSignForm({ signerName, agreeText, submitLabel, s
   const form = useSignForm(onSign);
   return (
     <form onSubmit={form.onSubmit} className="space-y-5">
-      <div className="flex items-center gap-3 rounded-xl border border-surface-border bg-surface-hover px-4 py-3">
+      <div className="flex items-center gap-3 rounded-ui border border-surface-border bg-surface-hover px-4 py-3">
         <UserCircle size={22} weight="duotone" aria-hidden="true" className="shrink-0 text-primary" />
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Signing as</p>
+          <p className="text-2xs font-semibold uppercase tracking-wider text-ink-muted">Signing as</p>
           <p className="truncate font-semibold text-ink-primary">{signerName}</p>
         </div>
       </div>
       <div>
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Your signature</span>
+          <span className="text-2xs font-semibold uppercase tracking-wider text-ink-muted">Your signature</span>
           {form.hasSignature && (
             <button
               type="button"
@@ -43,12 +43,12 @@ export default function ContractSignForm({ signerName, agreeText, submitLabel, s
             </button>
           )}
         </div>
-        <div className="overflow-hidden rounded-xl border border-surface-border">
+        <div className="overflow-hidden rounded-ui border border-surface-border">
           <SignaturePad ref={form.pad} onChange={form.setHasSignature} />
         </div>
         <p className="mt-1.5 text-xs text-ink-subtle">Sign with your finger, a stylus or the mouse.</p>
       </div>
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-surface-border bg-surface-hover px-4 py-3">
+      <label className="flex cursor-pointer items-start gap-3 rounded-ui border border-surface-border bg-surface-hover px-4 py-3">
         <input
           type="checkbox"
           checked={form.agree}

@@ -1,7 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { User, Envelope as Mail, Phone, CreditCard, PencilSimple as Pencil, FloppyDisk as Save, X, Camera, Check, Calendar } from "@phosphor-icons/react/ssr";
+import {
+  User,
+  Envelope as Mail,
+  Phone,
+  CreditCard,
+  PencilSimple as Pencil,
+  FloppyDisk as Save,
+  X,
+  Camera,
+  Check,
+  Calendar,
+} from "@phosphor-icons/react/ssr";
 import Flatpickr from "react-flatpickr";
 import "flatpickr/dist/flatpickr.min.css";
 import type { Client } from "@/lib/types";
@@ -14,8 +25,8 @@ interface PersonalInfoCardProps {
 // ✅ BULLETPROOF LOCAL DATE FORMATTER
 const formatDateToLocalYYYYMMDD = (date: Date): string => {
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 };
 
@@ -55,41 +66,53 @@ export default function PersonalInfoCard({ client, onSave }: PersonalInfoCardPro
   };
 
   // ✅ Reusable Input Component using your global .label and .input classes
-  const PremiumInput = ({ 
-    label, icon: Icon, type = "text", value, onChange, placeholder 
-  }: { 
-    label: string; icon: any; type?: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; placeholder?: string 
+  const PremiumInput = ({
+    label,
+    icon: Icon,
+    type = "text",
+    value,
+    onChange,
+    placeholder,
+  }: {
+    label: string;
+    icon: any;
+    type?: string;
+    value: string;
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    placeholder?: string;
   }) => (
     <div>
       <label className="label">{label}</label>
       <div className="relative group">
-        <Icon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] group-focus-within:text-[var(--color-primary)] transition-colors" aria-hidden="true" />
-        <input
-          type={type}
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-          className="input pl-10"
+        <Icon
+          size={16}
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] group-focus-within:text-[var(--color-primary)] transition-colors"
+          aria-hidden="true"
         />
+        <input type={type} value={value} onChange={onChange} placeholder={placeholder} className="input pl-10" />
       </div>
     </div>
   );
 
   // ✅ PREMIUM DATE PICKER COMPONENT
-  const PremiumDatePicker = ({ 
-    label, 
-    value, 
-    onChange 
-  }: { 
-    label: string; 
-    value: string; 
+  const PremiumDatePicker = ({
+    label,
+    value,
+    onChange,
+  }: {
+    label: string;
+    value: string;
     onChange: (dates: Date[]) => void;
   }) => {
     return (
       <div>
         <label className="label">{label}</label>
         <div className="relative group">
-          <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] group-focus-within:text-[var(--color-primary)] transition-colors pointer-events-none z-10" aria-hidden="true" />
+          <Calendar
+            size={16}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] group-focus-within:text-[var(--color-primary)] transition-colors pointer-events-none z-10"
+            aria-hidden="true"
+          />
           <Flatpickr
             value={value}
             onChange={onChange}
@@ -113,7 +136,7 @@ export default function PersonalInfoCard({ client, onSave }: PersonalInfoCardPro
         {/* Elegant Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/30">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[var(--color-primary-muted)] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-ui bg-[var(--color-primary-muted)] flex items-center justify-center">
               <User size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
             </div>
             <div>
@@ -123,7 +146,7 @@ export default function PersonalInfoCard({ client, onSave }: PersonalInfoCardPro
           </div>
           <button
             onClick={handleCancel}
-            className="p-2 rounded-lg hover:bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] transition-all"
+            className="p-2 rounded-ui hover:bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] transition-all"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -131,42 +154,42 @@ export default function PersonalInfoCard({ client, onSave }: PersonalInfoCardPro
 
         {/* Spacious Form Layout */}
         <div className="p-5 space-y-5">
-          <PremiumInput 
-            label="Full Name" 
-            icon={User} 
-            value={formData.full_name} 
-            onChange={(e) => setFormData({ ...formData, full_name: e.target.value })} 
+          <PremiumInput
+            label="Full Name"
+            icon={User}
+            value={formData.full_name}
+            onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
             placeholder="Enter full name"
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <PremiumInput 
-              label="Email Address" 
-              icon={Mail} 
+            <PremiumInput
+              label="Email Address"
+              icon={Mail}
               type="email"
-              value={formData.email} 
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })} 
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               placeholder="email@example.com"
             />
-            <PremiumInput 
-              label="Phone Number" 
-              icon={Phone} 
+            <PremiumInput
+              label="Phone Number"
+              icon={Phone}
               type="tel"
-              value={formData.phone} 
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })} 
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
               placeholder="+254 700 000 000"
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <PremiumInput 
-              label="National ID Number" 
-              icon={CreditCard} 
-              value={formData.id_number} 
-              onChange={(e) => setFormData({ ...formData, id_number: e.target.value })} 
+            <PremiumInput
+              label="National ID Number"
+              icon={CreditCard}
+              value={formData.id_number}
+              onChange={(e) => setFormData({ ...formData, id_number: e.target.value })}
               placeholder="ID number"
             />
-            
+
             {/* ✅ PREMIUM FLATPICKR DATE PICKER */}
             <PremiumDatePicker
               label="Driver's License Expiry"
@@ -183,16 +206,10 @@ export default function PersonalInfoCard({ client, onSave }: PersonalInfoCardPro
 
         {/* Action Footer */}
         <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/30">
-          <button
-            onClick={handleCancel}
-            className="btn btn-secondary btn-sm"
-          >
+          <button onClick={handleCancel} className="btn btn-secondary btn-sm">
             Cancel
           </button>
-          <button
-            onClick={handleSave}
-            className="btn btn-primary btn-sm"
-          >
+          <button onClick={handleSave} className="btn btn-primary btn-sm">
             <Save size={14} aria-hidden="true" />
             Save Changes
           </button>
@@ -213,25 +230,21 @@ export default function PersonalInfoCard({ client, onSave }: PersonalInfoCardPro
               <img
                 src={client.avatar_image}
                 alt={client.full_name}
-                className="w-12 h-12 rounded-xl object-cover ring-1 ring-[var(--color-surface-border)]"
+                className="w-12 h-12 rounded-ui object-cover ring-1 ring-[var(--color-surface-border)]"
               />
             ) : (
-              <div className="w-12 h-12 rounded-xl bg-[var(--color-primary-muted)] text-[var(--color-primary)] flex items-center justify-center font-bold text-sm ring-1 ring-[var(--color-primary)]/20">
+              <div className="w-12 h-12 rounded-ui bg-[var(--color-primary-muted)] text-[var(--color-primary)] flex items-center justify-center font-bold text-sm ring-1 ring-[var(--color-primary)]/20">
                 {initials}
               </div>
             )}
-            <div className="absolute inset-0 rounded-xl bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer">
+            <div className="absolute inset-0 rounded-ui bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer">
               <Camera size={14} className="text-white" aria-hidden="true" />
             </div>
           </div>
 
           <div>
-            <h3 className="text-[var(--color-ink)] font-bold text-lg leading-tight">
-              {client.full_name}
-            </h3>
-            <p className="text-[var(--color-ink-muted)] text-sm font-medium mt-1">
-              Client Profile
-            </p>
+            <h3 className="text-[var(--color-ink)] font-bold text-lg leading-tight">{client.full_name}</h3>
+            <p className="text-[var(--color-ink-muted)] text-sm font-medium mt-1">Client Profile</p>
           </div>
         </div>
 
@@ -249,9 +262,9 @@ export default function PersonalInfoCard({ client, onSave }: PersonalInfoCardPro
       <div className="p-5">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Email */}
-          <div className="p-4 rounded-xl border border-transparent hover:border-[var(--color-surface-border)] hover:bg-[var(--color-surface-hover)] transition-all duration-200">
+          <div className="p-4 rounded-ui border border-transparent hover:border-[var(--color-surface-border)] hover:bg-[var(--color-surface-hover)] transition-all duration-200">
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[var(--color-primary-muted)] text-[var(--color-primary)] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-ui bg-[var(--color-primary-muted)] text-[var(--color-primary)] flex items-center justify-center shrink-0 mt-0.5">
                 <Mail size={14} aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
@@ -266,9 +279,9 @@ export default function PersonalInfoCard({ client, onSave }: PersonalInfoCardPro
           </div>
 
           {/* Phone */}
-          <div className="p-4 rounded-xl border border-transparent hover:border-[var(--color-surface-border)] hover:bg-[var(--color-surface-hover)] transition-all duration-200">
+          <div className="p-4 rounded-ui border border-transparent hover:border-[var(--color-surface-border)] hover:bg-[var(--color-surface-hover)] transition-all duration-200">
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[var(--color-success-bg)] text-[var(--color-success)] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-ui bg-[var(--color-success-bg)] text-[var(--color-success)] flex items-center justify-center shrink-0 mt-0.5">
                 <Phone size={14} aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
@@ -283,9 +296,9 @@ export default function PersonalInfoCard({ client, onSave }: PersonalInfoCardPro
           </div>
 
           {/* ID Number */}
-          <div className="p-4 rounded-xl border border-transparent hover:border-[var(--color-surface-border)] hover:bg-[var(--color-surface-hover)] transition-all duration-200">
+          <div className="p-4 rounded-ui border border-transparent hover:border-[var(--color-surface-border)] hover:bg-[var(--color-surface-hover)] transition-all duration-200">
             <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[var(--color-primary-muted)] text-[var(--color-primary)] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-ui bg-[var(--color-primary-muted)] text-[var(--color-primary)] flex items-center justify-center shrink-0 mt-0.5">
                 <CreditCard size={14} aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">

@@ -4,7 +4,7 @@
 
 import { Warning } from "@phosphor-icons/react";
 import ActionMenu from "@/components/ui/ActionMenu";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import { dayRange, money, TIME_OFF_KIND, TIME_OFF_STATUS, todayInNairobi } from "@/lib/agency-partners/format";
 import type { PartnerTimeOff } from "@/lib/agency-partners/types";
@@ -30,20 +30,24 @@ export default function TimeOffRow({ request, dialogs }: { request: PartnerTimeO
             {TIME_OFF_KIND[request.kind]} · {request.plate_number ?? "Car no longer with you"}
             {request.car_name && ` · ${request.car_name}`}
           </p>
-          {request.cost && Number(request.cost) > 0 && (request.status === "pending" || request.status === "approved") && (
-            <p className="text-xs text-ink-secondary">
-              {request.status === "pending" ? "Will cost the partner" : "Costs the partner"}{" "}
-              <span className="font-semibold">{money(request.cost)}</span>, taken from their monthly pay
-            </p>
-          )}
+          {request.cost &&
+            Number(request.cost) > 0 &&
+            (request.status === "pending" || request.status === "approved") && (
+              <p className="text-xs text-ink-secondary">
+                {request.status === "pending" ? "Will cost the partner" : "Costs the partner"}{" "}
+                <span className="font-semibold">{money(request.cost)}</span>, taken from their monthly pay
+              </p>
+            )}
         </div>
-        <Badge variant={status.variant} size="sm">
-          {status.label}
-        </Badge>
+        <StatusBadge label={status.label} tone={status.tone} size="sm" dot={false} />
         {releasable && (
           <ActionMenu
             items={[
-              { label: "Cancel time off", variant: "danger", onClick: () => dialogs.open({ kind: "releaseTimeOff", request }) },
+              {
+                label: "Cancel time off",
+                variant: "danger",
+                onClick: () => dialogs.open({ kind: "releaseTimeOff", request }),
+              },
             ]}
           />
         )}
@@ -53,7 +57,7 @@ export default function TimeOffRow({ request, dialogs }: { request: PartnerTimeO
       {request.agency_note && <p className="text-xs text-ink-secondary">You: {request.agency_note}</p>}
 
       {pending && clash && (
-        <p className="flex items-start gap-1.5 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-xs text-warning-text">
+        <p className="flex items-start gap-1.5 rounded-ui border border-warning-border bg-warning-bg px-3 py-2 text-xs text-warning-text">
           <Warning size={14} weight="fill" aria-hidden="true" className="mt-px shrink-0" />
           Booking {clash} uses this car on these days. Move it to another car before approving, or decline.
         </p>
@@ -66,14 +70,14 @@ export default function TimeOffRow({ request, dialogs }: { request: PartnerTimeO
             onClick={() => dialogs.open({ kind: "approveTimeOff", request })}
             disabled={Boolean(clash)}
             title={clash ? `Booking ${clash} is in the way` : undefined}
-            className="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-primary rounded-ui px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             Approve
           </button>
           <button
             type="button"
             onClick={() => dialogs.open({ kind: "declineTimeOff", request })}
-            className="rounded-lg border border-surface-border px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+            className="rounded-ui border border-surface-border px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
           >
             Decline
           </button>

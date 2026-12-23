@@ -25,52 +25,34 @@ export default function DrivingSection({ client, onEdit }: DrivingSectionProps) 
   return (
     <SectionCard title="Driving Details" icon={Car}>
       <div className="flex flex-col">
-        <ProfileField
-          label="Arrangement"
-          value={ARRANGEMENT_LABELS[arrangement]}
-          icon={Car}
-        />
+        <ProfileField label="Arrangement" value={ARRANGEMENT_LABELS[arrangement]} icon={Car} />
 
         {isSelfDrive ? (
           <>
-            <ProfileField
-              label="License Number"
-              value={client.dl_number}
-              icon={CreditCard}
-              isMono
-            />
+            <ProfileField label="License Number" value={client.dl_number} icon={CreditCard} isMono />
             <ProfileField
               label="Expiry Date"
-              value={
-                client.dl_expiry
-                  ? new Date(client.dl_expiry).toLocaleDateString()
-                  : "Not set"
-              }
+              value={client.dl_expiry ? new Date(client.dl_expiry).toLocaleDateString() : "Not set"}
               icon={Calendar}
             />
             <ProfileField
               label="Issue Date"
-              value={
-                client.dl_issued_date
-                  ? new Date(client.dl_issued_date).toLocaleDateString()
-                  : "Not set"
-              }
+              value={client.dl_issued_date ? new Date(client.dl_issued_date).toLocaleDateString() : "Not set"}
               icon={Calendar}
             />
           </>
         ) : arrangement === "pending" ? (
-          <div className="mt-2 p-3 rounded-xl bg-blue-500/5 border border-blue-500/20 flex items-start gap-2">
+          <div className="mt-2 p-3 rounded-ui bg-blue-500/5 border border-blue-500/20 flex items-start gap-2">
             <Info size={14} className="text-blue-500 shrink-0 mt-0.5" aria-hidden="true" />
             <p className="text-xs text-blue-700 dark:text-blue-400 leading-relaxed">
               Driving details will be collected as part of identity verification.
             </p>
           </div>
         ) : (
-          <div className="mt-2 p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 flex items-start gap-2">
+          <div className="mt-2 p-3 rounded-ui bg-amber-500/5 border border-amber-500/20 flex items-start gap-2">
             <Info size={14} className="text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
             <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
-              Client driving license is not required for{" "}
-              {arrangement === "own_driver" ? "own driver" : "chauffeur"}{" "}
+              Client driving license is not required for {arrangement === "own_driver" ? "own driver" : "chauffeur"}{" "}
               arrangements.
             </p>
           </div>

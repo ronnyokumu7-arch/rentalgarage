@@ -9,6 +9,7 @@ import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import MobileFloatingSegment from "@/components/ui/MobileFloatingSegment";
 import SecureImage from "@/components/ui/SecureImage";
 import toast from "@/lib/notifications";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 export interface ProfileTab {
   id: string;
@@ -21,7 +22,7 @@ interface ProfileLayoutProps {
   subtitle: string;
   initials: string;
   avatarSrc?: string | null;
-  onAvatarChange?: (file: File) => Promise<void>;   // NEW — enables the camera button
+  onAvatarChange?: (file: File) => Promise<void>; // NEW — enables the camera button
   status: "active" | "pending" | "suspended";
   statusLabel: string;
   backHref: string;
@@ -68,7 +69,7 @@ export default function ProfileLayout({
   if (notFound) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
-        <div className="w-16 h-16 rounded-2xl bg-surface-hover border border-surface-border flex items-center justify-center mb-4">
+        <div className="w-16 h-16 rounded-ui bg-surface-hover border border-surface-border flex items-center justify-center mb-4">
           <UserIcon size={24} className="text-ink-subtle" aria-hidden="true" />
         </div>
         <h2 className="text-lg font-bold text-ink mb-2">Profile Not Found</h2>
@@ -77,7 +78,7 @@ export default function ProfileLayout({
         </p>
         <Link
           href={backHref}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white bg-primary hover:bg-primary-hover transition-all"
+          className="flex items-center gap-2 px-4 py-2 rounded-ui text-sm font-bold text-white bg-primary hover:bg-primary-hover transition-all"
         >
           <ArrowLeft size={16} aria-hidden="true" /> Back to {backLabel}
         </Link>
@@ -88,7 +89,7 @@ export default function ProfileLayout({
   const hasTabs = tabs.length > 0 && activeTab && onTabChange;
   const activeIndex = hasTabs ? tabs.findIndex((t) => t.id === activeTab) : -1;
   const nextTabIndex = activeIndex === 0 ? 1 : 0;
-  const floatingIcon = hasTabs && activeIndex === 0 ? tabs[nextTabIndex]?.icon : (hasTabs ? tabs[0].icon : UserIcon);
+  const floatingIcon = hasTabs && activeIndex === 0 ? tabs[nextTabIndex]?.icon : hasTabs ? tabs[0].icon : UserIcon;
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -168,10 +169,15 @@ export default function ProfileLayout({
             )}
 
             {/* Status dot */}
-            <div className={`absolute top-1 right-1 w-5 h-5 rounded-full border-4 border-[var(--color-bg)] ${
-              status === "suspended" ? "bg-[var(--color-danger)]" :
-              status === "active" ? "bg-[var(--color-success)]" : "bg-[var(--color-warning)]"
-            }`} />
+            <div
+              className={`absolute top-1 right-1 w-5 h-5 rounded-full border-4 border-[var(--color-bg)] ${
+                status === "suspended"
+                  ? "bg-[var(--color-danger)]"
+                  : status === "active"
+                    ? "bg-[var(--color-success)]"
+                    : "bg-[var(--color-warning)]"
+              }`}
+            />
           </div>
 
           <div className="min-w-0 flex-1">
@@ -179,23 +185,16 @@ export default function ProfileLayout({
               <h1 className="text-2xl sm:text-3xl font-bold text-[var(--color-ink)] tracking-tight truncate">
                 {title}
               </h1>
-              <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase border ${
-                status === "suspended" ? "bg-[var(--color-danger-bg)] text-[var(--color-danger-text)] border-[var(--color-danger-border)]" :
-                status === "active" ? "bg-[var(--color-success-bg)] text-[var(--color-success-text)] border-[var(--color-success-border)]" :
-                "bg-[var(--color-warning-bg)] text-[var(--color-warning-text)] border-[var(--color-warning-border)]"
-              }`}>
-                {statusLabel}
-              </span>
+              <StatusBadge
+                label={statusLabel}
+                tone={status === "suspended" ? "danger" : status === "active" ? "success" : "warning"}
+              />
             </div>
             <p className="text-sm text-[var(--color-ink-muted)] truncate">{subtitle}</p>
           </div>
         </div>
 
-        {actionNode && (
-          <div className="w-full md:w-auto shrink-0 flex items-center justify-end">
-            {actionNode}
-          </div>
-        )}
+        {actionNode && <div className="w-full md:w-auto shrink-0 flex items-center justify-end">{actionNode}</div>}
       </div>
 
       {hasTabs && (
@@ -204,9 +203,7 @@ export default function ProfileLayout({
         </div>
       )}
 
-      <div className="animate-in fade-in duration-200 min-h-[400px]">
-        {children}
-      </div>
+      <div className="animate-in fade-in duration-200 min-h-[400px]">{children}</div>
 
       {hasTabs && tabs.length > 1 && (
         <MobileFloatingSegment
@@ -220,26 +217,28 @@ export default function ProfileLayout({
   );
 }
 
-export function ProfileField({ 
-  label, 
-  value, 
-  icon: Icon, 
-  isMono = false 
-}: { 
-  label: string; 
-  value: string | number | null | undefined; 
+export function ProfileField({
+  label,
+  value,
+  icon: Icon,
+  isMono = false,
+}: {
+  label: string;
+  value: string | number | null | undefined;
   icon: React.ElementType;
   isMono?: boolean;
 }) {
   return (
     <div className="flex items-center justify-between py-3 border-b border-[var(--color-surface-border)]/50 last:border-0">
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]/50 flex items-center justify-center text-[var(--color-ink-subtle)]">
+        <div className="w-8 h-8 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]/50 flex items-center justify-center text-[var(--color-ink-subtle)]">
           <Icon size={14} aria-hidden="true" />
         </div>
         <span className="text-sm font-medium text-[var(--color-ink-muted)]">{label}</span>
       </div>
-      <span className={`text-sm font-semibold text-[var(--color-ink)] text-right pl-4 truncate ${isMono ? "font-mono" : ""}`}>
+      <span
+        className={`text-sm font-semibold text-[var(--color-ink)] text-right pl-4 truncate ${isMono ? "font-mono" : ""}`}
+      >
         {value || "Not provided"}
       </span>
     </div>

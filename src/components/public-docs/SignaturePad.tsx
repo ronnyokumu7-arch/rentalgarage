@@ -1,6 +1,6 @@
 // src/components/public-docs/SignaturePad.tsx
 "use client";
-import { useRef, useState, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
+import { useRef, useState, useEffect, forwardRef, useImperativeHandle, useCallback } from "react";
 
 export interface SignaturePadRef {
   getSignature: () => string | null;
@@ -12,7 +12,11 @@ interface SignaturePadProps {
   onChange?: (hasSignature: boolean) => void;
 }
 
-interface Point { x: number; y: number; pressure: number; }
+interface Point {
+  x: number;
+  y: number;
+  pressure: number;
+}
 
 const mid = (a: Point, b: Point): Point => ({
   x: (a.x + b.x) / 2,
@@ -29,7 +33,7 @@ const SignaturePad = forwardRef<SignaturePadRef, SignaturePadProps>(({ onChange 
   const isEmpty = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return true;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
     if (!ctx) return true;
     const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
     for (let i = 3; i < data.length; i += 4) if (data[i] > 0) return false;
@@ -38,7 +42,7 @@ const SignaturePad = forwardRef<SignaturePadRef, SignaturePadProps>(({ onChange 
 
   const clear = useCallback(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
+    const ctx = canvas?.getContext("2d");
     if (!ctx || !canvas) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     strokeRef.current = [];
@@ -47,19 +51,19 @@ const SignaturePad = forwardRef<SignaturePadRef, SignaturePadProps>(({ onChange 
   }, [onChange]);
 
   useImperativeHandle(ref, () => ({
-    getSignature: () => (isEmpty() ? null : canvasRef.current?.toDataURL('image/png') ?? null),
+    getSignature: () => (isEmpty() ? null : (canvasRef.current?.toDataURL("image/png") ?? null)),
     clear,
     isEmpty,
   }));
 
   useEffect(() => {
-    const ctx = canvasRef.current?.getContext('2d');
+    const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#1C1917';
-    ctx.fillStyle = '#1C1917';
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#1C1917";
+    ctx.fillStyle = "#1C1917";
   }, []);
 
   const getPoint = (e: React.PointerEvent<HTMLCanvasElement>): Point => {
@@ -76,7 +80,7 @@ const SignaturePad = forwardRef<SignaturePadRef, SignaturePadProps>(({ onChange 
   const widthFor = (p: number) => 2 + p * 2.5;
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -91,7 +95,7 @@ const SignaturePad = forwardRef<SignaturePadRef, SignaturePadProps>(({ onChange 
   const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawingRef.current) return;
     e.preventDefault();
-    const ctx = canvasRef.current?.getContext('2d');
+    const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
 
     const point = getPoint(e);
@@ -130,7 +134,7 @@ const SignaturePad = forwardRef<SignaturePadRef, SignaturePadProps>(({ onChange 
     e.preventDefault();
     drawingRef.current = false;
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
+    const ctx = canvas?.getContext("2d");
     if (!ctx) return;
 
     const pts = strokeRef.current;
@@ -163,11 +167,11 @@ const SignaturePad = forwardRef<SignaturePadRef, SignaturePadProps>(({ onChange 
         ref={canvasRef}
         width={800}
         height={250}
-        className="w-full h-48 rounded-xl cursor-crosshair touch-none"
+        className="w-full h-48 rounded-ui cursor-crosshair touch-none"
         style={{
-          backgroundColor: '#FFFFFF',
-          display: 'block',
-          border: '2px dashed rgba(28, 25, 23, 0.18)',
+          backgroundColor: "#FFFFFF",
+          display: "block",
+          border: "2px dashed rgba(28, 25, 23, 0.18)",
         }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -176,10 +180,7 @@ const SignaturePad = forwardRef<SignaturePadRef, SignaturePadProps>(({ onChange 
       />
       {!hasDrawn && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <span 
-            className="text-sm font-medium tracking-wide uppercase"
-            style={{ color: '#78716C' }}
-          >
+          <span className="text-sm font-medium tracking-wide uppercase" style={{ color: "#78716C" }}>
             Sign Here
           </span>
         </div>
@@ -188,5 +189,5 @@ const SignaturePad = forwardRef<SignaturePadRef, SignaturePadProps>(({ onChange 
   );
 });
 
-SignaturePad.displayName = 'SignaturePad';
+SignaturePad.displayName = "SignaturePad";
 export default SignaturePad;

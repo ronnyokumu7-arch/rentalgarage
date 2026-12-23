@@ -2,10 +2,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FileText, Download, Copy, CurrencyDollar as DollarSign, XCircle, CalendarDots as CalendarDays, User, CaretRight as ChevronRight, Car } from "@phosphor-icons/react/ssr";
+import {
+  FileText,
+  Download,
+  Copy,
+  CurrencyDollar as DollarSign,
+  XCircle,
+  CalendarDots as CalendarDays,
+  User,
+  CaretRight as ChevronRight,
+  Car,
+} from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
-import InvoiceStatusPill from "./InvoiceStatusPill";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { statusOf, INVOICE_STATUS, AVATAR_TONE } from "@/lib/status";
 import type { Invoice } from "@/lib/types";
 
 interface InvoicesTableProps {
@@ -17,18 +28,6 @@ interface InvoicesTableProps {
   onRecordPayment: (invoice: Invoice) => void;
   onCreate?: () => void;
 }
-
-const getStatusDotColor = (status: string) => {
-  switch (status) {
-    case "paid": return "bg-emerald-500";
-    case "sent": return "bg-blue-500";
-    case "partially_paid": return "bg-amber-500";
-    case "overdue": return "bg-rose-500";
-    case "draft": return "bg-gray-400";
-    case "void": return "bg-gray-400";
-    default: return "bg-gray-400";
-  }
-};
 
 const formatDateShort = (dateStr: string | null) => {
   if (!dateStr) return "—";
@@ -51,14 +50,14 @@ const safeMoney = (value: any): number => {
   return isNaN(num) ? 0 : num;
 };
 
-export default function InvoicesTable({ 
-  data, 
+export default function InvoicesTable({
+  data,
   allData,
-  onDownload, 
-  onCopyLink, 
-  onVoid, 
-  onRecordPayment, 
-  onCreate: _onCreate 
+  onDownload,
+  onCopyLink,
+  onVoid,
+  onRecordPayment,
+  onCreate: _onCreate,
 }: InvoicesTableProps) {
   const router = useRouter();
 
@@ -126,7 +125,6 @@ export default function InvoicesTable({
           showGlassEffect={true}
           cardClassName="!p-3 hover:!border-[var(--color-primary)]/40 hover:shadow-[0_12px_40px_rgba(0,0,0,0.1)] transition-all duration-300"
           containerClassName="px-2 pb-4"
-          maxHeight="calc(100vh - 160px)"
           onCardClick={(invoice) => {
             const trigger = document.querySelector(
               `[data-card-actions="${invoice.id}"] button`
@@ -136,16 +134,17 @@ export default function InvoicesTable({
 
           renderCardHeader={({ item }) => {
             const clientName = (item as any).client?.full_name || (item as any).client_name || "Unknown Client";
-            const dotColor = getStatusDotColor(item.status);
+            // The avatar takes the invoice status colour, the same as its Status pill.
+            const status = statusOf(INVOICE_STATUS, item.status);
             return (
               <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="relative flex-shrink-0">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 flex items-center justify-center shadow-md">
-                      <FileText size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
-                    </div>
-                    <div className="absolute -top-0.5 -right-0.5">
-                      <div className={`w-3 h-3 rounded-full ${dotColor} ring-2 ring-[var(--color-surface)] shadow-sm`} />
+                    <div
+                      className={`w-10 h-10 rounded-ui border flex items-center justify-center ${AVATAR_TONE[status.tone]}`}
+                      title={status.label}
+                    >
+                      <FileText size={16} aria-hidden="true" />
                     </div>
                   </div>
                   <div className="min-w-0 flex-1">
@@ -154,16 +153,12 @@ export default function InvoicesTable({
                         {item.invoice_number}
                       </span>
                       {item.invoice_kind === "extension" && (
-                        <span className="rounded-full bg-[var(--color-primary-muted)] px-2 py-0.5 text-[9px] font-bold uppercase text-[var(--color-primary-text)]">
-                          Extension
-                        </span>
+                        <StatusBadge label="Extension" tone="brand" size="sm" dot={false} />
                       )}
                     </div>
                     <div className="flex items-center gap-1 mt-0.5">
                       <User size={10} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                      <span className="text-[10px] text-[var(--color-ink-muted)] truncate">
-                        {clientName}
-                      </span>
+                      <span className="text-2xs text-[var(--color-ink-muted)] truncate">{clientName}</span>
                     </div>
                   </div>
                 </div>
@@ -175,49 +170,60 @@ export default function InvoicesTable({
           }}
 
           renderCardBody={({ item }) => {
-            const bookingRef = (item as any).booking?.booking_number || (item as any).booking_number || (item as any).booking_ref || `#${(item as any).booking_id || "N/A"}`;
+            const bookingRef =
+              (item as any).booking?.booking_number ||
+              (item as any).booking_number ||
+              (item as any).booking_ref ||
+              `#${(item as any).booking_id || "N/A"}`;
             const currency = item.currency_code || "KES";
             const amountDue = safeMoney(item.amount_due);
             const amountPaid = safeMoney(item.amount_paid);
             const remaining = safeMoney(item.remaining_balance);
             const isPartiallyPaid = amountPaid > 0 && remaining > 0;
-            const labelOverride = isPartiallyPaid
-              ? `Paid: ${currency} ${amountPaid.toLocaleString()}`
-              : undefined;
+            const labelOverride = isPartiallyPaid ? `Paid: ${currency} ${amountPaid.toLocaleString()}` : undefined;
 
             return (
               <div className="mt-3 pt-3 border-t border-[var(--color-surface-border)]/60">
                 <div className="flex items-center justify-between mb-2">
                   <div className="min-w-0">
-                    <p className="text-[9px] font-semibold text-[var(--color-ink-subtle)] uppercase tracking-wider mb-0.5">
+                    <p className="text-3xs font-semibold text-[var(--color-ink-subtle)] uppercase tracking-wider mb-0.5">
                       Amount Due
                     </p>
                     <p className="text-lg font-extrabold text-[var(--color-ink)] leading-none tabular-nums tracking-tight">
                       {currency} {amountDue.toLocaleString()}
                     </p>
                     {isPartiallyPaid && (
-                      <p className="text-[10px] font-bold text-[var(--color-warning-text)] mt-1 tabular-nums">
+                      <p className="text-2xs font-bold text-[var(--color-warning-text)] mt-1 tabular-nums">
                         Balance: {remaining.toLocaleString()}
                       </p>
                     )}
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <div className="flex items-center gap-1.5 bg-[var(--color-surface-hover)] px-2.5 py-1 rounded-full border border-[var(--color-surface-border)]/50">
-                      <span className="text-[9px] font-bold text-[var(--color-ink-muted)]">BK</span>
-                      <span className="text-[10px] font-semibold text-[var(--color-ink)] font-mono">
-                        {bookingRef}
-                      </span>
+                      <span className="text-3xs font-bold text-[var(--color-ink-muted)]">BK</span>
+                      <span className="text-2xs font-semibold text-[var(--color-ink)] font-mono">{bookingRef}</span>
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center justify-between mt-2">
                   <div className="flex items-center gap-1.5">
-                    <CalendarDays size={11} className={item.status === 'overdue' ? 'text-[var(--color-danger-text)]' : 'text-[var(--color-ink-subtle)]'} aria-hidden="true" />
-                    <span className={`text-[10px] font-medium ${item.status === 'overdue' ? 'text-[var(--color-danger-text)] font-bold' : 'text-[var(--color-ink-muted)]'}`}>
+                    <CalendarDays
+                      size={11}
+                      className={
+                        item.status === "overdue" ? "text-[var(--color-danger-text)]" : "text-[var(--color-ink-subtle)]"
+                      }
+                      aria-hidden="true"
+                    />
+                    <span
+                      className={`text-2xs font-medium ${item.status === "overdue" ? "text-[var(--color-danger-text)] font-bold" : "text-[var(--color-ink-muted)]"}`}
+                    >
                       {formatDateShort(item.due_date)}
                     </span>
                   </div>
-                  <InvoiceStatusPill status={item.status} labelOverride={labelOverride} />
+                  <StatusBadge
+                    {...statusOf(INVOICE_STATUS, item.status)}
+                    {...(labelOverride ? { label: labelOverride } : {})}
+                  />
                 </div>
               </div>
             );
@@ -239,7 +245,11 @@ export default function InvoicesTable({
               meta: { flex: true, minWidth: 140 } as ColumnMeta,
               cell: ({ row }) => {
                 const invoice = row.original;
-                const bookingRef = (invoice as any).booking?.booking_number || (invoice as any).booking_number || (invoice as any).booking_ref || null;
+                const bookingRef =
+                  (invoice as any).booking?.booking_number ||
+                  (invoice as any).booking_number ||
+                  (invoice as any).booking_ref ||
+                  null;
                 const bookingId = (invoice as any).booking?.id || (invoice as any).booking_id;
                 const tooltip = invoice.invoice_number ? `Invoice ${invoice.invoice_number}` : undefined;
 
@@ -270,7 +280,8 @@ export default function InvoicesTable({
               meta: { width: 220 } as ColumnMeta,
               cell: ({ row }) => {
                 const invoice = row.original;
-                const clientName = (invoice as any).client?.full_name || (invoice as any).client_name || "Unknown Client";
+                const clientName =
+                  (invoice as any).client?.full_name || (invoice as any).client_name || "Unknown Client";
                 const clientId = (invoice as any).client?.id || (invoice as any).client_id;
 
                 return clientId ? (
@@ -309,7 +320,7 @@ export default function InvoicesTable({
                       {currency} {amountDue.toLocaleString()}
                     </p>
                     {isPartiallyPaid && (
-                      <p className="text-[10px] font-bold text-[var(--color-warning-text)] mt-0.5 tabular-nums whitespace-nowrap">
+                      <p className="text-2xs font-bold text-[var(--color-warning-text)] mt-0.5 tabular-nums whitespace-nowrap">
                         Balance due: {remaining.toLocaleString()}
                       </p>
                     )}
@@ -321,17 +332,20 @@ export default function InvoicesTable({
             {
               header: "Payment Status",
               accessorKey: "status",
-              meta: { width: 170 } as ColumnMeta,
+              meta: { width: 200 } as ColumnMeta,
               cell: ({ row }) => {
                 const invoice = row.original;
                 const amountPaid = safeMoney(invoice.amount_paid);
                 const remaining = safeMoney(invoice.remaining_balance);
                 const isPartiallyPaid = amountPaid > 0 && remaining > 0;
                 const currency = invoice.currency_code || "KES";
-                const labelOverride = isPartiallyPaid
-                  ? `Paid: ${currency} ${amountPaid.toLocaleString()}`
-                  : undefined;
-                return <InvoiceStatusPill status={invoice.status} labelOverride={labelOverride} />;
+                const labelOverride = isPartiallyPaid ? `Paid: ${currency} ${amountPaid.toLocaleString()}` : undefined;
+                return (
+                  <StatusBadge
+                    {...statusOf(INVOICE_STATUS, invoice.status)}
+                    {...(labelOverride ? { label: labelOverride } : {})}
+                  />
+                );
               },
             },
             /* 5. Due Date — 130px — moved 5th (was 4th) */
@@ -342,7 +356,9 @@ export default function InvoicesTable({
               cell: ({ row }) => {
                 const invoice = row.original;
                 return (
-                  <p className={`text-[13px] tabular-nums whitespace-nowrap ${invoice.status === 'overdue' ? 'font-semibold text-[var(--color-danger-text)]' : 'text-[var(--color-ink-muted)]'}`}>
+                  <p
+                    className={`text-sm tabular-nums whitespace-nowrap ${invoice.status === "overdue" ? "font-semibold text-[var(--color-danger-text)]" : "text-[var(--color-ink-muted)]"}`}
+                  >
                     {formatDate(invoice.due_date)}
                   </p>
                 );

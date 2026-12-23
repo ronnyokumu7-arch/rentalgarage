@@ -116,24 +116,26 @@ export interface TeamMember {
 // API Methods
 // ---------------------------------------------------------------------------
 export const usersApi = {
-  create: (data: UserCreatePayload) =>
-    apiClient.post<User>("/users/", data).then((r) => r.data),
+  create: (data: UserCreatePayload) => apiClient.post<User>("/users/", data).then((r) => r.data),
 
   createInvite: (data: UserInviteCreatePayload) =>
     apiClient.post<UserInviteResponse>("/users/invite", data).then((r) => r.data),
 
-  list: (params?: { tenant_id?: number; role?: string; is_active?: boolean; is_suspended?: boolean; page?: number; page_size?: number }) =>
-    apiClient.get<PaginatedResponse<User>>("/users/", { params }).then((r) => r.data.items),
+  list: (params?: {
+    tenant_id?: number;
+    role?: string;
+    is_active?: boolean;
+    is_suspended?: boolean;
+    page?: number;
+    page_size?: number;
+  }) => apiClient.get<PaginatedResponse<User>>("/users/", { params }).then((r) => r.data.items),
 
-  get: (id: number) =>
-    apiClient.get<User>(`/users/${id}`).then((r) => r.data),
+  get: (id: number) => apiClient.get<User>(`/users/${id}`).then((r) => r.data),
 
-  update: (id: number, data: UserUpdatePayload) =>
-    apiClient.patch<User>(`/users/${id}`, data).then((r) => r.data),
+  update: (id: number, data: UserUpdatePayload) => apiClient.patch<User>(`/users/${id}`, data).then((r) => r.data),
 
   // ✅ NEW: self-update path — uses /me instead of /{id}, different permissions
-  updateMe: (data: UserUpdatePayload) =>
-    apiClient.patch<User>("/users/me", data).then((r) => r.data),
+  updateMe: (data: UserUpdatePayload) => apiClient.patch<User>("/users/me", data).then((r) => r.data),
 
   // ✅ NEW: self avatar upload (multipart) — returns the updated user
   uploadMyAvatar: (file: File) => {
@@ -149,11 +151,9 @@ export const usersApi = {
   suspend: (id: number, reason?: string) =>
     apiClient.post<User>(`/users/${id}/suspend`, null, { params: { reason } }).then((r) => r.data),
 
-  reactivate: (id: number) =>
-    apiClient.post<User>(`/users/${id}/reactivate`).then((r) => r.data),
+  reactivate: (id: number) => apiClient.post<User>(`/users/${id}/reactivate`).then((r) => r.data),
 
-  delete: (id: number) =>
-    apiClient.delete(`/users/${id}`),
+  delete: (id: number) => apiClient.delete(`/users/${id}`),
 
   getRecoveryOptions: (id: number) =>
     apiClient.get<UserRecoveryOptions>(`/users/${id}/recovery-options`).then((r) => r.data),
@@ -161,24 +161,24 @@ export const usersApi = {
   sendResetLink: (id: number, payload: SendResetLinkPayload) =>
     apiClient.post<{ message: string }>(`/users/${id}/send-reset-link`, payload).then((r) => r.data),
 
-  acceptInvite: (data: AcceptInvitePayload) =>
-    apiClient.post<User>("/users/accept-invite", data).then((r) => r.data),
+  acceptInvite: (data: AcceptInvitePayload) => apiClient.post<User>("/users/accept-invite", data).then((r) => r.data),
 
   sendVerification: (id: number, payload: VerificationPayload) =>
-    apiClient.post<{ 
-      message: string; 
-      verification_link?: string; 
-      shareable_message?: string 
-    }>(`/users/${id}/send-verification`, payload).then((r) => r.data),
+    apiClient
+      .post<{
+        message: string;
+        verification_link?: string;
+        shareable_message?: string;
+      }>(`/users/${id}/send-verification`, payload)
+      .then((r) => r.data),
 
-  verifyToken: (data: VerifyTokenPayload) =>
-    apiClient.post<User>("/users/verify", data).then((r) => r.data),
+  verifyToken: (data: VerifyTokenPayload) => apiClient.post<User>("/users/verify", data).then((r) => r.data),
 
   markVerified: (id: number, payload: VerificationPayload) =>
     apiClient.post<User>(`/users/${id}/mark-verified`, payload).then((r) => r.data),
 
   // =========================================================================
-  // ✅ TASK SCHEDULER SPECIFIC METHODS 
+  // ✅ TASK SCHEDULER SPECIFIC METHODS
   // =========================================================================
   getTeamMembers: async (): Promise<TeamMember[]> => {
     const res = await apiClient.get<PaginatedResponse<User>>("/users/", {
@@ -192,14 +192,14 @@ export const usersApi = {
       avatarUrl: u.avatar_url || undefined,
       role: u.job_title || u.role,
       department: u.department || "General",
-      maxCapacityHours: 40, 
+      maxCapacityHours: 40,
     }));
   },
 
   updateTeamMember: async (id: number, data: Partial<TeamMember>): Promise<TeamMember> => {
     const payload: UserUpdatePayload = {};
     if (data.fullName !== undefined) payload.full_name = data.fullName;
-    if (data.role !== undefined) payload.job_title = data.role; 
+    if (data.role !== undefined) payload.job_title = data.role;
     if (data.department !== undefined) payload.department = data.department;
 
     const updatedUser = await apiClient.patch<User>(`/users/${id}`, payload).then((r) => r.data);

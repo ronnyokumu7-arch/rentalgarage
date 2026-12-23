@@ -18,20 +18,12 @@ interface DashboardShellProps {
 export default function DashboardShell({ children, navItems }: DashboardShellProps) {
   return (
     <PageHeaderProvider>
-      <ShellInner navItems={navItems}>
-        {children}
-      </ShellInner>
+      <ShellInner navItems={navItems}>{children}</ShellInner>
     </PageHeaderProvider>
   );
 }
 
-function ShellInner({
-  children,
-  navItems,
-}: {
-  children: ReactNode;
-  navItems: NavItem[];
-}) {
+function ShellInner({ children, navItems }: { children: ReactNode; navItems: NavItem[] }) {
   const pathname = usePathname();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const { header } = usePageHeader();
@@ -62,20 +54,16 @@ function ShellInner({
 
   return (
     <div className="min-h-screen text-ink flex transition-colors duration-300 bg-bg">
-
       {/* Desktop Sidebar */}
-      <div className="hidden lg:block fixed inset-y-0 left-0 z-40 w-[72px]">
+      {/* Icon rail, VS Code style. Its width is set here only; the sidebar fills it. */}
+      <div className="hidden lg:block fixed inset-y-0 left-0 z-40 w-[50px]">
         <Sidebar navItems={navItems} />
       </div>
 
       {/* Main Content — this column owns the scroll */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-[72px] h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-[50px] h-screen overflow-hidden">
         {/* TopBar is sticky within its own column, and the column is the scroll parent */}
-        <Topbar
-          pageTitle={header.title}
-          pageDescription={header.description}
-          onInfoClick={header.onInfoClick}
-        />
+        <Topbar pageTitle={header.title} pageDescription={header.description} onInfoClick={header.onInfoClick} />
 
         {/* Scrollable content area */}
         <div className="flex-1 overflow-y-auto">
@@ -88,12 +76,7 @@ function ShellInner({
               exit="exit"
               className="px-4 sm:px-6 lg:px-8 py-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-8"
             >
-              <motion.div
-                variants={containerVariants}
-                initial="initial"
-                animate="animate"
-                className="space-y-6"
-              >
+              <motion.div variants={containerVariants} initial="initial" animate="animate" className="space-y-6">
                 {children}
               </motion.div>
             </motion.main>
@@ -128,11 +111,7 @@ function ShellInner({
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
               className="fixed top-0 left-0 z-[64] w-72 h-full bg-surface border-r border-surface-border shadow-2xl lg:hidden"
             >
-              <Sidebar
-                navItems={navItems}
-                isMobile
-                onClose={() => setIsMobileNavOpen(false)}
-              />
+              <Sidebar navItems={navItems} isMobile onClose={() => setIsMobileNavOpen(false)} />
             </motion.div>
           </>
         )}

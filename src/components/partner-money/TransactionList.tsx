@@ -38,7 +38,7 @@ export default function TransactionList({ entries, plateFor, showCycle, limit, o
             showCycle={showCycle}
             onReverse={onReverse}
           />
-        ),
+        )
       )}
     </ul>
   );

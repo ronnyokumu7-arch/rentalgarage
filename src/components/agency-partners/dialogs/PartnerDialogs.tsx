@@ -43,7 +43,13 @@ export default function PartnerDialogs({ detail, dialogs }: { detail: PartnerDet
       return <PaperContractModal partner={partner} live={detail.agreement?.status === "active"} onClose={close} />;
     case "paperAddendum":
       return (
-        <PaperContractModal partner={partner} live addendum leaseEndsOn={detail.agreement?.lease_ends_on ?? null} onClose={close} />
+        <PaperContractModal
+          partner={partner}
+          live
+          addendum
+          leaseEndsOn={detail.agreement?.lease_ends_on ?? null}
+          onClose={close}
+        />
       );
     case "cancelContract":
       return <CancelContractModal partner={partner} contract={dialog.contract} onClose={close} />;
@@ -52,9 +58,23 @@ export default function PartnerDialogs({ detail, dialogs }: { detail: PartnerDet
     case "assign":
       return <AssignVehicleModal partner={partner} onClose={close} />;
     case "rate":
-      return <ChangeRateModal partner={partner} vehicle={dialog.vehicle} live={detail.agreement?.status === "active"} onClose={close} />;
+      return (
+        <ChangeRateModal
+          partner={partner}
+          vehicle={dialog.vehicle}
+          live={detail.agreement?.status === "active"}
+          onClose={close}
+        />
+      );
     case "remove":
-      return <RemoveVehicleDialog partner={partner} vehicle={dialog.vehicle} live={detail.agreement?.status === "active"} onClose={close} />;
+      return (
+        <RemoveVehicleDialog
+          partner={partner}
+          vehicle={dialog.vehicle}
+          live={detail.agreement?.status === "active"}
+          onClose={close}
+        />
+      );
     case "payout":
       return <RecordPayoutModal detail={detail} onClose={close} />;
     case "deduction":

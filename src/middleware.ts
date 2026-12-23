@@ -14,18 +14,13 @@ const PUBLIC_ROUTES = [
   "/contracts/view/",
   "/invoice/",
   "/commission/pay",
-  "/portal/",             // ✅ Public quotation portal (token links)
-  "/client/login",        // ✅ Client portal login
-  "/client/setup",        // ✅ Client portal first-time setup
+  "/portal/", // ✅ Public quotation portal (token links)
+  "/client/login", // ✅ Client portal login
+  "/client/setup", // ✅ Client portal first-time setup
 ];
 
 // ✅ Client portal routes that require authentication
-const CLIENT_PORTAL_ROUTES = [
-  "/client/dashboard",
-  "/client/bookings",
-  "/client/drivers",
-  "/client/profile",
-];
+const CLIENT_PORTAL_ROUTES = ["/client/dashboard", "/client/bookings", "/client/drivers", "/client/profile"];
 
 // Protected routes that require authentication
 const AUTH_ROUTES = ["/dashboard", "/super-admin"];
@@ -78,9 +73,7 @@ function validateJWT(token: string): {
     const parts = token.split(".");
     if (parts.length !== 3) return { valid: false, expired: false };
 
-    const payload = JSON.parse(
-      atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"))
-    );
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
 
     const now = Math.floor(Date.now() / 1000);
     const expired = payload.exp && payload.exp < now;
@@ -119,8 +112,7 @@ function noStoreRedirect(url: URL) {
 function partnerGate(request: NextRequest, pathname: string): NextResponse {
   const token = request.cookies.get(PARTNER_AUTH_COOKIE_NAME)?.value;
   const check = token ? validateJWT(token) : { valid: false, expired: false };
-  const hasSession =
-    check.valid && !check.expired && check.type === "access" && check.sub_type === "partner";
+  const hasSession = check.valid && !check.expired && check.type === "access" && check.sub_type === "partner";
 
   let response: NextResponse;
   if (isPartnerPublicPath(pathname)) {
@@ -160,11 +152,7 @@ export function middleware(request: NextRequest) {
   }
 
   // ── LAYER 3: Static Files Bypass ───────────────────────────────────────
-  if (
-    pathname.startsWith("/_next") ||
-    pathname === "/favicon.ico" ||
-    isStaticAsset(pathname)
-  ) {
+  if (pathname.startsWith("/_next") || pathname === "/favicon.ico" || isStaticAsset(pathname)) {
     return NextResponse.next();
   }
 
@@ -177,17 +165,10 @@ export function middleware(request: NextRequest) {
   const staffToken = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   const clientToken = request.cookies.get(CLIENT_AUTH_COOKIE_NAME)?.value;
 
-  const staffValidation = staffToken
-    ? validateJWT(staffToken)
-    : { valid: false, expired: false };
-  const clientValidation = clientToken
-    ? validateJWT(clientToken)
-    : { valid: false, expired: false };
+  const staffValidation = staffToken ? validateJWT(staffToken) : { valid: false, expired: false };
+  const clientValidation = clientToken ? validateJWT(clientToken) : { valid: false, expired: false };
 
-  const isValidStaffToken =
-    staffValidation.valid &&
-    !staffValidation.expired &&
-    staffValidation.type === "access";
+  const isValidStaffToken = staffValidation.valid && !staffValidation.expired && staffValidation.type === "access";
 
   const isValidClientToken =
     clientValidation.valid &&
@@ -196,11 +177,7 @@ export function middleware(request: NextRequest) {
     clientValidation.sub_type === "client";
 
   // Clear expired/invalid tokens
-  if (
-    staffToken &&
-    (staffValidation.expired ||
-      (staffValidation.valid && staffValidation.type !== "access"))
-  ) {
+  if (staffToken && (staffValidation.expired || (staffValidation.valid && staffValidation.type !== "access"))) {
     const response = NextResponse.next();
     response.cookies.delete(AUTH_COOKIE_NAME);
     return response;
@@ -209,9 +186,7 @@ export function middleware(request: NextRequest) {
   if (
     clientToken &&
     (clientValidation.expired ||
-      (clientValidation.valid &&
-        (clientValidation.type !== "access" ||
-          clientValidation.sub_type !== "client")))
+      (clientValidation.valid && (clientValidation.type !== "access" || clientValidation.sub_type !== "client")))
   ) {
     const response = NextResponse.next();
     response.cookies.delete(CLIENT_AUTH_COOKIE_NAME);
@@ -221,9 +196,7 @@ export function middleware(request: NextRequest) {
   // ── LAYER 5: Route Protection ──────────────────────────────────────────
   const isPublicRoute = PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
   const isAuthRoute = AUTH_ROUTES.some((route) => pathname.startsWith(route));
-  const isClientPortalRoute = CLIENT_PORTAL_ROUTES.some((route) =>
-    pathname.startsWith(route)
-  );
+  const isClientPortalRoute = CLIENT_PORTAL_ROUTES.some((route) => pathname.startsWith(route));
 
   // Redirect authenticated staff away from login
   if (isPublicRoute && isValidStaffToken && pathname === "/login") {

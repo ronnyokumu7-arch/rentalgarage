@@ -109,7 +109,7 @@ export default function PublicContractSignTab({ contract, onSign, isSigned }: Pr
           <button
             type="button"
             onClick={handleClearSignature}
-            className="flex items-center gap-1.5 text-xs font-semibold px-2 py-1 rounded-lg transition-colors active:scale-95"
+            className="flex items-center gap-1.5 text-xs font-semibold px-2 py-1 rounded-ui transition-colors active:scale-95"
             style={{ 
               color: brand.colors.ink.muted,
             }}
@@ -137,7 +137,7 @@ export default function PublicContractSignTab({ contract, onSign, isSigned }: Pr
         
         {/* Signature Pad Container */}
         <div 
-          className="border-2 border-dashed rounded-xl overflow-hidden relative group"
+          className="border-2 border-dashed rounded-ui overflow-hidden relative group"
           style={{ 
             borderColor: brand.colors.light.surfaceBorderStrong,
             backgroundColor: brand.colors.light.surface
@@ -149,7 +149,7 @@ export default function PublicContractSignTab({ contract, onSign, isSigned }: Pr
 
       {/* Mandatory Terms Acceptance Checkbox */}
       <div 
-        className="flex items-start gap-3 p-4 rounded-xl border"
+        className="flex items-start gap-3 p-4 rounded-ui border"
         style={{ 
           backgroundColor: brand.colors.info.bg,
           borderColor: brand.colors.info.border
@@ -160,7 +160,7 @@ export default function PublicContractSignTab({ contract, onSign, isSigned }: Pr
           id="terms-accept"
           checked={termsAccepted}
           onChange={(e) => setTermsAccepted(e.target.checked)}
-          className="mt-0.5 w-4 h-4 rounded focus:ring-2 cursor-pointer shrink-0"
+          className="mt-0.5 w-4 h-4 rounded-ui focus:ring-2 cursor-pointer shrink-0"
           style={{ 
             borderColor: brand.colors.light.surfaceBorderStrong,
             color: brand.colors.info.main,
@@ -182,7 +182,7 @@ export default function PublicContractSignTab({ contract, onSign, isSigned }: Pr
       <button
         onClick={handleSign}
         disabled={!termsAccepted || signing}
-        className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all shadow-lg active:scale-[0.98] active:shadow-inner"
+        className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-ui text-sm font-bold transition-all shadow-lg active:scale-[0.98] active:shadow-inner"
         style={{
           backgroundColor: termsAccepted && !signing ? brand.colors.info.main : brand.colors.light.surfaceActive,
           color: termsAccepted && !signing ? '#FFFFFF' : brand.colors.ink.faint,

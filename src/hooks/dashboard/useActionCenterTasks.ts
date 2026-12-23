@@ -4,14 +4,15 @@ import { tasksApi } from "@/lib/api/tasks";
 import { usersApi } from "@/lib/api/users";
 import type { Task, User } from "@/lib/types";
 import toast from "@/lib/notifications";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export function useActionCenterTasks() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState<User[]>([]);
 
-  const fetchTasks = async () => {
-    setLoading(true);
+  const fetchTasks = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       let myTasks: Task[] = [];
       let unassignedTasks: Task[] = [];
@@ -44,7 +45,7 @@ export function useActionCenterTasks() {
     } catch {
       console.error("Failed to compile tasks pipeline:");
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -54,7 +55,8 @@ export function useActionCenterTasks() {
       const staff = await usersApi.list();
       setUsers(staff.filter((u: User) => u.is_active && !u.is_suspended)); // ✅ FIXED: typed callback param
     } catch (_error: any) {
-      if (_error.response?.status !== 403) { // ✅ FIXED: 'error' → '_error' (consistent naming)
+      if (_error.response?.status !== 403) {
+        // ✅ FIXED: 'error' → '_error' (consistent naming)
         console.error("Failed to fetch user directory:", _error); // ✅ FIXED: 'error' → '_error'
       }
     }
@@ -65,11 +67,13 @@ export function useActionCenterTasks() {
     fetchUsers();
   }, []);
 
+  useLiveRefresh(fetchTasks, true, ["tasks"]);
+
   const handleComplete = async (taskId: number) => {
     try {
       await tasksApi.update(taskId, { status: "completed" });
       toast.success(APP_MESSAGES.taskCompleted);
-      await fetchTasks();
+      await fetchTasks(true);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToCompleteTask);
     }
@@ -79,7 +83,7 @@ export function useActionCenterTasks() {
     try {
       await tasksApi.claim(taskId);
       toast.success(APP_MESSAGES.taskClaimed);
-      await fetchTasks();
+      await fetchTasks(true);
       return true;
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToClaimTask);
@@ -91,7 +95,7 @@ export function useActionCenterTasks() {
     try {
       await tasksApi.assign(taskId, userId);
       toast.success(APP_MESSAGES.taskAssigned);
-      await fetchTasks();
+      await fetchTasks(true);
       return true;
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToAssignTask);

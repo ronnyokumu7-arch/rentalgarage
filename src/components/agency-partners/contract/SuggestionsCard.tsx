@@ -29,9 +29,17 @@ interface Props {
 }
 
 const small =
-  "inline-flex items-center gap-1.5 rounded-lg border border-surface-border px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50";
+  "inline-flex items-center gap-1.5 rounded-ui border border-surface-border px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50";
 
-function DeclineForm({ busy, onSend, onCancel }: { busy: boolean; onSend: (reason: string) => unknown; onCancel: () => void }) {
+function DeclineForm({
+  busy,
+  onSend,
+  onCancel,
+}: {
+  busy: boolean;
+  onSend: (reason: string) => unknown;
+  onCancel: () => void;
+}) {
   const [reason, setReason] = useState("");
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -39,12 +47,24 @@ function DeclineForm({ busy, onSend, onCancel }: { busy: boolean; onSend: (reaso
   };
   return (
     <form onSubmit={submit} className="w-full space-y-3">
-      <TextAreaField label="Why not?" rows={2} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} hint="The partner sees this." autoFocus />
+      <TextAreaField
+        label="Why not?"
+        rows={2}
+        maxLength={1000}
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        hint="The partner sees this."
+        autoFocus
+      />
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancel} className={small}>
           Cancel
         </button>
-        <button type="submit" disabled={busy || reason.trim().length < 3} className="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={busy || reason.trim().length < 3}
+          className="btn-primary rounded-ui px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+        >
           Decline
         </button>
       </div>
@@ -111,21 +131,36 @@ export default function SuggestionsCard(p: Props) {
               </div>
             ) : (
               <>
-                <button type="button" disabled={p.busy} onClick={() => void p.onAccept(c)} className="btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50">
+                <button
+                  type="button"
+                  disabled={p.busy}
+                  onClick={() => void p.onAccept(c)}
+                  className="btn-primary inline-flex items-center gap-1.5 rounded-ui px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+                >
                   <Check size={14} weight="bold" aria-hidden="true" />
                   Accept
                 </button>
-                <button type="button" disabled={p.busy} onClick={() => setMode({ id: c.id, kind: "reply" })} className={small}>
+                <button
+                  type="button"
+                  disabled={p.busy}
+                  onClick={() => setMode({ id: c.id, kind: "reply" })}
+                  className={small}
+                >
                   <PencilSimpleLine size={14} aria-hidden="true" />
                   Reply with my wording
                 </button>
-                <button type="button" disabled={p.busy} onClick={() => setMode({ id: c.id, kind: "decline" })} className={small}>
+                <button
+                  type="button"
+                  disabled={p.busy}
+                  onClick={() => setMode({ id: c.id, kind: "decline" })}
+                  className={small}
+                >
                   <X size={14} aria-hidden="true" />
                   Decline
                 </button>
               </>
-            ),
-          ),
+            )
+          )
         )}
         {p.answered.map((c) => card(c, c.status === "countered" ? undefined : undo(c)))}
       </div>

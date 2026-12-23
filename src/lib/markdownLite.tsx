@@ -8,24 +8,22 @@ export interface Block {
 }
 
 export function parseBlocks(raw: string): Block[] {
-  return raw
-    .split("\n")
-    .map((line) => {
-      const t = line.trimEnd();
-      const bullet = /^[-*]\s+(.*)$/.exec(t);
-      if (bullet) return { type: "bullet" as BlockType, text: bullet[1] };
-      
-      const num = /^\d+[.)]\s+(.*)$/.exec(t);
-      if (num) {
-        // ✅ FIX: Check if the text after the number has a bold label (e.g. **Label:**)
-        // If yes -> it's a real list item. If no -> it's a paragraph (like item 7).
-        const hasBoldLabel = /\*\*[^*]+:\*\*/.test(num[1]);
-        if (hasBoldLabel) return { type: "numbered" as BlockType, text: num[1] };
-        return { type: "paragraph" as BlockType, text: t };
-      }
-      
+  return raw.split("\n").map((line) => {
+    const t = line.trimEnd();
+    const bullet = /^[-*]\s+(.*)$/.exec(t);
+    if (bullet) return { type: "bullet" as BlockType, text: bullet[1] };
+
+    const num = /^\d+[.)]\s+(.*)$/.exec(t);
+    if (num) {
+      // ✅ FIX: Check if the text after the number has a bold label (e.g. **Label:**)
+      // If yes -> it's a real list item. If no -> it's a paragraph (like item 7).
+      const hasBoldLabel = /\*\*[^*]+:\*\*/.test(num[1]);
+      if (hasBoldLabel) return { type: "numbered" as BlockType, text: num[1] };
       return { type: "paragraph" as BlockType, text: t };
-    });
+    }
+
+    return { type: "paragraph" as BlockType, text: t };
+  });
 }
 
 export function serializeBlocks(blocks: Block[]): string {
@@ -38,8 +36,8 @@ export function serializeBlocks(blocks: Block[]): string {
     .join("\n");
 }
 
-const INK = () => (brand.colors?.ink?.primary) || "#0f172a";
-const ACCENT = () => (brand.colors?.warning?.main) || "#B45309";
+const INK = () => brand.colors?.ink?.primary || "#0f172a";
+const ACCENT = () => brand.colors?.warning?.main || "#B45309";
 
 const M_PARA = "0 0 5px 0";
 const M_HEAD = "9px 0 4px 0";
@@ -104,7 +102,7 @@ function HangRow({
   // ✅ FIX: Bullets get pushed right (1.5rem) to align with the TEXT of the parent number,
   // not the number itself.
   const paddingLeft = indent ? "1.5rem" : "0";
-  
+
   return (
     <div style={{ display: "flex", gap: "6px", margin, paddingLeft }}>
       <span
@@ -122,13 +120,7 @@ function HangRow({
   );
 }
 
-export function MarkdownLitePreview({
-  raw,
-  variant = "editor",
-}: {
-  raw: string;
-  variant?: "editor" | "contract";
-}) {
+export function MarkdownLitePreview({ raw, variant = "editor" }: { raw: string; variant?: "editor" | "contract" }) {
   const blocks = parseBlocks(raw);
   const nodes: React.ReactNode[] = [];
   let list: Block[] = [];
@@ -191,7 +183,17 @@ export function MarkdownLitePreview({
       const ns = NUM_SUBHEAD.exec(t);
       if (ns) {
         nodes.push(
-          <div key={`ns-${i}`} style={{ margin: M_SUBHEAD, paddingLeft: subheadIndent, fontWeight: 800, color: INK(), fontSize: headSize, letterSpacing: "0.01em" }}>
+          <div
+            key={`ns-${i}`}
+            style={{
+              margin: M_SUBHEAD,
+              paddingLeft: subheadIndent,
+              fontWeight: 800,
+              color: INK(),
+              fontSize: headSize,
+              letterSpacing: "0.01em",
+            }}
+          >
             {renderInline(ns[1])}
           </div>
         );
@@ -201,7 +203,19 @@ export function MarkdownLitePreview({
       const fh = FULL_HEAD_RE.exec(t);
       if (fh) {
         nodes.push(
-          <p key={`h-${i}`} style={{ margin: M_HEAD, paddingLeft: "8px", borderLeft: `2px solid ${ACCENT()}`, color: INK(), fontWeight: 800, fontSize: headSize, letterSpacing: "0.02em", lineHeight: 1.4 }}>
+          <p
+            key={`h-${i}`}
+            style={{
+              margin: M_HEAD,
+              paddingLeft: "8px",
+              borderLeft: `2px solid ${ACCENT()}`,
+              color: INK(),
+              fontWeight: 800,
+              fontSize: headSize,
+              letterSpacing: "0.02em",
+              lineHeight: 1.4,
+            }}
+          >
             {renderInline(fh[1].replace(/:$/, ""))}
           </p>
         );

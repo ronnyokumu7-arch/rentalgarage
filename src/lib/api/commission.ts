@@ -47,9 +47,9 @@ export interface CommissionPaymentInfo {
   // ✅ M-PESA PLATFORM PAYBILL TRIPLE — the paybill agencies pay COMMISSIONS to.
   // Deliberately distinct from a tenant's own customer-facing paybill
   // (which lives in payment-gateway config, not here).
-  platform_paybill: string | null;          // Business number (e.g., 400200)
-  platform_account_number: string | null;   // Account behind the Paybill
-  platform_account_name: string | null;     // Registered name — tenant confirms recipient
+  platform_paybill: string | null; // Business number (e.g., 400200)
+  platform_account_number: string | null; // Account behind the Paybill
+  platform_account_name: string | null; // Registered name — tenant confirms recipient
 
   // Record keeping
   platform_phone: string | null;
@@ -102,8 +102,7 @@ export const commissionApi = {
   getSummary: () => apiClient.get<CommissionSummary>("/commission/summary"),
 
   /** Commission event history (ledger). */
-  getEvents: (limit: number = 50) =>
-    apiClient.get<CommissionEvent[]>("/commission/events", { params: { limit } }),
+  getEvents: (limit: number = 50) => apiClient.get<CommissionEvent[]>("/commission/events", { params: { limit } }),
 
   /** What's owed + platform Paybill triple + pending submission (if any). */
   getPaymentInfo: () => apiClient.get<CommissionPaymentInfo>("/commission/payment-info"),
@@ -126,16 +125,11 @@ export const commissionAdminApi = {
 
   /** Confirm money received → flips events to paid → tenant unlocks instantly. */
   verify: (paymentId: number) =>
-    apiClient.post<CommissionPaymentVerifyResult>(
-      `/commission/admin/payments/${paymentId}/verify`
-    ),
+    apiClient.post<CommissionPaymentVerifyResult>(`/commission/admin/payments/${paymentId}/verify`),
 
   /** Reject with reason — tenant keeps owing and sees your note. */
   reject: (paymentId: number, notes: string) =>
-    apiClient.post<CommissionPayment>(
-      `/commission/admin/payments/${paymentId}/reject`,
-      { notes }
-    ),
+    apiClient.post<CommissionPayment>(`/commission/admin/payments/${paymentId}/reject`, { notes }),
 };
 
 export const platformSettingsAdminApi = {

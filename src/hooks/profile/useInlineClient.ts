@@ -54,9 +54,9 @@ export function useInlineClient(client: Client, _taskId: number) {
       });
       toast.success(APP_MESSAGES.toastClientDetailsUpdatedSuccessfully);
       setIsEditing(false);
-      
+
       // ✅ AUTO-REFRESH: notify clients list to refetch (cross-context update)
-      window.dispatchEvent(new CustomEvent('client:updated', { detail: { clientId: client.id } }));
+      window.dispatchEvent(new CustomEvent("client:updated", { detail: { clientId: client.id } }));
     } catch {
       toast.error(APP_MESSAGES.toastFailedToUpdateClientDetails);
     } finally {
@@ -72,9 +72,9 @@ export function useInlineClient(client: Client, _taskId: number) {
       else if (action === "suspend") await clientsApi.suspend(client.id, "Suspended via Operations Center");
       else if (action === "reactivate") await clientsApi.reactivate(client.id);
       toast.success(APP_MESSAGE_TEMPLATES.clientActionSucceeded(action));
-      
+
       // ✅ AUTO-REFRESH: notify clients list to refetch (cross-context status change)
-      window.dispatchEvent(new CustomEvent('client:created'));
+      window.dispatchEvent(new CustomEvent("client:created"));
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.clientActionFailed(action, true));
     } finally {
@@ -96,12 +96,20 @@ export function useInlineClient(client: Client, _taskId: number) {
   };
 
   return {
-    isEditing, setIsEditing,
-    isSaving, isActionLoading,
-    uploadingDoc, viewingImage, setViewingImage,
-    formData, setFormData,
+    isEditing,
+    setIsEditing,
+    isSaving,
+    isActionLoading,
+    uploadingDoc,
+    viewingImage,
+    setViewingImage,
+    formData,
+    setFormData,
     isExpired,
-    idFrontRef, dlFrontRef,
-    handleSave, handleStatusAction, handleDocUpload,
+    idFrontRef,
+    dlFrontRef,
+    handleSave,
+    handleStatusAction,
+    handleDocUpload,
   };
 }

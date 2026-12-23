@@ -4,7 +4,18 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarBlank, Car, ChatText, CheckCircle, DownloadSimple, Megaphone, PaperPlaneTilt, PencilSimpleLine, Signature, XCircle } from "@phosphor-icons/react";
+import {
+  CalendarBlank,
+  Car,
+  ChatText,
+  CheckCircle,
+  DownloadSimple,
+  Megaphone,
+  PaperPlaneTilt,
+  PencilSimpleLine,
+  Signature,
+  XCircle,
+} from "@phosphor-icons/react";
 import FormAlert from "@/components/auth/FormAlert";
 import SubmitButton from "@/components/auth/SubmitButton";
 import TextField from "@/components/forms/TextField";
@@ -49,7 +60,7 @@ interface Props {
 }
 
 const outline =
-  "flex w-full items-center justify-center gap-2 rounded-xl border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50";
+  "flex w-full items-center justify-center gap-2 rounded-ui border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50";
 
 function Download({ busy, onClick }: { busy: boolean; onClick: () => void }) {
   return (
@@ -65,7 +76,7 @@ function CancelLink({ name, onClick }: { name: string; onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="w-full rounded-xl py-2 text-xs font-semibold text-ink-muted transition-colors hover:text-danger-text"
+      className="w-full rounded-ui py-2 text-xs font-semibold text-ink-muted transition-colors hover:text-danger-text"
     >
       Cancel this {name}
     </button>
@@ -102,7 +113,8 @@ function Resend({ p, today, addendum }: { p: Props; today: string; addendum: boo
       {!addendum && <LeaseField value={p.lease} onChange={p.onLease} firstDay={p.leaseStart} error={p.leaseError} />}
       {blocked && (
         <FormAlert tone="warning">
-          Answer the {p.unanswered === 1 ? "suggestion" : `${p.unanswered} suggestions`} first. Each one needs an accept, a decline or your own wording.
+          Answer the {p.unanswered === 1 ? "suggestion" : `${p.unanswered} suggestions`} first. Each one needs an
+          accept, a decline or your own wording.
         </FormAlert>
       )}
       {p.error && <FormAlert tone="error">{p.error}</FormAlert>}
@@ -132,8 +144,8 @@ export default function ContractActionsPanel(p: Props) {
       <SectionCard title="Notice on record" icon={Megaphone}>
         <div className="space-y-4">
           <p className="text-sm text-ink-secondary">
-            {contract.agency_signer_name} recorded this on {contractMoment(contract.agency_signed_at)}. {p.partnerName} can read it in
-            their contract history. A notice needs no signature.
+            {contract.agency_signer_name} recorded this on {contractMoment(contract.agency_signed_at)}. {p.partnerName}{" "}
+            can read it in their contract history. A notice needs no signature.
           </p>
           <Download busy={p.pdfBusy} onClick={p.onDownload} />
         </div>
@@ -169,7 +181,7 @@ export default function ContractActionsPanel(p: Props) {
     return (
       <SectionCard title="Changes asked for" icon={ChatText}>
         <div className="space-y-5">
-          <blockquote className="rounded-xl border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-text">
+          <blockquote className="rounded-ui border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-text">
             “{contract.partner_note}”
             <span className="mt-1 block text-xs opacity-80">{contractMoment(contract.changes_requested_at)}</span>
           </blockquote>
@@ -199,15 +211,15 @@ export default function ContractActionsPanel(p: Props) {
       <SectionCard title={`Waiting for ${p.partnerName}`} icon={PaperPlaneTilt}>
         <div className="space-y-4">
           <p className="text-sm text-ink-secondary">
-            Sent {contractMoment(contract.sent_at)}. They&apos;ll read it in their partner account, then sign or ask for changes.
-            You&apos;ll get a notification either way.
+            Sent {contractMoment(contract.sent_at)}. They&apos;ll read it in their partner account, then sign or ask for
+            changes. You&apos;ll get a notification either way.
           </p>
           <WordingButton p={p} />
           {p.unsent > 0 && (
             <>
               <FormAlert tone="info">
-                You changed the wording. {p.partnerName} still has version {contract.version}: send version {contract.version + 1} so
-                they read your changes.
+                You changed the wording. {p.partnerName} still has version {contract.version}: send version{" "}
+                {contract.version + 1} so they read your changes.
               </FormAlert>
               <Resend p={p} today={today} addendum={addendum} />
             </>
@@ -224,14 +236,18 @@ export default function ContractActionsPanel(p: Props) {
       <SectionCard title="Signed by both sides" icon={CheckCircle}>
         <div className="space-y-4">
           <p className="text-sm text-ink-secondary">
-            {contract.partner_signer_name} signed on {contractMoment(contract.partner_signed_at)}, and {contract.agency_signer_name} countersigned
-            on {contractMoment(contract.agency_signed_at)}. The wording can no longer change.
+            {contract.partner_signer_name} signed on {contractMoment(contract.partner_signed_at)}, and{" "}
+            {contract.agency_signer_name} countersigned on {contractMoment(contract.agency_signed_at)}. The wording can
+            no longer change.
             {addendum && " Its new cars and rates now apply."}
             {p.onEditWording && " Wording changes from now on go into an add-on both sides sign."}
           </p>
           <WordingButton p={p} />
           {p.addendumHref && p.unsent > 0 && (
-            <Link href={p.addendumHref} className="btn-primary flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold">
+            <Link
+              href={p.addendumHref}
+              className="btn-primary flex w-full items-center justify-center gap-2 rounded-ui px-4 py-2.5 text-sm font-semibold"
+            >
               <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" />
               Send an add-on ({p.unsent} {p.unsent === 1 ? "change" : "changes"} waiting)
             </Link>

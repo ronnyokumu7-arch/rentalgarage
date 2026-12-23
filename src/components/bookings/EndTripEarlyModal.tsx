@@ -46,9 +46,7 @@ export default function EndTripEarlyModal({ booking, onClose, onEnded }: EndTrip
       submitDisabled={!reason || (noteRequired && !note.trim())}
       onSubmit={submit}
     >
-      <p className="text-sm text-ink-secondary">
-        The car is marked as returned now and becomes available again.
-      </p>
+      <p className="text-sm text-ink-secondary">The car is marked as returned now and becomes available again.</p>
       <SelectField
         label="Why is the trip ending early?"
         required

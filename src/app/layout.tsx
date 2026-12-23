@@ -1,12 +1,12 @@
 // src/app/layout.tsx
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/context/auth-context";
 import { Toaster } from "react-hot-toast";
-import '@/styles/flatpickr-theme.css';
+import "@/styles/flatpickr-theme.css";
 import Providers from "@/components/Providers";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -21,7 +21,16 @@ const sansFont = localFont({
   variable: "--font-sans",
   display: "swap",
   weight: "300 900",
-  fallback: ["system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
+  fallback: [
+    "system-ui",
+    "-apple-system",
+    "BlinkMacSystemFont",
+    "Segoe UI",
+    "Roboto",
+    "Helvetica Neue",
+    "Arial",
+    "sans-serif",
+  ],
 });
 
 // 2. Display (Titles, headers — brand identity) - Space Grotesk for premium feel
@@ -44,84 +53,82 @@ const monoFont = localFont({
 
 // ── Metadata - Premium SEO ────────────────────────────────────
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://rentalgarage.co.ke'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://rentalgarage.co.ke"),
   title: {
-    template: '%s | Rental Garage',
-    default: 'Rental Garage - Enterprise Fleet Management',
+    template: "%s | Rental Garage",
+    default: "Rental Garage - Enterprise Fleet Management",
   },
-  description: "Enterprise-grade vehicle rental and fleet management platform. Streamline operations, boost revenue, and deliver exceptional service.",
+  description:
+    "Enterprise-grade vehicle rental and fleet management platform. Streamline operations, boost revenue, and deliver exceptional service.",
   keywords: [
-    'fleet management',
-    'vehicle rental',
-    'car rental software',
-    'fleet tracking',
-    'rental management',
-    'enterprise fleet',
-    'vehicle booking',
-    'rental garage'
+    "fleet management",
+    "vehicle rental",
+    "car rental software",
+    "fleet tracking",
+    "rental management",
+    "enterprise fleet",
+    "vehicle booking",
+    "rental garage",
   ],
-  authors: [
-    { name: 'Rental Garage', url: 'https://rentalgarage.co.ke' }
-  ],
-  creator: 'Rental Garage',
-  publisher: 'Rental Garage',
+  authors: [{ name: "Rental Garage", url: "https://rentalgarage.co.ke" }],
+  creator: "Rental Garage",
+  publisher: "Rental Garage",
   robots: {
     index: true,
     follow: true,
     googleBot: {
       index: true,
       follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
   },
   openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: 'https://rentalgarage.co.ke',
-    siteName: 'Rental Garage',
-    title: 'Rental Garage - Enterprise Fleet Management',
-    description: 'Enterprise-grade vehicle rental and fleet management platform. Streamline operations, boost revenue, and deliver exceptional service.',
+    type: "website",
+    locale: "en_US",
+    url: "https://rentalgarage.co.ke",
+    siteName: "Rental Garage",
+    title: "Rental Garage - Enterprise Fleet Management",
+    description:
+      "Enterprise-grade vehicle rental and fleet management platform. Streamline operations, boost revenue, and deliver exceptional service.",
     images: [
       {
-        url: '/og-image.jpg',
+        url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: 'Rental Garage - Enterprise Fleet Management',
+        alt: "Rental Garage - Enterprise Fleet Management",
       },
     ],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Rental Garage - Enterprise Fleet Management',
-    description: 'Enterprise-grade vehicle rental and fleet management platform.',
-    images: ['/og-image.jpg'],
-    creator: '@rentalgarage',
-    site: '@rentalgarage',
+    card: "summary_large_image",
+    title: "Rental Garage - Enterprise Fleet Management",
+    description: "Enterprise-grade vehicle rental and fleet management platform.",
+    images: ["/og-image.jpg"],
+    creator: "@rentalgarage",
+    site: "@rentalgarage",
   },
   icons: {
     icon: [
-      { url: '/favicon.ico' },
-      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: "/favicon.ico" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
     ],
-    apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     other: [
       {
-        rel: 'mask-icon',
-        url: '/safari-pinned-tab.svg',
-        color: '#4338CA',
+        rel: "mask-icon",
+        url: "/safari-pinned-tab.svg",
+        color: "#4338CA",
       },
     ],
   },
-  manifest: '/site.webmanifest',
+  manifest: "/site.webmanifest",
   alternates: {
-    canonical: 'https://rentalgarage.co.ke',
+    canonical: "https://rentalgarage.co.ke",
   },
-  category: 'technology',
+  category: "technology",
 };
 
 // ── Viewport Configuration ────────────────────────────────────
@@ -130,17 +137,13 @@ export const metadata: Metadata = {
 // media-scoped tags will fight the JS-managed tag and the address bar
 // will get stuck on the OS-matched color.
 export const viewport: Viewport = {
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  colorScheme: 'light dark',
+  colorScheme: "light dark",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
@@ -152,7 +155,8 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://api.rentalgarage.co.ke" />
         <link rel="dns-prefetch" href="https://images.rentalgarage.co.ke" />
       </head>
-      <body className={`
+      <body
+        className={`
         font-sans
         antialiased
         bg-[var(--color-bg)]
@@ -163,22 +167,18 @@ export default function RootLayout({
         min-h-screen
         transition-colors
         duration-300
-      `}>
+      `}
+      >
         {/* Skip to main content - Accessibility */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-surface focus:text-ink focus:rounded-lg focus:shadow-lg focus:border focus:border-primary"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-surface focus:text-ink focus:rounded-ui focus:shadow-lg focus:border focus:border-primary"
         >
           Skip to main content
         </a>
 
         {/* Theme Provider for dark/light/system mode */}
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {/* ✅ Syncs the address bar color with the app's resolved theme */}
           <ThemeColorSync />
 
@@ -197,37 +197,37 @@ export default function RootLayout({
                 toastOptions={{
                   duration: 4000,
                   style: {
-                    background: 'var(--color-surface)',
-                    color: 'var(--color-ink-primary)',
-                    border: '1px solid var(--color-surface-border)',
-                    boxShadow: 'var(--shadow-dropdown)',
-                    borderRadius: '12px',
-                    padding: '12px 16px',
-                    fontFamily: 'var(--font-sans)',
-                    fontSize: '14px',
-                    maxWidth: '380px',
+                    background: "var(--color-surface)",
+                    color: "var(--color-ink-primary)",
+                    border: "1px solid var(--color-surface-border)",
+                    boxShadow: "var(--shadow-dropdown)",
+                    borderRadius: "var(--radius-ui)",
+                    padding: "12px 16px",
+                    fontFamily: "var(--font-sans)",
+                    fontSize: "14px",
+                    maxWidth: "380px",
                   },
                   success: {
                     style: {
-                      borderColor: 'var(--color-success-border)',
+                      borderColor: "var(--color-success-border)",
                     },
                     iconTheme: {
-                      primary: 'var(--color-success)',
-                      secondary: 'var(--color-surface)',
+                      primary: "var(--color-success)",
+                      secondary: "var(--color-surface)",
                     },
                   },
                   error: {
                     style: {
-                      borderColor: 'var(--color-danger-border)',
+                      borderColor: "var(--color-danger-border)",
                     },
                     iconTheme: {
-                      primary: 'var(--color-danger)',
-                      secondary: 'var(--color-surface)',
+                      primary: "var(--color-danger)",
+                      secondary: "var(--color-surface)",
                     },
                   },
                   loading: {
                     style: {
-                      borderColor: 'var(--color-primary-border)',
+                      borderColor: "var(--color-primary-border)",
                     },
                   },
                 }}

@@ -21,9 +21,13 @@ export default function PartnerProfileHero({ partner, agencyName, protection }: 
       ? { icon: CheckCircle, label: "Email confirmed", tone: "success" }
       : { icon: WarningCircle, label: "Email not confirmed", tone: "warning" },
   ];
-  if (partner.created_at) facts.push({ icon: CalendarCheck, label: `Partner since ${format(new Date(partner.created_at), "MMM yyyy")}` });
+  if (partner.created_at)
+    facts.push({ icon: CalendarCheck, label: `Partner since ${format(new Date(partner.created_at), "MMM yyyy")}` });
   if (partner.last_login_at)
-    facts.push({ icon: Clock, label: `Signed in ${formatDistanceToNow(new Date(partner.last_login_at), { addSuffix: true })}` });
+    facts.push({
+      icon: Clock,
+      label: `Signed in ${formatDistanceToNow(new Date(partner.last_login_at), { addSuffix: true })}`,
+    });
 
   return (
     <ProfileHero

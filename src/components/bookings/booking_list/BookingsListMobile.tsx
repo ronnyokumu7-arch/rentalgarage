@@ -3,13 +3,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useMemo, useEffect } from "react";
-import { CalendarDots as CalendarDays } from "@phosphor-icons/react/ssr";
+import { CalendarDots as CalendarDays, Funnel as Filter } from "@phosphor-icons/react/ssr";
 import CardGrid from "@/components/ui/CardGrid";
 import type { Booking, Client, Vehicle } from "@/lib/types";
 import { getBookingActions, type BookingActionsContext } from "./getBookingActions";
 import { NewBookingFab } from "@/components/bookings/NewBookingButton";
 import { invoicesApi } from "@/lib/api/invoices";
-import BookingToolbar from "./mobile/BookingToolbar";
+import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import BookingBanner from "./mobile/BookingBanner";
 import BookingRow from "./mobile/BookingRow";
 import { buildPaymentPill } from "./mobile/helpers";
@@ -29,10 +29,8 @@ interface BookingsListMobileProps {
   handleTabChange: (tab: string) => void;
 }
 
-const getClient = (map: Map<number, Client>, id: number) =>
-  map.get(id) || map.get(Number(id));
-const getVehicle = (map: Map<number, Vehicle>, id: number) =>
-  map.get(id) || map.get(Number(id));
+const getClient = (map: Map<number, Client>, id: number) => map.get(id) || map.get(Number(id));
+const getVehicle = (map: Map<number, Vehicle>, id: number) => map.get(id) || map.get(Number(id));
 
 export default function BookingsListMobile({
   bookings,
@@ -53,7 +51,6 @@ export default function BookingsListMobile({
   };
   const getRowActions = (b: Booking) => getBookingActions(b, fullCtx);
 
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
 
   // ✅ Payment data (aggregated from invoices, same source as Financials page)
@@ -84,16 +81,11 @@ export default function BookingsListMobile({
         });
         setPaymentMap(map);
       })
-      .catch((err) =>
-        console.error("Failed to fetch invoices for payment pills:", err)
-      );
+      .catch((err) => console.error("Failed to fetch invoices for payment pills:", err));
   }, []);
 
   const hasActiveFilter = statusFilter !== null && statusFilter !== "";
-  const pendingCount = useMemo(
-    () => bookings.filter((b) => b.status === "pending").length,
-    [bookings]
-  );
+  const pendingCount = useMemo(() => bookings.filter((b) => b.status === "pending").length, [bookings]);
 
   const sortedBookings = useMemo(() => {
     const priority: Record<string, number> = {
@@ -120,18 +112,23 @@ export default function BookingsListMobile({
 
   return (
     <div className="block md:hidden relative min-h-screen">
-      <BookingToolbar
+      <MobilePageToolbar
+        sticky
         search={search}
-        setSearch={setSearch}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search bookings..."
         onSearchFocus={() => setSearchFocused(true)}
         onSearchBlur={() => setTimeout(() => setSearchFocused(false), 150)}
-        searchFocused={searchFocused}
-        filtersOpen={filtersOpen}
-        onToggleFilters={() => setFiltersOpen((v) => !v)}
-        hasActiveFilter={hasActiveFilter}
-        statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
-        statusOptions={statusOptions}
+        filters={[
+          {
+            id: "booking-status",
+            label: "Status",
+            options: statusOptions,
+            value: statusFilter || null,
+            onChange: setStatusFilter,
+            icon: Filter,
+          },
+        ]}
       />
 
       <BookingBanner
@@ -148,12 +145,10 @@ export default function BookingsListMobile({
       <div className="pb-4">
         {sortedBookings.length === 0 ? (
           <div className="p-12 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
               <CalendarDays size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
             </div>
-            <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">
-              No bookings found
-            </h3>
+            <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No bookings found</h3>
             <p className="text-sm text-[var(--color-ink-muted)] mb-4">
               {search || hasActiveFilter
                 ? "Try adjusting your search query or filters."
@@ -163,21 +158,18 @@ export default function BookingsListMobile({
               <button
                 type="button"
                 onClick={() => setStatusFilter(null)}
-                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20 transition-colors"
+                className="text-xs font-bold px-3 py-1.5 rounded-ui bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20 transition-colors"
               >
                 Clear Filter
               </button>
             )}
           </div>
         ) : (
-          <div className="bg-[var(--color-surface)] first:rounded-t-2xl last:rounded-b-2xl">
+          <div className="bg-[var(--color-surface)] first:rounded-t-ui last:rounded-b-ui">
             {sortedBookings.map((item, index) => {
               const client = getClient(clientMap, item.client_id);
               const vehicle = getVehicle(vehicleMap, item.vehicle_id);
-              const paymentPill = buildPaymentPill(
-                Number(item.total_amount || 0),
-                paymentMap.get(item.id)
-              );
+              const paymentPill = buildPaymentPill(Number(item.total_amount || 0), paymentMap.get(item.id));
 
               return (
                 <BookingRow

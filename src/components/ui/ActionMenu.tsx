@@ -39,7 +39,7 @@ export default function ActionMenu({ items, align = "right" }: ActionMenuProps) 
         aria-label="More actions"
         aria-haspopup="menu"
         aria-expanded={open}
-        className="w-8 h-8 rounded-lg flex items-center justify-center
+        className="w-8 h-8 rounded-ui flex items-center justify-center
           text-ink-muted hover:bg-surface-hover hover:text-ink transition-colors"
       >
         <MoreVertical size={16} weight="regular" aria-hidden="true" />
@@ -47,9 +47,7 @@ export default function ActionMenu({ items, align = "right" }: ActionMenuProps) 
 
       {open && (
         <div
-          className={`dropdown absolute ${
-            align === "right" ? "right-0" : "left-0"
-          } top-full mt-1 z-50 animate-fade-in`}
+          className={`dropdown absolute ${align === "right" ? "right-0" : "left-0"} top-full mt-1 z-50 animate-fade-in`}
         >
           {items.map((item, i) => {
             const Icon = item.icon;

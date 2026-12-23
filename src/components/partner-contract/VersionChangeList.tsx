@@ -16,12 +16,22 @@ export interface VersionChangeListProps {
   agencyName: string;
 }
 
-export default function VersionChangeList({ version, previous, current, changes, side, partnerName, agencyName }: VersionChangeListProps) {
+export default function VersionChangeList({
+  version,
+  previous,
+  current,
+  changes,
+  side,
+  partnerName,
+  agencyName,
+}: VersionChangeListProps) {
   const items = explainVersion(previous, current, changes, version);
   const declined = declinedBefore(changes, version);
   return (
     <div className="space-y-3">
-      {items.length === 0 && <p className="text-sm text-ink-muted">The wording is the same as version {version - 1}.</p>}
+      {items.length === 0 && (
+        <p className="text-sm text-ink-muted">The wording is the same as version {version - 1}.</p>
+      )}
       {items.map((item) => {
         const why = whyLine(item, side, partnerName, agencyName);
         return (

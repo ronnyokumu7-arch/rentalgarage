@@ -17,10 +17,7 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
   const inspectionRef = useRef<HTMLInputElement>(null);
   const serviceRef = useRef<HTMLInputElement>(null);
 
-  const handleUpload = async (
-    kind: "insurance" | "inspection" | "service",
-    file: File | undefined
-  ) => {
+  const handleUpload = async (kind: "insurance" | "inspection" | "service", file: File | undefined) => {
     if (!file) return;
     try {
       if (kind === "insurance") await vehiclesApi.uploadInsuranceDoc(vehicle.id, file);
@@ -57,7 +54,9 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
       label: "Service record",
       hasFile: !!vehicle.service_doc,
       optional: true,
-      meta: vehicle.next_service_km ? `Next service at ${vehicle.next_service_km.toLocaleString()} km` : "Latest service tag",
+      meta: vehicle.next_service_km
+        ? `Next service at ${vehicle.next_service_km.toLocaleString()} km`
+        : "Latest service tag",
       expiry: null,
     },
   ];
@@ -67,7 +66,7 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
       {docs.map((doc) => (
         <div
           key={doc.kind}
-          className={`bg-[var(--color-surface)] rounded-2xl border p-4 ${
+          className={`bg-[var(--color-surface)] rounded-ui border p-4 ${
             doc.hasFile || "optional" in doc
               ? "border-[var(--color-surface-border)]"
               : "border-rose-500/30 bg-rose-500/5"
@@ -75,7 +74,7 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
         >
           <div className="flex items-center gap-2 mb-3">
             <div
-              className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+              className={`w-8 h-8 rounded-ui flex items-center justify-center ${
                 doc.hasFile
                   ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                   : "optional" in doc
@@ -83,18 +82,22 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
                     : "bg-rose-500/10 text-rose-500"
               }`}
             >
-              {doc.hasFile ? <ShieldCheck size={14} aria-hidden="true" /> : <AlertCircle size={14} aria-hidden="true" />}
+              {doc.hasFile ? (
+                <ShieldCheck size={14} aria-hidden="true" />
+              ) : (
+                <AlertCircle size={14} aria-hidden="true" />
+              )}
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-[var(--color-ink)]">{doc.label}</p>
-              <p className="text-[10px] text-[var(--color-ink-muted)] truncate">
+              <p className="text-2xs text-[var(--color-ink-muted)] truncate">
                 {doc.hasFile ? doc.meta : "optional" in doc ? "Optional" : "Missing — upload required"}
               </p>
             </div>
           </div>
 
           {doc.expiry && (
-            <p className="text-[10px] text-[var(--color-ink-muted)] mb-3">
+            <p className="text-2xs text-[var(--color-ink-muted)] mb-3">
               Expires {new Date(doc.expiry).toLocaleDateString()}
             </p>
           )}
@@ -102,14 +105,14 @@ export default function VehicleDocumentsTab({ vehicle, onUploaded }: VehicleDocu
           <div className="flex items-center gap-2">
             <button
               onClick={() => doc.ref.current?.click()}
-              className="flex-1 h-8 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[11px] font-bold text-[var(--color-ink)] transition-colors flex items-center justify-center gap-1.5"
+              className="flex-1 h-8 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-xs font-bold text-[var(--color-ink)] transition-colors flex items-center justify-center gap-1.5"
             >
               <Upload size={11} aria-hidden="true" /> {doc.hasFile ? "Replace" : "Upload"}
             </button>
             {doc.hasFile && (
               <button
                 onClick={() => toast("Preview coming soon", { icon: "📄" })}
-                className="h-8 w-8 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] flex items-center justify-center transition-colors"
+                className="h-8 w-8 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] flex items-center justify-center transition-colors"
                 aria-label="Preview"
               >
                 <Eye size={12} className="text-[var(--color-ink-muted)]" aria-hidden="true" />

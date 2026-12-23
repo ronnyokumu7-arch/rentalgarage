@@ -27,7 +27,10 @@ function TripsView() {
   const filters = useTripFilters();
   const cars = usePortalCars();
   const trips = usePortalTrips(filters.query);
-  const carOptions = (cars.data ?? []).map((c) => ({ value: String(c.vehicle_id), label: `${c.plate_number} · ${c.make} ${c.model}` }));
+  const carOptions = (cars.data ?? []).map((c) => ({
+    value: String(c.vehicle_id),
+    label: `${c.plate_number} · ${c.make} ${c.model}`,
+  }));
 
   return (
     <div className="space-y-6 pb-10">
@@ -53,7 +56,7 @@ function TripsView() {
       ) : trips.failed ? (
         <PortalRetry what="your trips" onRetry={() => void trips.retry()} />
       ) : trips.trips.length === 0 ? (
-        <div className="rounded-2xl border border-surface-border bg-surface">
+        <div className="rounded-ui border border-surface-border bg-surface">
           <EmptyState
             icon={MapTrifold}
             title={filters.narrowed ? "No trips here" : "No trips yet"}
@@ -79,7 +82,7 @@ function TripsView() {
               type="button"
               onClick={() => void trips.loadMore()}
               disabled={trips.loadingMore}
-              className="btn-outline w-full rounded-xl py-3 text-sm font-semibold disabled:opacity-50"
+              className="btn-outline w-full rounded-ui py-3 text-sm font-semibold disabled:opacity-50"
             >
               {trips.loadingMore ? "Loading…" : "Show older trips"}
             </button>

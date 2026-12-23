@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getNotificationCounts,
   getNotifications,
@@ -9,23 +9,19 @@ import {
   markMultipleNotificationsAsRead,
   deleteMultipleNotifications,
   type GetNotificationsParams,
-} from '@/lib/api/notifications';
+} from "@/lib/api/notifications";
 
 // ✅ FIXED: Import types from the single source of truth
-import type {
-  Notification,
-  NotificationCountResponse,
-  NotificationListResponse,
-} from '@/lib/types';
-import toast from '@/lib/notifications';
+import type { Notification, NotificationCountResponse, NotificationListResponse } from "@/lib/types";
+import toast from "@/lib/notifications";
 
 // ============================================================================
 // QUERY KEYS
 // ============================================================================
 export const notificationKeys = {
-  all: ['notifications'] as const,
-  counts: () => [...notificationKeys.all, 'counts'] as const,
-  lists: () => [...notificationKeys.all, 'lists'] as const,
+  all: ["notifications"] as const,
+  counts: () => [...notificationKeys.all, "counts"] as const,
+  lists: () => [...notificationKeys.all, "lists"] as const,
   list: (params: GetNotificationsParams) => [...notificationKeys.lists(), params] as const,
 };
 
@@ -58,7 +54,7 @@ export const useMarkNotificationAsRead = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (notificationId: number) => markNotificationAsRead(notificationId),
-    
+
     // 1. Optimistically update UI before the server responds
     onMutate: async (notificationId) => {
       await queryClient.cancelQueries({ queryKey: notificationKeys.lists() });
@@ -67,17 +63,13 @@ export const useMarkNotificationAsRead = () => {
       const previousCounts = queryClient.getQueryData<NotificationCountResponse>(notificationKeys.counts());
 
       // Mark as read in the list instantly
-      queryClient.setQueriesData<NotificationListResponse>(
-        { queryKey: notificationKeys.lists() },
-        (old) =>
-          old
-            ? {
-                ...old,
-                items: old.items.map((n) =>
-                  n.id === notificationId ? { ...n, is_read: true } : n
-                ),
-              }
-            : old
+      queryClient.setQueriesData<NotificationListResponse>({ queryKey: notificationKeys.lists() }, (old) =>
+        old
+          ? {
+              ...old,
+              items: old.items.map((n) => (n.id === notificationId ? { ...n, is_read: true } : n)),
+            }
+          : old
       );
 
       // Drop the bell count instantly
@@ -129,9 +121,14 @@ export const useDismissNotification = () => {
       await queryClient.cancelQueries({ queryKey: notificationKeys.counts() });
 
       const previousCounts = queryClient.getQueryData<NotificationCountResponse>(notificationKeys.counts());
-      queryClient.setQueriesData<NotificationListResponse>(
-        { queryKey: notificationKeys.lists() },
-        (old) => old ? { ...old, items: old.items.filter((notification) => notification.id !== id), total: Math.max(0, old.total - 1) } : old,
+      queryClient.setQueriesData<NotificationListResponse>({ queryKey: notificationKeys.lists() }, (old) =>
+        old
+          ? {
+              ...old,
+              items: old.items.filter((notification) => notification.id !== id),
+              total: Math.max(0, old.total - 1),
+            }
+          : old
       );
 
       if (previousCounts) {
@@ -146,7 +143,7 @@ export const useDismissNotification = () => {
     onError: (_error, _variables, context) => {
       if (context?.previousCounts) queryClient.setQueryData(notificationKeys.counts(), context.previousCounts);
       queryClient.invalidateQueries({ queryKey: notificationKeys.lists() });
-      toast.error('Unable to dismiss this notification. Please try again.');
+      toast.error("Unable to dismiss this notification. Please try again.");
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: notificationKeys.counts() });
@@ -174,14 +171,14 @@ export const useBulkMarkAsRead = () => {
     onMutate: async (ids) => {
       await queryClient.cancelQueries({ queryKey: notificationKeys.lists() });
       const idSet = new Set(ids);
-      
+
       // ✅ FIXED: Explicitly typed 'old' and 'n' parameters
       queryClient.setQueriesData<NotificationListResponse>(
         { queryKey: notificationKeys.lists() },
         (old: NotificationListResponse | undefined) =>
           old
             ? { ...old, items: old.items.map((n: Notification) => (idSet.has(n.id) ? { ...n, is_read: true } : n)) }
-            : old,
+            : old
       );
       return { ids };
     },
@@ -202,12 +199,12 @@ export const useBulkDelete = () => {
     onMutate: async (ids) => {
       await queryClient.cancelQueries({ queryKey: notificationKeys.lists() });
       const idSet = new Set(ids);
-      
+
       // ✅ FIXED: Explicitly typed 'old' and 'n' parameters
       queryClient.setQueriesData<NotificationListResponse>(
         { queryKey: notificationKeys.lists() },
-        (old: NotificationListResponse | undefined) => 
-          (old ? { ...old, items: old.items.filter((n: Notification) => !idSet.has(n.id)) } : old),
+        (old: NotificationListResponse | undefined) =>
+          old ? { ...old, items: old.items.filter((n: Notification) => !idSet.has(n.id)) } : old
       );
       return { ids };
     },

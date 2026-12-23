@@ -2,13 +2,12 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
-import {
-  MagnifyingGlass as Search, FileText, Upload, Calendar, X, SlidersHorizontal,
-} from "@phosphor-icons/react/ssr";
+import { FileText, Upload, Calendar, Funnel } from "@phosphor-icons/react/ssr";
 import axios from "axios";
 import toast from "@/lib/notifications";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import FilterDropdown from "@/components/ui/FilterDropdown";
+import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import { usePayments } from "@/hooks/financials/usePayments";
 import PaymentsTable from "./payments/PaymentsTable";
 import type { PaymentStatus } from "@/lib/types";
@@ -17,8 +16,15 @@ import { confirmAction } from "@/lib/utils/confirmAction";
 import Pagination from "@/components/ui/Pagination";
 
 type DateRange =
-  | "all" | "today" | "yesterday" | "this_week" | "this_month"
-  | "last_month" | "last_3_months" | "last_6_months" | "last_year";
+  | "all"
+  | "today"
+  | "yesterday"
+  | "this_week"
+  | "this_month"
+  | "last_month"
+  | "last_3_months"
+  | "last_6_months"
+  | "last_year";
 
 const DATE_OPTIONS: { label: string; value: string }[] = [
   { label: "Today", value: "today" },
@@ -30,24 +36,6 @@ const DATE_OPTIONS: { label: string; value: string }[] = [
   { label: "Last 6 Months", value: "last_6_months" },
   { label: "Last Year", value: "last_year" },
 ];
-
-const DATE_PILLS: { label: string; value: DateRange }[] = [
-  { label: "Today", value: "today" },
-  { label: "Yesterday", value: "yesterday" },
-  { label: "This Week", value: "this_week" },
-  { label: "This Month", value: "this_month" },
-  { label: "Last Month", value: "last_month" },
-  { label: "3 Months", value: "last_3_months" },
-  { label: "6 Months", value: "last_6_months" },
-  { label: "Last Year", value: "last_year" },
-];
-
-const pillClass = (isActive: boolean) =>
-  `flex-shrink-0 h-8 px-4 rounded-full text-[11px] font-bold transition-colors border ${
-    isActive
-      ? "text-[var(--color-primary)] border-[var(--color-primary)] bg-[var(--color-primary)]/5"
-      : "text-[var(--color-ink-muted)] border-[var(--color-surface-border)] hover:text-[var(--color-ink)]"
-  }`;
 
 export default function PaymentsTab() {
   const {
@@ -68,15 +56,26 @@ export default function PaymentsTab() {
     totalItems,
   } = usePayments();
 
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [confirmingPaymentId, setConfirmingPaymentId] = useState<number | null>(null);
 
   const hasActiveFilter = statusFilter !== "all" || dateFilter !== "all" || methodFilter !== "all";
 
   const statusOptions = [
-    { label: "Completed", value: "completed", count: filteredPayments.filter((p) => p.status === "completed").length },
-    { label: "Pending", value: "pending", count: filteredPayments.filter((p) => p.status === "pending").length },
-    { label: "Failed", value: "failed", count: filteredPayments.filter((p) => p.status === "failed").length },
+    {
+      label: "Completed",
+      value: "completed",
+      count: filteredPayments.filter((p) => p.status === "completed").length,
+    },
+    {
+      label: "Pending",
+      value: "pending",
+      count: filteredPayments.filter((p) => p.status === "pending").length,
+    },
+    {
+      label: "Failed",
+      value: "failed",
+      count: filteredPayments.filter((p) => p.status === "failed").length,
+    },
   ];
 
   const clearAllFilters = () => {
@@ -99,7 +98,12 @@ export default function PaymentsTab() {
       window.dispatchEvent(new Event("payment:updated"));
       window.dispatchEvent(new Event("invoice:updated"));
     } catch (error) {
-      if (axios.isAxiosError<{ detail?: { message?: string } | string; message?: string }>(error)) {
+      if (
+        axios.isAxiosError<{
+          detail?: { message?: string } | string;
+          message?: string;
+        }>(error)
+      ) {
         const detail = error.response?.data?.detail;
         const message = typeof detail === "object" ? detail?.message : detail;
         toast.error(message || error.response?.data?.message || APP_MESSAGES.toastFailedToConfirmPayment);
@@ -126,10 +130,7 @@ export default function PaymentsTab() {
       new Date(p.paid_at || p.created_at).toLocaleDateString(),
     ]);
 
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
-    ].join("\n");
+    const csvContent = [headers.join(","), ...rows.map((row) => row.map((cell) => `"${cell}"`).join(","))].join("\n");
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = window.URL.createObjectURL(blob);
@@ -141,9 +142,21 @@ export default function PaymentsTab() {
   };
 
   const metrics: ToolbarMetric[] = [
-    { label: "Completed", value: statusOptions[0].count, className: "text-[var(--color-success-text)]" },
-    { label: "Pending", value: statusOptions[1].count, className: "text-[var(--color-warning-text)]" },
-    { label: "Failed", value: statusOptions[2].count, className: "text-[var(--color-danger-text)]" },
+    {
+      label: "Completed",
+      value: statusOptions[0].count,
+      className: "text-[var(--color-success-text)]",
+    },
+    {
+      label: "Pending",
+      value: statusOptions[1].count,
+      className: "text-[var(--color-warning-text)]",
+    },
+    {
+      label: "Failed",
+      value: statusOptions[2].count,
+      className: "text-[var(--color-danger-text)]",
+    },
   ];
 
   return (
@@ -152,100 +165,39 @@ export default function PaymentsTab() {
           MOBILE — Seamless edge-to-edge
       ──────────────────────────────────────────────────────────── */}
       <div className="md:hidden">
-        <div className="sticky top-0 z-30 bg-[var(--color-bg)] py-2 shadow-[0_-32px_0_0_var(--color-bg)]">
-          <div className="absolute inset-x-0 -top-24 h-24 bg-[var(--color-bg)] pointer-events-none" aria-hidden="true" />
-
-          <div className="px-0">
-            <div className="space-y-2">
-              <div className="flex items-center h-11 rounded-2xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] overflow-hidden transition-colors mx-0">
-                <div className="relative flex-1 h-full">
-                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true" />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search ref or invoice ID..."
-                    className="w-full h-full pl-10 pr-2 bg-transparent text-sm text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] outline-none"
-                  />
-                  {search && (
-                    <button
-                      type="button"
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => setSearch("")}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[var(--color-surface-hover)] flex items-center justify-center hover:bg-[var(--color-surface-border)] transition-colors"
-                      aria-label="Clear search"
-                    >
-                      <X size={12} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-
-                <div className="pr-1.5">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setFiltersOpen((v) => !v);
-                    }}
-                    aria-label={filtersOpen ? "Hide filters" : "Show filters"}
-                    aria-expanded={filtersOpen}
-                    className={`relative h-8 px-2.5 rounded-lg flex items-center justify-center gap-1 transition-all active:scale-95 ${
-                      filtersOpen
-                        ? "bg-[var(--color-primary)] text-white shadow-sm"
-                        : hasActiveFilter
-                          ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/15"
-                          : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-border)] hover:text-[var(--color-ink)]"
-                    }`}
-                  >
-                    <SlidersHorizontal size={14} aria-hidden="true" />
-                    {hasActiveFilter && !filtersOpen && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {filtersOpen && (
-                <div className="relative animate-in slide-in-from-top-1 fade-in duration-200">
-                  <div className="overflow-x-auto scrollbar-none">
-                    <div className="flex items-center gap-2 py-1 px-3 pr-6">
-                      <button onClick={clearAllFilters} className={pillClass(!hasActiveFilter)}>All</button>
-                      {statusOptions.map((opt) => (
-                        <button key={opt.value} onClick={() => setStatusFilter(opt.value as PaymentStatus)} className={pillClass(statusFilter === opt.value)}>
-                          {opt.label}
-                        </button>
-                      ))}
-                      <div className="w-px h-4 bg-[var(--color-surface-border)] flex-shrink-0 mx-1" aria-hidden="true" />
-                      {DATE_PILLS.map((opt) => (
-                        <button key={opt.value} onClick={() => setDateFilter(opt.value)} className={pillClass(dateFilter === opt.value)}>
-                          {opt.label}
-                        </button>
-                      ))}
-                      {hasActiveFilter && (
-                        <button
-                          type="button"
-                          onClick={clearAllFilters}
-                          className="flex-shrink-0 h-8 px-3 rounded-full text-[11px] font-bold flex items-center gap-1 text-[var(--color-primary)] border border-[var(--color-primary)]/40 bg-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/15 transition-colors active:scale-95"
-                        >
-                          <X size={11} weight="bold" aria-hidden="true" /> Clear
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <div className="pointer-events-none absolute top-0 right-0 bottom-0 w-12 bg-gradient-to-l from-[var(--color-bg)] via-[var(--color-bg)]/80 to-transparent" aria-hidden="true" />
-                </div>
-              )}
-
-              <button
-                onClick={handleExportAllCsv}
-                disabled={filteredPayments.length === 0}
-                className="w-full h-9 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
-              >
-                <Upload size={14} aria-hidden="true" /> Export CSV
-              </button>
-            </div>
-          </div>
-        </div>
+        <MobilePageToolbar
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search ref or invoice ID..."
+          filters={[
+            {
+              id: "payment-status-mobile",
+              label: "Status",
+              options: statusOptions,
+              value: statusFilter === "all" ? null : statusFilter,
+              onChange: (value) => setStatusFilter((value || "all") as PaymentStatus | "all"),
+              icon: Funnel,
+            },
+            {
+              id: "payment-date-mobile",
+              label: "Date",
+              options: DATE_OPTIONS,
+              value: dateFilter === "all" ? null : dateFilter,
+              onChange: (value) => setDateFilter((value || "all") as DateRange),
+              icon: Calendar,
+            },
+          ]}
+          primaryAction={
+            <button
+              type="button"
+              onClick={handleExportAllCsv}
+              disabled={filteredPayments.length === 0}
+              className="w-full h-10 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99]"
+            >
+              <Upload size={16} aria-hidden="true" /> Export CSV
+            </button>
+          }
+        />
 
         <div className="pb-4">
           {loading ? (
@@ -255,15 +207,21 @@ export default function PaymentsTab() {
             </div>
           ) : filteredPayments.length === 0 ? (
             <div className="p-12 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
                 <FileText size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
               </div>
               <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No payments found</h3>
               <p className="text-sm text-[var(--color-ink-muted)] mb-4">
-                {search || hasActiveFilter ? "Try adjusting your search or filters." : "Payment transactions will appear here once recorded."}
+                {search || hasActiveFilter
+                  ? "Try adjusting your search or filters."
+                  : "Payment transactions will appear here once recorded."}
               </p>
               {hasActiveFilter && (
-                <button type="button" onClick={clearAllFilters} className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20 transition-colors">
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="text-xs font-bold px-3 py-1.5 rounded-ui bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20 transition-colors"
+                >
                   Clear Filters
                 </button>
               )}
@@ -284,7 +242,7 @@ export default function PaymentsTab() {
       {/* ────────────────────────────────────────────────────────────
           DESKTOP — Uses shared ListToolbar
       ──────────────────────────────────────────────────────────── */}
-      <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+      <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
         <ListToolbar
           metrics={metrics}
           search={search}
@@ -309,7 +267,7 @@ export default function PaymentsTab() {
             <button
               onClick={handleExportAllCsv}
               disabled={filteredPayments.length === 0}
-              className="h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-9 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
               title="Export All to CSV"
             >
               <Upload size={14} aria-hidden="true" /> Export CSV
@@ -324,12 +282,14 @@ export default function PaymentsTab() {
           </div>
         ) : filteredPayments.length === 0 ? (
           <div className="p-12 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
               <FileText size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
             </div>
             <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No payments found</h3>
             <p className="text-sm text-[var(--color-ink-muted)] mb-4">
-              {search || hasActiveFilter ? "Try adjusting your search or filters." : "Payment transactions will appear here once recorded."}
+              {search || hasActiveFilter
+                ? "Try adjusting your search or filters."
+                : "Payment transactions will appear here once recorded."}
             </p>
           </div>
         ) : (
@@ -344,7 +304,14 @@ export default function PaymentsTab() {
             />
 
             {totalItems > 10 && (
-              <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={totalItems} pageSize={10} onPageChange={setCurrentPage} viewMode="desktop" />
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                pageSize={10}
+                onPageChange={setCurrentPage}
+                viewMode="desktop"
+              />
             )}
           </>
         )}

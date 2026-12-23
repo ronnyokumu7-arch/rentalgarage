@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { FileText, Signature as FileSignature } from "@phosphor-icons/react/ssr";
+import { FileText, Signature as FileSignature, Funnel } from "@phosphor-icons/react/ssr";
+import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import { useSearchParams, useRouter } from "next/navigation";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import { useContracts } from "@/hooks/financials/useContracts";
@@ -62,7 +63,9 @@ export default function ContractsTab() {
     }
 
     if (searchParams.toString() !== targetSearch) {
-      router.replace(`/dashboard/financials?${targetSearch}`, { scroll: false });
+      router.replace(`/dashboard/financials?${targetSearch}`, {
+        scroll: false,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, searchParams]);
@@ -103,43 +106,86 @@ export default function ContractsTab() {
 
   const metrics: ToolbarMetric[] = [
     { label: "Draft", value: draftCount },
-    { label: "Sent", value: sentCount, className: "text-[var(--color-primary-text)]" },
-    { label: "Signed", value: signedCount, className: "text-[var(--color-success-text)]" },
+    {
+      label: "Sent",
+      value: sentCount,
+      className: "text-[var(--color-primary-text)]",
+    },
+    {
+      label: "Signed",
+      value: signedCount,
+      className: "text-[var(--color-success-text)]",
+    },
   ];
 
   return (
     <>
-      <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
-        
-        <ListToolbar
-          metrics={metrics}
-          search={search}
-          onSearchChange={setSearch}
-          searchPlaceholder="Search contract or booking..."
-          filterId="contract-status"
-          filterLabel="Status"
-          filterValue={statusFilter === "all" ? null : statusFilter}
-          onFilterChange={(value) => setStatusFilter((value || "all") as ContractStatus | "all")}
-          filterOptions={[
-            { label: "Draft", value: "draft", count: draftCount },
-            { label: "Sent", value: "sent", count: sentCount },
-            { label: "Signed", value: "signed", count: signedCount },
-            { label: "Void", value: "void" },
-          ]}
-          action={
-            <button
-              type="button"
-              onClick={() => {
-                setGenerateForId(null);
-                setShowGenerateModal(true);
-              }}
-              className="h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
-            >
-              <FileSignature size={14} weight="bold" aria-hidden="true" />
-              Generate Contract
-            </button>
-          }
-        />
+      <MobilePageToolbar
+        mobileOnly
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search contract or booking..."
+        filters={[
+          {
+            id: "contract-status-mobile",
+            label: "Status",
+            options: [
+              { label: "Draft", value: "draft", count: draftCount },
+              { label: "Sent", value: "sent", count: sentCount },
+              { label: "Signed", value: "signed", count: signedCount },
+              { label: "Void", value: "void" },
+            ],
+            value: statusFilter === "all" ? null : statusFilter,
+            onChange: (value) => setStatusFilter((value || "all") as ContractStatus | "all"),
+            icon: Funnel,
+          },
+        ]}
+        primaryAction={
+          <button
+            type="button"
+            onClick={() => {
+              setGenerateForId(null);
+              setShowGenerateModal(true);
+            }}
+            className="w-full h-10 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer touch-manipulation active:scale-[0.99]"
+          >
+            <FileSignature size={16} weight="bold" aria-hidden="true" />
+            Generate Contract
+          </button>
+        }
+      />
+      <div className="mt-3 md:mt-0 bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+        <div className="hidden md:block">
+          <ListToolbar
+            metrics={metrics}
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search contract or booking..."
+            filterId="contract-status"
+            filterLabel="Status"
+            filterValue={statusFilter === "all" ? null : statusFilter}
+            onFilterChange={(value) => setStatusFilter((value || "all") as ContractStatus | "all")}
+            filterOptions={[
+              { label: "Draft", value: "draft", count: draftCount },
+              { label: "Sent", value: "sent", count: sentCount },
+              { label: "Signed", value: "signed", count: signedCount },
+              { label: "Void", value: "void" },
+            ]}
+            action={
+              <button
+                type="button"
+                onClick={() => {
+                  setGenerateForId(null);
+                  setShowGenerateModal(true);
+                }}
+                className="h-9 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
+              >
+                <FileSignature size={14} weight="bold" aria-hidden="true" />
+                Generate Contract
+              </button>
+            }
+          />
+        </div>
 
         {loading ? (
           <div className="p-12 text-center text-[var(--color-ink-muted)] flex items-center justify-center gap-2">
@@ -148,7 +194,7 @@ export default function ContractsTab() {
           </div>
         ) : filteredContracts.length === 0 ? (
           <div className="p-12 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
               <FileText size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
             </div>
             <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No contracts found</h3>
@@ -174,7 +220,14 @@ export default function ContractsTab() {
             />
 
             {totalItems > 10 && (
-              <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={totalItems} pageSize={10} onPageChange={setCurrentPage} viewMode="desktop" />
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                pageSize={10}
+                onPageChange={setCurrentPage}
+                viewMode="desktop"
+              />
             )}
           </>
         )}

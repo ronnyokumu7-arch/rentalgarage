@@ -45,23 +45,19 @@ export function useDesktopClients(): UseDesktopClientsResult {
 
   const clientMetrics = useMemo(() => {
     const total = filteredClients.length;
-    const active = filteredClients.filter(
-      (c) => c.status !== "suspended" && (c as any).bookingsCount > 0,
-    ).length;
-    const inactive = filteredClients.filter(
-      (c) => c.status === "suspended" || (c as any).bookingsCount === 0,
-    ).length;
+    const active = filteredClients.filter((c) => c.status !== "suspended" && (c as any).bookingsCount > 0).length;
+    const inactive = filteredClients.filter((c) => c.status === "suspended" || (c as any).bookingsCount === 0).length;
     return { total, active, inactive };
   }, [filteredClients]);
 
   const statusOptions = useMemo(
     () => [
-      { label: "Active",    value: "active",    count: clientMetrics.active },
-      { label: "Pending",   value: "pending",   count: pendingClients },
+      { label: "Active", value: "active", count: clientMetrics.active },
+      { label: "Pending", value: "pending", count: pendingClients },
       { label: "Suspended", value: "suspended", count: clientMetrics.inactive },
-      { label: "Inactive",  value: "inactive",  count: clientMetrics.inactive },
+      { label: "Inactive", value: "inactive", count: clientMetrics.inactive },
     ],
-    [clientMetrics.active, clientMetrics.inactive, pendingClients],
+    [clientMetrics.active, clientMetrics.inactive, pendingClients]
   );
 
   return {

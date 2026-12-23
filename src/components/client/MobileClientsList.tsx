@@ -14,14 +14,18 @@ import {
   Buildings as Building2,
   Clock,
   Phone,
+  Prohibit as Ban,
+  Funnel as Filter,
 } from "@phosphor-icons/react/ssr";
 import CardGrid, { RowAction } from "@/components/ui/CardGrid";
 import ReviewVerificationModal from "@/components/client/ReviewVerificationModal";
-import ClientsToolbar from "./mobile/ClientsToolbar";
+import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import ClientsBanner from "./mobile/ClientsBanner";
 import ClientRow from "./mobile/ClientRow";
-import { getWhatsAppNumber, CLIENT_STATUS_STYLES } from "./mobile/helpers";
+import { getWhatsAppNumber } from "./mobile/helpers";
 import type { ClientListItem, ClientBookingState } from "./mobile/types";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { CLIENT_STATUS, statusOf } from "@/lib/status";
 
 export type ClientSegment = "individual" | "corporate" | "invites";
 
@@ -78,8 +82,6 @@ export default function MobileClientsList({
   const selectedIds = useMemo(() => new Set(selected.map((c) => c.id)), [selected]);
 
   const [searchFocused, setSearchFocused] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressFired = useRef(false);
@@ -168,12 +170,6 @@ export default function MobileClientsList({
     clearSelection();
   };
 
-  const handleClearSearch = () => {
-    setSearch("");
-    setSearchFocused(false);
-    searchInputRef.current?.blur();
-  };
-
   // ─── Row actions ─────────────────────────────────────────────────
   const getClientActions = (client: any): RowAction<any>[] =>
     [
@@ -245,9 +241,13 @@ export default function MobileClientsList({
       },
     ].filter((action) => !!action.label) as RowAction<any>[];
 
-  const hasActiveFilter = statusFilter !== null && statusFilter !== "";
-  const placeholder =
-    activeTab === "corporate" ? "Search corporate clients..." : "Search clients...";
+  // Status filter: the statuses (pending and archived are listed separately), then two extra views.
+  const filterOptions = [
+    ...statusOptions.filter((opt) => opt.value !== "pending" && opt.value !== "inactive"),
+    { label: "With Booking", value: "with_booking" },
+    { label: "Archived", value: "inactive" },
+  ];
+  const placeholder = activeTab === "corporate" ? "Search corporate clients..." : "Search clients...";
 
   // ✅ Non-paginated list + sort:
   //    1. Suspended → always last
@@ -280,36 +280,39 @@ export default function MobileClientsList({
       toggleSelection(client);
       return;
     }
-    const trigger = document.querySelector(
-      `[data-card-actions="${client.id}"] button`
-    ) as HTMLButtonElement | null;
+    const trigger = document.querySelector(`[data-card-actions="${client.id}"] button`) as HTMLButtonElement | null;
     trigger?.click();
   };
 
   return (
     <>
       <div className="md:hidden animate-in fade-in duration-300 relative">
-        <ClientsToolbar
-          isSelecting={isSelecting}
-          selectedCount={selected.length}
-          onClearSelection={clearSelection}
-          onBatchVerify={handleBatchVerify}
-          onBatchSuspend={handleBatchSuspend}
-          onBatchArchive={handleBatchArchive}
+        <MobilePageToolbar
+          sticky
           search={search}
-          setSearch={setSearch}
+          onSearchChange={setSearch}
+          searchPlaceholder={placeholder}
           onSearchFocus={() => setSearchFocused(true)}
           onSearchBlur={() => setTimeout(() => setSearchFocused(false), 150)}
-          onClearSearch={handleClearSearch}
-          searchInputRef={searchInputRef}
-          placeholder={placeholder}
-          filtersOpen={filtersOpen}
-          onToggleFilters={() => setFiltersOpen((v) => !v)}
-          statusFilter={statusFilter}
-          setStatusFilter={setStatusFilter}
-          statusOptions={statusOptions}
-          hasActiveFilter={hasActiveFilter}
-          searchFocused={searchFocused}
+          filters={[
+            {
+              id: "client-status",
+              label: "Status",
+              options: filterOptions,
+              value: statusFilter || null,
+              onChange: setStatusFilter,
+              icon: Filter,
+            },
+          ]}
+          selection={{
+            count: selected.length,
+            onClear: clearSelection,
+            actions: [
+              { label: "Verify clients", icon: Shield, onClick: handleBatchVerify },
+              { label: "Suspend clients", icon: Ban, onClick: handleBatchSuspend },
+              { label: "Archive clients", icon: Archive, onClick: handleBatchArchive },
+            ],
+          }}
         />
 
         <ClientsBanner
@@ -329,18 +332,14 @@ export default function MobileClientsList({
             </div>
           ) : displayClients.length === 0 ? (
             <div className="p-12 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+              <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
                 <Users size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
               </div>
-              <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">
-                No clients found
-              </h3>
-              <p className="text-sm text-[var(--color-ink-muted)] mb-4">
-                Try adjusting your search query or filters.
-              </p>
+              <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No clients found</h3>
+              <p className="text-sm text-[var(--color-ink-muted)] mb-4">Try adjusting your search query or filters.</p>
             </div>
           ) : (
-            <div className="bg-[var(--color-surface)] first:rounded-t-2xl last:rounded-b-2xl">
+            <div className="bg-[var(--color-surface)] first:rounded-t-ui last:rounded-b-ui">
               {displayClients.map((client, index) => (
                 <ClientRow
                   key={client.id}
@@ -372,45 +371,19 @@ export default function MobileClientsList({
             renderCardBody={() => null}
             rowActions={getClientActions}
             renderActionSheetBadge={(client: any) => {
-              const style =
-                CLIENT_STATUS_STYLES[client.status] || CLIENT_STATUS_STYLES.inactive;
-              return (
-                <span
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider border ${
-                    client.status === "active"
-                      ? "text-emerald-500 bg-emerald-500/10 border-emerald-500/20"
-                      : client.status === "pending"
-                        ? "text-amber-500 bg-amber-500/10 border-amber-500/20"
-                        : client.status === "suspended"
-                          ? "text-rose-500 bg-rose-500/10 border-rose-500/20"
-                          : "text-[var(--color-ink-muted)] bg-[var(--color-surface-hover)] border-[var(--color-surface-border)]"
-                  }`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
-                  {style.label}
-                </span>
-              );
+              return <StatusBadge {...statusOf(CLIENT_STATUS, client.status)} />;
             }}
           />
         </div>
 
         {/* FAB stack */}
         {!isSelecting && !searchFocused && (
-          <div
-            data-fab-stack
-            className="fixed right-4 bottom-[108px] z-[65] flex flex-col items-end gap-3"
-          >
+          <div data-fab-stack className="fixed right-4 bottom-[108px] z-[65] flex flex-col items-end gap-3">
             <button
               type="button"
-              onClick={() =>
-                handleTabChange(activeTab === "individual" ? "corporate" : "individual")
-              }
-              aria-label={
-                activeTab === "individual"
-                  ? "Switch to Corporate"
-                  : "Switch to Individual"
-              }
-              className="w-12 h-12 rounded-xl bg-[var(--color-surface)]/80 backdrop-blur-xl border border-[var(--color-surface-border)] shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-surface-hover)]/90 transition-all"
+              onClick={() => handleTabChange(activeTab === "individual" ? "corporate" : "individual")}
+              aria-label={activeTab === "individual" ? "Switch to Corporate" : "Switch to Individual"}
+              className="w-12 h-12 rounded-ui bg-[var(--color-surface)]/80 backdrop-blur-xl border border-[var(--color-surface-border)] shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-surface-hover)]/90 transition-all"
             >
               {activeTab === "individual" ? (
                 <Building2 size={18} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
@@ -423,7 +396,7 @@ export default function MobileClientsList({
               type="button"
               onClick={onAddClient}
               aria-label="Add Client"
-              className="w-14 h-14 rounded-xl bg-[var(--color-primary)]/20 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-primary)]/30 transition-all"
+              className="w-14 h-14 rounded-ui bg-[var(--color-primary)]/20 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-primary)]/30 transition-all"
             >
               <div className="relative flex items-center justify-center">
                 <UserIcon size={22} weight="regular" className="text-[var(--color-primary)]" aria-hidden="true" />

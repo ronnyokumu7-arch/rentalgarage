@@ -27,8 +27,8 @@ interface Props {
 
 function Party({ role, name, lines }: { role: string; name: string; lines: (string | null)[] }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-surface-border bg-surface-hover px-5 py-4">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">{role}</p>
+    <div className="min-w-0 rounded-ui border border-surface-border bg-surface-hover px-5 py-4">
+      <p className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">{role}</p>
       <p className="mt-1 truncate text-base font-bold text-ink-primary">{name}</p>
       {lines.filter(Boolean).map((line) => (
         <p key={line} className="truncate text-sm text-ink-muted">
@@ -41,12 +41,12 @@ function Party({ role, name, lines }: { role: string; name: string; lines: (stri
 
 function KeyTerm({ icon: TermIcon, label, value }: { icon: typeof CalendarCheck; label: string; value: string }) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-surface-border px-5 py-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary">
+    <div className="flex min-w-0 items-center gap-3 rounded-ui border border-surface-border px-5 py-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-ui bg-primary-subtle text-primary">
         <TermIcon size={18} weight="duotone" aria-hidden="true" />
       </div>
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">{label}</p>
         <p className="text-sm font-bold text-ink-primary">{value}</p>
       </div>
     </div>
@@ -55,8 +55,8 @@ function KeyTerm({ icon: TermIcon, label, value }: { icon: typeof CalendarCheck;
 
 function Signature({ who, name, at }: { who: string; name: string | null; at: string | null }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-surface-border px-5 py-4">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">{who}</p>
+    <div className="min-w-0 rounded-ui border border-surface-border px-5 py-4">
+      <p className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">{who}</p>
       {name ? (
         <>
           <p className="mt-2 truncate font-serif text-lg font-semibold italic text-ink-primary">{name}</p>
@@ -99,7 +99,9 @@ function KeyTerms({ terms, contract }: { terms: ContractTerms; contract?: Partne
         <KeyTerm
           icon={CalendarCheck}
           label="Takes effect"
-          value={signed && contract?.agency_signed_at ? contractMoment(contract.agency_signed_at) : "Once both sides sign"}
+          value={
+            signed && contract?.agency_signed_at ? contractMoment(contract.agency_signed_at) : "Once both sides sign"
+          }
         />
       )}
     </>
@@ -128,16 +130,24 @@ function WordingChanges({ terms }: { terms: ContractTerms }) {
   );
 }
 
-export default function ContractDocument({ terms, contract, badge, clauses, clausesNote, clauseSlot, clausesFooter }: Props) {
+export default function ContractDocument({
+  terms,
+  contract,
+  badge,
+  clauses,
+  clausesNote,
+  clauseSlot,
+  clausesFooter,
+}: Props) {
   const { agency, partner } = terms;
   const kind = terms.kind ?? "contract";
   const sections = withRefs(clauses ?? terms.clauses);
   return (
-    <article className="min-w-0 overflow-hidden rounded-3xl border border-surface-border bg-surface shadow-card">
+    <article className="min-w-0 overflow-hidden rounded-ui border border-surface-border bg-surface shadow-card">
       <header className="border-b border-surface-border px-6 py-6 sm:px-10 sm:py-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-subtle text-primary">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-ui bg-primary-subtle text-primary">
               <Handshake size={24} weight="duotone" aria-hidden="true" />
             </div>
             <div className="min-w-0">
@@ -149,7 +159,9 @@ export default function ContractDocument({ terms, contract, badge, clauses, clau
           </div>
           <div className="flex flex-col items-end gap-2">
             {badge}
-            {contract && <span className="text-xs font-semibold tabular-nums text-ink-subtle">{contract.reference}</span>}
+            {contract && (
+              <span className="text-xs font-semibold tabular-nums text-ink-subtle">{contract.reference}</span>
+            )}
           </div>
         </div>
       </header>
@@ -169,7 +181,9 @@ export default function ContractDocument({ terms, contract, badge, clauses, clau
 
         <section className="space-y-3">
           <SectionTitle>Key terms</SectionTitle>
-          <div className={`grid grid-cols-1 gap-3 ${kind === "contract" && terms.ends_on ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+          <div
+            className={`grid grid-cols-1 gap-3 ${kind === "contract" && terms.ends_on ? "md:grid-cols-3" : "md:grid-cols-2"}`}
+          >
             <KeyTerms terms={terms} contract={contract} />
           </div>
         </section>
@@ -189,7 +203,9 @@ export default function ContractDocument({ terms, contract, badge, clauses, clau
                 </span>
                 <div className="min-w-0 flex-1 pt-0.5">
                   <h4 className="text-sm font-bold text-ink-primary">{clause.title}</h4>
-                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">{clause.content}</p>
+                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">
+                    {clause.content}
+                  </p>
                   {clauseSlot?.(clause, i)}
                 </div>
               </li>
@@ -199,16 +215,24 @@ export default function ContractDocument({ terms, contract, badge, clauses, clau
         </section>
 
         {kind === "notice" ? (
-          <p className="rounded-2xl border border-surface-border bg-surface-hover px-5 py-4 text-sm text-ink-secondary">
-            Recorded by {contract?.agency_signer_name ?? agency.name} on {contractMoment(contract?.agency_signed_at)}. A notice
-            needs no signature.
+          <p className="rounded-ui border border-surface-border bg-surface-hover px-5 py-4 text-sm text-ink-secondary">
+            Recorded by {contract?.agency_signer_name ?? agency.name} on {contractMoment(contract?.agency_signed_at)}. A
+            notice needs no signature.
           </p>
         ) : (
           <section className="space-y-3">
             <SectionTitle>Signatures</SectionTitle>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <Signature who="For the Partner" name={contract?.partner_signer_name ?? null} at={contract?.partner_signed_at ?? null} />
-              <Signature who={`For ${agency.name}`} name={contract?.agency_signer_name ?? null} at={contract?.agency_signed_at ?? null} />
+              <Signature
+                who="For the Partner"
+                name={contract?.partner_signer_name ?? null}
+                at={contract?.partner_signed_at ?? null}
+              />
+              <Signature
+                who={`For ${agency.name}`}
+                name={contract?.agency_signer_name ?? null}
+                at={contract?.agency_signed_at ?? null}
+              />
             </div>
           </section>
         )}
@@ -218,8 +242,8 @@ export default function ContractDocument({ terms, contract, badge, clauses, clau
         <footer className="flex items-center gap-2 border-t border-surface-border bg-surface-hover px-6 py-4 text-xs text-ink-muted sm:px-10">
           <Fingerprint size={16} aria-hidden="true" className="shrink-0" />
           <span>
-            Fingerprint <span className="font-mono font-semibold text-ink-secondary">{contract.fingerprint}</span>. Any change to the
-            wording changes it.
+            Fingerprint <span className="font-mono font-semibold text-ink-secondary">{contract.fingerprint}</span>. Any
+            change to the wording changes it.
           </span>
         </footer>
       )}

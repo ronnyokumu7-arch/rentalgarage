@@ -4,7 +4,12 @@
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Car, ChartBar as BarChart3, Wrench, CarProfile as CarFront, ChartLine as LineChart, Wrench as WrenchIcon,
+  Car,
+  ChartBar as BarChart3,
+  Wrench,
+  CarProfile as CarFront,
+  ChartLine as LineChart,
+  Wrench as WrenchIcon,
 } from "@phosphor-icons/react/ssr";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { useFleetList } from "@/hooks/fleet/useFleetList";
@@ -20,6 +25,7 @@ import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import MobileFleetList from "@/components/fleet/MobileFleetList";
 import DesktopFleetList from "@/components/fleet/DesktopFleetList";
 import toast from "@/lib/notifications";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 type TabMode = "fleet" | "performance" | "garage";
 
@@ -69,26 +75,28 @@ export default function FleetPage() {
     router.push(`/dashboard/fleet?tab=${next}`, { scroll: false });
   };
 
-  useEffect(() => {
-    async function fetchActiveRentals() {
-      try {
-        const allBookings = await bookingsApi.list({ page: 1, page_size: 100 });
-        const active = allBookings.filter(
-          (b) => b.status === "active" || b.status === "confirmed"
-        );
-        const rentalMap: Record<number, Booking> = {};
-        active.forEach((booking) => {
-          if (booking.vehicle_id) {
-            rentalMap[booking.vehicle_id] = booking;
-          }
-        });
-        setActiveRentals(rentalMap);
-      } catch (error) {
-        console.error("Failed to fetch active rentals:", error);
-      }
+  const fetchActiveRentals = useCallback(async () => {
+    try {
+      const allBookings = await bookingsApi.list({ page: 1, page_size: 100 });
+      const active = allBookings.filter((b) => b.status === "active" || b.status === "confirmed");
+      const rentalMap: Record<number, Booking> = {};
+      active.forEach((booking) => {
+        if (booking.vehicle_id) {
+          rentalMap[booking.vehicle_id] = booking;
+        }
+      });
+      setActiveRentals(rentalMap);
+    } catch (error) {
+      console.error("Failed to fetch active rentals:", error);
     }
-    fetchActiveRentals();
   }, []);
+
+  useEffect(() => {
+    void fetchActiveRentals();
+  }, [fetchActiveRentals]);
+
+  // Which car is out on which booking stays current as bookings change.
+  useLiveRefresh(fetchActiveRentals, true, ["bookings"]);
 
   // ✅ Derived status options computed ONCE from the full vehicle list
   const statusOptions = useMemo(() => {
@@ -100,14 +108,12 @@ export default function FleetPage() {
       { value: "maintenance", label: "Maintenance" },
       { value: "retired", label: "Retired" },
     ];
-    
+
     const mappedOpts = opts.map((o) => {
       let count = 0;
       if (o.value === "needs_attention") {
         // ✅ Counts vehicles awaiting activation OR mileage update
-        count = fleet.vehicles.filter((v) => 
-          v.status === "pending_activation" || v.mileage_due === true
-        ).length;
+        count = fleet.vehicles.filter((v) => v.status === "pending_activation" || v.mileage_due === true).length;
       } else {
         count = fleet.vehicles.filter((v) => v.status === o.value).length;
       }
@@ -135,9 +141,7 @@ export default function FleetPage() {
       } catch (error: unknown) {
         const err = error as { response?: { data?: { detail?: string; message?: string } } };
         toast.error(
-          err.response?.data?.message ||
-            err.response?.data?.detail ||
-            APP_MESSAGES.toastFailedToUpdateMileage
+          err.response?.data?.message || err.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateMileage
         );
         throw error;
       }
@@ -196,11 +200,7 @@ export default function FleetPage() {
         </div>
 
         <div className="hidden md:block">
-          <PremiumTabSwitcher
-            tabs={TABS}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-          />
+          <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
       </div>
 
@@ -256,14 +256,12 @@ export default function FleetPage() {
       )}
 
       {activeTab === "performance" && (
-        <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-12 text-center animate-in fade-in duration-300">
+        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-12 text-center animate-in fade-in duration-300">
           <BarChart3 size={48} className="mx-auto text-[var(--color-ink-subtle)] mb-4" aria-hidden="true" />
-          <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">
-            Performance Analytics
-          </h3>
+          <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">Performance Analytics</h3>
           <p className="text-sm text-[var(--color-ink-muted)] max-w-md mx-auto">
-            Advanced fleet performance metrics, real-time vehicle utilization
-            analysis, and customized profitability timelines coming soon.
+            Advanced fleet performance metrics, real-time vehicle utilization analysis, and customized profitability
+            timelines coming soon.
           </p>
         </div>
       )}
@@ -272,38 +270,32 @@ export default function FleetPage() {
         <div className="space-y-6 animate-in fade-in duration-300">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
             <div
-              className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-4 sm:p-6 group cursor-pointer hover:border-[var(--color-primary)]/30 transition-all flex flex-row sm:flex-col items-start gap-3.5 sm:gap-0"
+              className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-4 sm:p-6 group cursor-pointer hover:border-[var(--color-primary)]/30 transition-all flex flex-row sm:flex-col items-start gap-3.5 sm:gap-0"
               onClick={() => {
-                const awaitingVehicle = fleet.filteredVehicles.find(
-                  (v) => v.mileage_due === true
-                );
+                const awaitingVehicle = fleet.filteredVehicles.find((v) => v.mileage_due === true);
                 if (awaitingVehicle) {
                   fleet.setGarageVehicle(awaitingVehicle);
                   fleet.setGarageModalOpen(true);
                 }
               }}
             >
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[var(--color-warning-bg)] flex items-center justify-center text-[var(--color-warning-text)] sm:mb-4 group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-ui bg-[var(--color-warning-bg)] flex items-center justify-center text-[var(--color-warning-text)] sm:mb-4 group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
                 <Wrench size={20} className="sm:w-6 sm:h-6" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-sm sm:text-base font-bold text-[var(--color-ink)] mb-1 sm:mb-2">
-                  Quick Garage
-                </h3>
+                <h3 className="text-sm sm:text-base font-bold text-[var(--color-ink)] mb-1 sm:mb-2">Quick Garage</h3>
                 <p className="text-xs sm:text-sm text-[var(--color-ink-muted)] mb-2 sm:mb-4">
                   Update mileage and service status for vehicles awaiting inspection.
                 </p>
                 <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-primary)]">
-                  <span>
-                    {fleet.filteredVehicles.filter((v) => v.mileage_due).length} vehicles pending mileage
-                  </span>
+                  <span>{fleet.filteredVehicles.filter((v) => v.mileage_due).length} vehicles pending mileage</span>
                   <span className="group-hover:translate-x-1 transition-transform">→</span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-4 sm:p-6 group cursor-pointer hover:border-[var(--color-primary)]/30 transition-all flex flex-row sm:flex-col items-start gap-3.5 sm:gap-0">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[var(--color-danger-bg)] flex items-center justify-center text-[var(--color-danger-text)] sm:mb-4 group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
+            <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-4 sm:p-6 group cursor-pointer hover:border-[var(--color-primary)]/30 transition-all flex flex-row sm:flex-col items-start gap-3.5 sm:gap-0">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-ui bg-[var(--color-danger-bg)] flex items-center justify-center text-[var(--color-danger-text)] sm:mb-4 group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
                 <Car size={20} className="sm:w-6 sm:h-6" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
@@ -314,16 +306,14 @@ export default function FleetPage() {
                   Track vehicles currently in service and their repair status.
                 </p>
                 <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-primary)]">
-                  <span>
-                    {fleet.filteredVehicles.filter((v) => v.status === "maintenance").length} in maintenance
-                  </span>
+                  <span>{fleet.filteredVehicles.filter((v) => v.status === "maintenance").length} in maintenance</span>
                   <span className="group-hover:translate-x-1 transition-transform">→</span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-4 sm:p-6 group cursor-pointer hover:border-[var(--color-primary)]/30 transition-all flex flex-row sm:flex-col items-start gap-3.5 sm:gap-0">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[var(--color-primary-muted)] flex items-center justify-center text-[var(--color-primary-text)] sm:mb-4 group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
+            <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-4 sm:p-6 group cursor-pointer hover:border-[var(--color-primary)]/30 transition-all flex flex-row sm:flex-col items-start gap-3.5 sm:gap-0">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-ui bg-[var(--color-primary-muted)] flex items-center justify-center text-[var(--color-primary-text)] sm:mb-4 group-hover:scale-110 transition-transform duration-300 flex-shrink-0">
                 <BarChart3 size={20} className="sm:w-6 sm:h-6" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
@@ -341,16 +331,14 @@ export default function FleetPage() {
             </div>
           </div>
 
-          <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-12 flex flex-col items-center justify-center text-center">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--color-warning-bg)] flex items-center justify-center mb-4">
+          <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-12 flex flex-col items-center justify-center text-center">
+            <div className="w-16 h-16 rounded-ui bg-[var(--color-warning-bg)] flex items-center justify-center mb-4">
               <Wrench size={24} className="text-[var(--color-warning-text)]" aria-hidden="true" />
             </div>
-            <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">
-              Garage Hub
-            </h3>
+            <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">Garage Hub</h3>
             <p className="text-sm text-[var(--color-ink-muted)] max-w-md">
-              Comprehensive maintenance scheduling, parts inventory, mechanic
-              assignments, and automated service reminders coming soon.
+              Comprehensive maintenance scheduling, parts inventory, mechanic assignments, and automated service
+              reminders coming soon.
             </p>
           </div>
         </div>

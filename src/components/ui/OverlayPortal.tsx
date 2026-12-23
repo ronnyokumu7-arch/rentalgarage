@@ -30,9 +30,7 @@ function syncInertBackground() {
     if (!previousInertState.has(element)) {
       previousInertState.set(element, element.inert);
     }
-    element.inert = topLayer?.inertBackground
-      ? element !== topLayer.element
-      : previousInertState.get(element)!;
+    element.inert = topLayer?.inertBackground ? element !== topLayer.element : previousInertState.get(element)!;
   }
 
   if (activeLayers.length === 0) {
@@ -71,11 +69,7 @@ export default function OverlayPortal({
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.key === "Escape" &&
-        closeOnEscape &&
-        activeLayers.at(-1)?.element === layer
-      ) {
+      if (event.key === "Escape" && closeOnEscape && activeLayers.at(-1)?.element === layer) {
         onCloseRef.current?.();
       }
     };
@@ -101,17 +95,10 @@ export default function OverlayPortal({
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div
-      ref={layerRef}
-      className="fixed inset-0 z-[10000]"
-      data-overlay-layer
-    >
-      <div
-        className={`absolute inset-0 bg-black/10 pointer-events-auto ${blurClassName}`}
-        aria-hidden="true"
-      />
+    <div ref={layerRef} className="fixed inset-0 z-[10000]" data-overlay-layer>
+      <div className={`absolute inset-0 bg-black/10 pointer-events-auto ${blurClassName}`} aria-hidden="true" />
       <div className="relative z-10 h-full w-full">{children}</div>
     </div>,
-    document.body,
+    document.body
   );
 }

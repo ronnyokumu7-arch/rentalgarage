@@ -22,7 +22,7 @@ export const appNotifications = Object.assign(
       if (typeof message === "string" && !claimToastMessage(message, "info")) return "";
       return hotToast(message, options);
     },
-  },
+  }
 ) as typeof hotToast;
 
 export default appNotifications;

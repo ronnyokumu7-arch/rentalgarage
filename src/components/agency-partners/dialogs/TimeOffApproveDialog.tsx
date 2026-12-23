@@ -17,7 +17,8 @@ interface Props {
 export default function TimeOffApproveDialog({ partner, request, onClose }: Props) {
   const action = usePartnerAction(partner.id);
   const car = request.plate_number ?? "The car";
-  const service = request.kind === "service" ? " A maintenance task is created for the first day, assigned to you." : "";
+  const service =
+    request.kind === "service" ? " A maintenance task is created for the first day, assigned to you." : "";
   const cost =
     request.cost && Number(request.cost) > 0
       ? ` ${money(request.cost)} is taken from ${partner.full_name}'s pay, a day at a time as the days pass.`

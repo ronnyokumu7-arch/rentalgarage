@@ -21,9 +21,7 @@ interface MobileFleetStatusSlideProps {
   vehicles: CarouselVehicle[];
 }
 
-export default function MobileFleetStatusSlide({
-  vehicles,
-}: MobileFleetStatusSlideProps) {
+export default function MobileFleetStatusSlide({ vehicles }: MobileFleetStatusSlideProps) {
   const available = vehicles.filter((v) => v.status === "available").length;
   const rented = vehicles.filter((v) => v.status === "rented").length;
   const maintenance = vehicles.filter((v) => v.status === "maintenance").length;
@@ -95,9 +93,7 @@ export default function MobileFleetStatusSlide({
       {/* Header */}
       <div className="flex items-center justify-between pr-16">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-            Fleet Status
-          </p>
+          <p className="text-2xs font-bold uppercase tracking-wider text-ink-muted">Fleet Status</p>
           <p className="text-xs text-ink-subtle mt-0.5 truncate">
             {operational}/{total} vehicles operational
           </p>
@@ -106,9 +102,9 @@ export default function MobileFleetStatusSlide({
 
       {/* Utilization bar */}
       <div>
-        <div className="flex items-center justify-between text-[10px] font-bold text-ink-muted mb-1.5 uppercase tracking-wider">
+        <div className="flex items-center justify-between text-2xs font-bold text-ink-muted mb-1.5 uppercase tracking-wider">
           <span>Utilization</span>
-          <span className="tabular-nums text-[11px] text-ink">{utilizationPct}%</span>
+          <span className="tabular-nums text-xs text-ink">{utilizationPct}%</span>
         </div>
         <div className="h-2 w-full rounded-full bg-surface-hover overflow-hidden shadow-inner">
           <motion.div
@@ -137,18 +133,20 @@ export default function MobileFleetStatusSlide({
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onClick={handleClick}
-                className={`snap-start flex-shrink-0 w-[62%] flex items-center gap-3 rounded-xl ${tile.tint} border ${tile.border} p-3 transition-all active:scale-[0.98] cursor-pointer hover:border-[var(--color-primary)]/30 group`}
+                className={`snap-start flex-shrink-0 w-[62%] flex items-center gap-3 rounded-ui ${tile.tint} border ${tile.border} p-3 transition-all active:scale-[0.98] cursor-pointer hover:border-[var(--color-primary)]/30 group`}
               >
                 <div
-                  className={`w-10 h-10 rounded-lg bg-gradient-to-br ${tile.gradient} flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-105 transition-transform`}
+                  className={`w-10 h-10 rounded-ui bg-gradient-to-br ${tile.gradient} flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-105 transition-transform`}
                 >
                   <Icon size={18} className="text-white" weight="bold" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex flex-col justify-center">
-                  <p className={`text-lg font-black tracking-tight font-display tabular-nums leading-none mb-0.5 ${tile.textColor}`}>
+                  <p
+                    className={`text-lg font-black tracking-tight font-display tabular-nums leading-none mb-0.5 ${tile.textColor}`}
+                  >
                     {tile.count} {unit}
                   </p>
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-ink-muted truncate group-hover:text-[var(--color-ink)] transition-colors">
+                  <p className="text-3xs font-bold uppercase tracking-wider text-ink-muted truncate group-hover:text-[var(--color-ink)] transition-colors">
                     {tile.label}
                   </p>
                 </div>

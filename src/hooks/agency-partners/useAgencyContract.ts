@@ -25,8 +25,8 @@ export function useAgencyContract(partnerId: number, contractId: number) {
         contractId,
         live ? null : (startsOn ?? contract?.starts_on ?? null),
         // Add-ons keep their renewal (if any); contracts send the chosen lease.
-        contract?.kind === "contract" ? Number(leaseValue) || null : undefined,
-      ),
+        contract?.kind === "contract" ? Number(leaseValue) || null : undefined
+      )
     );
 
   const countersign = (input: ContractSignInput) =>

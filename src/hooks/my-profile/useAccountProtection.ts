@@ -21,10 +21,21 @@ interface Inputs {
   passwordChangedAt?: string | null;
   failedThisWeek: number;
   historyLoaded: boolean;
+  /** "admin": an admin looking at someone else's account (third person, admin fixes). */
+  perspective?: "self" | "admin";
 }
 
-export function useAccountProtection({ emailVerified, passwordChangedAt, failedThisWeek, historyLoaded }: Inputs) {
+export function useAccountProtection({
+  emailVerified,
+  passwordChangedAt,
+  failedThisWeek,
+  historyLoaded,
+  perspective = "self",
+}: Inputs) {
   const changedRecently = passwordChangedAt ? Date.now() - new Date(passwordChangedAt).getTime() < YEAR_MS : false;
+  if (perspective === "admin") {
+    return summarise(adminItems(emailVerified, changedRecently, failedThisWeek), historyLoaded);
+  }
 
   const items: ProtectionItem[] = [
     {
@@ -55,7 +66,10 @@ export function useAccountProtection({ emailVerified, passwordChangedAt, failedT
     },
     {
       key: "attempts",
-      label: failedThisWeek === 0 ? "No failed sign-ins this week" : `${failedThisWeek} failed sign-in${failedThisWeek === 1 ? "" : "s"} this week`,
+      label:
+        failedThisWeek === 0
+          ? "No failed sign-ins this week"
+          : `${failedThisWeek} failed sign-in${failedThisWeek === 1 ? "" : "s"} this week`,
       detail:
         failedThisWeek === 0
           ? "Nobody has tried a wrong password or code on your account."
@@ -66,11 +80,56 @@ export function useAccountProtection({ emailVerified, passwordChangedAt, failedT
     },
   ];
 
+  return summarise(items, historyLoaded);
+}
+
+function summarise(items: ProtectionItem[], historyLoaded: boolean) {
   const score = items.filter((i) => i.done).length;
   const total = items.length;
   const level: ProtectionLevel = score === total ? "strong" : score >= total - 1 ? "good" : "attention";
-
   return { items, score, total, level, ready: historyLoaded };
+}
+
+/** The same four checks, worded for an admin looking at a team member. */
+function adminItems(emailVerified: boolean, changedRecently: boolean, failedThisWeek: number): ProtectionItem[] {
+  return [
+    {
+      key: "codes",
+      label: "Sign-in codes are on",
+      detail: "Every new device needs a code from their inbox, even with their password.",
+      done: true,
+    },
+    {
+      key: "email",
+      label: emailVerified ? "Email confirmed" : "Email not confirmed yet",
+      detail: emailVerified
+        ? "Their codes and password resets go to an inbox they've proven is theirs."
+        : "Until they confirm it, codes and resets may not reach them. Send a verification from the actions menu.",
+      done: emailVerified,
+    },
+    {
+      key: "password",
+      label: changedRecently ? "Password changed this year" : "Password not changed this year",
+      detail: changedRecently
+        ? "A fresh password keeps old leaks useless."
+        : "Ask them to change it on My Profile, or send a reset link from the actions menu.",
+      done: changedRecently,
+    },
+    {
+      key: "attempts",
+      label:
+        failedThisWeek === 0
+          ? "No failed sign-ins this week"
+          : `${failedThisWeek} failed sign-in${failedThisWeek === 1 ? "" : "s"} this week`,
+      detail:
+        failedThisWeek === 0
+          ? "Nobody has tried a wrong password or code on their account."
+          : "If that wasn't them, sign them out everywhere and send a reset link.",
+      done: failedThisWeek === 0,
+      fixHref: failedThisWeek === 0 ? undefined : "#activity",
+      fixLabel: "See activity",
+    },
+  ];
 }
 
 export type AccountProtection = ReturnType<typeof useAccountProtection>;

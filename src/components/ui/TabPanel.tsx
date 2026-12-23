@@ -19,16 +19,10 @@ interface TabPanelProps {
   variant?: "underline" | "pills";
 }
 
-export default function TabPanel({
-  tabs,
-  activeTab,
-  onChange,
-  className = "",
-  variant = "underline",
-}: TabPanelProps) {
+export default function TabPanel({ tabs, activeTab, onChange, className = "", variant = "underline" }: TabPanelProps) {
   if (variant === "pills") {
     return (
-      <div className={`flex items-center gap-1 p-1 rounded-xl bg-surface border border-surface-border ${className}`}>
+      <div className={`flex items-center gap-1 p-1 rounded-ui bg-surface border border-surface-border ${className}`}>
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = tab.id === activeTab;
@@ -37,13 +31,9 @@ export default function TabPanel({
               key={tab.id}
               onClick={() => !tab.disabled && onChange(tab.id)}
               disabled={tab.disabled}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-ui text-sm font-medium
                 transition-all duration-150
-                ${
-                  isActive
-                    ? "bg-surface-card text-ink shadow-sm"
-                    : "text-ink-muted hover:text-ink"
-                }
+                ${isActive ? "bg-surface-card text-ink shadow-sm" : "text-ink-muted hover:text-ink"}
                 ${tab.disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
               `}
             >
@@ -51,7 +41,7 @@ export default function TabPanel({
               {tab.label}
               {tab.count !== undefined && (
                 <span
-                  className={`text-xs px-1.5 py-0.5 rounded-md ${
+                  className={`text-xs px-1.5 py-0.5 rounded-ui ${
                     isActive ? "bg-accent-bg text-accent-dark" : "bg-surface-hover text-ink-subtle"
                   }`}
                 >
@@ -79,11 +69,7 @@ export default function TabPanel({
               disabled={tab.disabled}
               className={`relative flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium
                 whitespace-nowrap transition-colors duration-150
-                ${
-                  isActive
-                    ? "text-accent-dark"
-                    : "text-ink-muted hover:text-ink"
-                }
+                ${isActive ? "text-accent-dark" : "text-ink-muted hover:text-ink"}
                 ${tab.disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
               `}
             >
@@ -91,7 +77,7 @@ export default function TabPanel({
               {tab.label}
               {tab.count !== undefined && (
                 <span
-                  className={`text-xs px-1.5 py-0.5 rounded-md ${
+                  className={`text-xs px-1.5 py-0.5 rounded-ui ${
                     isActive ? "bg-accent-bg text-accent-dark" : "bg-surface-hover text-ink-subtle"
                   }`}
                 >
@@ -99,9 +85,7 @@ export default function TabPanel({
                 </span>
               )}
               {/* Active indicator */}
-              {isActive && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent-dark rounded-t-full" />
-              )}
+              {isActive && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent-dark rounded-t-full" />}
             </button>
           );
         })}

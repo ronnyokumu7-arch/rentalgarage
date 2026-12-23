@@ -4,13 +4,7 @@
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "@/lib/notifications";
-import {
-  policiesApi,
-  PolicyCategory,
-  PolicyClauseDTO,
-  CategoryLabel,
-  TenantPolicyRow,
-} from "@/lib/api/policies";
+import { policiesApi, PolicyCategory, PolicyClauseDTO, CategoryLabel, TenantPolicyRow } from "@/lib/api/policies";
 
 export interface ClauseViewState {
   category: PolicyCategory;
@@ -40,10 +34,7 @@ export function useTenantPolicies() {
 
   const load = useCallback(async () => {
     try {
-      const [defsResp, rows] = await Promise.all([
-        policiesApi.getDefaults(),
-        policiesApi.list(),
-      ]);
+      const [defsResp, rows] = await Promise.all([policiesApi.getDefaults(), policiesApi.list()]);
       setCategories(defsResp.categories);
       setDefaults(defsResp.document);
       setTenantRows(rows);
@@ -62,9 +53,7 @@ export function useTenantPolicies() {
   const buildCategoryClauses = useCallback(
     (category: PolicyCategory): ClauseViewState[] => {
       const defs = defaults[category] || [];
-      const overrides = tenantRows.filter(
-        (r) => r.category === category && r.clause_key !== null
-      );
+      const overrides = tenantRows.filter((r) => r.category === category && r.clause_key !== null);
       const customs = tenantRows
         .filter((r) => r.category === category && r.clause_key === null)
         .sort((a, b) => a.display_order - b.display_order);
@@ -170,11 +159,7 @@ export function useTenantPolicies() {
   };
 
   // ── CUSTOM CLAUSE (clause_key === null) MUTATIONS ───────────────────────
-  const addCustomClause = async (
-    category: PolicyCategory,
-    title: string,
-    content: string
-  ): Promise<boolean> => {
+  const addCustomClause = async (category: PolicyCategory, title: string, content: string): Promise<boolean> => {
     setSaving(true);
     try {
       await policiesApi.create({

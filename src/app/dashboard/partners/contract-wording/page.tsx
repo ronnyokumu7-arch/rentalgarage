@@ -36,7 +36,12 @@ export default function ContractWordingPage() {
         href={PARTNERS_PATH}
         className="group inline-flex items-center gap-2 text-sm font-semibold text-ink-muted transition-colors hover:text-primary"
       >
-        <ArrowLeft size={16} weight="bold" aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5" />
+        <ArrowLeft
+          size={16}
+          weight="bold"
+          aria-hidden="true"
+          className="transition-transform group-hover:-translate-x-0.5"
+        />
         Partners
       </Link>
       <div className="hidden sm:block">
@@ -47,10 +52,12 @@ export default function ContractWordingPage() {
         <SkeletonCard variant="card" rows={8} />
       ) : (
         <div className="mx-auto max-w-4xl space-y-4">
-          <div className="flex flex-col gap-3 rounded-2xl border border-surface-border bg-surface-hover px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-ui border border-surface-border bg-surface-hover px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-ink-secondary">
-              {w.customised ? "You're using your own wording." : "You're using the standard wording, written in plain English."} The
-              parties, start date, payday and each car&apos;s rate are added to every contract for you.
+              {w.customised
+                ? "You're using your own wording."
+                : "You're using the standard wording, written in plain English."}{" "}
+              The parties, start date, payday and each car&apos;s rate are added to every contract for you.
             </p>
             {w.customised && (
               <button
@@ -83,14 +90,14 @@ export default function ContractWordingPage() {
           <button
             type="button"
             onClick={w.add}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-surface-border py-4 text-sm font-semibold text-ink-secondary transition-colors hover:border-primary hover:text-primary"
+            className="flex w-full items-center justify-center gap-2 rounded-ui border border-dashed border-surface-border py-4 text-sm font-semibold text-ink-secondary transition-colors hover:border-primary hover:text-primary"
           >
             <Plus size={16} weight="bold" aria-hidden="true" />
             Add a clause
           </button>
 
           {w.missing.length > 0 && (
-            <div className="space-y-3 rounded-2xl border border-surface-border bg-surface px-5 py-4">
+            <div className="space-y-3 rounded-ui border border-surface-border bg-surface px-5 py-4">
               <p className="text-sm text-ink-secondary">
                 Standard clauses your wording doesn&apos;t have. Add any you want, then save.
               </p>
@@ -130,7 +137,7 @@ export default function ContractWordingPage() {
                 type="button"
                 onClick={w.discard}
                 disabled={w.saving}
-                className="rounded-xl border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50"
+                className="rounded-ui border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50"
               >
                 Discard
               </button>
@@ -138,9 +145,13 @@ export default function ContractWordingPage() {
                 type="button"
                 onClick={() => void w.save()}
                 disabled={!w.canSave || w.saving}
-                className="btn-primary flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-primary flex items-center gap-2 rounded-ui px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {w.saving ? <Spinner size="sm" color="white" /> : <FloppyDisk size={16} weight="bold" aria-hidden="true" />}
+                {w.saving ? (
+                  <Spinner size="sm" color="white" />
+                ) : (
+                  <FloppyDisk size={16} weight="bold" aria-hidden="true" />
+                )}
                 {w.saving ? "Saving…" : "Save wording"}
               </button>
             </div>

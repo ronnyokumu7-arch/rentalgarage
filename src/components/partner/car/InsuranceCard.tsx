@@ -21,7 +21,11 @@ interface Props {
 export default function InsuranceCard({ car, save, saving, description, hint }: Props) {
   const form = useInsuranceForm(car, save);
   return (
-    <PortalCard icon={ShieldCheck} title="Insurance" description={description ?? "Keep the policy current so the car can keep earning."}>
+    <PortalCard
+      icon={ShieldCheck}
+      title="Insurance"
+      description={description ?? "Keep the policy current so the car can keep earning."}
+    >
       <form onSubmit={form.onSubmit} className="space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <AuthTextField
@@ -44,9 +48,15 @@ export default function InsuranceCard({ car, save, saving, description, hint }: 
           />
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-ink-subtle">{hint ?? "Renewed? Update the date and upload the new certificate below."}</p>
+          <p className="text-xs text-ink-subtle">
+            {hint ?? "Renewed? Update the date and upload the new certificate below."}
+          </p>
           <div className="sm:w-44">
-            <SubmitButton loading={saving} loadingLabel="Saving..." disabled={!form.changed || Boolean(form.expiryError)}>
+            <SubmitButton
+              loading={saving}
+              loadingLabel="Saving..."
+              disabled={!form.changed || Boolean(form.expiryError)}
+            >
               Save insurance
             </SubmitButton>
           </div>

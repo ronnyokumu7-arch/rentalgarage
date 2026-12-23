@@ -15,8 +15,8 @@ export interface UseMobileClientsResult {
   pendingClients: number;
   statusOptions: { label: string; value: string; count: number }[];
   handleVerify: (id: number) => void;
-  handleSuspend: (id: number) => void;      // ✅ ADDED
-  handleReactivate: (id: number) => void;   // ✅ also add for future use
+  handleSuspend: (id: number) => void; // ✅ ADDED
+  handleReactivate: (id: number) => void; // ✅ also add for future use
   handleArchive: (id: number) => void;
   refetch: () => void;
 }
@@ -32,25 +32,21 @@ export function useMobileClients(): UseMobileClientsResult {
     paginatedClients,
     pendingClients,
     handleVerify,
-    handleSuspend,       // ✅ pulled from useClientsList
-    handleReactivate,    // ✅ pulled from useClientsList
+    handleSuspend, // ✅ pulled from useClientsList
+    handleReactivate, // ✅ pulled from useClientsList
     handleArchive,
     refetch,
   } = useClientsList();
 
   const statusOptions = useMemo(() => {
-    const active = filteredClients.filter(
-      (c) => c.status !== "suspended" && (c as any).bookingsCount > 0,
-    ).length;
-    const inactive = filteredClients.filter(
-      (c) => c.status === "suspended" || (c as any).bookingsCount === 0,
-    ).length;
+    const active = filteredClients.filter((c) => c.status !== "suspended" && (c as any).bookingsCount > 0).length;
+    const inactive = filteredClients.filter((c) => c.status === "suspended" || (c as any).bookingsCount === 0).length;
 
     return [
-      { label: "Active",    value: "active",    count: active },
-      { label: "Pending",   value: "pending",   count: pendingClients },
+      { label: "Active", value: "active", count: active },
+      { label: "Pending", value: "pending", count: pendingClients },
       { label: "Suspended", value: "suspended", count: inactive },
-      { label: "Inactive",  value: "inactive",  count: inactive },
+      { label: "Inactive", value: "inactive", count: inactive },
     ];
   }, [filteredClients, pendingClients]);
 
@@ -65,8 +61,8 @@ export function useMobileClients(): UseMobileClientsResult {
     pendingClients,
     statusOptions,
     handleVerify,
-    handleSuspend,       // ✅ exposed in the return value
-    handleReactivate,    // ✅ exposed in the return value
+    handleSuspend, // ✅ exposed in the return value
+    handleReactivate, // ✅ exposed in the return value
     handleArchive,
     refetch,
   };

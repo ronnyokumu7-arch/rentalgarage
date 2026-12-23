@@ -6,7 +6,7 @@
 
 import { Car, Plus } from "@phosphor-icons/react";
 import ActionMenu from "@/components/ui/ActionMenu";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import EmptyState from "@/components/ui/EmptyState";
 import SectionCard from "@/components/ui/SectionCard";
 import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
@@ -34,7 +34,7 @@ interface RowProps {
 function VehicleRow({ vehicle, locked, underContract, dialogs }: RowProps) {
   return (
     <li className="flex items-center gap-3 py-3">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-surface-border bg-surface-hover">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-ui border border-surface-border bg-surface-hover">
         <Car size={18} className="text-ink-subtle" aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1">
@@ -47,12 +47,17 @@ function VehicleRow({ vehicle, locked, underContract, dialogs }: RowProps) {
         </p>
         {vehicle.waiting_for_contract ? (
           <div className="mt-1">
-            <Badge variant="warning" size="xs">{underContract ? "Waiting for add-on" : "Waiting for contract"}</Badge>
+            <StatusBadge
+              label={underContract ? "Waiting for add-on" : "Waiting for contract"}
+              tone="warning"
+              size="sm"
+              dot={false}
+            />
           </div>
         ) : vehicle.proposed_daily_rate ? (
           <p className="text-xs text-warning-text">
-            New rate {rateText(vehicle.proposed_daily_rate, vehicle.proposed_rate_type ?? vehicle.rate_type)} waits for the partner&apos;s
-            signature
+            New rate {rateText(vehicle.proposed_daily_rate, vehicle.proposed_rate_type ?? vehicle.rate_type)} waits for
+            the partner&apos;s signature
           </p>
         ) : (
           <p className="text-xs text-ink-muted">With partner since {formatDay(vehicle.assigned_at)}</p>
@@ -62,7 +67,10 @@ function VehicleRow({ vehicle, locked, underContract, dialogs }: RowProps) {
         <p className="text-sm font-bold text-ink-primary">{money(vehicle.daily_rate)}</p>
         <p className="text-xs text-ink-muted">{vehicle.rate_type === "monthly" ? "a month" : "per day"}</p>
         {vehicle.rate_type === "monthly" && vehicle.personal_rate && (
-          <p className="text-xs text-ink-subtle" title={vehicle.personal_rate_set ? undefined : "5% of the monthly pay"}>
+          <p
+            className="text-xs text-ink-subtle"
+            title={vehicle.personal_rate_set ? undefined : "5% of the monthly pay"}
+          >
             Personal use {money(vehicle.personal_rate)}/day
           </p>
         )}
@@ -70,14 +78,25 @@ function VehicleRow({ vehicle, locked, underContract, dialogs }: RowProps) {
       <ActionMenu
         items={[
           { label: "Change pay", disabled: locked, onClick: () => dialogs.open({ kind: "rate", vehicle }) },
-          { label: "Take back car", variant: "danger", disabled: locked, onClick: () => dialogs.open({ kind: "remove", vehicle }) },
+          {
+            label: "Take back car",
+            variant: "danger",
+            disabled: locked,
+            onClick: () => dialogs.open({ kind: "remove", vehicle }),
+          },
         ]}
       />
     </li>
   );
 }
 
-export default function PartnerVehiclesCard({ vehicles, live, underContract, blockedReason, dialogs }: PartnerVehiclesCardProps) {
+export default function PartnerVehiclesCard({
+  vehicles,
+  live,
+  underContract,
+  blockedReason,
+  dialogs,
+}: PartnerVehiclesCardProps) {
   const locked = blockedReason !== null;
   const assign = (
     <button
@@ -85,7 +104,7 @@ export default function PartnerVehiclesCard({ vehicles, live, underContract, blo
       onClick={() => dialogs.open({ kind: "assign" })}
       disabled={locked}
       title={blockedReason ?? undefined}
-      className="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+      className="btn-primary rounded-ui px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
     >
       <Plus size={14} weight="bold" aria-hidden="true" />
       Assign car
@@ -109,14 +128,14 @@ export default function PartnerVehiclesCard({ vehicles, live, underContract, blo
             underContract
               ? "Assign the cars this partner owns. Each one starts earning once you both sign an add-on for it."
               : live
-              ? "Assign the cars this partner owns. They start earning from each car's next trip."
-              : "Assign the cars this partner owns, including ones already in your fleet. They're listed in the contract and start earning from their first trip after it's signed."
+                ? "Assign the cars this partner owns. They start earning from each car's next trip."
+                : "Assign the cars this partner owns, including ones already in your fleet. They're listed in the contract and start earning from their first trip after it's signed."
           }
         />
       ) : (
         <div className="space-y-3">
           {(waiting > 0 || blockedReason) && (
-            <p className="rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-xs text-warning-text">
+            <p className="rounded-ui border border-warning-border bg-warning-bg px-3 py-2 text-xs text-warning-text">
               {blockedReason ??
                 `${waiting === 1 ? "This car earns" : "These cars earn"} nothing until ${
                   underContract ? "an add-on listing them is signed" : "the contract is signed"
@@ -125,7 +144,13 @@ export default function PartnerVehiclesCard({ vehicles, live, underContract, blo
           )}
           <ul className="-mb-3 divide-y divide-surface-border">
             {vehicles.map((v) => (
-              <VehicleRow key={v.assignment_id} vehicle={v} locked={locked} underContract={underContract} dialogs={dialogs} />
+              <VehicleRow
+                key={v.assignment_id}
+                vehicle={v}
+                locked={locked}
+                underContract={underContract}
+                dialogs={dialogs}
+              />
             ))}
           </ul>
         </div>

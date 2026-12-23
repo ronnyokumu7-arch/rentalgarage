@@ -13,7 +13,8 @@ export function phoneProblem(value: string): string | null {
   const v = value.trim();
   if (!v) return null;
   const digits = v.replace(/\D/g, "").length;
-  if (!ALLOWED.test(v) || digits < 9 || digits > 15) return "Enter a phone number like +254 712 345 678 or 0712 345 678.";
+  if (!ALLOWED.test(v) || digits < 9 || digits > 15)
+    return "Enter a phone number like +254 712 345 678 or 0712 345 678.";
   return null;
 }
 

@@ -13,7 +13,7 @@ export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 
 const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
   { label, icon: IconCmp, error, hint, id, required, className = "", ...inputProps },
-  ref,
+  ref
 ) {
   const autoId = useId();
   const inputId = id ?? autoId;

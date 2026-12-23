@@ -39,7 +39,7 @@ export function useTransactionFilters({ queryKey, load, enabled }: Source) {
 
   const plateFor = useMemo(() => {
     const plates = new Map(vehicles.map((v) => [v.id, v.plate_number]));
-    return (id: number | null) => (id ? plates.get(id) ?? null : null);
+    return (id: number | null) => (id ? (plates.get(id) ?? null) : null);
   }, [vehicles]);
 
   return {

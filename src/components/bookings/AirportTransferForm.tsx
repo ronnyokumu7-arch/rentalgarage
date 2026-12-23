@@ -2,16 +2,16 @@
 
 import { useEffect } from "react";
 import { MapPin, User, Airplane as Plane, CircleNotch as Loader2, CheckCircle } from "@phosphor-icons/react/ssr";
-import { useNewBooking } from '@/hooks/bookings/useNewBooking';
-import ClientSearch from './ClientSearch';
-import VehicleSearch from './VehicleSearch';
-import DriverSearch from './DriverSearch';
-import BookingSummary from './BookingSummary';
-import AddressAutocomplete from '@/components/ui/AddressAutocomplete';
-import PremiumDateAndTimePicker from './booking_form/PremiumDateAndTimePicker';
+import { useNewBooking } from "@/hooks/bookings/useNewBooking";
+import ClientSearch from "./ClientSearch";
+import VehicleSearch from "./VehicleSearch";
+import DriverSearch from "./DriverSearch";
+import BookingSummary from "./BookingSummary";
+import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
+import PremiumDateAndTimePicker from "./booking_form/PremiumDateAndTimePicker";
 
 // ✅ Sections use the same container pattern as BookingForm / NewClientForm
-const sectionClass = "bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] p-4 sm:p-5";
+const sectionClass = "bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-4 sm:p-5";
 
 interface AirportTransferFormProps {
   formId?: string;
@@ -20,12 +20,27 @@ interface AirportTransferFormProps {
 
 export default function AirportTransferForm({ formId, onClose }: AirportTransferFormProps) {
   const {
-    loading, clients, vehicles, drivers, formData,
-    clientSearch, vehicleSearch, driverSearch,
-    setClientSearch, setVehicleSearch, setDriverSearch,
-    updateField, getSelectedClient, getSelectedVehicle, getSelectedDriver,
-    handleSubmit, quote, quoteLoading,
-    allClients, allVehicles, allDrivers,   // ✅ full lists for display resolution
+    loading,
+    clients,
+    vehicles,
+    drivers,
+    formData,
+    clientSearch,
+    vehicleSearch,
+    driverSearch,
+    setClientSearch,
+    setVehicleSearch,
+    setDriverSearch,
+    updateField,
+    getSelectedClient,
+    getSelectedVehicle,
+    getSelectedDriver,
+    handleSubmit,
+    quote,
+    quoteLoading,
+    allClients,
+    allVehicles,
+    allDrivers, // ✅ full lists for display resolution
   } = useNewBooking();
 
   const selectedClient = getSelectedClient();
@@ -34,8 +49,8 @@ export default function AirportTransferForm({ formId, onClose }: AirportTransfer
 
   // ✅ Set service_type to airport_transfer on mount
   useEffect(() => {
-    if (formData.service_type !== 'airport_transfer') {
-      updateField('service_type', 'airport_transfer');
+    if (formData.service_type !== "airport_transfer") {
+      updateField("service_type", "airport_transfer");
     }
   }, []);
 
@@ -47,11 +62,10 @@ export default function AirportTransferForm({ formId, onClose }: AirportTransfer
 
   return (
     <form id={formId} onSubmit={onSubmit} className="w-full space-y-6">
-
       {/* ── Section 1: Client & Vehicle ──────────────────────────── */}
       <section className={sectionClass}>
         <div className="flex items-center gap-2.5 mb-4">
-          <div className="w-7 h-7 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center">
+          <div className="w-7 h-7 rounded-ui bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center">
             <User size={16} aria-hidden="true" />
           </div>
           <h3 className="text-sm font-bold text-[var(--color-ink)]">Client & Vehicle</h3>
@@ -65,8 +79,8 @@ export default function AirportTransferForm({ formId, onClose }: AirportTransfer
             searchQuery={clientSearch}
             onSearchChange={setClientSearch}
             onSelect={(client) => {
-              updateField('client_id', client?.id ? client.id.toString() : '');
-              setClientSearch('');
+              updateField("client_id", client?.id ? client.id.toString() : "");
+              setClientSearch("");
             }}
           />
 
@@ -77,8 +91,8 @@ export default function AirportTransferForm({ formId, onClose }: AirportTransfer
             searchQuery={vehicleSearch}
             onSearchChange={setVehicleSearch}
             onSelect={(vehicle) => {
-              updateField('vehicle_id', vehicle?.id ? vehicle.id.toString() : '');
-              setVehicleSearch('');
+              updateField("vehicle_id", vehicle?.id ? vehicle.id.toString() : "");
+              setVehicleSearch("");
             }}
           />
 
@@ -89,8 +103,8 @@ export default function AirportTransferForm({ formId, onClose }: AirportTransfer
             searchQuery={driverSearch}
             onSearchChange={setDriverSearch}
             onSelect={(driver) => {
-              updateField('driver_id', driver?.id ? driver.id.toString() : '');
-              setDriverSearch('');
+              updateField("driver_id", driver?.id ? driver.id.toString() : "");
+              setDriverSearch("");
             }}
           />
         </div>
@@ -99,7 +113,7 @@ export default function AirportTransferForm({ formId, onClose }: AirportTransfer
       {/* ── Section 2: Pickup & Drop-off Schedule ────────────────── */}
       <section className={sectionClass}>
         <div className="flex items-center gap-2.5 mb-4">
-          <div className="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-500 flex items-center justify-center">
+          <div className="w-7 h-7 rounded-ui bg-sky-500/10 text-sky-500 flex items-center justify-center">
             <Plane size={16} aria-hidden="true" />
           </div>
           <h3 className="text-sm font-bold text-[var(--color-ink)]">Pickup & Drop-off Schedule</h3>
@@ -112,14 +126,16 @@ export default function AirportTransferForm({ formId, onClose }: AirportTransfer
             label="Pickup Date & Time"
             value={formData.pickup_at}
             onChange={(datetime) => {
-              updateField('pickup_at', datetime);
+              updateField("pickup_at", datetime);
               // ✅ Prefill return = pickup + 24h (only when pickup is chosen)
               if (!formData.scheduled_return_at || new Date(formData.scheduled_return_at) <= new Date(datetime)) {
                 const d = new Date(datetime);
                 d.setDate(d.getDate() + 1);
-                const pad = (n: number) => String(n).padStart(2, '0');
-                updateField('scheduled_return_at',
-                  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`);
+                const pad = (n: number) => String(n).padStart(2, "0");
+                updateField(
+                  "scheduled_return_at",
+                  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+                );
               }
             }}
             required
@@ -127,7 +143,7 @@ export default function AirportTransferForm({ formId, onClose }: AirportTransfer
           <PremiumDateAndTimePicker
             label="Return/Drop-off Time"
             value={formData.scheduled_return_at}
-            onChange={(datetime) => updateField('scheduled_return_at', datetime)}
+            onChange={(datetime) => updateField("scheduled_return_at", datetime)}
             floor={formData.pickup_at ? new Date(formData.pickup_at).toISOString() : undefined}
             exclusiveFloor
             required
@@ -138,7 +154,7 @@ export default function AirportTransferForm({ formId, onClose }: AirportTransfer
       {/* ── Section 3: Locations ──────────────────────────────────── */}
       <section className={sectionClass}>
         <div className="flex items-center gap-2.5 mb-4">
-          <div className="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center">
+          <div className="w-7 h-7 rounded-ui bg-purple-500/10 text-purple-500 flex items-center justify-center">
             <MapPin size={16} aria-hidden="true" />
           </div>
           <h3 className="text-sm font-bold text-[var(--color-ink)]">Locations</h3>
@@ -147,21 +163,21 @@ export default function AirportTransferForm({ formId, onClose }: AirportTransfer
         <div className="space-y-3">
           <AddressAutocomplete
             value={formData.pickup_location}
-            onChange={(value) => updateField('pickup_location', value)}
+            onChange={(value) => updateField("pickup_location", value)}
             label="Pickup Location"
             placeholder="Enter the pickup address..."
           />
 
           <AddressAutocomplete
             value={formData.return_location}
-            onChange={(value) => updateField('return_location', value)}
+            onChange={(value) => updateField("return_location", value)}
             label="Return Location"
             placeholder="Enter the return address..."
           />
 
           <AddressAutocomplete
             value={formData.destination}
-            onChange={(value) => updateField('destination', value)}
+            onChange={(value) => updateField("destination", value)}
             label="Destination (optional)"
             placeholder="Enter the destination address..."
           />
@@ -186,12 +202,16 @@ export default function AirportTransferForm({ formId, onClose }: AirportTransfer
           <button
             type="submit"
             disabled={loading || quoteLoading}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-lg shadow-[var(--color-primary)]/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-lg shadow-[var(--color-primary)]/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
           >
             {loading || quoteLoading ? (
-              <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Creating booking...</>
+              <>
+                <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Creating booking...
+              </>
             ) : (
-              <><CheckCircle size={16} aria-hidden="true" /> Create Booking</>
+              <>
+                <CheckCircle size={16} aria-hidden="true" /> Create Booking
+              </>
             )}
           </button>
         )}

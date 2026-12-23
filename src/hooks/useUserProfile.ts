@@ -10,11 +10,11 @@ import type { User } from "@/lib/types";
 
 export function useUserProfile() {
   const params = useParams();
-  
+
   // ✅ Safely parse the ID, handling cases where params.id might be an array or undefined
   const rawId = params?.id;
   const userId = rawId ? Number(Array.isArray(rawId) ? rawId[0] : rawId) : null;
-  
+
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
@@ -46,9 +46,9 @@ export function useUserProfile() {
       toast.success(APP_MESSAGES.toastUserDetailsUpdatedSuccessfully);
     } catch (error: any) {
       const detail = error.response?.data?.detail;
-      const errorMsg = Array.isArray(detail) 
-        ? detail.map((e: any) => e.msg).join(", ") 
-        : (detail || "Failed to update user");
+      const errorMsg = Array.isArray(detail)
+        ? detail.map((e: any) => e.msg).join(", ")
+        : detail || "Failed to update user";
       toast.error(errorMsg);
     } finally {
       setActionLoading(false);

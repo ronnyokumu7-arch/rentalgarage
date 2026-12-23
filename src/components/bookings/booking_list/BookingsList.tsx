@@ -25,29 +25,49 @@ export default function BookingsList({
 }: ExtendedBookingsListProps) {
   const {
     loading: bookingsLoading,
-    search, setSearch,
-    statusFilter, setStatusFilter,
-    currentPage, setCurrentPage, pageSize,
-    filteredBookings, paginatedBookings, totalPages,
-    upcomingCount, activeTripsCount, completedCount,
-    handleConfirm, handleStartTrip, handleCompleteTrip,
-    handleCancel, handleNoShow, handleCopyContractLink, handleCopyInvoiceLink,
+    search,
+    setSearch,
+    statusFilter,
+    setStatusFilter,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    filteredBookings,
+    paginatedBookings,
+    totalPages,
+    upcomingCount,
+    activeTripsCount,
+    completedCount,
+    handleConfirm,
+    handleStartTrip,
+    handleCompleteTrip,
+    handleCancel,
+    handleNoShow,
+    handleCopyContractLink,
+    handleCopyInvoiceLink,
   } = bookingsData;
 
   const actionsCtx = {
     onExtendBooking,
-    handleConfirm, handleStartTrip, handleCompleteTrip,
-    handleCancel, handleNoShow, handleCopyContractLink, handleCopyInvoiceLink,
+    handleConfirm,
+    handleStartTrip,
+    handleCompleteTrip,
+    handleCancel,
+    handleNoShow,
+    handleCopyContractLink,
+    handleCopyInvoiceLink,
   };
 
   const loading = bookingsLoading || isReferenceDataLoading;
 
   return (
-    <div className="md:bg-[var(--color-surface)] md:rounded-2xl md:border md:border-[var(--color-surface-border)] md:shadow-[var(--shadow-card)] md:overflow-hidden animate-in fade-in duration-300 font-sans">
+    <div className="md:bg-[var(--color-surface)] md:rounded-ui md:border md:border-[var(--color-surface-border)] md:shadow-[var(--shadow-card)] md:overflow-hidden animate-in fade-in duration-300 font-sans">
       <div className="hidden md:block">
         <BookingsToolbar
-          search={search} setSearch={setSearch}
-          statusFilter={statusFilter} setStatusFilter={setStatusFilter}
+          search={search}
+          setSearch={setSearch}
+          statusFilter={statusFilter}
+          setStatusFilter={setStatusFilter}
           upcomingCount={upcomingCount}
           activeTripsCount={activeTripsCount}
           completedCount={completedCount}
@@ -79,15 +99,15 @@ export default function BookingsList({
             activeTab={activeTab}
             handleTabChange={handleTabChange}
           />
-          
+
           <BookingsListDesktop
             bookings={paginatedBookings}
-            clientMap={clientMap} 
+            clientMap={clientMap}
             vehicleMap={vehicleMap}
             loading={loading}
-            currentPage={currentPage} 
+            currentPage={currentPage}
             totalPages={totalPages}
-            totalItems={filteredBookings.length} 
+            totalItems={filteredBookings.length}
             pageSize={pageSize}
             setCurrentPage={setCurrentPage}
             actionsCtx={actionsCtx}

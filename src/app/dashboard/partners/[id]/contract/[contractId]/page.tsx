@@ -17,7 +17,7 @@ import VersionChanges from "@/components/partner-contract/VersionChanges";
 import PartnerDialogs from "@/components/agency-partners/dialogs/PartnerDialogs";
 import PartnersGate from "@/components/agency-partners/shared/PartnersGate";
 import ContractDocument from "@/components/partner-contract/ContractDocument";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import EmptyState from "@/components/ui/EmptyState";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import { useAuth } from "@/context/auth-context";
@@ -57,8 +57,12 @@ export default function AgencyContractPage() {
     <div className="space-y-6 pb-10">
       <BackToPartner href={partnerPath(partnerId)} name={detail.partner.full_name} />
       {!contract || !contract.terms || contract.method === "paper" ? (
-        <div className="rounded-3xl border border-surface-border bg-surface">
-          <EmptyState icon={Signature} title="Contract not found" description="This contract doesn't exist, or it's a paper copy. Open it from the partner's page." />
+        <div className="rounded-ui border border-surface-border bg-surface">
+          <EmptyState
+            icon={Signature}
+            title="Contract not found"
+            description="This contract doesn't exist, or it's a paper copy. Open it from the partner's page."
+          />
         </div>
       ) : (
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
@@ -76,21 +80,24 @@ export default function AgencyContractPage() {
               onReply={wording.reply}
               onUndo={wording.undo}
             />
-            {contract.version > 1 && wording.previous && contract.status !== "signed" && contract.status !== "cancelled" && (
-              <VersionChanges
-                version={contract.version}
-                previous={wording.previous.terms.clauses}
-                current={contract.terms.clauses}
-                changes={wording.changes}
-                side="agency"
-                partnerName={detail.partner.full_name}
-                agencyName={contract.terms.agency.name}
-              />
-            )}
+            {contract.version > 1 &&
+              wording.previous &&
+              contract.status !== "signed" &&
+              contract.status !== "cancelled" && (
+                <VersionChanges
+                  version={contract.version}
+                  previous={wording.previous.terms.clauses}
+                  current={contract.terms.clauses}
+                  changes={wording.changes}
+                  side="agency"
+                  partnerName={detail.partner.full_name}
+                  agencyName={contract.terms.agency.name}
+                />
+              )}
             <ContractDocument
               terms={contract.terms}
               contract={contract}
-              badge={status && <Badge variant={status.variant} dot>{status.label}</Badge>}
+              badge={status && <StatusBadge label={status.label} tone={status.tone} />}
               clauses={editing ? wording.draftClauses : undefined}
               clausesNote={
                 editing ? (

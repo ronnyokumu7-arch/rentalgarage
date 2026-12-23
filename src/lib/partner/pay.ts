@@ -29,7 +29,8 @@ export const per = (type: RateType | null | undefined) => (type === "monthly" ? 
 export const rateText = (rate: string | number, type: RateType | null | undefined) => `${money(rate)} ${per(type)}`;
 
 /** The label above a car's rate. */
-export const rateLabel = (type: RateType | null | undefined) => (type === "monthly" ? "Your monthly pay" : "You earn per day");
+export const rateLabel = (type: RateType | null | undefined) =>
+  type === "monthly" ? "Your monthly pay" : "You earn per day";
 
 /** What a car's pending add-on would change, in one line. */
 export const newRateText = (rate: string, type: RateType | null | undefined) =>
@@ -48,7 +49,11 @@ export function runningText(s: CycleStatement): string | null {
 }
 
 /** What `days` of personal use cost on a monthly car, or null when they're free. */
-export function personalCost(kind: "personal" | "service", days: number, price: string | null | undefined): number | null {
+export function personalCost(
+  kind: "personal" | "service",
+  days: number,
+  price: string | null | undefined
+): number | null {
   if (kind !== "personal" || !price || days <= 0) return null;
   return Math.round(Number(price) * days * 100) / 100;
 }

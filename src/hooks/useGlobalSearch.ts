@@ -8,16 +8,8 @@ import { vehiclesApi } from "@/lib/api/vehicles";
 import { useAuth } from "@/context/auth-context";
 import type { Client, Booking, Vehicle } from "@/lib/types";
 import type { Icon } from "@phosphor-icons/react";
-import {
-  getPagesForRole,
-  toPageResult,
-  type RegistrySection,
-} from "@/lib/search/page-registry";
-import {
-  statusesInText,
-  statusesForEntity,
-  isPureStatusQuery,
-} from "@/lib/search/status-registry";
+import { getPagesForRole, toPageResult, type RegistrySection } from "@/lib/search/page-registry";
+import { statusesInText, statusesForEntity, isPureStatusQuery } from "@/lib/search/status-registry";
 import { localPhone } from "@/lib/phone";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -115,10 +107,7 @@ function tokenize(q: string): string[] {
  * ("syl" matches "Sylphy", "niss" matches "Nissan"). Empty haystacks
  * are skipped. Empty token list → true (no constraint).
  */
-function allTokensMatch(
-  tokens: string[],
-  haystacks: Array<string | number | null | undefined>,
-): boolean {
+function allTokensMatch(tokens: string[], haystacks: Array<string | number | null | undefined>): boolean {
   if (tokens.length === 0) return true;
 
   const clean = haystacks
@@ -166,9 +155,7 @@ function matchesClientText(c: Client, tokens: string[]): boolean {
 
 function clientHasStatus(c: Client, statuses: Set<string>): boolean {
   if (statuses.size === 0) return true;
-  const verificationStatuses = new Set(
-    statusesForEntity("client_verification").map((s) => s.value),
-  );
+  const verificationStatuses = new Set(statusesForEntity("client_verification").map((s) => s.value));
   for (const s of statuses) {
     if (verificationStatuses.has(s) && c.verification_status === s) return true;
     if (c.status === s) return true;
@@ -206,9 +193,7 @@ function matchesBookingText(b: Booking, tokens: string[]): boolean {
 
 function bookingHasStatus(b: Booking, statuses: Set<string>): boolean {
   if (statuses.size === 0) return true;
-  const cancellationReasons = new Set(
-    statusesForEntity("cancellation_reason").map((s) => s.value),
-  );
+  const cancellationReasons = new Set(statusesForEntity("cancellation_reason").map((s) => s.value));
   for (const s of statuses) {
     if (b.status === s) return true;
     if (cancellationReasons.has(s) && b.cancellation_reason === s) return true;
@@ -243,7 +228,7 @@ function pageMatches(
   entry: ReturnType<typeof getPagesForRole>[number],
   tokens: string[],
   rawLower: string,
-  detectedStatuses: Set<string>,
+  detectedStatuses: Set<string>
 ): boolean {
   // 1. Label / description / section / aliases / statusKeywords
   const haystacks: string[] = [
@@ -335,20 +320,18 @@ export function useGlobalSearch(query: string): UseGlobalSearchReturn {
       Array.from(detectedStatuses).filter(
         (s) =>
           statusesForEntity("client").some((d) => d.value === s) ||
-          statusesForEntity("client_verification").some((d) => d.value === s),
-      ),
+          statusesForEntity("client_verification").some((d) => d.value === s)
+      )
     );
     const bookingStatuses = new Set(
       Array.from(detectedStatuses).filter(
         (s) =>
           statusesForEntity("booking").some((d) => d.value === s) ||
-          statusesForEntity("cancellation_reason").some((d) => d.value === s),
-      ),
+          statusesForEntity("cancellation_reason").some((d) => d.value === s)
+      )
     );
     const vehicleStatuses = new Set(
-      Array.from(detectedStatuses).filter((s) =>
-        statusesForEntity("vehicle").some((d) => d.value === s),
-      ),
+      Array.from(detectedStatuses).filter((s) => statusesForEntity("vehicle").some((d) => d.value === s))
     );
 
     /* 3. Pages — role-scoped, status-aware, weighted. */
@@ -359,10 +342,7 @@ export function useGlobalSearch(query: string): UseGlobalSearchReturn {
       if (!pageMatches(entry, tokens, rawLower, detectedStatuses)) continue;
 
       let weight = entry.weight ?? 0;
-      if (
-        isPureStatus &&
-        (entry.statusKeywords ?? []).some((k) => detectedStatuses.has(k))
-      ) {
+      if (isPureStatus && (entry.statusKeywords ?? []).some((k) => detectedStatuses.has(k))) {
         weight += STATUS_ONLY_PAGE_BOOST;
       }
       pageWeights.push({ result: toPageResult(entry), weight });
@@ -377,9 +357,8 @@ export function useGlobalSearch(query: string): UseGlobalSearchReturn {
     const clientsOut: ClientResult[] = clients
       .filter(
         (c) =>
-          (textTokensForEntities.length === 0 ||
-            matchesClientText(c, textTokensForEntities)) &&
-          clientHasStatus(c, clientStatuses),
+          (textTokensForEntities.length === 0 || matchesClientText(c, textTokensForEntities)) &&
+          clientHasStatus(c, clientStatuses)
       )
       .slice(0, PER_CATEGORY_CAP)
       .map((c) => ({
@@ -395,9 +374,8 @@ export function useGlobalSearch(query: string): UseGlobalSearchReturn {
     const bookingsOut: BookingResult[] = bookings
       .filter(
         (b) =>
-          (textTokensForEntities.length === 0 ||
-            matchesBookingText(b, textTokensForEntities)) &&
-          bookingHasStatus(b, bookingStatuses),
+          (textTokensForEntities.length === 0 || matchesBookingText(b, textTokensForEntities)) &&
+          bookingHasStatus(b, bookingStatuses)
       )
       .slice(0, PER_CATEGORY_CAP)
       .map((b) => ({
@@ -406,9 +384,7 @@ export function useGlobalSearch(query: string): UseGlobalSearchReturn {
         booking_number: b.booking_number ?? null,
         client_name: b.client_name ?? b.client?.full_name ?? null,
         client_phone: b.client_phone ?? b.client?.phone ?? null,
-        vehicle_name:
-          b.vehicle_name ??
-          (b.vehicle ? `${b.vehicle.make} ${b.vehicle.model}` : null),
+        vehicle_name: b.vehicle_name ?? (b.vehicle ? `${b.vehicle.make} ${b.vehicle.model}` : null),
         vehicle_plate: b.vehicle_plate ?? b.vehicle?.plate_number ?? null,
         status: b.status,
         start_date: b.start_date,
@@ -418,9 +394,8 @@ export function useGlobalSearch(query: string): UseGlobalSearchReturn {
     const vehiclesOut: VehicleResult[] = vehicles
       .filter(
         (v) =>
-          (textTokensForEntities.length === 0 ||
-            matchesVehicleText(v, textTokensForEntities)) &&
-          vehicleHasStatus(v, vehicleStatuses),
+          (textTokensForEntities.length === 0 || matchesVehicleText(v, textTokensForEntities)) &&
+          vehicleHasStatus(v, vehicleStatuses)
       )
       .slice(0, PER_CATEGORY_CAP)
       .map((v) => ({
@@ -438,11 +413,7 @@ export function useGlobalSearch(query: string): UseGlobalSearchReturn {
       clients: clientsOut,
       bookings: bookingsOut,
       vehicles: vehiclesOut,
-      total:
-        pages.length +
-        clientsOut.length +
-        bookingsOut.length +
-        vehiclesOut.length,
+      total: pages.length + clientsOut.length + bookingsOut.length + vehiclesOut.length,
       detectedStatuses: Array.from(detectedStatuses),
     };
   }, [query, pagesForRole, clients, bookings, vehicles]);

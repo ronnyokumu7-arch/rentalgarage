@@ -11,12 +11,7 @@ import {
   CaretRight as ChevronRight,
 } from "@phosphor-icons/react/ssr";
 import { useGlobalSearch, type SearchScope } from "@/hooks/useGlobalSearch";
-import type {
-  PageResult,
-  ClientResult,
-  BookingResult,
-  VehicleResult,
-} from "@/hooks/useGlobalSearch";
+import type { PageResult, ClientResult, BookingResult, VehicleResult } from "@/hooks/useGlobalSearch";
 
 /* ──────────────────────────────────────────────────────────────────────
    Status colors
@@ -78,12 +73,7 @@ interface DesktopSearchDropdownProps {
    Component
 ────────────────────────────────────────────────────────────────────── */
 
-export default function DesktopSearchDropdown({
-  query,
-  scope,
-  onSubmit,
-  onResultClick,
-}: DesktopSearchDropdownProps) {
+export default function DesktopSearchDropdown({ query, scope, onSubmit, onResultClick }: DesktopSearchDropdownProps) {
   const router = useRouter();
   const { loading, results } = useGlobalSearch(query);
 
@@ -101,11 +91,7 @@ export default function DesktopSearchDropdown({
   const previewVehicles = showFleet ? results.vehicles.slice(0, PER_CATEGORY_PREVIEW) : [];
 
   const hasAnyResults =
-    previewPages.length +
-      previewClients.length +
-      previewBookings.length +
-      previewVehicles.length >
-    0;
+    previewPages.length + previewClients.length + previewBookings.length + previewVehicles.length > 0;
 
   const go = (href: string) => {
     router.push(href);
@@ -113,7 +99,7 @@ export default function DesktopSearchDropdown({
   };
 
   return (
-    <div className="absolute left-0 right-0 top-[calc(100%+8px)] bg-surface border border-surface-border rounded-2xl shadow-[var(--shadow-lg)] z-[9998] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div className="absolute left-0 right-0 top-[calc(100%+8px)] bg-surface border border-surface-border rounded-ui shadow-[var(--shadow-lg)] z-[9998] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
       {/* ── Primary action row — "Search everywhere" ────────────── */}
       <button
         type="button"
@@ -123,15 +109,11 @@ export default function DesktopSearchDropdown({
       >
         <SearchIcon size={16} className="text-primary flex-shrink-0" weight="regular" aria-hidden="true" />
         <span className="text-sm font-semibold text-ink truncate">{query}</span>
-        <span className="text-xs text-ink-muted flex-shrink-0">
-          · Search everywhere
-        </span>
+        <span className="text-xs text-ink-muted flex-shrink-0">· Search everywhere</span>
         {loading ? (
           <Loader2 size={14} className="animate-spin text-primary flex-shrink-0 ml-auto" aria-hidden="true" />
         ) : (
-          <span className="ml-auto text-[10px] font-bold text-ink-subtle flex-shrink-0">
-            ↵
-          </span>
+          <span className="ml-auto text-2xs font-bold text-ink-subtle flex-shrink-0">↵</span>
         )}
       </button>
 
@@ -139,23 +121,15 @@ export default function DesktopSearchDropdown({
       <div className="max-h-[60vh] overflow-y-auto custom-scrollbar">
         {!hasAnyResults && !loading && (
           <div className="px-4 py-10 text-center">
-            <p className="text-sm font-bold text-ink mb-1">
-              No matches for &ldquo;{query}&rdquo;
-            </p>
-            <p className="text-xs text-ink-muted">
-              Try a different keyword or press Enter to search everywhere.
-            </p>
+            <p className="text-sm font-bold text-ink mb-1">No matches for &ldquo;{query}&rdquo;</p>
+            <p className="text-xs text-ink-muted">Try a different keyword or press Enter to search everywhere.</p>
           </div>
         )}
 
         {previewPages.length > 0 && (
           <Section label="Pages">
             {previewPages.map((p) => (
-              <PageRow
-                key={`page-${p.href}`}
-                result={p}
-                onClick={() => go(p.href)}
-              />
+              <PageRow key={`page-${p.href}`} result={p} onClick={() => go(p.href)} />
             ))}
           </Section>
         )}
@@ -163,11 +137,7 @@ export default function DesktopSearchDropdown({
         {previewBookings.length > 0 && (
           <Section label="Bookings">
             {previewBookings.map((b) => (
-              <BookingRow
-                key={`booking-${b.id}`}
-                result={b}
-                onClick={() => go(`/dashboard/bookings/${b.id}`)}
-              />
+              <BookingRow key={`booking-${b.id}`} result={b} onClick={() => go(`/dashboard/bookings/${b.id}`)} />
             ))}
           </Section>
         )}
@@ -175,11 +145,7 @@ export default function DesktopSearchDropdown({
         {previewClients.length > 0 && (
           <Section label="Clients">
             {previewClients.map((c) => (
-              <ClientRow
-                key={`client-${c.id}`}
-                result={c}
-                onClick={() => go(`/dashboard/clients/${c.id}`)}
-              />
+              <ClientRow key={`client-${c.id}`} result={c} onClick={() => go(`/dashboard/clients/${c.id}`)} />
             ))}
           </Section>
         )}
@@ -187,11 +153,7 @@ export default function DesktopSearchDropdown({
         {previewVehicles.length > 0 && (
           <Section label="Fleet">
             {previewVehicles.map((v) => (
-              <VehicleRow
-                key={`vehicle-${v.id}`}
-                result={v}
-                onClick={() => go(`/dashboard/fleet/${v.id}`)}
-              />
+              <VehicleRow key={`vehicle-${v.id}`} result={v} onClick={() => go(`/dashboard/fleet/${v.id}`)} />
             ))}
           </Section>
         )}
@@ -204,19 +166,11 @@ export default function DesktopSearchDropdown({
    Section
 ────────────────────────────────────────────────────────────────────── */
 
-function Section({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="border-b border-surface-border/40 last:border-b-0">
       <div className="px-4 pt-3 pb-1">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-ink-subtle">
-          {label}
-        </span>
+        <span className="text-2xs font-bold uppercase tracking-wider text-ink-subtle">{label}</span>
       </div>
       <div>{children}</div>
     </div>
@@ -244,11 +198,7 @@ function PageRow({ result, onClick }: { result: PageResult; onClick: () => void 
       <Icon size={16} weight="light" className="text-ink-muted flex-shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-ink truncate">{result.label}</p>
-        {result.description && (
-          <p className="text-xs text-ink-muted truncate mt-0.5">
-            {result.description}
-          </p>
-        )}
+        {result.description && <p className="text-xs text-ink-muted truncate mt-0.5">{result.description}</p>}
       </div>
       <ChevronRight size={14} className="text-ink-subtle flex-shrink-0" aria-hidden="true" />
     </button>
@@ -271,12 +221,8 @@ function BookingRow({ result, onClick }: { result: BookingResult; onClick: () =>
       <CalendarDays size={16} weight="light" className="text-blue-500 flex-shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="text-sm font-semibold text-ink truncate">
-            {result.booking_number ?? `BK-${result.id}`}
-          </span>
-          <span
-            className={`text-[9px] font-bold uppercase tracking-wide ${statusColor} flex-shrink-0`}
-          >
+          <span className="text-sm font-semibold text-ink truncate">{result.booking_number ?? `BK-${result.id}`}</span>
+          <span className={`text-3xs font-bold uppercase tracking-wide ${statusColor} flex-shrink-0`}>
             {result.status}
           </span>
         </div>
@@ -298,12 +244,8 @@ function ClientRow({ result, onClick }: { result: ClientResult; onClick: () => v
       <Users size={16} weight="light" className="text-primary flex-shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="text-sm font-semibold text-ink truncate">
-            {result.full_name}
-          </span>
-          <span
-            className={`text-[9px] font-bold uppercase tracking-wide ${statusColor} flex-shrink-0`}
-          >
+          <span className="text-sm font-semibold text-ink truncate">{result.full_name}</span>
+          <span className={`text-3xs font-bold uppercase tracking-wide ${statusColor} flex-shrink-0`}>
             {result.status}
           </span>
         </div>
@@ -324,9 +266,7 @@ function VehicleRow({ result, onClick }: { result: VehicleResult; onClick: () =>
           <span className="text-sm font-semibold text-ink truncate">
             {result.make} {result.model}
           </span>
-          <span
-            className={`text-[9px] font-bold uppercase tracking-wide ${statusColor} flex-shrink-0`}
-          >
+          <span className={`text-3xs font-bold uppercase tracking-wide ${statusColor} flex-shrink-0`}>
             {result.status}
           </span>
         </div>

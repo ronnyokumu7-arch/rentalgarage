@@ -4,7 +4,6 @@
 import { useMemo, useEffect, useCallback, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/auth-context";
-import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import {
   dashboardQueryKeys,
   useDashboardBookings,
@@ -95,7 +94,7 @@ export function useNeedsAttention(): NeedsAttentionData {
       userId: user?.id,
       tenantId: user?.tenant_id ?? undefined,
     }),
-    [user?.id, user?.tenant_id],
+    [user?.id, user?.tenant_id]
   );
   const queryClient = useQueryClient();
   const vehiclesQuery = useDashboardVehicles(identity);
@@ -107,40 +106,43 @@ export function useNeedsAttention(): NeedsAttentionData {
   const lastFetchAt = useRef<number>(0);
   const inFlight = useRef<boolean>(false);
 
-  const fetchAll = useCallback(async (force = false) => {
-    const now = Date.now();
-    if (!force && now - lastFetchAt.current < REFRESH_COOLDOWN_MS) return;
-    if (inFlight.current) return;
+  const fetchAll = useCallback(
+    async (force = false) => {
+      const now = Date.now();
+      if (!force && now - lastFetchAt.current < REFRESH_COOLDOWN_MS) return;
+      if (inFlight.current) return;
 
-    inFlight.current = true;
-    try {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: dashboardQueryKeys.vehicles(identity),
-          exact: true,
-        }),
-        queryClient.invalidateQueries({
-          queryKey: dashboardQueryKeys.bookings(identity),
-          exact: true,
-        }),
-        queryClient.invalidateQueries({
-          queryKey: dashboardQueryKeys.clients(identity),
-          exact: true,
-        }),
-      ]);
-      lastFetchAt.current = Date.now();
-    } finally {
-      inFlight.current = false;
-    }
-  }, [identity, queryClient]);
+      inFlight.current = true;
+      try {
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: dashboardQueryKeys.vehicles(identity),
+            exact: true,
+          }),
+          queryClient.invalidateQueries({
+            queryKey: dashboardQueryKeys.bookings(identity),
+            exact: true,
+          }),
+          queryClient.invalidateQueries({
+            queryKey: dashboardQueryKeys.clients(identity),
+            exact: true,
+          }),
+        ]);
+        lastFetchAt.current = Date.now();
+      } finally {
+        inFlight.current = false;
+      }
+    },
+    [identity, queryClient]
+  );
 
   // Shared queries load on mount; this cooldown covers later focus/event refreshes.
   useEffect(() => {
     lastFetchAt.current = Date.now();
   }, []);
 
-  // ✅ Focus + visibility refresh (self-throttled by cooldown)
-  useLiveRefresh(() => fetchAll());
+  // Live changes and returning to the tab refresh these shared queries
+  // through React Query (see components/live/LiveSync).
 
   // ✅ Cross-tab / modal-driven refresh + network reconnect
   useEffect(() => {
@@ -167,8 +169,7 @@ export function useNeedsAttention(): NeedsAttentionData {
       vehicles
         .filter((v: Vehicle) => {
           if (v.mileage_due) return true;
-          if (v.next_service_km === null || v.next_service_km === undefined)
-            return false;
+          if (v.next_service_km === null || v.next_service_km === undefined) return false;
           return v.current_mileage >= v.next_service_km;
         })
         .map((v: Vehicle) => {
@@ -184,7 +185,7 @@ export function useNeedsAttention(): NeedsAttentionData {
           };
         })
         .sort((a, b) => b.delta_km - a.delta_km),
-    [vehicles],
+    [vehicles]
   );
 
   const overdueReturns = useMemo(() => {
@@ -194,17 +195,17 @@ export function useNeedsAttention(): NeedsAttentionData {
         if (b.status !== "active") return [];
         const ret = parseDate(b.scheduled_return_at ?? b.end_date);
         if (!ret || ret.getTime() >= nowMs) return [];
-        return [{
-          id: b.id,
-          client_name: b.client_name ?? b.client?.full_name ?? null,
-          client_phone: b.client_phone ?? b.client?.phone ?? null,
-          vehicle_plate: b.vehicle_plate ?? b.vehicle?.plate_number ?? null,
-          vehicle_name:
-            b.vehicle_name ??
-            (b.vehicle ? `${b.vehicle.make} ${b.vehicle.model}` : null),
-          scheduled_return_at: ret.toISOString(),
-          overdue_minutes: Math.floor((nowMs - ret.getTime()) / 60_000),
-        }];
+        return [
+          {
+            id: b.id,
+            client_name: b.client_name ?? b.client?.full_name ?? null,
+            client_phone: b.client_phone ?? b.client?.phone ?? null,
+            vehicle_plate: b.vehicle_plate ?? b.vehicle?.plate_number ?? null,
+            vehicle_name: b.vehicle_name ?? (b.vehicle ? `${b.vehicle.make} ${b.vehicle.model}` : null),
+            scheduled_return_at: ret.toISOString(),
+            overdue_minutes: Math.floor((nowMs - ret.getTime()) / 60_000),
+          },
+        ];
       })
       .sort((a, b) => b.overdue_minutes - a.overdue_minutes);
   }, [bookings]);
@@ -217,17 +218,19 @@ export function useNeedsAttention(): NeedsAttentionData {
           const dlExpiry = parseDate(c.dl_expiry);
           if (!dlExpiry || daysUntil(dlExpiry) > EXPIRY_WINDOW_DAYS) return [];
           const days = daysUntil(dlExpiry);
-          return [{
-            id: c.id,
-            title: c.full_name,
-            subtitle: c.phone ?? null,
-            expiry_date: dlExpiry.toISOString(),
-            days_until_expiry: days,
-            is_expired: days < 0,
-          }];
+          return [
+            {
+              id: c.id,
+              title: c.full_name,
+              subtitle: c.phone ?? null,
+              expiry_date: dlExpiry.toISOString(),
+              days_until_expiry: days,
+              is_expired: days < 0,
+            },
+          ];
         })
         .sort((a, b) => a.days_until_expiry - b.days_until_expiry),
-    [clients],
+    [clients]
   );
 
   const expiringVehicleInsurance = useMemo(
@@ -237,24 +240,23 @@ export function useNeedsAttention(): NeedsAttentionData {
           const expiry = parseDate(v.insurance_expiry);
           if (!expiry || daysUntil(expiry) > EXPIRY_WINDOW_DAYS) return [];
           const days = daysUntil(expiry);
-          return [{
-            id: v.id,
-            title: `${v.make} ${v.model}`,
-            subtitle: v.plate_number ?? null,
-            expiry_date: expiry.toISOString(),
-            days_until_expiry: days,
-            is_expired: days < 0,
-          }];
+          return [
+            {
+              id: v.id,
+              title: `${v.make} ${v.model}`,
+              subtitle: v.plate_number ?? null,
+              expiry_date: expiry.toISOString(),
+              days_until_expiry: days,
+              is_expired: days < 0,
+            },
+          ];
         })
         .sort((a, b) => a.days_until_expiry - b.days_until_expiry),
-    [vehicles],
+    [vehicles]
   );
 
   const totalCount =
-    serviceDue.length +
-    overdueReturns.length +
-    expiringClientDls.length +
-    expiringVehicleInsurance.length;
+    serviceDue.length + overdueReturns.length + expiringClientDls.length + expiringVehicleInsurance.length;
 
   return {
     serviceDue,
@@ -262,10 +264,8 @@ export function useNeedsAttention(): NeedsAttentionData {
     expiringClientDls,
     expiringVehicleInsurance,
     totalCount,
-    loading:
-      vehiclesQuery.isFetching ||
-      bookingsQuery.isFetching ||
-      clientsQuery.isFetching,
+    // Only the first load shows a placeholder; quiet re-reads keep the list.
+    loading: vehiclesQuery.isPending || bookingsQuery.isPending || clientsQuery.isPending,
     refetch: () => fetchAll(true),
   };
 }

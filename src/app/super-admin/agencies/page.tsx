@@ -1,6 +1,7 @@
 // src/app/super-admin/agencies/page.tsx
 "use client";
 
+import { useSetPageHeader } from "@/context/page-header-context";
 import { useState } from "react";
 import { useTenantsList } from "@/hooks/tenants/useTenantsList";
 import { TenantsTable } from "@/components/tenants/TenantsTable";
@@ -41,12 +42,14 @@ export default function SuperAdminAgenciesPage() {
     },
   }[activeTab];
 
+  // Phones: the top bar carries the title; the tabs stay.
+  useSetPageHeader(currentTabInfo.title, currentTabInfo.description);
   return (
     <div className="space-y-4 sm:space-y-6 pb-6">
       {/* ✅ HERO HEADER & TAB SWITCHER - Matches Dashboard Design DNA */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] flex-shrink-0">
+        <div className="hidden sm:flex items-center gap-3">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-ui bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] flex-shrink-0">
             {currentTabInfo.icon}
           </div>
           <div>
@@ -60,11 +63,7 @@ export default function SuperAdminAgenciesPage() {
         </div>
 
         {/* ✅ Imported Reusable Premium Tab Switcher - Optimized for Mobile & Desktop */}
-        <PremiumTabSwitcher 
-          tabs={TABS} 
-          activeTab={activeTab} 
-          onTabChange={(tabId) => setActiveTab(tabId as HubTab)} 
-        />
+        <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={(tabId) => setActiveTab(tabId as HubTab)} />
       </div>
 
       {/* ✅ MAIN CONTENT - Fills remaining space without heavy borders */}
@@ -77,11 +76,7 @@ export default function SuperAdminAgenciesPage() {
       {/* ✅ DESTRUCTIVE ACTION CONFIRMATION MODAL */}
       <ConfirmDestructiveModal
         open={!!listProps.pending}
-        title={
-          listProps.pending?.type === "suspend"
-            ? "Suspend Agency"
-            : "Move Agency to Vault"
-        }
+        title={listProps.pending?.type === "suspend" ? "Suspend Agency" : "Move Agency to Vault"}
         message={
           listProps.pending?.type === "suspend"
             ? `This will immediately lock every user under ${listProps.pending?.tenant.name}. They will be unable to sign in, book trips, or generate contracts until unsuspended.`

@@ -15,7 +15,12 @@ export function usePartnerEmailChange(currentEmail: string) {
   const [sentMessage, setSentMessage] = useState<string | null>(null);
 
   const same = email.trim().toLowerCase() === currentEmail.toLowerCase();
-  const emailProblem = !email.trim() || looksLikeEmail(email) ? (same ? "That's already the email you sign in with." : null) : "Enter a full email address.";
+  const emailProblem =
+    !email.trim() || looksLikeEmail(email)
+      ? same
+        ? "That's already the email you sign in with."
+        : null
+      : "Enter a full email address.";
   const canSubmit = looksLikeEmail(email) && !same && password.length > 0;
 
   const submit = async () => {

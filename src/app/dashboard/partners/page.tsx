@@ -30,7 +30,7 @@ export default function PartnersPage() {
           {isAdmin && (
             <Link
               href="/dashboard/partners/contract-wording"
-              className="inline-flex items-center gap-2 rounded-xl border border-surface-border px-4 py-2 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+              className="inline-flex items-center gap-2 rounded-ui border border-surface-border px-4 py-2 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
             >
               <Scroll size={16} aria-hidden="true" />
               Contract wording

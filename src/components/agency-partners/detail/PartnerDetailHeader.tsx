@@ -3,17 +3,11 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowCounterClockwise,
-  Envelope,
-  LinkSimple,
-  PencilSimple,
-  Prohibit,
-} from "@phosphor-icons/react";
+import { ArrowLeft, ArrowCounterClockwise, Envelope, LinkSimple, PencilSimple, Prohibit } from "@phosphor-icons/react";
 import ActionMenu from "@/components/ui/ActionMenu";
 import PartnerAvatar from "@/components/agency-partners/shared/PartnerAvatar";
-import PartnerStatusBadge from "@/components/agency-partners/shared/PartnerStatusBadge";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { statusOf, PARTNER_ACCOUNT_STATUS } from "@/lib/status";
 import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import { PARTNERS_PATH } from "@/lib/agency-partners/format";
 import type { AgencyPartner } from "@/lib/agency-partners/types";
@@ -56,7 +50,7 @@ export default function PartnerDetailHeader({ partner, dialogs }: { partner: Age
               <h1 className="truncate text-xl sm:text-2xl font-bold tracking-tight text-ink-primary">
                 {partner.full_name}
               </h1>
-              <PartnerStatusBadge status={partner.account_status} />
+              <StatusBadge {...statusOf(PARTNER_ACCOUNT_STATUS, partner.account_status)} />
             </div>
             <p className="mt-0.5 truncate text-sm text-ink-muted">{partner.email}</p>
           </div>

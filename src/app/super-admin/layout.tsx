@@ -7,6 +7,7 @@ import { useAuth } from "@/context/auth-context";
 import DashboardShell from "@/components/layout/DashboardShell";
 import { superAdminNav } from "@/lib/nav-config";
 import { getHomePathForRole } from "@/lib/auth-routing";
+import LiveSync from "@/components/live/LiveSync";
 
 export default function SuperAdminLayout({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -14,19 +15,19 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
 
   useEffect(() => {
     if (isLoading) return;
-    
+
     // Redirect if not authenticated
     if (!isAuthenticated) {
       router.replace("/login");
       return;
     }
-    
+
     // Redirect non-super-admins to tenant dashboard
     if (user?.role !== "super_admin") {
       router.replace(getHomePathForRole(user?.role));
       return;
     }
-    
+
     // Block inactive/suspended users
     if (!user?.is_active || user.is_suspended) {
       router.replace("/login");
@@ -47,8 +48,9 @@ export default function SuperAdminLayout({ children }: { children: React.ReactNo
   if (!isAuthenticated || user?.role !== "super_admin") return null;
 
   return (
-    <DashboardShell navItems={superAdminNav}>
-      {children}
-    </DashboardShell>
+    <>
+      <LiveSync audience="staff" sessionKey={user.id} />
+      <DashboardShell navItems={superAdminNav}>{children}</DashboardShell>
+    </>
   );
 }

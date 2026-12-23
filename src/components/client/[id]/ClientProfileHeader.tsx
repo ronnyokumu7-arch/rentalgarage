@@ -41,13 +41,7 @@ type CompactAction = {
    Action group (dropdown + compact buttons)
 ────────────────────────────────────────────────────────────────────── */
 
-function ProfileActionGroup({
-  actions,
-  compact = [],
-}: {
-  actions: ActionItem[];
-  compact?: CompactAction[];
-}) {
+function ProfileActionGroup({ actions, compact = [] }: { actions: ActionItem[]; compact?: CompactAction[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -80,7 +74,7 @@ function ProfileActionGroup({
             rel={btn.href.startsWith("http") ? "noopener noreferrer" : undefined}
             title={btn.label}
             aria-label={btn.label}
-            className={`w-10 h-10 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] flex items-center justify-center transition-all active:scale-95 ${toneClass}`}
+            className={`w-10 h-10 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] flex items-center justify-center transition-all active:scale-95 ${toneClass}`}
           >
             <Icon size={18} aria-hidden="true" />
           </a>
@@ -96,7 +90,7 @@ function ProfileActionGroup({
             aria-label="More actions"
             aria-haspopup="menu"
             aria-expanded={open}
-            className="w-10 h-10 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all active:scale-95"
+            className="w-10 h-10 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] flex items-center justify-center text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all active:scale-95"
           >
             <MoreVertical size={18} aria-hidden="true" />
           </button>
@@ -104,7 +98,7 @@ function ProfileActionGroup({
           {open && (
             <div
               role="menu"
-              className="absolute right-0 top-[calc(100%+6px)] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-[var(--shadow-lg)] overflow-hidden animate-in fade-in zoom-in-95 duration-150 z-50"
+              className="absolute right-0 top-[calc(100%+6px)] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-lg)] overflow-hidden animate-in fade-in zoom-in-95 duration-150 z-50"
             >
               <div className="py-1">
                 {visibleActions.map((action, i) => {
@@ -120,9 +114,7 @@ function ProfileActionGroup({
                   const separator = action.tone === "danger" && i > 0;
                   return (
                     <div key={action.label}>
-                      {separator && (
-                        <div className="h-px bg-[var(--color-surface-border)] my-1" />
-                      )}
+                      {separator && <div className="h-px bg-[var(--color-surface-border)] my-1" />}
                       <button
                         type="button"
                         role="menuitem"

@@ -3,24 +3,21 @@ import { APP_MESSAGES } from "@/lib/app-messages";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "@/lib/notifications";
 import { tenantsApi } from "@/lib/api/tenants";
-import type { 
-  PaymentGatewayPayload, 
-  GatewayType 
-} from "@/lib/types";
+import type { PaymentGatewayPayload, GatewayType } from "@/lib/types";
 
 /**
- * Strips out masked credentials (e.g., "****1234") and empty strings 
+ * Strips out masked credentials (e.g., "****1234") and empty strings
  * before sending a payload to the backend.
- * 
+ *
  * WHY THIS IS CRITICAL:
- * The backend masks secrets on GET requests. If a user opens the edit modal, 
- * doesn't touch a secret field, and clicks "Save", the UI would normally send 
+ * The backend masks secrets on GET requests. If a user opens the edit modal,
+ * doesn't touch a secret field, and clicks "Save", the UI would normally send
  * the masked string back, permanently corrupting the real credentials in the DB.
  * This function ensures we ONLY send fields that the user actually modified.
  */
 const sanitizePayload = (payload: PaymentGatewayPayload): PaymentGatewayPayload => {
   const sanitized: PaymentGatewayPayload = {};
-  
+
   for (const [key, value] of Object.entries(payload)) {
     // Skip masked credentials
     if (typeof value === "string" && value.startsWith("****")) {
@@ -32,13 +29,13 @@ const sanitizePayload = (payload: PaymentGatewayPayload): PaymentGatewayPayload 
     }
     sanitized[key] = value;
   }
-  
+
   return sanitized;
 };
 
 /**
  * @hook usePaymentGateways
- * @description 
+ * @description
  * Manages the full lifecycle of payment gateway configurations for a specific tenant.
  * Works seamlessly for both Super Admins (managing any tenant) and Tenant Admins (self-service).
  */
@@ -70,7 +67,15 @@ export function usePaymentGateways(tenantId: number | string) {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ gatewayType, configId, payload }: { gatewayType: GatewayType | string; configId: number; payload: PaymentGatewayPayload }) =>
+    mutationFn: ({
+      gatewayType,
+      configId,
+      payload,
+    }: {
+      gatewayType: GatewayType | string;
+      configId: number;
+      payload: PaymentGatewayPayload;
+    }) =>
       // ✅ CRITICAL: Sanitize the payload to prevent overwriting secrets with masked strings
       tenantsApi.updatePaymentGateway(tenantId, gatewayType, configId, sanitizePayload(payload)),
     onSuccess: () => {

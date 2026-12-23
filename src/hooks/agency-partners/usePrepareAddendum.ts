@@ -41,8 +41,8 @@ export function usePrepareAddendum(partnerId: number, enabled: boolean) {
     setRenew,
     preview,
     /** Nothing waiting and no renewal chosen. */
-    empty: preview.isError && !preview.isFetching,
-    canSend: Boolean(preview.data) && !preview.isFetching && !preview.isError,
+    empty: preview.isError && !preview.isPending,
+    canSend: Boolean(preview.data) && !preview.isPlaceholderData && !preview.isError,
     send,
     sending: action.submitting,
     error: action.error,

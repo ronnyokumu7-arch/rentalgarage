@@ -16,9 +16,8 @@ interface EmergencyContactEditModalProps {
 }
 
 const inputClass =
-  "w-full px-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-sm text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all placeholder:text-[var(--color-ink-subtle)]";
-const labelClass =
-  "block text-[10px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1.5";
+  "w-full px-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-sm text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all placeholder:text-[var(--color-ink-subtle)]";
+const labelClass = "block text-2xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1.5";
 
 export default function EmergencyContactEditModal({
   open,
@@ -70,7 +69,7 @@ export default function EmergencyContactEditModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all"
+            className="px-5 py-2.5 rounded-ui text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all"
           >
             Cancel
           </button>
@@ -78,7 +77,7 @@ export default function EmergencyContactEditModal({
             type="button"
             onClick={onSave}
             disabled={loading}
-            className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-md shadow-[var(--color-primary)]/20 transition-all active:scale-[0.98] disabled:opacity-50"
+            className="px-6 py-2.5 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-md shadow-[var(--color-primary)]/20 transition-all active:scale-[0.98] disabled:opacity-50"
           >
             {loading ? "Saving..." : "Save Changes"}
           </button>

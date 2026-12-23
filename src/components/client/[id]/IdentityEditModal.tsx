@@ -22,9 +22,8 @@ interface IdentityEditModalProps {
 }
 
 const inputClass =
-  "w-full px-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-sm text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all placeholder:text-[var(--color-ink-subtle)]";
-const labelClass =
-  "block text-[10px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1.5";
+  "w-full px-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-sm text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all placeholder:text-[var(--color-ink-subtle)]";
+const labelClass = "block text-2xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1.5";
 
 export default function IdentityEditModal({
   open,
@@ -48,13 +47,9 @@ export default function IdentityEditModal({
       <div className="space-y-5">
         <div className="flex justify-center mb-4">
           <div className="relative group">
-            <div className="w-24 h-24 rounded-2xl bg-[var(--color-surface-hover)] flex items-center justify-center overflow-hidden border border-[var(--color-surface-border)] shadow-sm">
+            <div className="w-24 h-24 rounded-ui bg-[var(--color-surface-hover)] flex items-center justify-center overflow-hidden border border-[var(--color-surface-border)] shadow-sm">
               {avatarPreview ? (
-                <img
-                  src={avatarPreview}
-                  alt="Preview"
-                  className="w-full h-full object-cover"
-                />
+                <img src={avatarPreview} alt="Preview" className="w-full h-full object-cover" />
               ) : (
                 <UserCircle size={40} className="text-[var(--color-primary)]" aria-hidden="true" />
               )}
@@ -129,14 +124,14 @@ export default function IdentityEditModal({
         <div className="flex items-center justify-end gap-3 pt-5 border-t border-[var(--color-surface-border)]">
           <button
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all"
+            className="px-5 py-2.5 rounded-ui text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all"
           >
             Cancel
           </button>
           <button
             onClick={onSave}
             disabled={loading}
-            className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-md shadow-[var(--color-primary)]/20 transition-all active:scale-[0.98] disabled:opacity-50"
+            className="px-6 py-2.5 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-md shadow-[var(--color-primary)]/20 transition-all active:scale-[0.98] disabled:opacity-50"
           >
             {loading ? "Saving..." : "Save Changes"}
           </button>

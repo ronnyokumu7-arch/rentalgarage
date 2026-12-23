@@ -59,7 +59,7 @@ export default function CardGrid<T>({
   footerClassName = "",
   compact = false,
   onCardClick,
-  maxHeight = "calc(100vh - 200px)",
+  maxHeight = "none",
   containerClassName = "",
   showGlassEffect = false,
   renderActionSheetBadge,
@@ -205,9 +205,12 @@ export default function CardGrid<T>({
     [getCardId, openActionId, calculateDropdownPosition, isMobile, rowActions]
   );
 
-  const handleCardClick = useCallback((item: T) => {
-    if (onCardClick) onCardClick(item);
-  }, [onCardClick]);
+  const handleCardClick = useCallback(
+    (item: T) => {
+      if (onCardClick) onCardClick(item);
+    },
+    [onCardClick]
+  );
 
   const renderSkeletons = () => {
     const count = loadingSkeletons > 0 ? loadingSkeletons : 3;
@@ -216,19 +219,19 @@ export default function CardGrid<T>({
         {[...Array(count)].map((_, i) => (
           <div
             key={i}
-            className={`p-4 rounded-xl bg-[var(--color-surface-hover)]/40 border border-[var(--color-surface-border)] animate-pulse ${
-              compact ? 'p-3' : 'p-4'
+            className={`p-4 rounded-ui bg-[var(--color-surface-hover)]/40 border border-[var(--color-surface-border)] animate-pulse ${
+              compact ? "p-3" : "p-4"
             }`}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="w-10 h-10 rounded-full bg-[var(--color-surface)] border border-[var(--color-surface-border)] flex-shrink-0" />
                 <div className="min-w-0 flex-1 space-y-2">
-                  <div className="h-4 bg-[var(--color-surface-hover)] rounded w-3/4" />
-                  <div className="h-3 bg-[var(--color-surface-hover)] rounded w-1/2" />
+                  <div className="h-4 bg-[var(--color-surface-hover)] rounded-ui w-3/4" />
+                  <div className="h-3 bg-[var(--color-surface-hover)] rounded-ui w-1/2" />
                 </div>
               </div>
-              <div className="w-8 h-8 rounded-lg bg-[var(--color-surface-hover)] flex-shrink-0" />
+              <div className="w-8 h-8 rounded-ui bg-[var(--color-surface-hover)] flex-shrink-0" />
             </div>
           </div>
         ))}
@@ -239,7 +242,7 @@ export default function CardGrid<T>({
   const renderEmptyState = () => (
     <div className="flex items-center justify-center h-full min-h-[200px] p-12 text-center">
       <div>
-        <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+        <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
           <MoreVertical size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
         </div>
         <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">{emptyMessage}</h3>
@@ -266,15 +269,16 @@ export default function CardGrid<T>({
           }}
           disabled={action.disabled}
           className={`
-            w-full flex items-center gap-3 px-4 py-4 text-sm font-medium rounded-xl transition-colors
+            w-full flex items-center gap-3 px-4 py-4 text-sm font-medium rounded-ui transition-colors
             touch-manipulation min-h-[52px]
-            ${action.disabled
-              ? "text-[var(--color-ink-subtle)] cursor-not-allowed"
-              : action.variant === "danger"
-              ? "text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)] active:bg-[var(--color-danger-bg)]/80"
-              : action.variant === "primary"
-              ? "text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 active:bg-[var(--color-primary)]/20"
-              : "text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] active:bg-[var(--color-surface-hover)]/80"
+            ${
+              action.disabled
+                ? "text-[var(--color-ink-subtle)] cursor-not-allowed"
+                : action.variant === "danger"
+                  ? "text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)] active:bg-[var(--color-danger-bg)]/80"
+                  : action.variant === "primary"
+                    ? "text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 active:bg-[var(--color-primary)]/20"
+                    : "text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] active:bg-[var(--color-surface-hover)]/80"
             }
           `}
           role="menuitem"
@@ -289,253 +293,264 @@ export default function CardGrid<T>({
 
   if (loading) return renderSkeletons();
 
+  const boxed = maxHeight !== "none";
+
   return (
     <>
+      {/* "none" (default): the cards scroll with the page, so a pinned bar
+          above them stays put. A height gives the list its own scroll box. */}
       <div
-        className={`overflow-y-auto overflow-x-hidden scroll-smooth ${containerClassName}`}
-        style={{
-          maxHeight: typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight,
-          WebkitOverflowScrolling: 'touch',
-        }}
+        className={`${boxed ? "overflow-y-auto overflow-x-hidden scroll-smooth" : ""} ${containerClassName}`}
+        style={
+          boxed
+            ? {
+                maxHeight: typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight,
+                WebkitOverflowScrolling: "touch",
+              }
+            : undefined
+        }
       >
-        <div className={`space-y-3 ${compact ? 'p-2' : 'p-4'} ${data.length === 0 ? 'h-full' : ''}`}>
-          {data.length === 0 ? renderEmptyState() : data.map((item) => {
-            const id = getCardId(item);
-            const actions = rowActions && (typeof rowActions === "function" ? rowActions(item) : rowActions);
-            const hasActions = actions && actions.length > 0;
+        <div className={`space-y-3 ${compact ? "p-2" : "p-4"} ${data.length === 0 ? "h-full" : ""}`}>
+          {data.length === 0
+            ? renderEmptyState()
+            : data.map((item) => {
+                const id = getCardId(item);
+                const actions = rowActions && (typeof rowActions === "function" ? rowActions(item) : rowActions);
+                const hasActions = actions && actions.length > 0;
 
-            return (
-              <div
-                key={id}
-                className={`
-                  rounded-xl
-                  ${showGlassEffect
-                    ? 'bg-[var(--color-surface)]/80 backdrop-blur-xl border border-[var(--color-surface-border)]/70 shadow-[0_8px_32px_rgba(0,0,0,0.08)]'
-                    : 'bg-[var(--color-surface-hover)]/40 border border-[var(--color-surface-border)]'
+                return (
+                  <div
+                    key={id}
+                    className={`
+                  rounded-ui
+                  ${
+                    showGlassEffect
+                      ? "bg-[var(--color-surface)]/80 backdrop-blur-xl border border-[var(--color-surface-border)]/70 shadow-[0_8px_32px_rgba(0,0,0,0.08)]"
+                      : "bg-[var(--color-surface-hover)]/40 border border-[var(--color-surface-border)]"
                   }
                   hover:border-[var(--color-primary)]/30
                   transition-all shadow-sm
-                  ${onCardClick ? 'cursor-pointer hover:shadow-md' : ''}
-                  ${compact ? 'p-3' : 'p-4'}
+                  ${onCardClick ? "cursor-pointer hover:shadow-md" : ""}
+                  ${compact ? "p-3" : "p-4"}
                   ${cardClassName}
                 `}
-                onClick={() => handleCardClick(item)}
-                role={onCardClick ? 'button' : undefined}
-                tabIndex={onCardClick ? 0 : undefined}
-                onKeyDown={onCardClick ? (e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleCardClick(item);
-                  }
-                } : undefined}
-              >
-                <div className={`flex items-start justify-between gap-3 ${headerClassName}`}>
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="min-w-0 flex-1">
-                      {renderCardHeader({ item, onTitleClick: () => {} })}
-                    </div>
-                  </div>
-
-                  {hasActions && (
-                    <div className="relative flex-shrink-0" data-card-actions={id}>
-                      <button
-                        ref={actionButtonRef}
-                        type="button"
-                        onClick={(e) => handleToggleActions(e, item)}
-                        onTouchStart={(e) => {
-                          if (e.touches.length === 1) {
-                            touchStartPos.current = {
-                              x: e.touches[0].clientX,
-                              y: e.touches[0].clientY,
-                            };
-                          }
-                        }}
-                        onTouchEnd={(e) => {
-                          if (touchStartPos.current && e.changedTouches.length === 1) {
-                            const dx = Math.abs(e.changedTouches[0].clientX - touchStartPos.current.x);
-                            const dy = Math.abs(e.changedTouches[0].clientY - touchStartPos.current.y);
-                            if (dx < 10 && dy < 10) {
-                              if (e.cancelable) e.preventDefault();
-                              handleToggleActions(e, item, {
-                                x: touchStartPos.current.x,
-                                y: touchStartPos.current.y,
-                              });
+                    onClick={() => handleCardClick(item)}
+                    role={onCardClick ? "button" : undefined}
+                    tabIndex={onCardClick ? 0 : undefined}
+                    onKeyDown={
+                      onCardClick
+                        ? (e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              handleCardClick(item);
                             }
                           }
-                          touchStartPos.current = null;
-                        }}
-                        className={`
-                          w-8 h-8 flex items-center justify-center rounded-lg
+                        : undefined
+                    }
+                  >
+                    <div className={`flex items-start justify-between gap-3 ${headerClassName}`}>
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="min-w-0 flex-1">{renderCardHeader({ item, onTitleClick: () => {} })}</div>
+                      </div>
+
+                      {hasActions && (
+                        <div className="relative flex-shrink-0" data-card-actions={id}>
+                          <button
+                            ref={actionButtonRef}
+                            type="button"
+                            onClick={(e) => handleToggleActions(e, item)}
+                            onTouchStart={(e) => {
+                              if (e.touches.length === 1) {
+                                touchStartPos.current = {
+                                  x: e.touches[0].clientX,
+                                  y: e.touches[0].clientY,
+                                };
+                              }
+                            }}
+                            onTouchEnd={(e) => {
+                              if (touchStartPos.current && e.changedTouches.length === 1) {
+                                const dx = Math.abs(e.changedTouches[0].clientX - touchStartPos.current.x);
+                                const dy = Math.abs(e.changedTouches[0].clientY - touchStartPos.current.y);
+                                if (dx < 10 && dy < 10) {
+                                  if (e.cancelable) e.preventDefault();
+                                  handleToggleActions(e, item, {
+                                    x: touchStartPos.current.x,
+                                    y: touchStartPos.current.y,
+                                  });
+                                }
+                              }
+                              touchStartPos.current = null;
+                            }}
+                            className={`
+                          w-8 h-8 flex items-center justify-center rounded-ui
                           text-[var(--color-ink-muted)] hover:bg-[var(--color-surface)]
                           transition-all hover:text-[var(--color-ink)]
                           active:scale-95 touch-manipulation
                         `}
-                        title="More actions"
-                        aria-label="More actions"
-                        aria-expanded={openActionId === id}
-                        aria-haspopup="true"
-                      >
-                        <MoreVertical size={compact ? 16 : 18} aria-hidden="true" />
-                      </button>
+                            title="More actions"
+                            aria-label="More actions"
+                            aria-expanded={openActionId === id}
+                            aria-haspopup="true"
+                          >
+                            <MoreVertical size={compact ? 16 : 18} aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
 
-                <div className={`mt-3 ${bodyClassName}`}>
-                  {renderCardBody({ item, onTitleClick: () => {} })}
-                </div>
+                    <div className={`mt-3 ${bodyClassName}`}>{renderCardBody({ item, onTitleClick: () => {} })}</div>
 
-                {renderCardFooter && (
-                  <div className={`mt-3 pt-3 border-t border-[var(--color-surface-border)] ${footerClassName}`}>
-                    {renderCardFooter({ item, onTitleClick: () => {} })}
+                    {renderCardFooter && (
+                      <div className={`mt-3 pt-3 border-t border-[var(--color-surface-border)] ${footerClassName}`}>
+                        {renderCardFooter({ item, onTitleClick: () => {} })}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            );
-          })}
+                );
+              })}
         </div>
       </div>
 
-      {mounted && openActionId !== null && (() => {
-        const item = data.find((d) => getCardId(d) === openActionId);
-        if (!item) return null;
+      {mounted &&
+        openActionId !== null &&
+        (() => {
+          const item = data.find((d) => getCardId(d) === openActionId);
+          if (!item) return null;
 
-        const actions = typeof rowActions === "function" ? rowActions(item) : rowActions || [];
-        if (actions.length === 0) return null;
+          const actions = typeof rowActions === "function" ? rowActions(item) : rowActions || [];
+          if (actions.length === 0) return null;
 
-        if (isMobile) {
-          return (
-            <OverlayPortal
-              onClose={() => {
-                setOpenActionId(null);
-                setDropdownPos(null);
-                setTouchAnchor(null);
-              }}
-            >
-            <>
-              {/* ✅ Mobile backdrop: stops propagation on BOTH click and touchstart */}
-              <div
-                className="fixed inset-0 z-[9990] bg-black/60 animate-in fade-in duration-200"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  e.preventDefault();
+          if (isMobile) {
+            return (
+              <OverlayPortal
+                onClose={() => {
                   setOpenActionId(null);
                   setDropdownPos(null);
                   setTouchAnchor(null);
                 }}
-                onTouchStart={(e) => {
-                  e.stopPropagation();
-                  e.preventDefault();
-                  setOpenActionId(null);
-                  setDropdownPos(null);
-                  setTouchAnchor(null);
-                }}
-              />
-
-              <div
-                className="fixed left-0 right-0 z-[9999] bg-[var(--color-surface)] rounded-t-[28px] border-t border-[var(--color-surface-border)]
-                shadow-[0_-20px_60px_rgba(0,0,0,0.3)]
-                pb-[calc(env(safe-area-inset-bottom,16px)+16px)]"
-                style={{
-                  bottom: 0,
-                  animation: `sheetUp 350ms cubic-bezier(0.16, 1, 0.3, 1) forwards`,
-                  transformOrigin: touchAnchor ? `${touchAnchor.x}px ${touchAnchor.y}px` : 'center bottom',
-                }}
-                onClick={(e) => e.stopPropagation()}
-                onTouchStart={(e) => e.stopPropagation()}
-                role="dialog"
-                aria-label="Action menu"
               >
-                <div className="flex justify-center pt-3 pb-2">
-                  <div className="w-12 h-1.5 rounded-full bg-[var(--color-surface-border)] opacity-60" />
-                </div>
-
-                <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--color-surface-border)]">
-                  <span className="text-base font-bold text-[var(--color-ink)]">Quick Actions</span>
-                  <button
+                <>
+                  {/* ✅ Mobile backdrop: stops propagation on BOTH click and touchstart */}
+                  <div
+                    className="fixed inset-0 z-[9990] bg-black/60 animate-in fade-in duration-200"
                     onClick={(e) => {
                       e.stopPropagation();
+                      e.preventDefault();
                       setOpenActionId(null);
                       setDropdownPos(null);
                       setTouchAnchor(null);
                     }}
-                    className="p-2 rounded-full bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-border)] transition-all active:scale-95"
-                    aria-label="Close"
+                    onTouchStart={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      setOpenActionId(null);
+                      setDropdownPos(null);
+                      setTouchAnchor(null);
+                    }}
+                  />
+
+                  <div
+                    className="fixed left-0 right-0 z-[9999] bg-[var(--color-surface)] rounded-t-ui border-t border-[var(--color-surface-border)]
+                shadow-[0_-20px_60px_rgba(0,0,0,0.3)]
+                pb-[calc(env(safe-area-inset-bottom,16px)+16px)]"
+                    style={{
+                      bottom: 0,
+                      animation: `sheetUp 350ms cubic-bezier(0.16, 1, 0.3, 1) forwards`,
+                      transformOrigin: touchAnchor ? `${touchAnchor.x}px ${touchAnchor.y}px` : "center bottom",
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
+                    role="dialog"
+                    aria-label="Action menu"
                   >
-                    <X size={18} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
-                  </button>
-                </div>
+                    <div className="flex justify-center pt-3 pb-2">
+                      <div className="w-12 h-1.5 rounded-full bg-[var(--color-surface-border)] opacity-60" />
+                    </div>
 
-                {renderActionSheetBadge && (
-                  <div className="px-5 pt-3 pb-1">{renderActionSheetBadge(item)}</div>
-                )}
+                    <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--color-surface-border)]">
+                      <span className="text-base font-bold text-[var(--color-ink)]">Quick Actions</span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpenActionId(null);
+                          setDropdownPos(null);
+                          setTouchAnchor(null);
+                        }}
+                        className="p-2 rounded-full bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-border)] transition-all active:scale-95"
+                        aria-label="Close"
+                      >
+                        <X size={18} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
+                      </button>
+                    </div>
 
-                <div className="p-3 max-h-[55vh] overflow-y-auto overscroll-contain">
-                  {renderActionItems(item, true)}
-                </div>
-              </div>
+                    {renderActionSheetBadge && <div className="px-5 pt-3 pb-1">{renderActionSheetBadge(item)}</div>}
 
-              <style>{`
+                    <div className="p-3 max-h-[55vh] overflow-y-auto overscroll-contain">
+                      {renderActionItems(item, true)}
+                    </div>
+                  </div>
+
+                  <style>{`
                 @keyframes sheetUp {
                   0% { transform: translateY(100%) scale(0.9); opacity: 0.5; }
                   60% { transform: translateY(-5px) scale(1.01); }
                   100% { transform: translateY(0) scale(1); opacity: 1; }
                 }
               `}</style>
-            </>
-            </OverlayPortal>
-          );
-        }
+                </>
+              </OverlayPortal>
+            );
+          }
 
-        if (dropdownPos) {
-          return (
-            <OverlayPortal
-              onClose={() => {
-                setOpenActionId(null);
-                setDropdownPos(null);
-              }}
-              lockScroll={false}
-            >
-            <>
-              {/* ✅ Desktop backdrop: stops propagation on click */}
-              <div
-                className="fixed inset-0 z-[9990]"
-                onClick={(e) => {
-                  e.stopPropagation();
+          if (dropdownPos) {
+            return (
+              <OverlayPortal
+                onClose={() => {
                   setOpenActionId(null);
                   setDropdownPos(null);
                 }}
-                onTouchStart={(e) => {
-                  e.stopPropagation();
-                  setOpenActionId(null);
-                  setDropdownPos(null);
-                }}
-              />
-
-              <div
-                ref={dropdownRef}
-                data-dropdown-menu={openActionId}
-                className="fixed z-[9999] min-w-[180px] max-w-[280px] bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
-                style={{
-                  top: dropdownPos.top,
-                  right: dropdownPos.right,
-                  maxHeight: '60vh',
-                  overflowY: 'auto',
-                }}
-                onClick={(e) => e.stopPropagation()}
-                onTouchStart={(e) => e.stopPropagation()}
-                role="menu"
-                aria-label="Action menu"
+                lockScroll={false}
               >
-                {renderActionItems(item, false)}
-              </div>
-            </>
-            </OverlayPortal>
-          );
-        }
+                <>
+                  {/* ✅ Desktop backdrop: stops propagation on click */}
+                  <div
+                    className="fixed inset-0 z-[9990]"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setOpenActionId(null);
+                      setDropdownPos(null);
+                    }}
+                    onTouchStart={(e) => {
+                      e.stopPropagation();
+                      setOpenActionId(null);
+                      setDropdownPos(null);
+                    }}
+                  />
 
-        return null;
-      })()}
+                  <div
+                    ref={dropdownRef}
+                    data-dropdown-menu={openActionId}
+                    className="fixed z-[9999] min-w-[180px] max-w-[280px] bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+                    style={{
+                      top: dropdownPos.top,
+                      right: dropdownPos.right,
+                      maxHeight: "60vh",
+                      overflowY: "auto",
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                    onTouchStart={(e) => e.stopPropagation()}
+                    role="menu"
+                    aria-label="Action menu"
+                  >
+                    {renderActionItems(item, false)}
+                  </div>
+                </>
+              </OverlayPortal>
+            );
+          }
+
+          return null;
+        })()}
     </>
   );
 }

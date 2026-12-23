@@ -2,7 +2,15 @@
 "use client";
 
 import { useState } from "react";
-import { CircleNotch as Loader2, WarningCircle as AlertCircle, Clock, Calendar, CalendarDots as CalendarDays, RocketLaunch as Rocket, Lightning as Zap } from "@phosphor-icons/react/ssr";
+import {
+  CircleNotch as Loader2,
+  WarningCircle as AlertCircle,
+  Clock,
+  Calendar,
+  CalendarDots as CalendarDays,
+  RocketLaunch as Rocket,
+  Lightning as Zap,
+} from "@phosphor-icons/react/ssr";
 import { useFinancialOverview } from "@/hooks/financials/useFinancialOverview";
 
 import RevenueOverviewWidget from "./overview/RevenueOverviewWidget";
@@ -42,9 +50,9 @@ export default function OverviewTab() {
       <div className="flex flex-col items-center justify-center h-96 text-[var(--color-danger-text)]">
         <AlertCircle className="w-8 h-8 mb-4" aria-hidden="true" />
         <p className="text-sm font-medium mb-2">Failed to load dashboard data</p>
-        <button 
+        <button
           onClick={refetch}
-          className="text-xs px-4 py-2 rounded-lg bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-border)] transition-colors"
+          className="text-xs px-4 py-2 rounded-ui bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-border)] transition-colors"
         >
           Try Again
         </button>
@@ -59,14 +67,16 @@ export default function OverviewTab() {
     const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
     const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-    return activities.filter(activity => {
-      // ✅ FIXED: Use activity.created_at (raw ActivityLog field)
-      const activityDate = new Date(activity.created_at);
-      if (timeFilter === "today") return activityDate >= today;
-      if (timeFilter === "week") return activityDate >= weekAgo;
-      if (timeFilter === "month") return activityDate >= monthAgo;
-      return true;
-    }).slice(0, 10); // ✅ Feed window shows ~3 cards; the rest scrolls
+    return activities
+      .filter((activity) => {
+        // ✅ FIXED: Use activity.created_at (raw ActivityLog field)
+        const activityDate = new Date(activity.created_at);
+        if (timeFilter === "today") return activityDate >= today;
+        if (timeFilter === "week") return activityDate >= weekAgo;
+        if (timeFilter === "month") return activityDate >= monthAgo;
+        return true;
+      })
+      .slice(0, 10); // ✅ Feed window shows ~3 cards; the rest scrolls
   };
 
   const filteredActivities = filterActivitiesByTime(data.recent_activity);
@@ -99,23 +109,25 @@ export default function OverviewTab() {
 
       <div className="space-y-6">
         {/* ✅ Activity Feed Container with Premium Header */}
-        <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
           <div className="p-5 border-b border-[var(--color-surface-border)] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 flex items-center justify-center text-[var(--color-primary)]">
+              <div className="w-8 h-8 rounded-ui bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 flex items-center justify-center text-[var(--color-primary)]">
                 <Rocket size={16} aria-hidden="true" />
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">Recent Activity</p>
-                <p className="text-[10px] text-[var(--color-ink-subtle)]">Live feed of your business</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
+                  Recent Activity
+                </p>
+                <p className="text-2xs text-[var(--color-ink-subtle)]">Live feed of your business</p>
               </div>
             </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setTimeFilter("today")}
-                className={`p-1.5 rounded-lg transition-all ${
-                  timeFilter === "today" 
-                    ? "bg-[var(--color-primary)] text-white" 
+                className={`p-1.5 rounded-ui transition-all ${
+                  timeFilter === "today"
+                    ? "bg-[var(--color-primary)] text-white"
                     : "text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)]"
                 }`}
                 title="Today"
@@ -124,9 +136,9 @@ export default function OverviewTab() {
               </button>
               <button
                 onClick={() => setTimeFilter("week")}
-                className={`p-1.5 rounded-lg transition-all ${
-                  timeFilter === "week" 
-                    ? "bg-[var(--color-primary)] text-white" 
+                className={`p-1.5 rounded-ui transition-all ${
+                  timeFilter === "week"
+                    ? "bg-[var(--color-primary)] text-white"
                     : "text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)]"
                 }`}
                 title="This Week"
@@ -135,9 +147,9 @@ export default function OverviewTab() {
               </button>
               <button
                 onClick={() => setTimeFilter("month")}
-                className={`p-1.5 rounded-lg transition-all ${
-                  timeFilter === "month" 
-                    ? "bg-[var(--color-primary)] text-white" 
+                className={`p-1.5 rounded-ui transition-all ${
+                  timeFilter === "month"
+                    ? "bg-[var(--color-primary)] text-white"
                     : "text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)]"
                 }`}
                 title="This Month"
@@ -152,19 +164,19 @@ export default function OverviewTab() {
         </div>
 
         {/* ✅ Quick Actions Container with Premium Header */}
-        <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden p-5">
+        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden p-5">
           <div className="flex items-center gap-2.5 mb-4">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500/20 to-orange-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400">
+            <div className="w-8 h-8 rounded-ui bg-gradient-to-br from-amber-500/20 to-orange-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400">
               <Zap size={16} aria-hidden="true" />
             </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">Quick Actions</p>
-              <p className="text-[10px] text-[var(--color-ink-subtle)]">Common tasks at your fingertips</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">Quick Actions</p>
+              <p className="text-2xs text-[var(--color-ink-subtle)]">Common tasks at your fingertips</p>
             </div>
           </div>
-          
+
           {/* ✅ NEW: Open modals instead of redirecting to tabs */}
-          <QuickActions 
+          <QuickActions
             onOpenCreateQuotation={() => setIsQuotationModalOpen(true)}
             onOpenRecordPayment={() => setIsPaymentModalOpen(true)}
             onOpenGenerateContract={() => setIsContractModalOpen(true)}

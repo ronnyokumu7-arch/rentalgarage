@@ -29,10 +29,10 @@ export function useExtendBooking(onSuccess: () => void) {
     try {
       await bookingsApi.extend(selectedBooking.id, payload);
       toast.success(APP_MESSAGES.toastBookingExtendedSuccessfully);
-      
+
       // ✅ This now correctly calls the renamed function
       closeExtendModal();
-      
+
       onSuccess(); // Trigger parent refetch
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToExtendBooking);

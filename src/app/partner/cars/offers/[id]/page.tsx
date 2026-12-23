@@ -34,7 +34,12 @@ export default function CarOfferPage() {
         href="/partner/cars"
         className="group inline-flex items-center gap-2 text-sm font-semibold text-ink-muted transition-colors hover:text-primary"
       >
-        <ArrowLeft size={16} weight="bold" aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5" />
+        <ArrowLeft
+          size={16}
+          weight="bold"
+          aria-hidden="true"
+          className="transition-transform group-hover:-translate-x-0.5"
+        />
         My cars
       </Link>
 
@@ -44,8 +49,12 @@ export default function CarOfferPage() {
           <SkeletonCard variant="card" rows={4} />
         </div>
       ) : notFound ? (
-        <div className="rounded-2xl border border-surface-border bg-surface">
-          <EmptyState icon={CarProfile} title="Car not found" description="We couldn't find this car on your account." />
+        <div className="rounded-ui border border-surface-border bg-surface">
+          <EmptyState
+            icon={CarProfile}
+            title="Car not found"
+            description="We couldn't find this car on your account."
+          />
         </div>
       ) : offer.isError ? (
         <PortalRetry what="this car" onRetry={() => void offer.refetch()} />
@@ -72,7 +81,11 @@ export default function CarOfferPage() {
               <DocumentsCard
                 car={offer.data}
                 readOnly={!care.editable}
-                description={care.editable ? "PDF or a clear photo, up to 10 MB. No logbook needed." : "What you sent with the car."}
+                description={
+                  care.editable
+                    ? "PDF or a clear photo, up to 10 MB. No logbook needed."
+                    : "What you sent with the car."
+                }
                 uploading={care.uploading}
                 opening={care.opening}
                 onUpload={care.uploadDocument}
@@ -92,7 +105,11 @@ export default function CarOfferPage() {
                   <FeaturesCard features={offer.data.features} save={care.save} saving={care.saving} />
                 </>
               ) : (
-                <OfferStatusCard offer={offer.data} withdrawing={care.withdrawing} onWithdraw={() => setConfirmWithdraw(true)} />
+                <OfferStatusCard
+                  offer={offer.data}
+                  withdrawing={care.withdrawing}
+                  onWithdraw={() => setConfirmWithdraw(true)}
+                />
               )}
             </div>
           </div>

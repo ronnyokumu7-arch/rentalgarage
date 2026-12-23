@@ -17,9 +17,13 @@ interface Props {
 export default function FeaturesCard({ features, save, saving }: Props) {
   const ed = useFeaturesEditor(features, save);
   return (
-    <PortalCard icon={ListChecks} title="What's in the car" description="Spare wheel, jack, first aid kit and the like.">
+    <PortalCard
+      icon={ListChecks}
+      title="What's in the car"
+      description="Spare wheel, jack, first aid kit and the like."
+    >
       {ed.items.length === 0 ? (
-        <p className="rounded-2xl bg-surface-sunken px-4 py-5 text-center text-sm text-ink-muted">Nothing listed yet.</p>
+        <p className="rounded-ui bg-surface-sunken px-4 py-5 text-center text-sm text-ink-muted">Nothing listed yet.</p>
       ) : (
         <ul className="flex flex-wrap gap-2">
           {ed.items.map((item) => (
@@ -42,7 +46,9 @@ export default function FeaturesCard({ features, save, saving }: Props) {
       )}
 
       <form onSubmit={ed.add} className="mt-5 flex gap-2">
-        <label htmlFor="new-feature" className="sr-only">Add a feature</label>
+        <label htmlFor="new-feature" className="sr-only">
+          Add a feature
+        </label>
         <input
           id="new-feature"
           value={ed.draft}
@@ -50,12 +56,12 @@ export default function FeaturesCard({ features, save, saving }: Props) {
           maxLength={60}
           disabled={ed.full}
           placeholder={ed.full ? "That's the most you can list" : "Add an item, e.g. Car jack"}
-          className="min-w-0 flex-1 rounded-xl border border-surface-border bg-surface px-3.5 py-2.5 text-sm text-ink-primary outline-none transition-all placeholder-ink-faint focus:border-primary focus:ring-2 focus:ring-primary/30"
+          className="min-w-0 flex-1 rounded-ui border border-surface-border bg-surface px-3.5 py-2.5 text-sm text-ink-primary outline-none transition-all placeholder-ink-faint focus:border-primary focus:ring-2 focus:ring-primary/30"
         />
         <button
           type="submit"
           disabled={!ed.draft.trim() || ed.full}
-          className="btn-outline inline-flex items-center gap-1.5 rounded-xl px-4 text-sm font-semibold disabled:opacity-50"
+          className="btn-outline inline-flex items-center gap-1.5 rounded-ui px-4 text-sm font-semibold disabled:opacity-50"
         >
           <Plus size={16} weight="bold" aria-hidden="true" />
           Add
@@ -67,7 +73,7 @@ export default function FeaturesCard({ features, save, saving }: Props) {
           type="button"
           onClick={() => void ed.submit()}
           disabled={saving}
-          className="btn-primary mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50"
+          className="btn-primary mt-4 inline-flex w-full items-center justify-center gap-2 rounded-ui py-2.5 text-sm font-semibold disabled:opacity-50"
         >
           {saving && <Spinner size="sm" color="white" />}
           {saving ? "Saving..." : "Save changes"}

@@ -52,18 +52,18 @@ export function useEntitySelector<T>({ fetcher, searchKeys, initialData = [] }: 
   const filteredData = useMemo(() => {
     if (!search.trim()) return data;
     const searchLower = search.toLowerCase();
-    
+
     return data.filter((item) => {
       return searchKeys.some((key) => {
         // ✅ Handle nested keys (e.g., "client.full_name", "vehicle.plate_number")
-        const value = key.split('.').reduce((obj: any, k: string) => {
+        const value = key.split(".").reduce((obj: any, k: string) => {
           return obj && obj[k] !== undefined ? obj[k] : undefined;
         }, item);
-        
+
         // ✅ Fallback to flat fields (e.g., client_name, vehicle_plate)
         const flatValue = (item as any)[key];
         const finalValue = value !== undefined ? value : flatValue;
-        
+
         if (finalValue === null || finalValue === undefined) return false;
         return String(finalValue).toLowerCase().includes(searchLower);
       });
@@ -71,10 +71,13 @@ export function useEntitySelector<T>({ fetcher, searchKeys, initialData = [] }: 
   }, [data, search, searchKeys]);
 
   // ✅ Helper to find selected entity by ID
-  const getById = useCallback((id: number | null): T | undefined => {
-    if (!id) return undefined;
-    return data.find((item: any) => item.id === id);
-  }, [data]);
+  const getById = useCallback(
+    (id: number | null): T | undefined => {
+      if (!id) return undefined;
+      return data.find((item: any) => item.id === id);
+    },
+    [data]
+  );
 
   return {
     data,
@@ -83,8 +86,8 @@ export function useEntitySelector<T>({ fetcher, searchKeys, initialData = [] }: 
     search,
     setSearch,
     filteredData,
-    refetch: () => fetchData(false),       // Manual refetch is loud
-    refetchSilent: () => fetchData(true),  // Explicit silent refetch for background events
+    refetch: () => fetchData(false), // Manual refetch is loud
+    refetchSilent: () => fetchData(true), // Explicit silent refetch for background events
     getById,
   };
 }

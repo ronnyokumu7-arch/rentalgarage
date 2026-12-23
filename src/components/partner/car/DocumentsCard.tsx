@@ -50,7 +50,7 @@ function DocumentRow({
   return (
     <li className="flex flex-col gap-4 py-5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-sunken text-ink-muted">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-ui bg-surface-sunken text-ink-muted">
           <FileText size={22} weight="duotone" aria-hidden="true" />
         </div>
         <div className="min-w-0">
@@ -77,7 +77,7 @@ function DocumentRow({
             type="button"
             onClick={onOpen}
             disabled={opening}
-            className="btn-outline inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-50"
+            className="btn-outline inline-flex items-center gap-2 rounded-ui px-4 py-2 text-sm font-semibold disabled:opacity-50"
           >
             {opening ? <Spinner size="sm" /> : <ArrowSquareOut size={16} weight="bold" aria-hidden="true" />}
             View
@@ -88,7 +88,7 @@ function DocumentRow({
             type="button"
             onClick={() => input.current?.click()}
             disabled={uploading}
-            className={`${has || OPTIONAL.has(kind) ? "btn-outline" : "btn-primary"} inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-50`}
+            className={`${has || OPTIONAL.has(kind) ? "btn-outline" : "btn-primary"} inline-flex items-center gap-2 rounded-ui px-4 py-2 text-sm font-semibold disabled:opacity-50`}
           >
             {uploading ? <Spinner size="sm" /> : <UploadSimple size={16} weight="bold" aria-hidden="true" />}
             {uploading ? "Uploading..." : has ? "Replace" : "Upload"}

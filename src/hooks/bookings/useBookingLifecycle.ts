@@ -7,12 +7,9 @@ import toast from "@/lib/notifications";
 import { bookingsApi } from "@/lib/api/bookings";
 import type { Booking } from "@/lib/types";
 
-export function useBookingLifecycle(
-  booking: Booking | null | undefined,
-  onRefresh?: () => void
-) {
+export function useBookingLifecycle(booking: Booking | null | undefined, onRefresh?: () => void) {
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
-  
+
   // ✅ NEW: State to control the "Safe Passage" bypass modal
   const [showBypassModal, setShowBypassModal] = useState(false);
 
@@ -44,9 +41,9 @@ export function useBookingLifecycle(
       if (onRefresh) onRefresh();
     } catch (err: any) {
       const errorMessage = err.response?.data?.detail || "";
-      
+
       // ✅ Check if the backend rejected due to unsigned handover
-      // We use .toLowerCase().includes("handover") because the backend's `detail` 
+      // We use .toLowerCase().includes("handover") because the backend's `detail`
       // field contains the message ("...vehicle handover checklist hasn't been signed..."),
       // not the title ("Handover Checklist Not Signed").
       if (errorMessage.toLowerCase().includes("handover")) {
@@ -64,7 +61,7 @@ export function useBookingLifecycle(
     if (!booking) return;
     setLoadingAction("activate");
     setShowBypassModal(false); // Close modal immediately
-    
+
     try {
       // ✅ Pass the bypass flag to the API
       await bookingsApi.activate(booking.id, { bypass_handover: true });
@@ -77,23 +74,18 @@ export function useBookingLifecycle(
     }
   };
 
-  const confirmBooking = () =>
-    executeLifecycleAction("confirm", bookingsApi.confirm, "Booking confirmed!");
+  const confirmBooking = () => executeLifecycleAction("confirm", bookingsApi.confirm, "Booking confirmed!");
 
   const completeBooking = () =>
     executeLifecycleAction("complete", bookingsApi.complete, "Booking completed! Vehicle awaiting mileage update.");
 
-  const cancelBooking = () =>
-    executeLifecycleAction("cancel", bookingsApi.cancel, "Booking cancelled successfully.");
+  const cancelBooking = () => executeLifecycleAction("cancel", bookingsApi.cancel, "Booking cancelled successfully.");
 
-  const noShowBooking = () =>
-    executeLifecycleAction("noShow", bookingsApi.noShow, "Booking marked as no-show.");
+  const noShowBooking = () => executeLifecycleAction("noShow", bookingsApi.noShow, "Booking marked as no-show.");
 
-  const archiveBooking = () =>
-    executeLifecycleAction("archive", bookingsApi.archive, "Booking archived.");
+  const archiveBooking = () => executeLifecycleAction("archive", bookingsApi.archive, "Booking archived.");
 
-  const restoreBooking = () =>
-    executeLifecycleAction("restore", bookingsApi.restore, "Booking restored.");
+  const restoreBooking = () => executeLifecycleAction("restore", bookingsApi.restore, "Booking restored.");
 
   return {
     loadingAction,
@@ -101,7 +93,7 @@ export function useBookingLifecycle(
     showBypassModal,
     setShowBypassModal,
     confirmBypassAndActivate,
-    
+
     confirmBooking,
     activateBooking,
     completeBooking,

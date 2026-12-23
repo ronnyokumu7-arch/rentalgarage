@@ -14,7 +14,9 @@ export default function StepAdmin({ formData, updateField, showPassword, setShow
     <div className="space-y-6">
       <div className="border-b border-[var(--color-surface-border)] pb-4">
         <h2 className="text-lg font-bold text-[var(--color-ink)]">Primary Administrator Account</h2>
-        <p className="text-xs text-[var(--color-ink-muted)]">This account will receive the initial workspace owner invite and credentials.</p>
+        <p className="text-xs text-[var(--color-ink-muted)]">
+          This account will receive the initial workspace owner invite and credentials.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -29,9 +31,13 @@ export default function StepAdmin({ formData, updateField, showPassword, setShow
               value={formData.admin_name}
               onChange={(e) => updateField("admin_name", e.target.value)}
               placeholder="e.g. Jane Doe"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
+              className="w-full pl-10 pr-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
             />
-            <UserCheck size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true" />
+            <UserCheck
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
@@ -46,24 +52,34 @@ export default function StepAdmin({ formData, updateField, showPassword, setShow
               value={formData.admin_email}
               onChange={(e) => updateField("admin_email", e.target.value)}
               placeholder="e.g. j.doe@apexfleet.co.ke"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
+              className="w-full pl-10 pr-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
             />
-            <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true" />
+            <Mail
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
         {/* Admin Direct Phone */}
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider">Direct Mobile Phone</label>
+          <label className="text-xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider">
+            Direct Mobile Phone
+          </label>
           <div className="relative">
             <input
               type="text"
               value={formData.admin_phone}
               onChange={(e) => updateField("admin_phone", e.target.value)}
               placeholder="Defaults to corporate phone if blank"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
+              className="w-full pl-10 pr-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
             />
-            <Phone size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true" />
+            <Phone
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
@@ -78,9 +94,13 @@ export default function StepAdmin({ formData, updateField, showPassword, setShow
               value={formData.admin_password}
               onChange={(e) => updateField("admin_password", e.target.value)}
               placeholder="Assign initial temp password for admin"
-              className="w-full pl-10 pr-12 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm font-mono"
+              className="w-full pl-10 pr-12 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm font-mono"
             />
-            <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true" />
+            <Lock
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
+            />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
@@ -89,7 +109,9 @@ export default function StepAdmin({ formData, updateField, showPassword, setShow
               {showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
             </button>
           </div>
-          <p className="text-[11px] text-[var(--color-ink-subtle)]">Must be at least 8 characters long. The user will be required to change this upon first login.</p>
+          <p className="text-xs text-[var(--color-ink-subtle)]">
+            Must be at least 8 characters long. The user will be required to change this upon first login.
+          </p>
         </div>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { tasksApi } from "@/lib/api/tasks";
 import { usersApi } from "@/lib/api/users";
 import type { Task, User } from "@/lib/types";
 import toast from "@/lib/notifications";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export function useOperations(userId: number, currentUserRole: string, isSelfView: boolean) {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -25,39 +26,34 @@ export function useOperations(userId: number, currentUserRole: string, isSelfVie
       } else {
         return await tasksApi.getMyTasks({ page_size: 100 }); // ✅ FIXED: limit → page_size
       }
-    } catch (error) { // ✅ FIXED: catch now declares error (body logs it)
+    } catch (error) {
+      // ✅ FIXED: catch now declares error (body logs it)
       console.error("Failed to fetch tasks for context", error);
       // Fallback to my-tasks if specific user fetch fails
       return await tasksApi.getMyTasks({ page_size: 100 }); // ✅ FIXED: limit → page_size
     }
   }, [userId, isAdmin, isSelfView]);
 
-  // 1. Fetch Data
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
+  // 1. Fetch Data. `silent` re-reads (live changes) keep the screen as it is.
+  const fetchData = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
       try {
         const targetTasks = await fetchTasksForContext();
         setTasks(targetTasks);
-
-        // Auto-select the first pending task ONLY if no task is currently selected
-        // and there are pending tasks available
-        if (!selectedTask && targetTasks.length > 0) {
-          const firstPending = targetTasks.find((t: Task) => t.status === "pending"); // ✅ typed param
-          if (firstPending) {
-            setSelectedTask(firstPending);
-          } else if (targetTasks.length > 0) {
-            // If no pending tasks, select the first one regardless of status
-            setSelectedTask(targetTasks[0]);
-          }
-        }
+        // Keep the open task (with its latest details). With none open, pick
+        // the first pending task, or else the first task.
+        setSelectedTask((prev) => {
+          if (prev) return targetTasks.find((t: Task) => t.id === prev.id) ?? prev;
+          return targetTasks.find((t: Task) => t.status === "pending") ?? targetTasks[0] ?? null;
+        });
 
         // Fetch admin-specific data (Unassigned Pool + Staff List)
         if (isAdmin) {
           try {
             const [pool, staff] = await Promise.all([
               tasksApi.getUnassigned({ page_size: 100 }), // ✅ FIXED: number → params object
-              usersApi.list({ is_active: true })
+              usersApi.list({ is_active: true }),
             ]);
             setUnassignedTasks(pool);
             setStaffMembers(staff);
@@ -66,16 +62,22 @@ export function useOperations(userId: number, currentUserRole: string, isSelfVie
             // Non-critical error, we can still show the main task list
           }
         }
-      } catch (error) { // ✅ FIXED: catch now declares error
+      } catch (error) {
+        // ✅ FIXED: catch now declares error
         console.error("Failed to fetch operations data", error);
-        toast.error(APP_MESSAGES.tasksLoadFailed);
+        if (!silent) toast.error(APP_MESSAGES.tasksLoadFailed);
       } finally {
-        setLoading(false);
+        if (!silent) setLoading(false);
       }
-    };
+    },
+    [isAdmin, fetchTasksForContext]
+  );
 
+  useEffect(() => {
     fetchData();
-  }, [userId, isAdmin, isSelfView, fetchTasksForContext]);
+  }, [userId, isSelfView, fetchData]);
+
+  useLiveRefresh(fetchData, true, ["tasks"]);
   // ✅ REMOVED 'selectedTask' from deps to prevent infinite loops
 
   // 2. Actions
@@ -98,7 +100,8 @@ export function useOperations(userId: number, currentUserRole: string, isSelfVie
         const nextTask = updatedTasks.find((t: Task) => t.id !== taskId && t.status === "pending") || null; // ✅ typed param
         setSelectedTask(nextTask);
       }
-    } catch (error) { // ✅ FIXED: catch now declares error
+    } catch (error) {
+      // ✅ FIXED: catch now declares error
       console.error("Failed to complete task", error);
       toast.error(APP_MESSAGES.toastFailedToUpdateTask);
     } finally {
@@ -122,7 +125,8 @@ export function useOperations(userId: number, currentUserRole: string, isSelfVie
       if (selectedTask?.id === taskId) {
         setSelectedTask(null);
       }
-    } catch (error) { // ✅ FIXED: catch now declares error
+    } catch (error) {
+      // ✅ FIXED: catch now declares error
       console.error("Failed to assign task", error);
       toast.error(APP_MESSAGES.toastFailedToAssignTask);
     } finally {
@@ -142,6 +146,6 @@ export function useOperations(userId: number, currentUserRole: string, isSelfVie
     updatingId,
     isAdmin,
     handleToggleComplete,
-    handleAssignTask
+    handleAssignTask,
   };
 }

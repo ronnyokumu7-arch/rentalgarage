@@ -15,11 +15,7 @@ interface ActivityFeedProps {
   limit?: number;
 }
 
-const RECENT_ACTIVITY_TYPES = [
-  "payment_received",
-  "contract_sent",
-  "contract_signed",
-];
+const RECENT_ACTIVITY_TYPES = ["payment_received", "contract_sent", "contract_signed"];
 
 export default function ActivityFeed({ activities, limit = 10 }: ActivityFeedProps) {
   const router = useRouter();
@@ -33,7 +29,7 @@ export default function ActivityFeed({ activities, limit = 10 }: ActivityFeedPro
   if (displayedActivities.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-[var(--color-ink-muted)]">
-        <div className="w-14 h-14 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mb-4">
+        <div className="w-14 h-14 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mb-4">
           <Zap size={22} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
         </div>
         <p className="text-sm font-semibold text-[var(--color-ink)]">No recent activity</p>

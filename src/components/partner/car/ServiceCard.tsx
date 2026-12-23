@@ -19,11 +19,15 @@ interface Props {
 export default function ServiceCard({ car, save, saving }: Props) {
   const form = useNextServiceForm(car.next_service_km, car.current_mileage, save);
   return (
-    <PortalCard icon={Wrench} title="Servicing" description="Serviced recently? Set the next service and upload the service record below.">
+    <PortalCard
+      icon={Wrench}
+      title="Servicing"
+      description="Serviced recently? Set the next service and upload the service record below."
+    >
       <form onSubmit={form.onSubmit} className="space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-xl bg-surface-sunken px-4 py-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">Mileage now</p>
+          <div className="rounded-ui bg-surface-sunken px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">Mileage now</p>
             <p className="mt-0.5 text-sm font-bold tabular-nums text-ink-primary">{km(car.current_mileage)}</p>
           </div>
           <AuthTextField

@@ -10,7 +10,7 @@ interface PublicInvoiceDetailsProps {
 }
 
 export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsProps) {
-  const hasDriver = !!(invoice?.driver_name);
+  const hasDriver = !!invoice?.driver_name;
   const amountDue = Number(invoice.amount_due);
   const discountPercent = Number(invoice.discount_percent || 0);
   const discountAmount = Number(invoice.discount_amount || 0);
@@ -50,12 +50,16 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
           Client Details
         </h3>
         <div className="flex items-start gap-3">
-          <div className="shrink-0 rounded-lg p-2" style={iconContainerStyle}>
+          <div className="shrink-0 rounded-ui p-2" style={iconContainerStyle}>
             <User size={18} style={iconStyle} aria-hidden="true" />
           </div>
           <div>
-            <p className="text-sm font-bold" style={nameStyle}>{invoice.client_name}</p>
-            <p className="text-xs" style={subTextStyle}>{invoice.client_phone || "Renter"}</p>
+            <p className="text-sm font-bold" style={nameStyle}>
+              {invoice.client_name}
+            </p>
+            <p className="text-xs" style={subTextStyle}>
+              {invoice.client_phone || "Renter"}
+            </p>
           </div>
         </div>
       </div>
@@ -65,7 +69,7 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
           Vehicle Details
         </h3>
         <div className="flex items-start gap-3">
-          <div className="shrink-0 rounded-lg p-2" style={iconContainerStyle}>
+          <div className="shrink-0 rounded-ui p-2" style={iconContainerStyle}>
             <Car size={18} style={iconStyle} aria-hidden="true" />
           </div>
           <div>
@@ -85,12 +89,16 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
             Assigned Driver
           </h3>
           <div className="flex items-start gap-3">
-            <div className="shrink-0 rounded-lg p-2" style={iconContainerStyle}>
+            <div className="shrink-0 rounded-ui p-2" style={iconContainerStyle}>
               <UserCircle size={18} style={iconStyle} aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm font-bold" style={nameStyle}>{invoice.driver_name}</p>
-              <p className="text-xs" style={subTextStyle}>{invoice.driver_phone || "—"}</p>
+              <p className="text-sm font-bold" style={nameStyle}>
+                {invoice.driver_name}
+              </p>
+              <p className="text-xs" style={subTextStyle}>
+                {invoice.driver_phone || "—"}
+              </p>
               {invoice.driver_dl_number && (
                 <p className="text-xs" style={subTextStyle}>
                   DL {invoice.driver_dl_number}
@@ -106,12 +114,16 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
           Invoice Dates
         </h3>
         <div className="flex items-start gap-3">
-          <div className="shrink-0 rounded-lg p-2" style={iconContainerStyle}>
+          <div className="shrink-0 rounded-ui p-2" style={iconContainerStyle}>
             <Calendar size={18} style={iconStyle} aria-hidden="true" />
           </div>
           <div>
-            <p className="text-sm font-bold" style={nameStyle}>Due: {new Date(invoice.due_date).toLocaleDateString()}</p>
-            <p className="text-xs" style={subTextStyle}>Payment deadline</p>
+            <p className="text-sm font-bold" style={nameStyle}>
+              Due: {new Date(invoice.due_date).toLocaleDateString()}
+            </p>
+            <p className="text-xs" style={subTextStyle}>
+              Payment deadline
+            </p>
           </div>
         </div>
       </div>
@@ -121,22 +133,28 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
           Total Amount
         </h3>
         <div className="flex items-start gap-3">
-          <div className="shrink-0 rounded-lg p-2" style={iconContainerStyle}>
+          <div className="shrink-0 rounded-ui p-2" style={iconContainerStyle}>
             <Banknote size={18} style={iconStyle} aria-hidden="true" />
           </div>
           <div>
             {hasDiscount && (
               <>
-                <p className="text-xs" style={subTextStyle}>Subtotal: {formatMoney(subtotal)}</p>
+                <p className="text-xs" style={subTextStyle}>
+                  Subtotal: {formatMoney(subtotal)}
+                </p>
                 <p className="text-xs font-semibold" style={{ color: brand.colors.success.text }}>
                   Discount ({discountPercentDisplay}%): − {formatMoney(discountAmount)}
                 </p>
                 {invoice.discount_reason && (
-                  <p className="text-xs" style={subTextStyle}>{invoice.discount_reason}</p>
+                  <p className="text-xs" style={subTextStyle}>
+                    {invoice.discount_reason}
+                  </p>
                 )}
               </>
             )}
-            <p className="text-sm font-bold" style={nameStyle}>Total due: {formatMoney(amountDue)}</p>
+            <p className="text-sm font-bold" style={nameStyle}>
+              Total due: {formatMoney(amountDue)}
+            </p>
             <p className="text-xs" style={subTextStyle}>
               {invoice.invoice_kind === "extension"
                 ? "Additional rental extension charge"

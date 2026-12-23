@@ -24,24 +24,26 @@ export default function NewClientPage() {
             <div className="flex items-center gap-4">
               <button
                 onClick={handleCancel}
-                className="p-2 rounded-lg hover:bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] transition-all active:scale-95"
+                className="p-2 rounded-ui hover:bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] transition-all active:scale-95"
                 aria-label="Go back"
               >
                 <ArrowLeft size={20} aria-hidden="true" />
               </button>
               <div>
                 <h1 className="text-lg font-bold text-[var(--color-ink)]">New Client</h1>
-                <p className="text-xs text-[var(--color-ink-muted)] hidden sm:block">Invite a client via secure link or add them manually</p>
+                <p className="text-xs text-[var(--color-ink-muted)] hidden sm:block">
+                  Invite a client via secure link or add them manually
+                </p>
               </div>
             </div>
-          and a clean, spacious layout.
+            and a clean, spacious layout.
           </div>
         </div>
       </div>
 
       {/* Page Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-sm p-4 sm:p-6 lg:p-8">
+        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-sm p-4 sm:p-6 lg:p-8">
           <AddClientWorkspace onSuccess={handleSuccess} onCancel={handleCancel} />
         </div>
       </main>

@@ -14,10 +14,7 @@ export function useBookingsReferenceData() {
   useEffect(() => {
     const fetchReferenceData = async () => {
       try {
-        const [clientsData, vehiclesData] = await Promise.all([
-          clientsApi.list(),
-          vehiclesApi.list(),
-        ]);
+        const [clientsData, vehiclesData] = await Promise.all([clientsApi.list(), vehiclesApi.list()]);
         setClients(clientsData);
         setVehicles(vehiclesData);
       } catch {

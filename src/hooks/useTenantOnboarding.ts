@@ -106,18 +106,18 @@ export const useTenantOnboarding = () => {
         name: formData.name.trim(),
         email: formData.company_email.trim(),
         password: formData.admin_password.trim(),
-        
+
         // Admin Details
         admin_name: formData.admin_name?.trim() || undefined,
         admin_email: formData.admin_email.trim(),
         admin_phone: formData.admin_phone?.trim() || formData.phone_number?.trim() || undefined,
-        
+
         // Optional Fields
         phone_number: formData.phone_number?.trim() || undefined,
         plan: "pay_as_you_go", // ✅ PAYG is now the default for all new tenants
         business_location: formData.business_location?.trim() || undefined,
         kra_pin: formData.kra_pin?.toUpperCase().trim() || undefined,
-        
+
         // Defaults
         currency: formData.currency?.trim() || "KES",
         time_zone: formData.time_zone?.trim() || "Africa/Nairobi",
@@ -131,15 +131,15 @@ export const useTenantOnboarding = () => {
     } catch (error: any) {
       const detail = error.response?.data?.detail;
       let errorMessage = "Failed to provision tenant.";
-      
-      if (typeof detail === 'string') {
+
+      if (typeof detail === "string") {
         errorMessage = detail;
       } else if (Array.isArray(detail)) {
-        errorMessage = detail.map((err: any) => err.msg).join(', ');
-      } else if (detail && typeof detail === 'object') {
+        errorMessage = detail.map((err: any) => err.msg).join(", ");
+      } else if (detail && typeof detail === "object") {
         errorMessage = detail.msg || JSON.stringify(detail);
       }
-      
+
       toast.error(errorMessage);
     } finally {
       setIsSubmitting(false);

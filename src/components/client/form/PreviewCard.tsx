@@ -10,19 +10,13 @@ interface PreviewCardProps {
   totalDocsUploaded: number;
 }
 
-export default function PreviewCard({
-  formData,
-  avatarFile,
-  totalDocsUploaded,
-}: PreviewCardProps) {
+export default function PreviewCard({ formData, avatarFile, totalDocsUploaded }: PreviewCardProps) {
   const idType = formData.id_type || "national_id";
   const drivingArrangement = formData.driving_arrangement || "self_drive";
 
   return (
-    <div className="bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-surface-hover)] rounded-2xl border border-[var(--color-surface-border)] p-4 sm:p-5">
-      <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-4">
-        Preview
-      </div>
+    <div className="bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-surface-hover)] rounded-ui border border-[var(--color-surface-border)] p-4 sm:p-5">
+      <div className="text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-4">Preview</div>
 
       <div className="flex items-start gap-3 mb-4">
         {avatarFile ? (
@@ -42,9 +36,7 @@ export default function PreviewCard({
               ? `${formData.first_name} ${formData.last_name}`
               : formData.full_name || "New Client"}
           </div>
-          <div className="text-xs text-[var(--color-ink-muted)] truncate mt-0.5">
-            {formData.phone || "No phone"}
-          </div>
+          <div className="text-xs text-[var(--color-ink-muted)] truncate mt-0.5">{formData.phone || "No phone"}</div>
         </div>
       </div>
 
@@ -56,12 +48,8 @@ export default function PreviewCard({
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-[var(--color-ink-muted)]">
-            {idType === "passport" ? "Passport" : "National ID"}
-          </span>
-          <span className="font-semibold text-[var(--color-ink)] text-right">
-            {formData.id_number || "—"}
-          </span>
+          <span className="text-[var(--color-ink-muted)]">{idType === "passport" ? "Passport" : "National ID"}</span>
+          <span className="font-semibold text-[var(--color-ink)] text-right">{formData.id_number || "—"}</span>
         </div>
         <div className="flex justify-between">
           <span className="text-[var(--color-ink-muted)]">Arrangement</span>
@@ -71,9 +59,7 @@ export default function PreviewCard({
         </div>
         <div className="flex justify-between">
           <span className="text-[var(--color-ink-muted)]">Documents uploaded</span>
-          <span className="font-semibold text-[var(--color-ink)] text-right">
-            {totalDocsUploaded}
-          </span>
+          <span className="font-semibold text-[var(--color-ink)] text-right">{totalDocsUploaded}</span>
         </div>
       </div>
     </div>

@@ -46,12 +46,7 @@ export interface PortalProfileUpdate {
 }
 
 // ─── Portal drivers (GET/POST/PATCH/DELETE /clients/me/drivers) ──────────────
-export type DriverVerificationStatus =
-  | "unverified"
-  | "sent"
-  | "under_review"
-  | "verified"
-  | "rejected";
+export type DriverVerificationStatus = "unverified" | "sent" | "under_review" | "verified" | "rejected";
 
 // Mirrors the backend PortalDriverOut. ID/licence numbers arrive masked.
 export interface PortalDriver {
@@ -141,9 +136,7 @@ const normalizeClientNames = (data: ClientCreate | ClientUpdate) => ({
   ...(typeof data.next_of_kin_name === "string"
     ? { next_of_kin_name: normalizePersonName(data.next_of_kin_name) }
     : {}),
-  ...(data.driver
-    ? { driver: { ...data.driver, full_name: normalizePersonName(data.driver.full_name) } }
-    : {}),
+  ...(data.driver ? { driver: { ...data.driver, full_name: normalizePersonName(data.driver.full_name) } } : {}),
 });
 
 export const clientsApi = {
@@ -159,41 +152,38 @@ export const clientsApi = {
     params?.page
       ? apiClient.get<PaginatedResponse<Client>>("/clients/archived", { params }).then((r) => r.data.items)
       : fetchAllPages<Client>("/clients/archived"),
-    
-  get: (id: number, config?: AxiosRequestConfig) =>
-    apiClient.get<Client>(`/clients/${id}`, config).then((r) => r.data),
-    
-  create: (data: ClientCreate) =>
-    apiClient.post<Client>("/clients", normalizeClientNames(data)).then((r) => r.data),
-    
+
+  get: (id: number, config?: AxiosRequestConfig) => apiClient.get<Client>(`/clients/${id}`, config).then((r) => r.data),
+
+  create: (data: ClientCreate) => apiClient.post<Client>("/clients", normalizeClientNames(data)).then((r) => r.data),
+
   update: (id: number, data: ClientUpdate) =>
     apiClient.patch<Client>(`/clients/${id}`, normalizeClientNames(data)).then((r) => r.data),
-    
-  delete: (id: number) =>
-    apiClient.delete(`/clients/${id}`), 
+
+  delete: (id: number) => apiClient.delete(`/clients/${id}`),
 
   // ── Status Transitions ─────────────────────────────────────────────────────
-  activate: (id: number) =>
-    apiClient.post<Client>(`/clients/${id}/activate`).then((r) => r.data), 
-    
+  activate: (id: number) => apiClient.post<Client>(`/clients/${id}/activate`).then((r) => r.data),
+
   suspend: (id: number, reason?: string) => {
-    const query = reason ? `?reason=${encodeURIComponent(reason)}` : ""; 
-    return apiClient.post<Client>(`/clients/${id}/suspend${query}`).then((r) => r.data); 
+    const query = reason ? `?reason=${encodeURIComponent(reason)}` : "";
+    return apiClient.post<Client>(`/clients/${id}/suspend${query}`).then((r) => r.data);
   },
-  
-  reactivate: (id: number) =>
-    apiClient.post<Client>(`/clients/${id}/reactivate`).then((r) => r.data), 
+
+  reactivate: (id: number) => apiClient.post<Client>(`/clients/${id}/reactivate`).then((r) => r.data),
 
   // ── Archive Workflow ───────────────────────────────────────────────────────
-  archive: (id: number) =>
-    apiClient.post<Client>(`/clients/${id}/archive`).then((r) => r.data), 
-    
-  restore: (id: number) =>
-    apiClient.post<Client>(`/clients/${id}/restore`).then((r) => r.data), 
+  archive: (id: number) => apiClient.post<Client>(`/clients/${id}/archive`).then((r) => r.data),
+
+  restore: (id: number) => apiClient.post<Client>(`/clients/${id}/restore`).then((r) => r.data),
 
   // ── Vetting & Verification ─────────────────────────────────────────────────
   startVerification: (id: number) =>
-    apiClient.post<{ verification_link: string; channels_sent: string[]; expires_at: string }>(`/clients/${id}/start-verification`).then((r) => r.data),
+    apiClient
+      .post<{ verification_link: string; channels_sent: string[]; expires_at: string }>(
+        `/clients/${id}/start-verification`
+      )
+      .then((r) => r.data),
 
   reviewClient: (id: number, data: { decision: "approve" | "reject"; rejection_notes?: string }) =>
     apiClient.post<{ type: string; message: string }>(`/clients/${id}/review`, data).then((r) => r.data),
@@ -203,7 +193,7 @@ export const clientsApi = {
     const formData = new FormData();
     formData.append("file", file);
     return apiClient
-      .post<Client>(`/clients/${id}/upload-avatar`, formData, { 
+      .post<Client>(`/clients/${id}/upload-avatar`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then((r) => r.data);
@@ -212,7 +202,7 @@ export const clientsApi = {
     const formData = new FormData();
     formData.append("file", file);
     return apiClient
-      .post<Client>(`/clients/${id}/upload-id-front`, formData, { 
+      .post<Client>(`/clients/${id}/upload-id-front`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then((r) => r.data);
@@ -221,7 +211,7 @@ export const clientsApi = {
     const formData = new FormData();
     formData.append("file", file);
     return apiClient
-      .post<Client>(`/clients/${id}/upload-dl-front`, formData, { 
+      .post<Client>(`/clients/${id}/upload-dl-front`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then((r) => r.data);
@@ -231,7 +221,7 @@ export const clientsApi = {
     const formData = new FormData();
     formData.append("file", file);
     return apiClient
-      .post<Client>(`/clients/${id}/upload-driver-id-front`, formData, { 
+      .post<Client>(`/clients/${id}/upload-driver-id-front`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then((r) => r.data);
@@ -240,7 +230,7 @@ export const clientsApi = {
     const formData = new FormData();
     formData.append("file", file);
     return apiClient
-      .post<Client>(`/clients/${id}/upload-driver-dl-front`, formData, { 
+      .post<Client>(`/clients/${id}/upload-driver-dl-front`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then((r) => r.data);
@@ -256,8 +246,7 @@ export const clientsApi = {
   // The server derives the client + tenant from the token. Never pass an ID.
 
   /** The logged-in client's own profile (portal-safe fields only). */
-  getMyProfile: () =>
-    apiClient.get<PortalClient>("/clients/me").then((r) => r.data),
+  getMyProfile: () => apiClient.get<PortalClient>("/clients/me").then((r) => r.data),
 
   /** Update the fields a client may change themselves. Returns the new profile. */
   updateMyProfile: (data: PortalProfileUpdate) =>
@@ -265,21 +254,16 @@ export const clientsApi = {
 
   /** The logged-in client's own bookings. */
   getMyBookings: (params?: { page?: number; page_size?: number }) =>
-    apiClient
-      .get<PaginatedResponse<PortalBooking>>("/clients/me/bookings", { params })
-      .then((r) => r.data.items),
+    apiClient.get<PaginatedResponse<PortalBooking>>("/clients/me/bookings", { params }).then((r) => r.data.items),
 
   /** One of the logged-in client's bookings (404 if it isn't theirs). */
   getMyBooking: (bookingId: number) =>
-    apiClient
-      .get<PortalBooking>(`/clients/me/bookings/${bookingId}`)
-      .then((r) => r.data),
+    apiClient.get<PortalBooking>(`/clients/me/bookings/${bookingId}`).then((r) => r.data),
 
   // ── ✅ CLIENT PORTAL: my drivers ───────────────────────────────────────────
 
   /** The logged-in client's own drivers (never the agency's pool). */
-  getMyDrivers: () =>
-    apiClient.get<PortalDriver[]>("/clients/me/drivers").then((r) => r.data),
+  getMyDrivers: () => apiClient.get<PortalDriver[]>("/clients/me/drivers").then((r) => r.data),
 
   /** Add a personal driver. Starts unverified. */
   createMyDriver: (data: PortalDriverCreate) =>
@@ -290,55 +274,52 @@ export const clientsApi = {
     apiClient.patch<PortalDriver>(`/clients/me/drivers/${driverId}`, data).then((r) => r.data),
 
   /** Remove one of my drivers (archived by the server). */
-  removeMyDriver: (driverId: number) =>
-    apiClient.delete(`/clients/me/drivers/${driverId}`),
+  removeMyDriver: (driverId: number) => apiClient.delete(`/clients/me/drivers/${driverId}`),
 
   /** Create the 72-hour link the driver opens to take their ID selfie and submit. */
   requestMyDriverVerification: (driverId: number) =>
-    apiClient
-      .post<PortalVerificationLink>(`/clients/me/drivers/${driverId}/request-verification`)
-      .then((r) => r.data),
+    apiClient.post<PortalVerificationLink>(`/clients/me/drivers/${driverId}/request-verification`).then((r) => r.data),
 
   // ── ✅ Portal Auth & Driver Linking ────────────────────────────────────────
-  
+
   /**
    * Authenticate a client for the portal.
    * Strictly requires tenant_id to ensure clients only log into their specific agency.
    */
   login: (data: { tenant_id: number; login_identifier: string; password: string }) =>
-    apiClient.post<{ 
-      access_token: string; 
-      token_type: string; 
-      client: Client;
-    }>("/clients/login", data).then((r) => r.data),
+    apiClient
+      .post<{
+        access_token: string;
+        token_type: string;
+        client: Client;
+      }>("/clients/login", data)
+      .then((r) => r.data),
 
   /**
    * Complete the portal setup for an existing client using an invite token.
    */
-  setupPortal: (data: { 
-    token: string; 
-    client_id: number; 
-    tenant_id: number; 
-    identifier: string; 
-    password: string;
-  }) =>
-    apiClient.post<{ 
-      access_token: string; 
-      token_type: string; 
-      client: Client;
-    }>("/clients/setup-portal", data).then((r) => r.data),
+  setupPortal: (data: { token: string; client_id: number; tenant_id: number; identifier: string; password: string }) =>
+    apiClient
+      .post<{
+        access_token: string;
+        token_type: string;
+        client: Client;
+      }>("/clients/setup-portal", data)
+      .then((r) => r.data),
 
   /**
    * Staff endpoint: Generate a secure setup link for an existing client.
    */
   inviteToPortal: (data: { client_id: number; channel?: "sms" | "email" }) =>
-    apiClient.post<{ 
-      type: string; 
-      title: string; 
-      message: string;
-      setup_url: string;
-      channel: string;
-    }>("/clients/invite-portal", data).then((r) => r.data),
+    apiClient
+      .post<{
+        type: string;
+        title: string;
+        message: string;
+        setup_url: string;
+        channel: string;
+      }>("/clients/invite-portal", data)
+      .then((r) => r.data),
 
   /**
    * STAFF ONLY: link an existing agency driver to a client

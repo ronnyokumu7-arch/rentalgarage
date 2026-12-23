@@ -28,8 +28,7 @@ const verificationLabel = (client: Client): string => {
 };
 
 export default function IdentitySection({ client, onEdit }: IdentitySectionProps) {
-  const displayName =
-    [client.first_name, client.last_name].filter(Boolean).join(" ") || "Client";
+  const displayName = [client.first_name, client.last_name].filter(Boolean).join(" ") || "Client";
 
   return (
     <SectionCard title="Identity & Contact" icon={UserCircle}>
@@ -38,11 +37,7 @@ export default function IdentitySection({ client, onEdit }: IdentitySectionProps
         <ProfileField label="Phone Number" value={client.phone} icon={Phone} isMono />
         <ProfileField label="Email Address" value={client.email} icon={Mail} />
         <ProfileField label="ID Number" value={client.id_number} icon={CreditCard} isMono />
-        <ProfileField
-          label="Verification Status"
-          value={verificationLabel(client)}
-          icon={ShieldCheck}
-        />
+        <ProfileField label="Verification Status" value={verificationLabel(client)} icon={ShieldCheck} />
         <div className="pt-4 flex justify-end">
           <button
             onClick={onEdit}

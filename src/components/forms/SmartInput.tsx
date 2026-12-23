@@ -22,9 +22,7 @@ export default function SmartInput({
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   // Filter options based on input
-  const filteredOptions = options.filter((opt) =>
-    opt.toLowerCase().includes(value.toLowerCase())
-  );
+  const filteredOptions = options.filter((opt) => opt.toLowerCase().includes(value.toLowerCase()));
 
   // Close on outside click
   useEffect(() => {
@@ -58,14 +56,13 @@ export default function SmartInput({
   return (
     <div className="relative w-full" ref={wrapperRef}>
       {label && (
-        <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wide mb-1.5">
-          {label}
-        </label>
+        <label className="block text-xs font-semibold text-ink-muted uppercase tracking-wide mb-1.5">{label}</label>
       )}
       <div className="relative">
         <Search
           size={16}
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-subtle pointer-events-none" aria-hidden="true"
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-subtle pointer-events-none"
+          aria-hidden="true"
         />
         <input
           type="text"
@@ -78,15 +75,15 @@ export default function SmartInput({
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="w-full rounded-lg border border-surface-border bg-surface-card text-ink
-            py-2.5 pl-10 pr-3.5 text-[0.9375rem] outline-none transition-all
+          className="w-full rounded-ui border border-surface-border bg-surface-card text-ink
+            py-2.5 pl-10 pr-3.5 text-sm outline-none transition-all
             focus:border-accent-dark focus:ring-4 focus:ring-accent-bg/20"
         />
       </div>
 
       {/* Premium Dropdown */}
       {isOpen && filteredOptions.length > 0 && (
-        <div className="absolute z-50 w-full mt-2 bg-surface-card border border-surface-border rounded-xl shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute z-50 w-full mt-2 bg-surface-card border border-surface-border rounded-ui shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="max-h-60 overflow-y-auto py-1">
             {filteredOptions.map((option, index) => (
               <button

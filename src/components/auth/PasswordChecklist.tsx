@@ -10,10 +10,7 @@ export default function PasswordChecklist({ password }: { password: string }) {
         const met = rule.test(password);
         const RuleIcon = met ? CheckCircle : Circle;
         return (
-          <li
-            key={rule.id}
-            className={`flex items-center gap-1.5 text-[11px] ${met ? "text-success" : "text-ink-subtle"}`}
-          >
+          <li key={rule.id} className={`flex items-center gap-1.5 text-xs ${met ? "text-success" : "text-ink-subtle"}`}>
             <RuleIcon size={12} weight={met ? "fill" : "regular"} aria-hidden="true" />
             <span>{rule.label}</span>
             <span className="sr-only">{met ? "(met)" : "(not met)"}</span>

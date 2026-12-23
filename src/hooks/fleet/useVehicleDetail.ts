@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Booking, Vehicle } from "@/lib/types";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export interface VehicleDerivedStats {
   activeTrip: Booking | null;
@@ -20,27 +21,36 @@ export function useVehicleDetail(id: number) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchAll = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [v, b] = await Promise.all([
-        vehiclesApi.get(id, { skipToast: true }),
-        vehiclesApi.getBookings(id, { skipToast: true }).catch(() => [] as Booking[]),
-      ]);
-      setVehicle(v);
-      setBookings(b);
-    } catch (e: unknown) {
-      const err = e as { response?: { data?: { detail?: string } } };
-      setError(err.response?.data?.detail || "Failed to load vehicle");
-    } finally {
-      setLoading(false);
-    }
-  }, [id]);
+  // `silent` re-reads (after an action, live changes) keep the page on screen.
+  const fetchAll = useCallback(
+    async (silent = false) => {
+      if (!silent) {
+        setLoading(true);
+        setError(null);
+      }
+      try {
+        const [v, b] = await Promise.all([
+          vehiclesApi.get(id, { skipToast: true }),
+          vehiclesApi.getBookings(id, { skipToast: true }).catch(() => [] as Booking[]),
+        ]);
+        setVehicle(v);
+        setBookings(b);
+      } catch (e: unknown) {
+        if (silent) return;
+        const err = e as { response?: { data?: { detail?: string } } };
+        setError(err.response?.data?.detail || "Failed to load vehicle");
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [id]
+  );
 
   useEffect(() => {
     fetchAll();
   }, [fetchAll]);
+
+  useLiveRefresh(fetchAll, Number.isFinite(id) && id > 0, ["vehicles", "bookings"]);
 
   const stats = useMemo<VehicleDerivedStats>(() => {
     if (!vehicle) {
@@ -58,14 +68,10 @@ export function useVehicleDetail(id: number) {
     }
 
     const activeTrip =
-      bookings.find((b) => b.status === "active") ||
-      bookings.find((b) => b.status === "confirmed") ||
-      null;
+      bookings.find((b) => b.status === "active") || bookings.find((b) => b.status === "confirmed") || null;
 
     const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-    const last30dBookings = bookings.filter(
-      (b) => new Date(b.start_date).getTime() >= cutoff
-    ).length;
+    const last30dBookings = bookings.filter((b) => new Date(b.start_date).getTime() >= cutoff).length;
 
     // Simple utilization: 30-day booking count as % of 30 days (capped).
     // A booking that spans N days counts as N toward the cap.
@@ -79,10 +85,7 @@ export function useVehicleDetail(id: number) {
       }, 0);
     const utilizationPct = Math.min(100, Math.round((utilizationDays / 30) * 100));
 
-    const kmToService =
-      vehicle.next_service_km !== null
-        ? vehicle.next_service_km - vehicle.current_mileage
-        : null;
+    const kmToService = vehicle.next_service_km !== null ? vehicle.next_service_km - vehicle.current_mileage : null;
     const isDueForService = kmToService !== null && kmToService <= 500;
 
     const daysSinceLastService = (() => {
@@ -105,5 +108,5 @@ export function useVehicleDetail(id: number) {
     };
   }, [vehicle, bookings]);
 
-  return { vehicle, bookings, loading, error, stats, refetch: fetchAll };
+  return { vehicle, bookings, loading, error, stats, refetch: () => fetchAll(true) };
 }

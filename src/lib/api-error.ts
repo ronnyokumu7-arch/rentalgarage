@@ -32,7 +32,10 @@ export function getApiErrorMessage(error: unknown, fallback = "Something went wr
 }
 
 /** Reads the same backend contract for `fetch` callers. */
-export function getApiErrorMessageFromBody(data: unknown, fallback = "Something went wrong. Please try again."): string {
+export function getApiErrorMessageFromBody(
+  data: unknown,
+  fallback = "Something went wrong. Please try again."
+): string {
   if (!isApiErrorBody(data)) return fallback;
 
   if (typeof data.message === "string" && data.message.trim()) return data.message;

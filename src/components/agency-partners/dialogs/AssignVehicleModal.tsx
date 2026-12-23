@@ -28,7 +28,7 @@ export default function AssignVehicleModal({ partner, onClose }: { partner: Agen
     const terms = pay.payload;
     if (!terms || !vehicleId) return;
     const ok = await action.submit(() =>
-      agencyPartnersApi.assignVehicle(partner.id, { vehicle_id: Number(vehicleId), ...terms }),
+      agencyPartnersApi.assignVehicle(partner.id, { vehicle_id: Number(vehicleId), ...terms })
     );
     if (ok) onClose();
   };
@@ -63,7 +63,11 @@ export default function AssignVehicleModal({ partner, onClose }: { partner: Agen
           hint="Only cars no other partner owns are listed."
         />
       )}
-      <PayFields form={pay} rateError={action.fieldErrors.daily_rate} personalError={action.fieldErrors.personal_rate} />
+      <PayFields
+        form={pay}
+        rateError={action.fieldErrors.daily_rate}
+        personalError={action.fieldErrors.personal_rate}
+      />
     </FormModal>
   );
 }

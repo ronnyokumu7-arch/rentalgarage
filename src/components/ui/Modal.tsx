@@ -60,9 +60,9 @@ export default function Modal({
     fullscreen: "items-stretch p-0",
   }[presentation];
   const panelShape = {
-    responsive: "rounded-t-2xl sm:rounded-2xl",
-    centered: "rounded-2xl",
-    sheet: "rounded-t-2xl",
+    responsive: "rounded-t-ui sm:rounded-ui",
+    centered: "rounded-ui",
+    sheet: "rounded-t-ui",
     fullscreen: "rounded-none",
   }[presentation];
   const isFullscreen = presentation === "fullscreen";
@@ -90,7 +90,7 @@ export default function Modal({
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? titleId : undefined}
-          aria-label={!title ? ariaLabel ?? "Dialog" : undefined}
+          aria-label={!title ? (ariaLabel ?? "Dialog") : undefined}
         >
           {showDragHandle && (
             <div className="sm:hidden flex justify-center pt-3 -mb-1 shrink-0">
@@ -99,11 +99,17 @@ export default function Modal({
           )}
 
           {(header || title || subtitle || showCloseButton) && (
-            <div className={`flex shrink-0 items-center justify-between gap-4 px-5 py-4 border-b border-[var(--color-surface-border)] bg-[var(--color-bg)] ${panelShape} ${headerClassName}`}>
+            <div
+              className={`flex shrink-0 items-center justify-between gap-4 px-5 py-4 border-b border-[var(--color-surface-border)] bg-[var(--color-bg)] ${panelShape} ${headerClassName}`}
+            >
               <div className="min-w-0 flex-1">
                 {header ?? (
                   <>
-                    {title && <h3 id={titleId} className="text-base sm:text-lg font-bold text-[var(--color-ink)]">{title}</h3>}
+                    {title && (
+                      <h3 id={titleId} className="text-base sm:text-lg font-bold text-[var(--color-ink)]">
+                        {title}
+                      </h3>
+                    )}
                     {subtitle && <p className="text-xs sm:text-sm text-[var(--color-ink-muted)] mt-0.5">{subtitle}</p>}
                   </>
                 )}
@@ -113,7 +119,7 @@ export default function Modal({
                   type="button"
                   onClick={onClose}
                   disabled={closeDisabled}
-                  className="p-2 rounded-xl hover:bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] transition-all duration-150 active:scale-95 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="p-2 rounded-ui hover:bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] transition-all duration-150 active:scale-95 shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                   aria-label="Close dialog"
                 >
                   <X size={20} weight="regular" aria-hidden="true" />
@@ -122,15 +128,13 @@ export default function Modal({
             </div>
           )}
 
-          <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain custom-scrollbar p-4 sm:p-6 ${bodyClassName}`}>
+          <div
+            className={`min-h-0 flex-1 overflow-y-auto overscroll-contain custom-scrollbar p-4 sm:p-6 ${bodyClassName}`}
+          >
             {children}
           </div>
 
-          {footer && (
-            <div className="shrink-0 border-t border-[var(--color-surface-border)]">
-              {footer}
-            </div>
-          )}
+          {footer && <div className="shrink-0 border-t border-[var(--color-surface-border)]">{footer}</div>}
         </div>
       </div>
     </OverlayPortal>

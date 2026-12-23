@@ -24,7 +24,5 @@ export function useMobileHeaderExpanded() {
 /** Fires the change event — called by the TopBar. */
 export function emitMobileHeaderExpanded(expanded: boolean) {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(
-    new CustomEvent(EVENT_NAME, { detail: { expanded } }),
-  );
+  window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: { expanded } }));
 }

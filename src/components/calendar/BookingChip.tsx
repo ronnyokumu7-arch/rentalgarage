@@ -23,7 +23,7 @@ export default function BookingChip({ booking, vehicle, onClick }: BookingChipPr
   return (
     <button
       onClick={onClick}
-      className={`w-full text-left px-2 py-1 rounded-md border text-[10px] font-medium truncate flex items-center gap-1.5 transition-all hover:scale-[1.02] hover:shadow-sm ${STATUS_STYLES[booking.status] || STATUS_STYLES.completed}`}
+      className={`w-full text-left px-2 py-1 rounded-ui border text-2xs font-medium truncate flex items-center gap-1.5 transition-all hover:scale-[1.02] hover:shadow-sm ${STATUS_STYLES[booking.status] || STATUS_STYLES.completed}`}
     >
       <Car size={10} className="flex-shrink-0 opacity-70" aria-hidden="true" />
       <span className="truncate font-bold">{vehicle?.plate_number || "N/A"}</span>

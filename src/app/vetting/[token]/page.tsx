@@ -40,10 +40,17 @@ const INITIAL_DOCUMENTS: Record<DocumentSlot, File | null> = {
   driver_dl_front: null,
 };
 
-const inputClass = "w-full rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20";
+const inputClass =
+  "w-full rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20";
 const SUPPORTED_IMAGE_TYPES = [
-  "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif",
-  "image/avif", "image/bmp", "image/tiff",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "image/avif",
+  "image/bmp",
+  "image/tiff",
 ];
 const SUPPORTED_DOCUMENT_TYPES = [...SUPPORTED_IMAGE_TYPES, "application/pdf"];
 const VETTING_UPLOAD_TIMEOUT_MS = 120_000;
@@ -64,9 +71,15 @@ export default function VettingPage() {
   const [step, setStep] = useState<Step>("details");
   const [arrangement, setArrangement] = useState<Arrangement>("self_drive");
   const [driving, setDriving] = useState({
-    dl_number: "", dl_issued_date: "", dl_expiry: "",
-    driver_full_name: "", driver_phone: "", driver_id_number: "",
-    driver_dl_number: "", driver_dl_issued_date: "", driver_dl_expiry: "",
+    dl_number: "",
+    dl_issued_date: "",
+    dl_expiry: "",
+    driver_full_name: "",
+    driver_phone: "",
+    driver_id_number: "",
+    driver_dl_number: "",
+    driver_dl_issued_date: "",
+    driver_dl_expiry: "",
   });
   const [documents, setDocuments] = useState<Record<DocumentSlot, File | null>>(INITIAL_DOCUMENTS);
   const [uploadedSlots, setUploadedSlots] = useState<Set<DocumentSlot>>(new Set());
@@ -77,7 +90,8 @@ export default function VettingPage() {
 
   useEffect(() => {
     if (!token) return;
-    apiClient.get<VettingPreview>(`/vetting/preview/${token}`)
+    apiClient
+      .get<VettingPreview>(`/vetting/preview/${token}`)
       .then(({ data }) => {
         setPreview(data);
         if (data.driving_arrangement) setArrangement(data.driving_arrangement);
@@ -96,9 +110,11 @@ export default function VettingPage() {
         if (data.person_type === "driver") setStep("selfie");
       })
       .catch((requestError: { response?: { status?: number } }) => {
-        setError(requestError.response?.status === 410
-          ? "This verification link has expired or was already used."
-          : "This verification link is invalid or unavailable.");
+        setError(
+          requestError.response?.status === 410
+            ? "This verification link has expired or was already used."
+            : "This verification link is invalid or unavailable."
+        );
       })
       .finally(() => setLoading(false));
   }, [token]);
@@ -164,19 +180,25 @@ export default function VettingPage() {
 
     setSaving(true);
     try {
-      const payload = arrangement === "self_drive"
-        ? { driving_arrangement: arrangement, dl_number: driving.dl_number, dl_issued_date: driving.dl_issued_date || undefined, dl_expiry: driving.dl_expiry }
-        : arrangement === "own_driver"
+      const payload =
+        arrangement === "self_drive"
           ? {
               driving_arrangement: arrangement,
-              driver_full_name: driving.driver_full_name,
-              driver_phone: driving.driver_phone,
-              driver_id_number: driving.driver_id_number,
-              driver_dl_number: driving.driver_dl_number,
-              driver_dl_issued_date: driving.driver_dl_issued_date || undefined,
-              driver_dl_expiry: driving.driver_dl_expiry,
+              dl_number: driving.dl_number,
+              dl_issued_date: driving.dl_issued_date || undefined,
+              dl_expiry: driving.dl_expiry,
             }
-          : { driving_arrangement: arrangement };
+          : arrangement === "own_driver"
+            ? {
+                driving_arrangement: arrangement,
+                driver_full_name: driving.driver_full_name,
+                driver_phone: driving.driver_phone,
+                driver_id_number: driving.driver_id_number,
+                driver_dl_number: driving.driver_dl_number,
+                driver_dl_issued_date: driving.driver_dl_issued_date || undefined,
+                driver_dl_expiry: driving.driver_dl_expiry,
+              }
+            : { driving_arrangement: arrangement };
       await apiClient.put(`/vetting/${token}/driving-details`, payload);
       for (const slot of requiredSlots) {
         if (uploadedSlots.has(slot) && !documents[slot]) continue;
@@ -234,30 +256,76 @@ export default function VettingPage() {
     }
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin" aria-hidden="true" /></div>;
-  if (error || !preview) return <div className="min-h-screen flex items-center justify-center p-4 text-center"><p>{error || "Verification is unavailable."}</p></div>;
-  if (step === "success") return <div className="min-h-screen flex items-center justify-center p-4"><div className="max-w-md rounded-2xl bg-[var(--color-surface)] p-8 text-center shadow-xl"><ShieldCheck className="mx-auto mb-4 text-emerald-500" size={40} aria-hidden="true" /><h1 className="text-xl font-bold">Verification submitted</h1><p className="mt-2 text-sm text-[var(--color-ink-muted)]">{preview.tenant_name} will review your documents and update your client portal.</p>{portalToken && <a href={`/portal/${portalToken}`} className="mt-5 inline-flex rounded-xl bg-[var(--color-primary)] px-4 py-3 text-sm font-bold text-white">Return to your client portal</a>}</div></div>;
+  if (loading)
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="animate-spin" aria-hidden="true" />
+      </div>
+    );
+  if (error || !preview)
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 text-center">
+        <p>{error || "Verification is unavailable."}</p>
+      </div>
+    );
+  if (step === "success")
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <div className="max-w-md rounded-ui bg-[var(--color-surface)] p-8 text-center shadow-xl">
+          <ShieldCheck className="mx-auto mb-4 text-emerald-500" size={40} aria-hidden="true" />
+          <h1 className="text-xl font-bold">Verification submitted</h1>
+          <p className="mt-2 text-sm text-[var(--color-ink-muted)]">
+            {preview.tenant_name} will review your documents and update your client portal.
+          </p>
+          {portalToken && (
+            <a
+              href={`/portal/${portalToken}`}
+              className="mt-5 inline-flex rounded-ui bg-[var(--color-primary)] px-4 py-3 text-sm font-bold text-white"
+            >
+              Return to your client portal
+            </a>
+          )}
+        </div>
+      </div>
+    );
 
   const DocumentCard = ({ slot, label }: { slot: DocumentSlot; label: string }) => (
-    <div className="rounded-xl border border-[var(--color-surface-border)] p-3">
+    <div className="rounded-ui border border-[var(--color-surface-border)] p-3">
       <p className="text-xs font-bold text-[var(--color-ink)]">{label}</p>
-      <p className="mt-1 truncate text-[10px] text-[var(--color-ink-muted)]">
+      <p className="mt-1 truncate text-2xs text-[var(--color-ink-muted)]">
         {documents[slot]?.name || (uploadedSlots.has(slot) ? "Already uploaded" : "Not selected")}
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <label className="cursor-pointer rounded-lg bg-[var(--color-surface-hover)] px-2 py-2 text-center text-[10px] font-bold"><Upload size={12} className="mr-1 inline" aria-hidden="true" />Device<input className="hidden" type="file" accept={SUPPORTED_DOCUMENT_TYPES.join(",")} onChange={(event) => selectDocument(slot, event.target.files?.[0])} /></label>
-        <label className="cursor-pointer rounded-lg bg-[var(--color-primary)]/10 px-2 py-2 text-center text-[10px] font-bold text-[var(--color-primary)]"><Camera size={12} className="mr-1 inline" aria-hidden="true" />Camera<input className="hidden" type="file" accept={SUPPORTED_IMAGE_TYPES.join(",")} capture="environment" onChange={(event) => selectDocument(slot, event.target.files?.[0])} /></label>
+        <label className="cursor-pointer rounded-ui bg-[var(--color-surface-hover)] px-2 py-2 text-center text-2xs font-bold">
+          <Upload size={12} className="mr-1 inline" aria-hidden="true" />
+          Device
+          <input
+            className="hidden"
+            type="file"
+            accept={SUPPORTED_DOCUMENT_TYPES.join(",")}
+            onChange={(event) => selectDocument(slot, event.target.files?.[0])}
+          />
+        </label>
+        <label className="cursor-pointer rounded-ui bg-[var(--color-primary)]/10 px-2 py-2 text-center text-2xs font-bold text-[var(--color-primary)]">
+          <Camera size={12} className="mr-1 inline" aria-hidden="true" />
+          Camera
+          <input
+            className="hidden"
+            type="file"
+            accept={SUPPORTED_IMAGE_TYPES.join(",")}
+            capture="environment"
+            onChange={(event) => selectDocument(slot, event.target.files?.[0])}
+          />
+        </label>
       </div>
     </div>
   );
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)] p-4 sm:p-8">
-      <main className="mx-auto max-w-lg overflow-hidden rounded-2xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] shadow-xl">
+      <main className="mx-auto max-w-lg overflow-hidden rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] shadow-xl">
         <header className="border-b border-[var(--color-surface-border)] p-6">
-          <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-primary)]">
-            {preview.tenant_name}
-          </p>
+          <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-primary)]">{preview.tenant_name}</p>
           <h1 className="mt-1 text-xl font-bold">Identity verification</h1>
           <p className="mt-2 text-sm text-[var(--color-ink-muted)]">
             Hi, {preview.person_first_name}. Complete these steps to activate your account.
@@ -269,7 +337,8 @@ export default function VettingPage() {
               <div>
                 <h2 className="font-bold">1. Driving details and documents</h2>
                 <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
-                  Choose your driving arrangement and upload clear document photos or PDF scans from your device. You can also use your camera.
+                  Choose your driving arrangement and upload clear document photos or PDF scans from your device. You
+                  can also use your camera.
                 </p>
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -278,7 +347,7 @@ export default function VettingPage() {
                     key={option}
                     type="button"
                     onClick={() => selectArrangement(option)}
-                    className={`rounded-xl border p-3 text-xs font-bold ${
+                    className={`rounded-ui border p-3 text-xs font-bold ${
                       arrangement === option
                         ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10"
                         : "border-[var(--color-surface-border)]"
@@ -291,31 +360,53 @@ export default function VettingPage() {
 
               {arrangement === "self_drive" && (
                 <div className="space-y-3">
-                  <input className={inputClass} placeholder="Driving licence number" value={driving.dl_number} onChange={(event) => updateDriving("dl_number", event.target.value)} />
+                  <input
+                    className={inputClass}
+                    placeholder="Driving licence number"
+                    value={driving.dl_number}
+                    onChange={(event) => updateDriving("dl_number", event.target.value)}
+                  />
                   <label className="block text-xs font-bold">
                     Date of Issue (optional)
-                    <input className={`${inputClass} mt-1`} type="date" value={driving.dl_issued_date} onChange={(event) => updateDriving("dl_issued_date", event.target.value)} />
+                    <input
+                      className={`${inputClass} mt-1`}
+                      type="date"
+                      value={driving.dl_issued_date}
+                      onChange={(event) => updateDriving("dl_issued_date", event.target.value)}
+                    />
                   </label>
                   <label className="block text-xs font-bold">
                     Expiry date
-                    <input className={`${inputClass} mt-1`} type="date" value={driving.dl_expiry} onChange={(event) => updateDriving("dl_expiry", event.target.value)} />
+                    <input
+                      className={`${inputClass} mt-1`}
+                      type="date"
+                      value={driving.dl_expiry}
+                      onChange={(event) => updateDriving("dl_expiry", event.target.value)}
+                    />
                   </label>
                 </div>
               )}
 
               {arrangement === "own_driver" && (
                 <div className="space-y-3">
-                  {([
-                    ["driver_full_name", "Driver full name", "text"],
-                    ["driver_phone", "Driver phone", "tel"],
-                    ["driver_id_number", "Driver ID number", "text"],
-                    ["driver_dl_number", "Driver licence number", "text"],
-                    ["driver_dl_issued_date", "Licence issue date (optional)", "date"],
-                    ["driver_dl_expiry", "Licence expiry date", "date"],
-                  ] as const).map(([field, label, type]) => (
+                  {(
+                    [
+                      ["driver_full_name", "Driver full name", "text"],
+                      ["driver_phone", "Driver phone", "tel"],
+                      ["driver_id_number", "Driver ID number", "text"],
+                      ["driver_dl_number", "Driver licence number", "text"],
+                      ["driver_dl_issued_date", "Licence issue date (optional)", "date"],
+                      ["driver_dl_expiry", "Licence expiry date", "date"],
+                    ] as const
+                  ).map(([field, label, type]) => (
                     <label key={field} className="block text-xs font-bold">
                       {label}
-                      <input className={`${inputClass} mt-1`} type={type} value={driving[field]} onChange={(event) => updateDriving(field, event.target.value)} />
+                      <input
+                        className={`${inputClass} mt-1`}
+                        type={type}
+                        value={driving[field]}
+                        onChange={(event) => updateDriving(field, event.target.value)}
+                      />
                     </label>
                   ))}
                 </div>
@@ -334,7 +425,12 @@ export default function VettingPage() {
                   )}
                 </div>
               </div>
-              <button type="button" onClick={saveVerificationDetails} disabled={saving} className="w-full rounded-xl bg-[var(--color-primary)] py-3 text-sm font-bold text-white disabled:opacity-50">
+              <button
+                type="button"
+                onClick={saveVerificationDetails}
+                disabled={saving}
+                className="w-full rounded-ui bg-[var(--color-primary)] py-3 text-sm font-bold text-white disabled:opacity-50"
+              >
                 {saving ? "Saving and uploading…" : "Continue to selfie"}
               </button>
             </>
@@ -348,7 +444,10 @@ export default function VettingPage() {
                   Use your camera. Hold your ID beside your face and keep both clearly inside the frame.
                 </p>
               </div>
-              <div onClick={() => selfieInput.current?.click()} className="relative flex aspect-[3/4] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-[var(--color-primary)]/40 bg-[var(--color-primary)]/5">
+              <div
+                onClick={() => selfieInput.current?.click()}
+                className="relative flex aspect-[3/4] cursor-pointer items-center justify-center overflow-hidden rounded-ui border-2 border-dashed border-[var(--color-primary)]/40 bg-[var(--color-primary)]/5"
+              >
                 {selfiePreview ? (
                   <img src={selfiePreview} alt="Selfie preview" className="h-full w-full object-cover" />
                 ) : (
@@ -357,12 +456,24 @@ export default function VettingPage() {
                     <p className="text-sm font-bold">Take selfie with ID</p>
                   </div>
                 )}
-                <input ref={selfieInput} className="hidden" type="file" accept={SUPPORTED_IMAGE_TYPES.join(",")} capture="user" onChange={(event) => selectSelfie(event.target.files?.[0])} />
+                <input
+                  ref={selfieInput}
+                  className="hidden"
+                  type="file"
+                  accept={SUPPORTED_IMAGE_TYPES.join(",")}
+                  capture="user"
+                  onChange={(event) => selectSelfie(event.target.files?.[0])}
+                />
               </div>
               {preview.selfie_uploaded && !selfie && (
                 <p className="text-center text-xs text-[var(--color-ink-muted)]">Your selfie is already uploaded.</p>
               )}
-              <button type="button" onClick={submitVerification} disabled={saving || (!selfie && !preview.selfie_uploaded)} className="w-full rounded-xl bg-[var(--color-primary)] py-3 text-sm font-bold text-white disabled:opacity-50">
+              <button
+                type="button"
+                onClick={submitVerification}
+                disabled={saving || (!selfie && !preview.selfie_uploaded)}
+                className="w-full rounded-ui bg-[var(--color-primary)] py-3 text-sm font-bold text-white disabled:opacity-50"
+              >
                 {saving ? "Submitting…" : "Submit verification"}
               </button>
             </>

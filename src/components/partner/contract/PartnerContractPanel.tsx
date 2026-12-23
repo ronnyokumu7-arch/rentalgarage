@@ -3,7 +3,16 @@
 "use client";
 
 import { useState } from "react";
-import { ChatText, CheckCircle, DownloadSimple, HourglassMedium, Megaphone, PencilSimpleLine, Signature, XCircle } from "@phosphor-icons/react";
+import {
+  ChatText,
+  CheckCircle,
+  DownloadSimple,
+  HourglassMedium,
+  Megaphone,
+  PencilSimpleLine,
+  Signature,
+  XCircle,
+} from "@phosphor-icons/react";
 import ContractSignForm from "@/components/partner-contract/ContractSignForm";
 import PortalCard from "@/components/partner/shared/PortalCard";
 import Spinner from "@/components/ui/Spinner";
@@ -31,7 +40,7 @@ function Download({ busy, onClick }: { busy: boolean; onClick: () => void }) {
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="flex w-full items-center justify-center gap-2 rounded-xl border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50"
+      className="flex w-full items-center justify-center gap-2 rounded-ui border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50"
     >
       {busy ? <Spinner size="sm" /> : <DownloadSimple size={16} aria-hidden="true" />}
       Download PDF
@@ -47,10 +56,15 @@ export default function PartnerContractPanel(p: Props) {
 
   if (contract.kind === "notice") {
     return (
-      <PortalCard icon={Megaphone} title="Notice" description={`Recorded ${contractMoment(contract.agency_signed_at)}.`}>
+      <PortalCard
+        icon={Megaphone}
+        title="Notice"
+        description={`Recorded ${contractMoment(contract.agency_signed_at)}.`}
+      >
         <div className="space-y-4">
           <p className="text-sm text-ink-secondary">
-            {p.agencyName} took back a car under your contract. There&apos;s nothing to sign. Money it earned before this stays yours.
+            {p.agencyName} took back a car under your contract. There&apos;s nothing to sign. Money it earned before
+            this stays yours.
           </p>
           <Download busy={p.pdfBusy} onClick={p.onDownload} />
         </div>
@@ -66,7 +80,12 @@ export default function PartnerContractPanel(p: Props) {
         description={asking ? undefined : "Read it all first. If something isn't right, ask for changes instead."}
       >
         {asking ? (
-          <AskChangesForm agencyName={p.agencyName} sending={p.asking} onSend={p.onAsk} onBack={() => setAsking(false)} />
+          <AskChangesForm
+            agencyName={p.agencyName}
+            sending={p.asking}
+            onSend={p.onAsk}
+            onBack={() => setAsking(false)}
+          />
         ) : (
           <div className="space-y-4">
             <ContractSignForm
@@ -79,7 +98,7 @@ export default function PartnerContractPanel(p: Props) {
             <button
               type="button"
               onClick={() => (p.onSuggest ? p.onSuggest() : setAsking(true))}
-              className="w-full rounded-xl py-2 text-sm font-semibold text-ink-muted transition-colors hover:text-primary"
+              className="w-full rounded-ui py-2 text-sm font-semibold text-ink-muted transition-colors hover:text-primary"
             >
               {p.onSuggest ? "Something needs changing? Suggest changes" : "Something needs changing? Ask for changes"}
             </button>
@@ -91,10 +110,16 @@ export default function PartnerContractPanel(p: Props) {
 
   if (contract.status === "changes_requested") {
     return (
-      <PortalCard icon={ChatText} title="Changes asked for" description={`${p.agencyName} will answer and send you an updated ${name}.`}>
-        <blockquote className="rounded-xl border border-surface-border bg-surface-hover px-4 py-3 text-sm text-ink-secondary">
+      <PortalCard
+        icon={ChatText}
+        title="Changes asked for"
+        description={`${p.agencyName} will answer and send you an updated ${name}.`}
+      >
+        <blockquote className="rounded-ui border border-surface-border bg-surface-hover px-4 py-3 text-sm text-ink-secondary">
           “{contract.partner_note}”
-          <span className="mt-1 block text-xs text-ink-subtle">You wrote this {contractMoment(contract.changes_requested_at)}</span>
+          <span className="mt-1 block text-xs text-ink-subtle">
+            You wrote this {contractMoment(contract.changes_requested_at)}
+          </span>
         </blockquote>
       </PortalCard>
     );
@@ -102,7 +127,11 @@ export default function PartnerContractPanel(p: Props) {
 
   if (contract.status === "partner_signed") {
     return (
-      <PortalCard icon={HourglassMedium} title="Waiting for your agency" description={`You signed on ${contractMoment(contract.partner_signed_at)}.`}>
+      <PortalCard
+        icon={HourglassMedium}
+        title="Waiting for your agency"
+        description={`You signed on ${contractMoment(contract.partner_signed_at)}.`}
+      >
         <div className="space-y-4">
           <p className="text-sm text-ink-secondary">
             {p.agencyName} will countersign next. You&apos;ll get a notification and an email when it&apos;s done.
@@ -115,7 +144,11 @@ export default function PartnerContractPanel(p: Props) {
 
   if (contract.status === "signed") {
     return (
-      <PortalCard icon={CheckCircle} title="Signed by both sides" description={`Countersigned ${contractMoment(contract.agency_signed_at)}.`}>
+      <PortalCard
+        icon={CheckCircle}
+        title="Signed by both sides"
+        description={`Countersigned ${contractMoment(contract.agency_signed_at)}.`}
+      >
         <div className="space-y-4">
           <p className="text-sm text-ink-secondary">
             {addendum
@@ -128,7 +161,7 @@ export default function PartnerContractPanel(p: Props) {
             <button
               type="button"
               onClick={p.onSuggest}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+              className="flex w-full items-center justify-center gap-2 rounded-ui border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
             >
               <PencilSimpleLine size={16} aria-hidden="true" />
               Suggest a change
@@ -142,7 +175,9 @@ export default function PartnerContractPanel(p: Props) {
 
   return (
     <PortalCard icon={XCircle} title="Cancelled" description={`Cancelled ${contractMoment(contract.cancelled_at)}.`}>
-      <p className="text-sm text-ink-secondary">{contract.cancel_reason ?? `${p.agencyName} cancelled this ${name}.`}</p>
+      <p className="text-sm text-ink-secondary">
+        {contract.cancel_reason ?? `${p.agencyName} cancelled this ${name}.`}
+      </p>
     </PortalCard>
   );
 }

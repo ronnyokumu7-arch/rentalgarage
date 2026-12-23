@@ -15,9 +15,9 @@ interface Props {
 
 export default function PortalCard({ icon: CardIcon, title, description, children, footer, action }: Props) {
   return (
-    <section className="min-w-0 overflow-hidden rounded-3xl border border-surface-border bg-surface shadow-card">
+    <section className="min-w-0 overflow-hidden rounded-ui border border-surface-border bg-surface shadow-card">
       <div className="flex items-start gap-4 p-6 pb-0 sm:p-8 sm:pb-0">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-ui bg-primary-subtle text-primary">
           <CardIcon size={20} weight="duotone" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">

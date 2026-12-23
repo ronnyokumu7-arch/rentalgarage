@@ -85,7 +85,7 @@ function getColMeta<T>(colDef: ColumnDef<T, any>): ColumnMeta {
 
 function resolveColgroup<T>(
   columns: ColumnDef<T, any>[],
-  tableAllColumns: any[],
+  tableAllColumns: any[]
 ): Array<{ id: string; width?: string; minWidth?: number; flex: boolean }> {
   const metaById = new Map<string, ColumnMeta>();
   for (const c of columns) {
@@ -110,19 +110,22 @@ function resolveColgroup<T>(
    Density tokens
 ────────────────────────────────────────────────────────────────────── */
 
-const densityMap: Record<TableDensity, {
-  cellY: string;
-  cellX: string;
-  headY: string;
-  text: string;
-  headText: string;
-}> = {
+const densityMap: Record<
+  TableDensity,
+  {
+    cellY: string;
+    cellX: string;
+    headY: string;
+    text: string;
+    headText: string;
+  }
+> = {
   compact: {
     cellY: "py-2",
     cellX: "px-4",
     headY: "py-2",
-    text: "text-[13px]",
-    headText: "text-[11px]",
+    text: "text-sm",
+    headText: "text-xs",
   },
   default: {
     cellY: "py-3",
@@ -135,8 +138,8 @@ const densityMap: Record<TableDensity, {
     cellY: "py-4",
     cellX: "px-6",
     headY: "py-3.5",
-    text: "text-[15px] sm:text-base",
-    headText: "text-[13px] sm:text-sm",
+    text: "text-base",
+    headText: "text-sm",
   },
 };
 
@@ -168,7 +171,9 @@ export default function DataTable<T>({
   const [dropdownPos, setDropdownPos] = useState<{ top: number; right: number } | null>(null);
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!openActionId) return;
@@ -187,7 +192,10 @@ export default function DataTable<T>({
 
   useEffect(() => {
     if (openActionId === null) return;
-    const close = () => { setOpenActionId(null); setDropdownPos(null); };
+    const close = () => {
+      setOpenActionId(null);
+      setDropdownPos(null);
+    };
     window.addEventListener("scroll", close, true);
     window.addEventListener("resize", close);
     return () => {
@@ -199,14 +207,21 @@ export default function DataTable<T>({
   useEffect(() => {
     if (openActionId === null) return;
     const stillPresent = data.some((d) => getRowId(d) === openActionId);
-    if (!stillPresent) { setOpenActionId(null); setDropdownPos(null); }
+    if (!stillPresent) {
+      setOpenActionId(null);
+      setDropdownPos(null);
+    }
   }, [data, openActionId, getRowId]);
 
   /** Opens the actions menu anchored to the clicked row (right edge). */
   const openActionsForRow = (item: T, rowEl: HTMLElement | null) => {
     if (!rowActions) return;
     const id = getRowId(item);
-    if (openActionId === id) { setOpenActionId(null); setDropdownPos(null); return; }
+    if (openActionId === id) {
+      setOpenActionId(null);
+      setDropdownPos(null);
+      return;
+    }
 
     const acts = typeof rowActions === "function" ? rowActions(item) : rowActions || [];
     if (acts.length === 0) return;
@@ -215,7 +230,8 @@ export default function DataTable<T>({
 
     let rect: DOMRect | null = rowEl?.getBoundingClientRect() ?? null;
     if (!rect) {
-      const w = window.innerWidth, h = window.innerHeight;
+      const w = window.innerWidth,
+        h = window.innerHeight;
       rect = new DOMRect(w / 2, h / 2, 0, 0);
     }
     const spaceBelow = window.innerHeight - rect.bottom;
@@ -246,7 +262,7 @@ export default function DataTable<T>({
 
   if (loading) {
     return (
-      <div className="border border-[var(--color-surface-border)] rounded-xl bg-[var(--color-surface)] overflow-hidden">
+      <div className="border border-[var(--color-surface-border)] rounded-ui bg-[var(--color-surface)] overflow-hidden">
         <div className="p-12 flex flex-col items-center justify-center text-[var(--color-ink-muted)]">
           <div className="w-8 h-8 border-2 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin mb-3" />
           <p className="text-sm">Loading data...</p>
@@ -283,25 +299,34 @@ export default function DataTable<T>({
                     const meta = (header.column.columnDef.meta as ColumnMeta) || {};
                     const align = meta.align ?? "left";
                     const alignCls =
-                      align === "right" ? "text-right" :
-                      align === "center" ? "text-center" :
-                      "text-left";
-                    const showIndicator = canSort && !hideSortIcons && !meta.hideSortIcon && (sorted === "asc" || sorted === "desc");
+                      align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
+                    const showIndicator =
+                      canSort && !hideSortIcons && !meta.hideSortIcon && (sorted === "asc" || sorted === "desc");
                     return (
                       <th
                         key={header.id}
                         className={`${d.headY} ${d.cellX} font-medium whitespace-nowrap ${alignCls} ${
-                          canSort ? "cursor-pointer select-none hover:text-[var(--color-ink)] transition-colors group" : ""
+                          canSort
+                            ? "cursor-pointer select-none hover:text-[var(--color-ink)] transition-colors group"
+                            : ""
                         }`}
                         onClick={canSort ? header.column.getToggleSortingHandler() : undefined}
                       >
-                        <div className={`flex items-center gap-1.5 ${align === "right" ? "justify-end" : align === "center" ? "justify-center" : ""}`}>
+                        <div
+                          className={`flex items-center gap-1.5 ${align === "right" ? "justify-end" : align === "center" ? "justify-center" : ""}`}
+                        >
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {canSort && (
-                            <span className={`text-[var(--color-ink-subtle)] transition-opacity ${showIndicator ? "opacity-100" : "opacity-0 group-hover:opacity-60"}`}>
-                              {sorted === "asc" ? <ArrowUp size={12} aria-hidden="true" />
-                                : sorted === "desc" ? <ArrowDown size={12} aria-hidden="true" />
-                                : <ArrowUpDown size={12} aria-hidden="true" />}
+                            <span
+                              className={`text-[var(--color-ink-subtle)] transition-opacity ${showIndicator ? "opacity-100" : "opacity-0 group-hover:opacity-60"}`}
+                            >
+                              {sorted === "asc" ? (
+                                <ArrowUp size={12} aria-hidden="true" />
+                              ) : sorted === "desc" ? (
+                                <ArrowDown size={12} aria-hidden="true" />
+                              ) : (
+                                <ArrowUpDown size={12} aria-hidden="true" />
+                              )}
                             </span>
                           )}
                         </div>
@@ -332,9 +357,7 @@ export default function DataTable<T>({
                       const meta = (cell.column.columnDef.meta as ColumnMeta) || {};
                       const align = meta.align ?? "left";
                       const alignCls =
-                        align === "right" ? "text-right" :
-                        align === "center" ? "text-center" :
-                        "text-left";
+                        align === "right" ? "text-right" : align === "center" ? "text-center" : "text-left";
                       return (
                         <td
                           key={cell.id}
@@ -364,12 +387,24 @@ export default function DataTable<T>({
       </div>
 
       {mounted && openActionId !== null && dropdownPos && rowActions && (
-        <OverlayPortal onClose={() => { setOpenActionId(null); setDropdownPos(null); }} lockScroll={false}>
+        <OverlayPortal
+          onClose={() => {
+            setOpenActionId(null);
+            setDropdownPos(null);
+          }}
+          lockScroll={false}
+        >
           <>
-            <OverlayBackdrop onDismiss={() => { setOpenActionId(null); setDropdownPos(null); }} zIndexClassName="z-[9998]" />
+            <OverlayBackdrop
+              onDismiss={() => {
+                setOpenActionId(null);
+                setDropdownPos(null);
+              }}
+              zIndexClassName="z-[9998]"
+            />
             <div
               data-dropdown-menu={openActionId}
-              className="fixed z-[9999] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+              className="fixed z-[9999] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
               style={{ top: dropdownPos.top, right: dropdownPos.right }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -394,10 +429,10 @@ export default function DataTable<T>({
                         action.disabled
                           ? "text-[var(--color-ink-subtle)] cursor-not-allowed"
                           : action.variant === "danger"
-                          ? "text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)]"
-                          : action.variant === "primary"
-                          ? "text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
-                          : "text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)]"
+                            ? "text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)]"
+                            : action.variant === "primary"
+                              ? "text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
+                              : "text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)]"
                       }`}
                     >
                       {action.icon && <action.icon size={14} aria-hidden="true" />}

@@ -56,7 +56,7 @@ export default function PaperContractModal({ partner, live, addendum = false, le
     const ok = await action.submit(() =>
       addendum
         ? agencyPartnersApi.uploadPaperAddendum(partner.id, file, months)
-        : agencyPartnersApi.uploadPaperContract(partner.id, file, live ? null : startsOn, months ?? 0),
+        : agencyPartnersApi.uploadPaperContract(partner.id, file, live ? null : startsOn, months ?? 0)
     );
     if (ok) onClose();
   };
@@ -81,14 +81,14 @@ export default function PaperContractModal({ partner, live, addendum = false, le
         They&apos;ll be able to see it in their partner account.
       </p>
       {file ? (
-        <div className="flex items-center gap-3 rounded-xl border border-surface-border bg-surface-hover px-4 py-3">
+        <div className="flex items-center gap-3 rounded-ui border border-surface-border bg-surface-hover px-4 py-3">
           <FileText size={20} weight="duotone" aria-hidden="true" className="shrink-0 text-primary" />
           <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink-primary">{file.name}</span>
           <button
             type="button"
             onClick={() => setFile(null)}
             aria-label="Remove file"
-            className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface hover:text-ink-primary"
+            className="rounded-ui p-1 text-ink-muted transition-colors hover:bg-surface hover:text-ink-primary"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -97,7 +97,7 @@ export default function PaperContractModal({ partner, live, addendum = false, le
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-surface-border px-4 py-6 text-sm font-semibold text-ink-secondary transition-colors hover:border-primary hover:text-primary"
+          className="flex w-full flex-col items-center gap-2 rounded-ui border border-dashed border-surface-border px-4 py-6 text-sm font-semibold text-ink-secondary transition-colors hover:border-primary hover:text-primary"
         >
           <FileArrowUp size={24} aria-hidden="true" />
           Choose the signed {addendum ? "add-on" : "contract"}
@@ -149,7 +149,8 @@ export default function PaperContractModal({ partner, live, addendum = false, le
           />
           {validDate && (
             <FormAlert tone="info">
-              Payday: <span className="font-semibold">{paydayText(startsOn, null)}</span>, starting {formatDay(firstPayday(startsOn))}.
+              Payday: <span className="font-semibold">{paydayText(startsOn, null)}</span>, starting{" "}
+              {formatDay(firstPayday(startsOn))}.
             </FormAlert>
           )}
         </>

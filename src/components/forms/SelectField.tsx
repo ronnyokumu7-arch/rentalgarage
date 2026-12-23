@@ -22,7 +22,7 @@ export interface SelectFieldProps extends Omit<SelectHTMLAttributes<HTMLSelectEl
 
 const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(function SelectField(
   { label, options, placeholder, error, hint, icon: IconCmp, id, required, className = "", ...selectProps },
-  ref,
+  ref
 ) {
   const autoId = useId();
   const selectId = id ?? autoId;

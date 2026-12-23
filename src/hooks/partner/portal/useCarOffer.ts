@@ -31,7 +31,7 @@ export function useCarOffer(id: number) {
       void qc.invalidateQueries({ queryKey: portalKeys.carOffers(scope) });
       if (next.status === "approved") void qc.invalidateQueries({ queryKey: portalKeys.cars(scope) });
     },
-    [qc, scope, id],
+    [qc, scope, id]
   );
 
   const update = useMutation({
@@ -75,7 +75,7 @@ export function useCarOffer(id: number) {
       }
       upload.mutate({ kind, file });
     },
-    [upload],
+    [upload]
   );
 
   const openDocument = useCallback(
@@ -83,12 +83,12 @@ export function useCarOffer(id: number) {
       setOpening(kind);
       const ok = await openDocumentInNewTab(
         () => partnerPortalApi.carOfferDocumentLink(id, kind),
-        () => partnerPortalApi.carOfferDocumentFile(id, kind),
+        () => partnerPortalApi.carOfferDocumentFile(id, kind)
       );
       setOpening(null);
       if (!ok) toast.error("We couldn't open the document. Please try again.");
     },
-    [id],
+    [id]
   );
 
   return {

@@ -1,6 +1,7 @@
 // src/app/dashboard/drivers/page.tsx
 "use client";
 
+import { useSetPageHeader } from "@/context/page-header-context";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -36,7 +37,7 @@ interface TabItem {
 }
 
 const TABS: TabItem[] = [
-  { id: "company",  label: "Company",  icon: Users },
+  { id: "company", label: "Company", icon: Users },
   { id: "contract", label: "Contract", icon: Briefcase, hiddenOnMobile: true },
 ];
 
@@ -47,17 +48,25 @@ const VALID_TABS = new Set<DriverTab>(["company", "contract"]);
 ────────────────────────────────────────────────────────────────────── */
 
 const inputClass =
-  "w-full px-3 py-2.5 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
-const labelClass =
-  "block text-[10px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
+  "w-full px-3 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
+const labelClass = "block text-2xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
 
 const emptyForm = {
-  full_name: "", phone: "", email: "", id_number: "", dl_number: "", dl_expiry: "", dl_issued_date: "",
+  full_name: "",
+  phone: "",
+  email: "",
+  id_number: "",
+  dl_number: "",
+  dl_expiry: "",
+  dl_issued_date: "",
   employment_type: "in_house" as DriverEmploymentType,
   client_id: "", // Keep as string for select input, convert to number in submit
   status: "available" as DriverStatus,
   pay_mode: "commission" as DriverPayMode,
-  daily_fee: "", overtime_hourly_fee: "", night_accommodation_fee: "", delivery_commission: "",
+  daily_fee: "",
+  overtime_hourly_fee: "",
+  night_accommodation_fee: "",
+  delivery_commission: "",
 };
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -109,14 +118,14 @@ export default function DriversPage() {
   // ✅ Fetch clients for the dropdown
   const [clients, setClients] = useState<Client[]>([]);
   useEffect(() => {
-const fetchClients = async () => {
-  try {
-    const data = await clientsApi.list();
-    setClients(data);
-  } catch (e) {
-    console.error("Failed to load clients", e);
-  }
-};
+    const fetchClients = async () => {
+      try {
+        const data = await clientsApi.list();
+        setClients(data);
+      } catch (e) {
+        console.error("Failed to load clients", e);
+      }
+    };
     fetchClients();
   }, []);
 
@@ -125,7 +134,7 @@ const fetchClients = async () => {
   const totalPages = Math.max(1, Math.ceil(drivers.length / pageSize));
   const paginatedDrivers = useMemo(
     () => drivers.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-    [drivers, currentPage],
+    [drivers, currentPage]
   );
 
   useEffect(() => setCurrentPage(1), [search, statusFilter]);
@@ -140,11 +149,11 @@ const fetchClients = async () => {
   const statusOptions = useMemo(
     () => [
       { label: "Available", value: "available", count: driverMetrics.available },
-      { label: "On Trip",   value: "on_trip",   count: driverMetrics.onTrip },
-      { label: "On Leave",  value: "on_leave" },
+      { label: "On Trip", value: "on_trip", count: driverMetrics.onTrip },
+      { label: "On Leave", value: "on_leave" },
       { label: "Suspended", value: "suspended" },
     ],
-    [driverMetrics.available, driverMetrics.onTrip],
+    [driverMetrics.available, driverMetrics.onTrip]
   );
 
   // ✅ Adapter to bridge the hook's strict type with the component's expected type
@@ -201,6 +210,9 @@ const fetchClients = async () => {
     loadDriverDetail(id);
   };
 
+  // The name (desktop) and the row (mobile) open the driver's page.
+  const openProfile = (id: number) => router.push(`/dashboard/drivers/${id}`);
+
   const closeModal = () => {
     setModalOpen(false);
     setEditingId(null);
@@ -235,12 +247,15 @@ const fetchClients = async () => {
   };
 
   // ✅ Explicit return type fixes the 'variant' string inference error
-  const getDriverActions = (
-    driver: DriverListItem & { verification_status?: string },
-  ): RowAction<DriverListItem>[] => {
+  const getDriverActions = (driver: DriverListItem & { verification_status?: string }): RowAction<DriverListItem>[] => {
     const vStatus = driver.verification_status || "unverified";
 
     return [
+      {
+        label: "View Profile",
+        icon: UserCircle,
+        onClick: () => openProfile(driver.id),
+      },
       {
         label: "Edit Driver",
         icon: Pencil,
@@ -255,9 +270,7 @@ const fetchClients = async () => {
               : "Suspend Driver",
         icon: vStatus === "under_review" ? Clock : Users,
         variant:
-          vStatus === "under_review" || vStatus === "rejected" || vStatus === "unverified"
-            ? "primary"
-            : "default",
+          vStatus === "under_review" || vStatus === "rejected" || vStatus === "unverified" ? "primary" : "default",
         onClick: () => {
           if (vStatus === "under_review") {
             setReviewDriverId(driver.id);
@@ -298,7 +311,7 @@ const fetchClients = async () => {
           icon: <Briefcase size={28} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />,
         },
       })[activeTab],
-    [activeTab],
+    [activeTab]
   );
 
   const getModalSubtitle = () => {
@@ -307,9 +320,11 @@ const fetchClients = async () => {
     return "In-house staff driver — compliance & pay configuration.";
   };
 
+  // Phones: the top bar carries the title; the big header shows from sm up.
+  useSetPageHeader(currentTabInfo.title, currentTabInfo.description);
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="hidden sm:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
             <span className="hidden sm:inline-flex">{currentTabInfo.icon}</span>
@@ -323,11 +338,7 @@ const fetchClients = async () => {
         </div>
 
         <div className="hidden md:block">
-          <PremiumTabSwitcher
-            tabs={TABS}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-          />
+          <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
       </div>
 
@@ -344,7 +355,7 @@ const fetchClients = async () => {
             activeTab={activeTab}
             handleTabChange={handleTabChange}
             onAddDriver={openCreate}
-            onEditDriver={openEdit}
+            onEditDriver={openProfile}
             getDriverActions={getDriverActions}
           />
 
@@ -363,18 +374,19 @@ const fetchClients = async () => {
             pageSize={pageSize}
             driverMetrics={driverMetrics}
             onAddDriver={openCreate}
-            onEditDriver={openEdit}
+            onEditDriver={openProfile}
             getDriverActions={getDriverActions}
           />
         </>
       ) : (
-        <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-12 flex flex-col items-center justify-center text-center animate-in fade-in duration-300">
-          <div className="w-16 h-16 rounded-2xl bg-[var(--color-primary-muted)] flex items-center justify-center mb-4">
+        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-12 flex flex-col items-center justify-center text-center animate-in fade-in duration-300">
+          <div className="w-16 h-16 rounded-ui bg-[var(--color-primary-muted)] flex items-center justify-center mb-4">
             <Briefcase size={24} className="text-[var(--color-primary-text)]" aria-hidden="true" />
           </div>
           <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">Contract Drivers Hub</h3>
           <p className="text-sm text-[var(--color-ink-muted)] max-w-md">
-            External contractor management, freelance driver invoicing, temporary staffing, and on-demand availability tracking coming soon.
+            External contractor management, freelance driver invoicing, temporary staffing, and on-demand availability
+            tracking coming soon.
           </p>
         </div>
       )}
@@ -388,17 +400,23 @@ const fetchClients = async () => {
       >
         {editingId && detailLoading ? (
           <div className="flex items-center justify-center py-12 text-[var(--color-ink-muted)]">
-            <span className="w-5 h-5 animate-spin border-2 border-[var(--color-primary)] border-t-transparent rounded-full mr-2" aria-hidden="true" /> Loading driver...
+            <span
+              className="w-5 h-5 animate-spin border-2 border-[var(--color-primary)] border-t-transparent rounded-full mr-2"
+              aria-hidden="true"
+            />{" "}
+            Loading driver...
           </div>
         ) : (
           <div className="space-y-4">
             {/* ✅ NEW: Employment Type & Client Link */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className={labelClass}>Employment Type <span className="text-[var(--color-danger)]">*</span></label>
-                <select 
-                  className={inputClass} 
-                  value={form.employment_type} 
+                <label className={labelClass}>
+                  Employment Type <span className="text-[var(--color-danger)]">*</span>
+                </label>
+                <select
+                  className={inputClass}
+                  value={form.employment_type}
                   onChange={(e) => {
                     const val = e.target.value as DriverEmploymentType;
                     set("employment_type", val);
@@ -410,18 +428,22 @@ const fetchClients = async () => {
                   <option value="client">Client's Personal Driver</option>
                 </select>
               </div>
-              
+
               {form.employment_type === "client" && (
                 <div>
-                  <label className={labelClass}>Linked Client <span className="text-[var(--color-danger)]">*</span></label>
-                  <select 
-                    className={inputClass} 
-                    value={form.client_id} 
+                  <label className={labelClass}>
+                    Linked Client <span className="text-[var(--color-danger)]">*</span>
+                  </label>
+                  <select
+                    className={inputClass}
+                    value={form.client_id}
                     onChange={(e) => set("client_id", e.target.value)}
                   >
                     <option value="">Select a client...</option>
                     {clients.map((c) => (
-                      <option key={c.id} value={c.id}>{c.full_name || `${c.first_name} ${c.last_name}`}</option>
+                      <option key={c.id} value={c.id}>
+                        {c.full_name || `${c.first_name} ${c.last_name}`}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -430,38 +452,80 @@ const fetchClients = async () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className={labelClass}>Full Name <span className="text-[var(--color-danger)]">*</span></label>
-                <input className={inputClass} value={form.full_name} onChange={(e) => set("full_name", e.target.value)} placeholder="e.g. James Mwangi" />
+                <label className={labelClass}>
+                  Full Name <span className="text-[var(--color-danger)]">*</span>
+                </label>
+                <input
+                  className={inputClass}
+                  value={form.full_name}
+                  onChange={(e) => set("full_name", e.target.value)}
+                  placeholder="e.g. James Mwangi"
+                />
               </div>
               <div>
-                <label className={labelClass}>Phone <span className="text-[var(--color-danger)]">*</span></label>
-                <input className={inputClass} value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+2547..." />
+                <label className={labelClass}>
+                  Phone <span className="text-[var(--color-danger)]">*</span>
+                </label>
+                <input
+                  className={inputClass}
+                  value={form.phone}
+                  onChange={(e) => set("phone", e.target.value)}
+                  placeholder="+2547..."
+                />
               </div>
             </div>
 
             <div>
               <label className={labelClass}>Email (optional)</label>
-              <input className={inputClass} type="email" value={form.email} onChange={(e) => set("email", e.target.value)} placeholder="driver@company.com" />
+              <input
+                className={inputClass}
+                type="email"
+                value={form.email}
+                onChange={(e) => set("email", e.target.value)}
+                placeholder="driver@company.com"
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className={labelClass}>ID Number <span className="text-[var(--color-danger)]">*</span></label>
-                <input className={inputClass} value={form.id_number} onChange={(e) => set("id_number", e.target.value)} />
+                <label className={labelClass}>
+                  ID Number <span className="text-[var(--color-danger)]">*</span>
+                </label>
+                <input
+                  className={inputClass}
+                  value={form.id_number}
+                  onChange={(e) => set("id_number", e.target.value)}
+                />
               </div>
               <div>
-                <label className={labelClass}>DL Number <span className="text-[var(--color-danger)]">*</span></label>
-                <input className={inputClass} value={form.dl_number} onChange={(e) => set("dl_number", e.target.value)} />
+                <label className={labelClass}>
+                  DL Number <span className="text-[var(--color-danger)]">*</span>
+                </label>
+                <input
+                  className={inputClass}
+                  value={form.dl_number}
+                  onChange={(e) => set("dl_number", e.target.value)}
+                />
               </div>
               <div>
                 <label className={labelClass}>DL Expiry</label>
-                <input className={inputClass} type="date" value={form.dl_expiry} onChange={(e) => set("dl_expiry", e.target.value)} />
+                <input
+                  className={inputClass}
+                  type="date"
+                  value={form.dl_expiry}
+                  onChange={(e) => set("dl_expiry", e.target.value)}
+                />
               </div>
             </div>
 
             <div>
               <label className={labelClass}>DL Date of Issue (Optional)</label>
-              <input className={inputClass} type="date" value={form.dl_issued_date} onChange={(e) => set("dl_issued_date", e.target.value)} />
+              <input
+                className={inputClass}
+                type="date"
+                value={form.dl_issued_date}
+                onChange={(e) => set("dl_issued_date", e.target.value)}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -487,34 +551,72 @@ const fetchClients = async () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
                 <label className={labelClass}>Daily Fee</label>
-                <input className={inputClass} type="number" step="0.01" value={form.daily_fee} onChange={(e) => set("daily_fee", e.target.value)} placeholder="—" />
+                <input
+                  className={inputClass}
+                  type="number"
+                  step="0.01"
+                  value={form.daily_fee}
+                  onChange={(e) => set("daily_fee", e.target.value)}
+                  placeholder="—"
+                />
               </div>
               <div>
                 <label className={labelClass}>OT Hr Fee</label>
-                <input className={inputClass} type="number" step="0.01" value={form.overtime_hourly_fee} onChange={(e) => set("overtime_hourly_fee", e.target.value)} placeholder="—" />
+                <input
+                  className={inputClass}
+                  type="number"
+                  step="0.01"
+                  value={form.overtime_hourly_fee}
+                  onChange={(e) => set("overtime_hourly_fee", e.target.value)}
+                  placeholder="—"
+                />
               </div>
               <div>
                 <label className={labelClass}>Night Fee</label>
-                <input className={inputClass} type="number" step="0.01" value={form.night_accommodation_fee} onChange={(e) => set("night_accommodation_fee", e.target.value)} placeholder="—" />
+                <input
+                  className={inputClass}
+                  type="number"
+                  step="0.01"
+                  value={form.night_accommodation_fee}
+                  onChange={(e) => set("night_accommodation_fee", e.target.value)}
+                  placeholder="—"
+                />
               </div>
               <div>
                 <label className={labelClass}>Delivery Comm.</label>
-                <input className={inputClass} type="number" step="0.01" value={form.delivery_commission} onChange={(e) => set("delivery_commission", e.target.value)} placeholder="—" />
+                <input
+                  className={inputClass}
+                  type="number"
+                  step="0.01"
+                  value={form.delivery_commission}
+                  onChange={(e) => set("delivery_commission", e.target.value)}
+                  placeholder="—"
+                />
               </div>
             </div>
 
-            <p className="text-[10px] text-[var(--color-ink-muted)]">
+            <p className="text-2xs text-[var(--color-ink-muted)]">
               Blank fee fields fall back to your tenant service pricing config. ID/DL numbers are masked in list views.
             </p>
 
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--color-surface-border)]">
-              <button onClick={closeModal} className="px-5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all">
+              <button
+                onClick={closeModal}
+                className="px-5 py-2.5 rounded-ui text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all"
+              >
                 Cancel
               </button>
               <button
                 onClick={handleSubmit}
-                disabled={saving || !form.full_name || !form.phone || !form.id_number || !form.dl_number || (form.employment_type === "client" && !form.client_id)}
-                className="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={
+                  saving ||
+                  !form.full_name ||
+                  !form.phone ||
+                  !form.id_number ||
+                  !form.dl_number ||
+                  (form.employment_type === "client" && !form.client_id)
+                }
+                className="px-6 py-2.5 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? "Saving..." : editingId ? "Save Changes" : "Create Driver"}
               </button>

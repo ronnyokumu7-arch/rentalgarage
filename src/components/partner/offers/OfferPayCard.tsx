@@ -18,7 +18,11 @@ interface Props {
 
 export default function OfferPayCard({ offer, save, saving }: Props) {
   return (
-    <PortalCard icon={Wallet} title="How you want to be paid" description="Your agency sets the amount when it accepts the car.">
+    <PortalCard
+      icon={Wallet}
+      title="How you want to be paid"
+      description="Your agency sets the amount when it accepts the car."
+    >
       <div role="radiogroup" aria-label="How you want to be paid" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {PAY_CHOICES.map(({ value, label, hint }) => {
           const selected = offer.rate_type === value;
@@ -33,8 +37,10 @@ export default function OfferPayCard({ offer, save, saving }: Props) {
               onClick={() => {
                 if (!selected) void save({ rate_type: value }).catch(() => undefined);
               }}
-              className={`flex min-w-0 items-start gap-3 rounded-2xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60 ${
-                selected ? "border-primary bg-primary-subtle" : "border-surface-border bg-surface hover:bg-surface-hover"
+              className={`flex min-w-0 items-start gap-3 rounded-ui border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60 ${
+                selected
+                  ? "border-primary bg-primary-subtle"
+                  : "border-surface-border bg-surface hover:bg-surface-hover"
               }`}
             >
               <OptionIcon
@@ -44,7 +50,9 @@ export default function OfferPayCard({ offer, save, saving }: Props) {
                 className={`mt-0.5 shrink-0 ${selected ? "text-primary" : "text-ink-subtle"}`}
               />
               <span className="min-w-0">
-                <span className={`block text-sm font-semibold ${selected ? "text-primary" : "text-ink-primary"}`}>{label}</span>
+                <span className={`block text-sm font-semibold ${selected ? "text-primary" : "text-ink-primary"}`}>
+                  {label}
+                </span>
                 <span className="mt-0.5 block text-xs text-ink-muted">{hint}</span>
               </span>
             </button>

@@ -1,11 +1,7 @@
 // src/lib/search/query-parser.ts
 "use client";
 
-import {
-  STATUS_REGISTRY,
-  statusesForEntity,
-  type StatusEntity,
-} from "@/lib/search/status-registry";
+import { STATUS_REGISTRY, statusesForEntity, type StatusEntity } from "@/lib/search/status-registry";
 
 /* ──────────────────────────────────────────────────────────────────────
    Public types
@@ -50,74 +46,74 @@ export interface ParsedQuery {
  */
 const SCOPE_MAP: Record<string, Omit<ResolvedScope, "raw">> = {
   /* ── Top-level entities (we have data) ──────────────────────── */
-  client:      { entity: "client",  pageId: "clients",  section: "clients" },
-  clients:     { entity: "client",  pageId: "clients",  section: "clients" },
-  customer:    { entity: "client",  pageId: "clients",  section: "clients" },
-  customers:   { entity: "client",  pageId: "clients",  section: "clients" },
-  crm:         { entity: "client",  pageId: "clients",  section: "clients" },
+  client: { entity: "client", pageId: "clients", section: "clients" },
+  clients: { entity: "client", pageId: "clients", section: "clients" },
+  customer: { entity: "client", pageId: "clients", section: "clients" },
+  customers: { entity: "client", pageId: "clients", section: "clients" },
+  crm: { entity: "client", pageId: "clients", section: "clients" },
 
-  booking:     { entity: "booking", pageId: "bookings", section: "bookings" },
-  bookings:    { entity: "booking", pageId: "bookings", section: "bookings" },
+  booking: { entity: "booking", pageId: "bookings", section: "bookings" },
+  bookings: { entity: "booking", pageId: "bookings", section: "bookings" },
   reservation: { entity: "booking", pageId: "bookings", section: "bookings" },
-  reservations:{ entity: "booking", pageId: "bookings", section: "bookings" },
-  trip:        { entity: "booking", pageId: "bookings", section: "bookings" },
-  trips:       { entity: "booking", pageId: "bookings", section: "bookings" },
+  reservations: { entity: "booking", pageId: "bookings", section: "bookings" },
+  trip: { entity: "booking", pageId: "bookings", section: "bookings" },
+  trips: { entity: "booking", pageId: "bookings", section: "bookings" },
 
-  vehicle:     { entity: "vehicle", pageId: "fleet",    section: "fleet" },
-  vehicles:    { entity: "vehicle", pageId: "fleet",    section: "fleet" },
-  fleet:       { entity: "vehicle", pageId: "fleet",    section: "fleet" },
-  car:         { entity: "vehicle", pageId: "fleet",    section: "fleet" },
-  cars:        { entity: "vehicle", pageId: "fleet",    section: "fleet" },
+  vehicle: { entity: "vehicle", pageId: "fleet", section: "fleet" },
+  vehicles: { entity: "vehicle", pageId: "fleet", section: "fleet" },
+  fleet: { entity: "vehicle", pageId: "fleet", section: "fleet" },
+  car: { entity: "vehicle", pageId: "fleet", section: "fleet" },
+  cars: { entity: "vehicle", pageId: "fleet", section: "fleet" },
 
   /* ── Sub-tab scopes (page-only — no data rows fetched) ──────── */
-  driver:      { entity: null, pageId: "drivers",           section: "drivers" },
-  drivers:     { entity: null, pageId: "drivers",           section: "drivers" },
-  contract:    { entity: null, pageId: "drivers-contract",  section: "drivers" },
-  contracts:   { entity: null, pageId: "drivers-contract",  section: "drivers" },
+  driver: { entity: null, pageId: "drivers", section: "drivers" },
+  drivers: { entity: null, pageId: "drivers", section: "drivers" },
+  contract: { entity: null, pageId: "drivers-contract", section: "drivers" },
+  contracts: { entity: null, pageId: "drivers-contract", section: "drivers" },
 
-  partner:     { entity: null, pageId: "partners", section: "partners" },
-  partners:    { entity: null, pageId: "partners", section: "partners" },
-  investor:    { entity: null, pageId: "partners", section: "partners" },
-  investors:   { entity: null, pageId: "partners", section: "partners" },
+  partner: { entity: null, pageId: "partners", section: "partners" },
+  partners: { entity: null, pageId: "partners", section: "partners" },
+  investor: { entity: null, pageId: "partners", section: "partners" },
+  investors: { entity: null, pageId: "partners", section: "partners" },
 
-  invoice:     { entity: null, pageId: "financials-invoices", section: "financials" },
-  invoices:    { entity: null, pageId: "financials-invoices", section: "financials" },
-  payment:     { entity: null, pageId: "financials-payments", section: "financials" },
-  payments:    { entity: null, pageId: "financials-payments", section: "financials" },
-  finance:     { entity: null, pageId: "financials",          section: "financials" },
-  financials:  { entity: null, pageId: "financials",          section: "financials" },
-  money:       { entity: null, pageId: "financials",          section: "financials" },
+  invoice: { entity: null, pageId: "financials-invoices", section: "financials" },
+  invoices: { entity: null, pageId: "financials-invoices", section: "financials" },
+  payment: { entity: null, pageId: "financials-payments", section: "financials" },
+  payments: { entity: null, pageId: "financials-payments", section: "financials" },
+  finance: { entity: null, pageId: "financials", section: "financials" },
+  financials: { entity: null, pageId: "financials", section: "financials" },
+  money: { entity: null, pageId: "financials", section: "financials" },
 
-  user:        { entity: null, pageId: "users",           section: "users" },
-  users:       { entity: null, pageId: "users",           section: "users" },
-  team:        { entity: null, pageId: "users",           section: "users" },
-  staff:       { entity: null, pageId: "users",           section: "users" },
-  scheduler:   { entity: null, pageId: "users-scheduler", section: "users" },
-  roles:       { entity: null, pageId: "users-roles",     section: "users" },
+  user: { entity: null, pageId: "users", section: "users" },
+  users: { entity: null, pageId: "users", section: "users" },
+  team: { entity: null, pageId: "users", section: "users" },
+  staff: { entity: null, pageId: "users", section: "users" },
+  scheduler: { entity: null, pageId: "users-scheduler", section: "users" },
+  roles: { entity: null, pageId: "users-roles", section: "users" },
 
-  task:        { entity: null, pageId: "tasks", section: "tasks" },
-  tasks:       { entity: null, pageId: "tasks", section: "tasks" },
-  todo:        { entity: null, pageId: "tasks", section: "tasks" },
+  task: { entity: null, pageId: "tasks", section: "tasks" },
+  tasks: { entity: null, pageId: "tasks", section: "tasks" },
+  todo: { entity: null, pageId: "tasks", section: "tasks" },
 
-  setting:     { entity: null, pageId: "settings",            section: "settings" },
-  settings:    { entity: null, pageId: "settings",            section: "settings" },
-  billing:     { entity: null, pageId: "settings-billing",    section: "settings" },
-  integrations:{ entity: null, pageId: "settings-integrations", section: "settings" },
-  audit:       { entity: null, pageId: "settings-audit",      section: "settings" },
+  setting: { entity: null, pageId: "settings", section: "settings" },
+  settings: { entity: null, pageId: "settings", section: "settings" },
+  billing: { entity: null, pageId: "settings-billing", section: "settings" },
+  integrations: { entity: null, pageId: "settings-integrations", section: "settings" },
+  audit: { entity: null, pageId: "settings-audit", section: "settings" },
 
-  report:      { entity: null, pageId: "reports", section: "reports" },
-  reports:     { entity: null, pageId: "reports", section: "reports" },
-  analytics:   { entity: null, pageId: "reports", section: "reports" },
+  report: { entity: null, pageId: "reports", section: "reports" },
+  reports: { entity: null, pageId: "reports", section: "reports" },
+  analytics: { entity: null, pageId: "reports", section: "reports" },
 
-  garage:      { entity: null, pageId: "fleet-garage",      section: "fleet" },
-  maintenance: { entity: null, pageId: "fleet-garage",      section: "fleet" },
+  garage: { entity: null, pageId: "fleet-garage", section: "fleet" },
+  maintenance: { entity: null, pageId: "fleet-garage", section: "fleet" },
   performance: { entity: null, pageId: "fleet-performance", section: "fleet" },
 
-  invite:      { entity: null, pageId: "clients-invites", section: "clients" },
-  invites:     { entity: null, pageId: "clients-invites", section: "clients" },
+  invite: { entity: null, pageId: "clients-invites", section: "clients" },
+  invites: { entity: null, pageId: "clients-invites", section: "clients" },
 
-  support:     { entity: null, pageId: "super-admin-support", section: "support" },
-  platform:    { entity: null, pageId: "super-admin",         section: "platform" },
+  support: { entity: null, pageId: "super-admin-support", section: "support" },
+  platform: { entity: null, pageId: "super-admin", section: "platform" },
 };
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -147,18 +143,13 @@ function resolveScope(word: string): Omit<ResolvedScope, "raw"> | null {
    splitting, and restore it when resolving a word.
 ────────────────────────────────────────────────────────────────────── */
 
-const HYPHEN_STATUS_ALIASES: string[] = STATUS_REGISTRY
-  .flatMap((d) => d.aliases)
+const HYPHEN_STATUS_ALIASES: string[] = STATUS_REGISTRY.flatMap((d) => d.aliases)
   .filter((a) => a.includes("-"))
   .sort((a, b) => b.length - a.length);
 
-const HYPHEN_SCOPE_WORDS: string[] = Object.keys(SCOPE_MAP).filter((k) =>
-  k.includes("-"),
-);
+const HYPHEN_SCOPE_WORDS: string[] = Object.keys(SCOPE_MAP).filter((k) => k.includes("-"));
 
-const ALL_HYPHEN_WORDS = [...HYPHEN_STATUS_ALIASES, ...HYPHEN_SCOPE_WORDS].sort(
-  (a, b) => b.length - a.length,
-);
+const ALL_HYPHEN_WORDS = [...HYPHEN_STATUS_ALIASES, ...HYPHEN_SCOPE_WORDS].sort((a, b) => b.length - a.length);
 
 const ZWSP = "\u200B";
 
@@ -457,10 +448,7 @@ export function parseQuery(rawQuery: string): ParsedQuery {
 ────────────────────────────────────────────────────────────────────── */
 
 /** Returns the statuses for a specific entity given a parsed query. */
-export function statusesForEntityInQuery(
-  parsed: ParsedQuery,
-  entity: StatusEntity,
-): Set<string> {
+export function statusesForEntityInQuery(parsed: ParsedQuery, entity: StatusEntity): Set<string> {
   const out = new Set<string>();
   for (const s of parsed.statuses) {
     if (statusesForEntity(entity).some((d) => d.value === s)) out.add(s);

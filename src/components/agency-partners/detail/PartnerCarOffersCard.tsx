@@ -3,7 +3,7 @@
 "use client";
 
 import { CarProfile } from "@phosphor-icons/react";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import EmptyState from "@/components/ui/EmptyState";
 import SectionCard from "@/components/ui/SectionCard";
 import SkeletonCard from "@/components/ui/SkeletonCard";
@@ -27,7 +27,7 @@ export default function PartnerCarOffersCard({ partnerId, blockedReason, dialogs
       title="Cars offered"
       subtitle="Cars the partner wants to add. Accepting one adds it to your fleet."
       icon={CarProfile}
-      actions={toReview > 0 ? <Badge variant="warning" size="sm" dot>{`${toReview} to review`}</Badge> : undefined}
+      actions={toReview > 0 ? <StatusBadge label={`${toReview} to review`} tone="warning" size="sm" /> : undefined}
     >
       {loading ? (
         <SkeletonCard variant="list" rows={2} />
@@ -38,7 +38,7 @@ export default function PartnerCarOffersCard({ partnerId, blockedReason, dialogs
           title="Couldn't load offered cars"
           description="Check your connection and try again."
           action={
-            <button type="button" onClick={retry} className="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold">
+            <button type="button" onClick={retry} className="btn-primary rounded-ui px-3 py-1.5 text-xs font-semibold">
               Try again
             </button>
           }

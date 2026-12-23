@@ -39,54 +39,44 @@ export function useBookingsList() {
 
   // ✅ FIX: Added 'silent' parameter.
   // If true, we update the data but DO NOT trigger the global loading spinner.
-  const fetchBookings = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const data = view === "vault"
-        ? await bookingsApi.listArchived()
-        : await bookingsApi.list();
+  const fetchBookings = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const data = view === "vault" ? await bookingsApi.listArchived() : await bookingsApi.list();
 
-      setBookings(data);
-    } catch (error: unknown) {
-      console.error("Failed to fetch bookings", error);
-      // Only show error toasts on manual fetches, not silent background polls
-      if (!silent) {
-        toast.error(APP_MESSAGES.bookingsLoadFailed);
+        setBookings(data);
+      } catch (error: unknown) {
+        console.error("Failed to fetch bookings", error);
+        // Only show error toasts on manual fetches, not silent background polls
+        if (!silent) {
+          toast.error(APP_MESSAGES.bookingsLoadFailed);
+        }
+      } finally {
+        if (!silent) setLoading(false);
       }
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [view]);
+    },
+    [view]
+  );
 
-  // ✅ LIVE REFRESH: focus + visibility listeners for cross-tab changes
-  useLiveRefresh(fetchBookings);
+  // Re-reads quietly when bookings change anywhere.
+  useLiveRefresh(fetchBookings, true, ["bookings"]);
 
   // 1. Initial Load & View Changes (LOUD)
   useEffect(() => {
     fetchBookings(false); // Force loading state
   }, [fetchBookings]);
 
-  // 2. Background Polling (SILENT)
-  // ✅ FIXED: Polls every 60s, but only when tab is visible, and silently.
-  useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        fetchBookings(true); // Silent refresh
-      }
-    }, 60_000);
-    return () => window.clearInterval(intervalId);
-  }, [fetchBookings]);
-
-  // 3. Custom Event Listeners (SILENT)
+  // 2. Custom Event Listeners (SILENT)
   // When a modal creates/updates a booking, refresh silently.
   useEffect(() => {
     const handleBookingObserved = () => fetchBookings(true);
-    window.addEventListener('booking:created', handleBookingObserved);
-    window.addEventListener('booking:updated', handleBookingObserved);
+    window.addEventListener("booking:created", handleBookingObserved);
+    window.addEventListener("booking:updated", handleBookingObserved);
 
     return () => {
-      window.removeEventListener('booking:created', handleBookingObserved);
-      window.removeEventListener('booking:updated', handleBookingObserved);
+      window.removeEventListener("booking:created", handleBookingObserved);
+      window.removeEventListener("booking:updated", handleBookingObserved);
     };
   }, [fetchBookings]);
 
@@ -104,9 +94,18 @@ export function useBookingsList() {
   // ... (Keep all your useMemo counts and filteredBookings logic exactly as is) ...
   const activeCount = useMemo(() => bookings.filter((b) => !b.is_archived).length, [bookings]);
   const vaultCount = useMemo(() => bookings.filter((b) => b.is_archived).length, [bookings]);
-  const upcomingCount = useMemo(() => bookings.filter((b) => !b.is_archived && (b.status === "pending" || b.status === "confirmed")).length, [bookings]);
-  const activeTripsCount = useMemo(() => bookings.filter((b) => !b.is_archived && b.status === "active").length, [bookings]);
-  const completedCount = useMemo(() => bookings.filter((b) => !b.is_archived && b.status === "completed").length, [bookings]);
+  const upcomingCount = useMemo(
+    () => bookings.filter((b) => !b.is_archived && (b.status === "pending" || b.status === "confirmed")).length,
+    [bookings]
+  );
+  const activeTripsCount = useMemo(
+    () => bookings.filter((b) => !b.is_archived && b.status === "active").length,
+    [bookings]
+  );
+  const completedCount = useMemo(
+    () => bookings.filter((b) => !b.is_archived && b.status === "completed").length,
+    [bookings]
+  );
 
   const filteredBookings = useMemo(() => {
     let result = bookings;

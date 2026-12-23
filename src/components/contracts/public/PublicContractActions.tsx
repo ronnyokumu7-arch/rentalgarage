@@ -38,7 +38,7 @@ export default function PublicContractActions({
           <button
             onClick={() => onSign("")}
             disabled={isSigning}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl 
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-ui 
                       text-sm font-bold shrink-0 group"
             style={{
               backgroundColor: brand.colors.info.main,
@@ -85,7 +85,7 @@ export default function PublicContractActions({
         ) : (
           /* Success state - contract already signed */
           <div 
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl 
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-ui 
                       text-sm font-bold border shrink-0"
             style={{
               backgroundColor: brand.colors.success.bg,

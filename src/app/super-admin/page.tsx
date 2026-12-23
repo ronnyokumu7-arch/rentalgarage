@@ -1,7 +1,7 @@
 // src/app/super-admin/page.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   Buildings as Building2,
@@ -15,26 +15,32 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { tenantsApi } from "@/lib/api/tenants";
 import type { Tenant } from "@/lib/types";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { SUBSCRIPTION_STATUS, statusOf, AVATAR_TONE } from "@/lib/status";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export default function SuperAdminPage() {
   const router = useRouter();
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // Fetch all tenants (up to 500 for dashboard stats)
-        const data = await tenantsApi.list({ page: 1, page_size: 500 });
-        setTenants(data);
-      } catch (_error) {
-        console.error("Failed to load dashboard stats:", _error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
+  const fetchData = useCallback(async () => {
+    try {
+      // Fetch all tenants (up to 500 for dashboard stats)
+      const data = await tenantsApi.list({ page: 1, page_size: 500 });
+      setTenants(data);
+    } catch (_error) {
+      console.error("Failed to load dashboard stats:", _error);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void fetchData();
+  }, [fetchData]);
+
+  useLiveRefresh(fetchData, true, ["tenants", "subscriptions"]);
 
   // Calculate real stats from denormalized tenant data
   const totalAgencies = tenants.length;
@@ -46,11 +52,7 @@ export default function SuperAdminPage() {
 
   // Get tenants needing attention (past_due or suspended)
   const attentionTenants = tenants
-    .filter(
-      (t) =>
-        !t.is_archived &&
-        (t.subscription_status === "past_due" || t.subscription_status === "suspended")
-    )
+    .filter((t) => !t.is_archived && (t.subscription_status === "past_due" || t.subscription_status === "suspended"))
     .slice(0, 4);
 
   const stats = [
@@ -98,7 +100,7 @@ export default function SuperAdminPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[var(--color-ink)] flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)]">
+            <div className="w-10 h-10 rounded-ui bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)]">
               <TrendingUp size={20} aria-hidden="true" />
             </div>
             System Overview
@@ -109,7 +111,7 @@ export default function SuperAdminPage() {
         </div>
         <button
           onClick={() => router.push("/super-admin/agencies")}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-primary)] bg-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/20 transition-all"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-ui text-sm font-semibold text-[var(--color-primary)] bg-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/20 transition-all"
         >
           View All Agencies <ArrowRight size={16} aria-hidden="true" />
         </button>
@@ -122,13 +124,13 @@ export default function SuperAdminPage() {
           return (
             <div
               key={stat.label}
-              className="p-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-card)]"
+              className="p-5 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-card)]"
             >
               <div className="flex items-center justify-between mb-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
+                <p className="text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
                   {stat.label}
                 </p>
-                <div className={`w-8 h-8 rounded-lg ${stat.bg} flex items-center justify-center ${stat.color}`}>
+                <div className={`w-8 h-8 rounded-ui ${stat.bg} flex items-center justify-center ${stat.color}`}>
                   <Icon size={16} aria-hidden="true" />
                 </div>
               </div>
@@ -141,7 +143,7 @@ export default function SuperAdminPage() {
       {/* Attention + System Health */}
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Subscriptions Needing Attention */}
-        <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
           <div className="p-5 border-b border-[var(--color-surface-border)] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <AlertTriangle size={16} className="text-[var(--color-warning-text)]" aria-hidden="true" />
@@ -154,7 +156,11 @@ export default function SuperAdminPage() {
           <div className="divide-y divide-[var(--color-surface-border)]">
             {attentionTenants.length === 0 ? (
               <div className="p-8 text-center text-sm text-[var(--color-ink-muted)]">
-                <CheckCircle2 size={24} className="mx-auto mb-2 text-[var(--color-success-text)] opacity-50" aria-hidden="true" />
+                <CheckCircle2
+                  size={24}
+                  className="mx-auto mb-2 text-[var(--color-success-text)] opacity-50"
+                  aria-hidden="true"
+                />
                 All subscriptions are healthy!
               </div>
             ) : (
@@ -165,7 +171,10 @@ export default function SuperAdminPage() {
                   onClick={() => router.push("/super-admin/agencies")}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-muted)] flex-shrink-0">
+                    <div
+                      className={`w-9 h-9 rounded-ui border flex items-center justify-center flex-shrink-0 ${AVATAR_TONE[statusOf(SUBSCRIPTION_STATUS, tenant.subscription_status).tone]}`}
+                      title={statusOf(SUBSCRIPTION_STATUS, tenant.subscription_status).label}
+                    >
                       <Building2 size={16} aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
@@ -175,15 +184,7 @@ export default function SuperAdminPage() {
                       </p>
                     </div>
                   </div>
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase flex-shrink-0 ${
-                      tenant.subscription_status === "past_due"
-                        ? "bg-[var(--color-warning-bg)] text-[var(--color-warning-text)]"
-                        : "bg-[var(--color-danger-bg)] text-[var(--color-danger-text)]"
-                    }`}
-                  >
-                    {tenant.subscription_status.replace("_", " ")}
-                  </span>
+                  <StatusBadge {...statusOf(SUBSCRIPTION_STATUS, tenant.subscription_status)} className="shrink-0" />
                 </div>
               ))
             )}
@@ -191,7 +192,7 @@ export default function SuperAdminPage() {
         </div>
 
         {/* System Jobs Status (Static for now - can be wired to backend later) */}
-        <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
           <div className="p-5 border-b border-[var(--color-surface-border)]">
             <h3 className="text-sm font-bold text-[var(--color-ink)]">System Jobs Status</h3>
           </div>
@@ -203,7 +204,7 @@ export default function SuperAdminPage() {
             ].map((job) => (
               <div key={job.name} className="flex items-center justify-between p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-[var(--color-success-bg)] flex items-center justify-center text-[var(--color-success-text)]">
+                  <div className="w-9 h-9 rounded-ui bg-[var(--color-success-bg)] flex items-center justify-center text-[var(--color-success-text)]">
                     <CheckCircle2 size={16} aria-hidden="true" />
                   </div>
                   <div>
@@ -211,9 +212,11 @@ export default function SuperAdminPage() {
                     <p className="text-xs text-[var(--color-ink-muted)]">{job.time}</p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-[var(--color-success-bg)] text-[var(--color-success-text)]">
-                  {job.status}
-                </span>
+                <StatusBadge
+                  label={job.status}
+                  tone={job.status === "Running" ? "brand" : "success"}
+                  pulse={job.status === "Running"}
+                />
               </div>
             ))}
           </div>

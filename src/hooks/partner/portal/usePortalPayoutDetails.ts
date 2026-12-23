@@ -8,7 +8,11 @@ import { portalKeys, usePortalScope } from "./portalKeys";
 
 export function usePortalPayoutDetails() {
   const { scope, ready } = usePortalScope();
-  return useQuery({ queryKey: portalKeys.payoutDetails(scope), queryFn: partnerPortalApi.payoutDetails, enabled: ready });
+  return useQuery({
+    queryKey: portalKeys.payoutDetails(scope),
+    queryFn: partnerPortalApi.payoutDetails,
+    enabled: ready,
+  });
 }
 
 /** True once loaded when the agency has no M-Pesa number and no bank account for the partner. */

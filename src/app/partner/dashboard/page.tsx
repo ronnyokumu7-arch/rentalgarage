@@ -33,7 +33,7 @@ export default function PartnerOverviewPage() {
 
   const plateFor = useMemo(() => {
     const plates = new Map((cars.data ?? []).map((c) => [c.vehicle_id, c.plate_number]));
-    return (id: number | null) => (id ? plates.get(id) ?? null : null);
+    return (id: number | null) => (id ? (plates.get(id) ?? null) : null);
   }, [cars.data]);
 
   const data = summary.data;
@@ -70,7 +70,9 @@ export default function PartnerOverviewPage() {
       <PortalSection
         title="Your cars"
         description="Where they are and what they've earned this cycle."
-        link={(cars.data?.length ?? 0) > CARS_ON_OVERVIEW ? { href: "/partner/cars", label: "See all cars" } : undefined}
+        link={
+          (cars.data?.length ?? 0) > CARS_ON_OVERVIEW ? { href: "/partner/cars", label: "See all cars" } : undefined
+        }
       >
         {cars.isPending ? (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -81,7 +83,7 @@ export default function PartnerOverviewPage() {
         ) : cars.isError ? (
           <PortalRetry what="your cars" onRetry={() => void cars.refetch()} />
         ) : cars.data.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-surface-border-strong bg-surface px-6 py-10 text-center text-sm text-ink-muted">
+          <p className="rounded-ui border border-dashed border-surface-border-strong bg-surface px-6 py-10 text-center text-sm text-ink-muted">
             Your cars will appear here once your agency links them to your account.
           </p>
         ) : (

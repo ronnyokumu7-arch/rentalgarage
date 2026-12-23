@@ -9,9 +9,7 @@ import { phoneMatches } from "@/lib/phone";
 
 const isExecutive = (user: User) => {
   if (user.role === "super_admin" || user.role === "tenant_admin") return true;
-  const execTitles = [
-    "CEO", "Director", "General Manager", "Founder", "Founder & CEO", "Managing Director",
-  ];
+  const execTitles = ["CEO", "Director", "General Manager", "Founder", "Founder & CEO", "Managing Director"];
   return execTitles.includes(user.job_title || "");
 };
 
@@ -54,21 +52,21 @@ export function useUsersList() {
     }
   }, []);
 
-  useLiveRefresh(fetchUsers, true, 30_000);
+  useLiveRefresh(fetchUsers, true, ["users"]);
 
   useEffect(() => {
-    fetchUsers();   // initial load → silent=false → spinner shown
+    fetchUsers(); // initial load → silent=false → spinner shown
   }, [fetchUsers]);
 
   useEffect(() => {
     // ✅ user created / updated events → silent refresh (no spinner flash)
     const handleUserEvent = () => fetchUsers(true);
-    window.addEventListener('user:created', handleUserEvent);
-    window.addEventListener('user:updated', handleUserEvent);
+    window.addEventListener("user:created", handleUserEvent);
+    window.addEventListener("user:updated", handleUserEvent);
 
     return () => {
-      window.removeEventListener('user:created', handleUserEvent);
-      window.removeEventListener('user:updated', handleUserEvent);
+      window.removeEventListener("user:created", handleUserEvent);
+      window.removeEventListener("user:updated", handleUserEvent);
     };
   }, [fetchUsers]);
 
@@ -136,22 +134,25 @@ export function useUsersList() {
     try {
       await usersApi.sendVerification(userId, { channel });
       toast.success(APP_MESSAGE_TEMPLATES.verificationSent(channel));
-      window.dispatchEvent(new CustomEvent('user:updated', { detail: { userId } }));
+      window.dispatchEvent(new CustomEvent("user:updated", { detail: { userId } }));
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.verificationSendFailed(channel));
     }
   }, []);
 
-  const handleMarkVerified = useCallback(async (userId: number, channel: "email" | "phone") => {
-    try {
-      const updatedUser = await usersApi.markVerified(userId, { channel });
-      updateUserLocally(updatedUser);
-      toast.success(APP_MESSAGE_TEMPLATES.verifiedUserChannel(channel));
-      window.dispatchEvent(new CustomEvent('user:updated', { detail: { userId } }));
-    } catch (error: any) {
-      toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.verificationChannelMarkedFailed(channel));
-    }
-  }, [updateUserLocally]);
+  const handleMarkVerified = useCallback(
+    async (userId: number, channel: "email" | "phone") => {
+      try {
+        const updatedUser = await usersApi.markVerified(userId, { channel });
+        updateUserLocally(updatedUser);
+        toast.success(APP_MESSAGE_TEMPLATES.verifiedUserChannel(channel));
+        window.dispatchEvent(new CustomEvent("user:updated", { detail: { userId } }));
+      } catch (error: any) {
+        toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.verificationChannelMarkedFailed(channel));
+      }
+    },
+    [updateUserLocally]
+  );
 
   return {
     users,

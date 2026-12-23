@@ -47,12 +47,22 @@ export default function RosterTab() {
   const { user } = useAuth();
 
   const {
-    users, paginatedUsers, filteredUsers, loading,
-    totalUsers, activeUsers, inactiveUsers,
-    search, setSearch,
-    departmentFilter, setDepartmentFilter,
-    currentPage, setCurrentPage, totalPages,
-    updateUserLocally, removeUserLocally,
+    users,
+    paginatedUsers,
+    filteredUsers,
+    loading,
+    totalUsers,
+    activeUsers,
+    inactiveUsers,
+    search,
+    setSearch,
+    departmentFilter,
+    setDepartmentFilter,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    updateUserLocally,
+    removeUserLocally,
   } = useUsersList();
 
   // SSR-safe viewport check
@@ -87,44 +97,51 @@ export default function RosterTab() {
   // Derived Department Options
   const departmentOptions = useMemo(() => {
     const depts = new Set<string>();
-    users.forEach((u) => { if (u.department) depts.add(u.department); });
-    return Array.from(depts).sort().map((d) => ({ value: d, label: d }));
+    users.forEach((u) => {
+      if (u.department) depts.add(u.department);
+    });
+    return Array.from(depts)
+      .sort()
+      .map((d) => ({ value: d, label: d }));
   }, [users]);
 
   // ─── ADD MANUALLY (admin fills everything → account ready immediately) ─────
-  const handleAddManuallySubmit = useCallback(async (data: {
-    full_name: string;
-    email: string;
-    phone_number?: string;
-    role: "tenant_admin" | "tenant_staff";
-    department: string;
-    job_title: string;
-    password: string;
-  }) => {
-    setAddManuallyLoading(true);
-    try {
-      const payload = {
-        full_name: data.full_name.trim(),
-        email: data.email.trim(),
-        phone_number: data.phone_number?.trim() || undefined,
-        department: data.department,
-        job_title: data.job_title,
-        password: data.password,
-        role: data.role,
-        is_active: true,
-      };
+  const handleAddManuallySubmit = useCallback(
+    async (data: {
+      full_name: string;
+      email: string;
+      phone_number?: string;
+      role: "tenant_admin" | "tenant_staff";
+      department: string;
+      job_title: string;
+      password: string;
+    }) => {
+      setAddManuallyLoading(true);
+      try {
+        const payload = {
+          full_name: data.full_name.trim(),
+          email: data.email.trim(),
+          phone_number: data.phone_number?.trim() || undefined,
+          department: data.department,
+          job_title: data.job_title,
+          password: data.password,
+          role: data.role,
+          is_active: true,
+        };
 
-      const newUser = await usersApi.create(payload);
-      updateUserLocally(newUser);
-      setAddManuallySuccess(`Account created! Credentials emailed to ${data.email}`);
+        const newUser = await usersApi.create(payload);
+        updateUserLocally(newUser);
+        setAddManuallySuccess(`Account created! Credentials emailed to ${data.email}`);
 
-      window.dispatchEvent(new CustomEvent("user:created"));
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCreateAccount));
-    } finally {
-      setAddManuallyLoading(false);
-    }
-  }, [updateUserLocally]);
+        window.dispatchEvent(new CustomEvent("user:created"));
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCreateAccount));
+      } finally {
+        setAddManuallyLoading(false);
+      }
+    },
+    [updateUserLocally]
+  );
 
   const handleCloseAddManually = useCallback(() => {
     setShowAddManually(false);
@@ -132,31 +149,34 @@ export default function RosterTab() {
   }, []);
 
   // ─── INVITE USER (name + phone + locked role → user completes onboarding) ──
-  const handleInviteSubmit = useCallback(async (data: {
-    full_name: string;
-    phone_number?: string;
-    role: "tenant_admin" | "tenant_staff";
-    department: string;
-    job_title: string;
-  }) => {
-    setInviteLoading(true);
-    try {
-      const result = await usersApi.createInvite({
-        full_name: data.full_name.trim(),
-        phone_number: data.phone_number?.trim() || undefined,
-        role: data.role,
-        department: data.department,
-        job_title: data.job_title,
-      });
-      setInviteLink(result.invite_link);
+  const handleInviteSubmit = useCallback(
+    async (data: {
+      full_name: string;
+      phone_number?: string;
+      role: "tenant_admin" | "tenant_staff";
+      department: string;
+      job_title: string;
+    }) => {
+      setInviteLoading(true);
+      try {
+        const result = await usersApi.createInvite({
+          full_name: data.full_name.trim(),
+          phone_number: data.phone_number?.trim() || undefined,
+          role: data.role,
+          department: data.department,
+          job_title: data.job_title,
+        });
+        setInviteLink(result.invite_link);
 
-      window.dispatchEvent(new CustomEvent("user:created"));
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, APP_MESSAGES.inviteGenerationFailed));
-    } finally {
-      setInviteLoading(false);
-    }
-  }, []);
+        window.dispatchEvent(new CustomEvent("user:created"));
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, APP_MESSAGES.inviteGenerationFailed));
+      } finally {
+        setInviteLoading(false);
+      }
+    },
+    []
+  );
 
   const handleCloseInvite = useCallback(() => {
     setShowInvite(false);
@@ -164,47 +184,53 @@ export default function RosterTab() {
   }, []);
 
   // ─── Row Action Handlers ─────────────────────────────────────────────────
-  const handleSuspend = useCallback(async (userToSuspend: User) => {
-    setActionLoadingId(userToSuspend.id);
-    try {
-      if (userToSuspend.is_suspended) {
-        await usersApi.reactivate(userToSuspend.id);
-        toast.success(APP_MESSAGES.toastUserReactivatedSuccessfully);
-      } else {
-        await usersApi.suspend(userToSuspend.id, "Suspended via Team Management");
-        toast.success(APP_MESSAGES.userSuspended);
+  const handleSuspend = useCallback(
+    async (userToSuspend: User) => {
+      setActionLoadingId(userToSuspend.id);
+      try {
+        if (userToSuspend.is_suspended) {
+          await usersApi.reactivate(userToSuspend.id);
+          toast.success(APP_MESSAGES.toastUserReactivatedSuccessfully);
+        } else {
+          await usersApi.suspend(userToSuspend.id, "Suspended via Team Management");
+          toast.success(APP_MESSAGES.userSuspended);
+        }
+        updateUserLocally({
+          ...userToSuspend,
+          is_suspended: !userToSuspend.is_suspended,
+          is_active: userToSuspend.is_suspended,
+        });
+
+        window.dispatchEvent(new CustomEvent("user:updated", { detail: { userId: userToSuspend.id } }));
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, APP_MESSAGES.toastActionFailed));
+      } finally {
+        setActionLoadingId(null);
+        setOpenDropdownId(null);
       }
-      updateUserLocally({
-        ...userToSuspend,
-        is_suspended: !userToSuspend.is_suspended,
-        is_active: userToSuspend.is_suspended,
-      });
+    },
+    [updateUserLocally]
+  );
 
-      window.dispatchEvent(new CustomEvent("user:updated", { detail: { userId: userToSuspend.id } }));
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, APP_MESSAGES.toastActionFailed));
-    } finally {
-      setActionLoadingId(null);
-      setOpenDropdownId(null);
-    }
-  }, [updateUserLocally]);
+  const handleVerify = useCallback(
+    async (userId: number) => {
+      setActionLoadingId(userId);
+      try {
+        await usersApi.update(userId, { is_onboarded: true });
+        toast.success(APP_MESSAGES.toastUserVerifiedSuccessfully);
+        const updatedUser = users.find((u) => u.id === userId);
+        if (updatedUser) updateUserLocally({ ...updatedUser, is_onboarded: true });
 
-  const handleVerify = useCallback(async (userId: number) => {
-    setActionLoadingId(userId);
-    try {
-      await usersApi.update(userId, { is_onboarded: true });
-      toast.success(APP_MESSAGES.toastUserVerifiedSuccessfully);
-      const updatedUser = users.find((u) => u.id === userId);
-      if (updatedUser) updateUserLocally({ ...updatedUser, is_onboarded: true });
-
-      window.dispatchEvent(new CustomEvent("user:updated", { detail: { userId } }));
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToVerifyUser));
-    } finally {
-      setActionLoadingId(null);
-      setOpenDropdownId(null);
-    }
-  }, [users, updateUserLocally]);
+        window.dispatchEvent(new CustomEvent("user:updated", { detail: { userId } }));
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToVerifyUser));
+      } finally {
+        setActionLoadingId(null);
+        setOpenDropdownId(null);
+      }
+    },
+    [users, updateUserLocally]
+  );
 
   const handleResetLink = useCallback(async (userId: number) => {
     setActionLoadingId(userId);
@@ -227,7 +253,7 @@ export default function RosterTab() {
         const message = response.verification_link
           ? response.shareable_message.replace(
               response.verification_link,
-              buildCurrentOriginUrl(response.verification_link),
+              buildCurrentOriginUrl(response.verification_link)
             )
           : response.shareable_message;
         await navigator.clipboard.writeText(message);
@@ -243,24 +269,27 @@ export default function RosterTab() {
     }
   }, []);
 
-  const handleDelete = useCallback(async (userId: number) => {
-    if (!confirmAction("Are you sure you want to permanently delete this user? This action cannot be undone.")) {
-      return;
-    }
-    setActionLoadingId(userId);
-    try {
-      await usersApi.delete(userId);
-      toast.success(APP_MESSAGES.toastUserDeletedSuccessfully);
-      removeUserLocally(userId);
+  const handleDelete = useCallback(
+    async (userId: number) => {
+      if (!confirmAction("Are you sure you want to permanently delete this user? This action cannot be undone.")) {
+        return;
+      }
+      setActionLoadingId(userId);
+      try {
+        await usersApi.delete(userId);
+        toast.success(APP_MESSAGES.toastUserDeletedSuccessfully);
+        removeUserLocally(userId);
 
-      window.dispatchEvent(new CustomEvent("user:updated", { detail: { userId } }));
-    } catch (error: unknown) {
-      toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToDeleteUser));
-    } finally {
-      setActionLoadingId(null);
-      setOpenDropdownId(null);
-    }
-  }, [removeUserLocally]);
+        window.dispatchEvent(new CustomEvent("user:updated", { detail: { userId } }));
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToDeleteUser));
+      } finally {
+        setActionLoadingId(null);
+        setOpenDropdownId(null);
+      }
+    },
+    [removeUserLocally]
+  );
 
   return (
     <>
@@ -287,10 +316,7 @@ export default function RosterTab() {
         onDepartmentFilterChange={setDepartmentFilter}
         departmentOptions={departmentOptions}
         primaryAction={
-          <AddUserButton
-            onQuickAdd={() => setShowAddManually(true)}
-            onInvite={() => setShowInvite(true)}
-          />
+          <AddUserButton onQuickAdd={() => setShowAddManually(true)} onInvite={() => setShowInvite(true)} />
         }
       />
 

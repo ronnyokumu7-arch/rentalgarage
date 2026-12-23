@@ -11,7 +11,7 @@ export interface TextAreaFieldProps extends TextareaHTMLAttributes<HTMLTextAreaE
 
 const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(function TextAreaField(
   { label, error, hint, id, required, rows = 3, className = "", ...areaProps },
-  ref,
+  ref
 ) {
   const autoId = useId();
   const areaId = id ?? autoId;

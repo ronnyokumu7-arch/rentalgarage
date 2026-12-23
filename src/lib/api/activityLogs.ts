@@ -38,7 +38,7 @@ export interface ActivityLogsQueryParams {
 export const activityLogsApi = {
   list: (params: ActivityLogsQueryParams = {}, config?: AxiosRequestConfig) => {
     const queryParams: Record<string, any> = {};
-    
+
     // ✅ Include all new filter parameters (backward compatible)
     if (params.user_id) queryParams.user_id = params.user_id;
     if (params.action) queryParams.action = params.action;
@@ -49,7 +49,9 @@ export const activityLogsApi = {
     if (params.sort_by_priority) queryParams.sort_by_priority = params.sort_by_priority;
     if (params.page) queryParams.page = params.page;
     if (params.page_size) queryParams.page_size = params.page_size;
-    
-    return apiClient.get<PaginatedActivityLogs>("/activity-logs/", { ...config, params: queryParams }).then((r) => r.data);
+
+    return apiClient
+      .get<PaginatedActivityLogs>("/activity-logs/", { ...config, params: queryParams })
+      .then((r) => r.data);
   },
 };

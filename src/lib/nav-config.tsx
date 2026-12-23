@@ -110,4 +110,3 @@ export const tenantAdminNav: NavItem[] = [
   { label: "Tasks", href: "/dashboard/tasks", icon: PremiumTasksIcon },
   { label: "Settings", href: "/dashboard/settings", icon: PremiumSettingsIcon },
 ];
-

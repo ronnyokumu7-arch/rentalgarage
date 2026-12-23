@@ -46,7 +46,7 @@ interface NewClientFormProps {
 }
 
 const inputClass =
-  "w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
+  "w-full px-3.5 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
 
 export default function NewClientForm({
   loading,
@@ -97,34 +97,23 @@ export default function NewClientForm({
     hasErr(key)
       ? inputClass
           .replace("border-[var(--color-surface-border)]", "border-[var(--color-danger)]")
-          .replace(
-            "focus:ring-[var(--color-primary)]/30",
-            "focus:ring-[var(--color-danger)]/20"
-          )
-          .replace(
-            "focus:border-[var(--color-primary)]",
-            "focus:border-[var(--color-danger)]"
-          )
+          .replace("focus:ring-[var(--color-primary)]/30", "focus:ring-[var(--color-danger)]/20")
+          .replace("focus:border-[var(--color-primary)]", "focus:border-[var(--color-danger)]")
       : inputClass;
 
   const renderError = (key: string) =>
     hasErr(key) ? (
-      <p className="text-[10px] font-medium text-[var(--color-danger)] mt-1.5 flex items-center gap-1">
+      <p className="text-2xs font-medium text-[var(--color-danger)] mt-1.5 flex items-center gap-1">
         {fieldErrors[key]}
       </p>
     ) : null;
 
   // ── Document counters (new File OR existing URL both count) ──
-  const hasDoc = (file: File | null, existing?: string | null) =>
-    !!file || !!existing;
+  const hasDoc = (file: File | null, existing?: string | null) => !!file || !!existing;
 
   const clientDocsUploaded = hasDoc(idFrontFile, existingIdFront) ? 1 : 0;
 
-  const drivingDocsUploaded = isSelfDrive
-    ? hasDoc(dlFrontFile, existingDlFront)
-      ? 1
-      : 0
-    : 0;
+  const drivingDocsUploaded = isSelfDrive ? (hasDoc(dlFrontFile, existingDlFront) ? 1 : 0) : 0;
   const driverDocsUploaded = isOwnDriver
     ? (hasDoc(driverIdFrontFile, existingDriverIdFront) ? 1 : 0) +
       (hasDoc(driverDlFrontFile, existingDriverDlFront) ? 1 : 0)
@@ -151,26 +140,24 @@ export default function NewClientForm({
         {/* LEFT COLUMN */}
         <div className="space-y-6">
           {isPublicIntake && tenantBranding && (
-            <div className="bg-gradient-to-br from-[var(--color-primary)]/10 to-[var(--color-primary)]/5 rounded-2xl border border-[var(--color-primary)]/20 p-4 sm:p-5">
+            <div className="bg-gradient-to-br from-[var(--color-primary)]/10 to-[var(--color-primary)]/5 rounded-ui border border-[var(--color-primary)]/20 p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 {tenantBranding.logo ? (
                   <img
                     src={tenantBranding.logo}
                     alt={tenantBranding.name}
-                    className="w-12 h-12 rounded-xl object-contain bg-white p-1 shadow-sm"
+                    className="w-12 h-12 rounded-ui object-contain bg-white p-1 shadow-sm"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-xl bg-[var(--color-primary)]/20 text-[var(--color-primary)] flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-ui bg-[var(--color-primary)]/20 text-[var(--color-primary)] flex items-center justify-center">
                     <Car size={24} aria-hidden="true" />
                   </div>
                 )}
                 <div>
-                  <p className="text-[10px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider">
+                  <p className="text-2xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider">
                     You've been invited by
                   </p>
-                  <p className="text-lg font-extrabold text-[var(--color-ink)]">
-                    {tenantBranding.name}
-                  </p>
+                  <p className="text-lg font-extrabold text-[var(--color-ink)]">{tenantBranding.name}</p>
                 </div>
               </div>
             </div>
@@ -186,36 +173,38 @@ export default function NewClientForm({
             existingIdFront={existingIdFront}
           />
 
-          {mode === "edit" && <DrivingArrangementSection
-            {...sectionProps}
-            dlFrontFile={dlFrontFile}
-            setDlFrontFile={setDlFrontFile}
-            existingDlFront={existingDlFront}
-            driverIdFrontFile={driverIdFrontFile}
-            setDriverIdFrontFile={setDriverIdFrontFile}
-            driverDlFrontFile={driverDlFrontFile}
-            setDriverDlFrontFile={setDriverDlFrontFile}
-            // ✅ forward existing driver URLs so edit mode shows "View Document"
-            existingDriverIdFront={existingDriverIdFront}
-            existingDriverDlFront={existingDriverDlFront}
-          />}
+          {mode === "edit" && (
+            <DrivingArrangementSection
+              {...sectionProps}
+              dlFrontFile={dlFrontFile}
+              setDlFrontFile={setDlFrontFile}
+              existingDlFront={existingDlFront}
+              driverIdFrontFile={driverIdFrontFile}
+              setDriverIdFrontFile={setDriverIdFrontFile}
+              driverDlFrontFile={driverDlFrontFile}
+              setDriverDlFrontFile={setDriverDlFrontFile}
+              // ✅ forward existing driver URLs so edit mode shows "View Document"
+              existingDriverIdFront={existingDriverIdFront}
+              existingDriverDlFront={existingDriverDlFront}
+            />
+          )}
         </div>
 
         {/* RIGHT COLUMN */}
-<aside className="lg:sticky lg:top-4 space-y-6">
-  <EmergencyContactSection {...sectionProps} />
+        <aside className="lg:sticky lg:top-4 space-y-6">
+          <EmergencyContactSection {...sectionProps} />
 
-  {mode !== "create" && (
-    <PreviewCard
-      formData={formData}
-      avatarFile={avatarFile}
-      existingAvatar={existingAvatar}
-      totalDocsUploaded={totalDocsUploaded}
-    />
-  )}
+          {mode !== "create" && (
+            <PreviewCard
+              formData={formData}
+              avatarFile={avatarFile}
+              existingAvatar={existingAvatar}
+              totalDocsUploaded={totalDocsUploaded}
+            />
+          )}
 
-  <SubmitCard loading={loading} mode={mode} />
-</aside>
+          <SubmitCard loading={loading} mode={mode} />
+        </aside>
       </form>
 
       <SecureLightbox

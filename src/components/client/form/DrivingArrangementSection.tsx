@@ -1,9 +1,7 @@
 // src/components/client/form/DrivingArrangementSection.tsx
 "use client";
 
-import {
-  Car, UserCheck, Shield, FileText, Calendar, WarningCircle as AlertCircle,
-} from "@phosphor-icons/react/ssr";
+import { Car, UserCheck, Shield, FileText, Calendar, WarningCircle as AlertCircle } from "@phosphor-icons/react/ssr";
 import Flatpickr from "react-flatpickr";
 import "flatpickr/dist/flatpickr.min.css";
 import PhoneInput from "react-phone-number-input";
@@ -25,12 +23,10 @@ interface DrivingArrangementSectionProps extends SectionProps {
   existingDriverDlFront?: string | null;
 }
 
-const labelClass =
-  "block text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
-const sectionClass =
-  "bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] p-4 sm:p-5";
+const labelClass = "block text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
+const sectionClass = "bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-4 sm:p-5";
 const inputBaseClass =
-  "w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
+  "w-full px-3.5 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
 
 export default function DrivingArrangementSection({
   formData,
@@ -57,18 +53,16 @@ export default function DrivingArrangementSection({
   return (
     <section className={sectionClass}>
       <div className="flex items-center gap-2.5 mb-4">
-        <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center">
+        <div className="w-7 h-7 rounded-ui bg-blue-500/10 text-blue-500 flex items-center justify-center">
           <Car size={16} aria-hidden="true" />
         </div>
-        <h3 className="text-sm font-bold text-[var(--color-ink)]">
-          Driving Arrangement
-        </h3>
+        <h3 className="text-sm font-bold text-[var(--color-ink)]">Driving Arrangement</h3>
       </div>
 
       {/* Arrangement radios */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <label
-          className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+          className={`flex flex-col items-center gap-2 p-4 rounded-ui border-2 cursor-pointer transition-all ${
             isSelfDrive
               ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
               : "border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/50"
@@ -84,16 +78,15 @@ export default function DrivingArrangementSection({
           />
           <Car
             size={20}
-            className={isSelfDrive ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"} aria-hidden="true"
+            className={isSelfDrive ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"}
+            aria-hidden="true"
           />
           <span className="text-sm font-bold text-[var(--color-ink)]">Self Drive</span>
-          <span className="text-[10px] text-[var(--color-ink-muted)] text-center">
-            I'll drive myself
-          </span>
+          <span className="text-2xs text-[var(--color-ink-muted)] text-center">I'll drive myself</span>
         </label>
 
         <label
-          className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+          className={`flex flex-col items-center gap-2 p-4 rounded-ui border-2 cursor-pointer transition-all ${
             isOwnDriver
               ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
               : "border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/50"
@@ -109,16 +102,15 @@ export default function DrivingArrangementSection({
           />
           <UserCheck
             size={20}
-            className={isOwnDriver ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"} aria-hidden="true"
+            className={isOwnDriver ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"}
+            aria-hidden="true"
           />
           <span className="text-sm font-bold text-[var(--color-ink)]">My Driver</span>
-          <span className="text-[10px] text-[var(--color-ink-muted)] text-center">
-            I have my own driver
-          </span>
+          <span className="text-2xs text-[var(--color-ink-muted)] text-center">I have my own driver</span>
         </label>
 
         <label
-          className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+          className={`flex flex-col items-center gap-2 p-4 rounded-ui border-2 cursor-pointer transition-all ${
             isChauffeur
               ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
               : "border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/50"
@@ -134,23 +126,20 @@ export default function DrivingArrangementSection({
           />
           <Shield
             size={20}
-            className={isChauffeur ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"} aria-hidden="true"
+            className={isChauffeur ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"}
+            aria-hidden="true"
           />
           <span className="text-sm font-bold text-[var(--color-ink)]">Chauffeur</span>
-          <span className="text-[10px] text-[var(--color-ink-muted)] text-center">
-            Assign agency driver
-          </span>
+          <span className="text-2xs text-[var(--color-ink-muted)] text-center">Assign agency driver</span>
         </label>
       </div>
 
       {/* SELF DRIVE: Client's own DL details + upload */}
       {isSelfDrive && (
-        <div className="mt-2 p-4 rounded-xl bg-purple-500/5 border border-purple-500/20 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+        <div className="mt-2 p-4 rounded-ui bg-purple-500/5 border border-purple-500/20 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
           <div className="flex items-center gap-2">
             <Car size={14} className="text-purple-500" aria-hidden="true" />
-            <h4 className="text-xs font-bold text-[var(--color-ink)]">
-              Your Driving License
-            </h4>
+            <h4 className="text-xs font-bold text-[var(--color-ink)]">Your Driving License</h4>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -161,7 +150,8 @@ export default function DrivingArrangementSection({
               <div className="relative">
                 <Car
                   size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+                  aria-hidden="true"
                 />
                 <input
                   type="text"
@@ -181,7 +171,8 @@ export default function DrivingArrangementSection({
               <div className="relative group">
                 <Calendar
                   size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none z-10" aria-hidden="true"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none z-10"
+                  aria-hidden="true"
                 />
                 <Flatpickr
                   value={formData.dl_expiry}
@@ -196,13 +187,12 @@ export default function DrivingArrangementSection({
             </div>
 
             <div id="field-dl_issued_date">
-              <label className={labelClass}>
-                Date of Issue (optional)
-              </label>
+              <label className={labelClass}>Date of Issue (optional)</label>
               <div className="relative group">
                 <Calendar
                   size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none z-10" aria-hidden="true"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none z-10"
+                  aria-hidden="true"
                 />
                 <Flatpickr
                   value={formData.dl_issued_date}
@@ -218,9 +208,7 @@ export default function DrivingArrangementSection({
           </div>
 
           <div>
-            <label className={labelClass}>
-              Driving License Upload (optional)
-            </label>
+            <label className={labelClass}>Driving License Upload (optional)</label>
             <div className="grid grid-cols-2 gap-3">
               <DocUploadSlot
                 label="DL Front"
@@ -239,12 +227,10 @@ export default function DrivingArrangementSection({
 
       {/* MY DRIVER: Driver's details + optional uploads */}
       {isOwnDriver && (
-        <div className="mt-2 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+        <div className="mt-2 p-4 rounded-ui bg-blue-500/5 border border-blue-500/20 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
           <div className="flex items-center gap-2">
             <UserCheck size={14} className="text-blue-500" aria-hidden="true" />
-            <h4 className="text-xs font-bold text-[var(--color-ink)]">
-              Driver Details
-            </h4>
+            <h4 className="text-xs font-bold text-[var(--color-ink)]">Driver Details</h4>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -323,9 +309,7 @@ export default function DrivingArrangementSection({
             </div>
 
             <div id="field-driver_dl_issued_date">
-              <label className={labelClass}>
-                DL Issue Date (optional)
-              </label>
+              <label className={labelClass}>DL Issue Date (optional)</label>
               <Flatpickr
                 value={formData.driver_dl_issued_date}
                 onChange={(dates) => {
@@ -370,15 +354,13 @@ export default function DrivingArrangementSection({
 
       {/* CHAUFFEUR: informational note */}
       {isChauffeur && (
-        <div className="mt-2 p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20 flex items-start gap-2.5 animate-in fade-in slide-in-from-top-2 duration-300">
+        <div className="mt-2 p-4 rounded-ui bg-emerald-500/5 border border-emerald-500/20 flex items-start gap-2.5 animate-in fade-in slide-in-from-top-2 duration-300">
           <AlertCircle size={16} className="text-emerald-500 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <p className="text-xs font-bold text-[var(--color-ink)]">
-              Agency will assign a driver
-            </p>
-            <p className="text-[10px] text-[var(--color-ink-muted)] mt-0.5 leading-relaxed">
-              No driver details or license required from you. The agency will
-              handle driver assignment, verification, and documentation.
+            <p className="text-xs font-bold text-[var(--color-ink)]">Agency will assign a driver</p>
+            <p className="text-2xs text-[var(--color-ink-muted)] mt-0.5 leading-relaxed">
+              No driver details or license required from you. The agency will handle driver assignment, verification,
+              and documentation.
             </p>
           </div>
         </div>

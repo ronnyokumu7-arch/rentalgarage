@@ -27,14 +27,16 @@ export default function NewCarPage() {
       router.replace(`/partner/cars/offers/${offer.id}`);
     },
   });
-  const form = useCarBasicsForm(null, ({ note: _note, current_mileage, next_service_km, body_type, seats, ...basics }) =>
-    start.mutateAsync({
-      ...basics,
-      ...(body_type ? { body_type } : {}),
-      ...(seats ? { seats } : {}),
-      ...(current_mileage !== null && current_mileage !== undefined ? { current_mileage } : {}),
-      ...(next_service_km !== null && next_service_km !== undefined ? { next_service_km } : {}),
-    }),
+  const form = useCarBasicsForm(
+    null,
+    ({ note: _note, current_mileage, next_service_km, body_type, seats, ...basics }) =>
+      start.mutateAsync({
+        ...basics,
+        ...(body_type ? { body_type } : {}),
+        ...(seats ? { seats } : {}),
+        ...(current_mileage !== null && current_mileage !== undefined ? { current_mileage } : {}),
+        ...(next_service_km !== null && next_service_km !== undefined ? { next_service_km } : {}),
+      })
   );
 
   return (
@@ -43,13 +45,22 @@ export default function NewCarPage() {
         href="/partner/cars"
         className="group inline-flex items-center gap-2 text-sm font-semibold text-ink-muted transition-colors hover:text-primary"
       >
-        <ArrowLeft size={16} weight="bold" aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5" />
+        <ArrowLeft
+          size={16}
+          weight="bold"
+          aria-hidden="true"
+          className="transition-transform group-hover:-translate-x-0.5"
+        />
         My cars
       </Link>
       <PortalPageHeader title="Add a car" description="Offer another car to your agency. It's saved as you go." />
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
-          <PortalCard icon={CarProfile} title="About the car" description="Start with the basics. You'll add insurance and documents next.">
+          <PortalCard
+            icon={CarProfile}
+            title="About the car"
+            description="Start with the basics. You'll add insurance and documents next."
+          >
             <form onSubmit={form.onSubmit} className="space-y-6">
               <CarBasicsFields form={form} autoFocus />
               <div className="sm:ml-auto sm:w-56">

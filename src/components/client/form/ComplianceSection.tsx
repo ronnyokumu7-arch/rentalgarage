@@ -1,15 +1,14 @@
 // src/components/client/form/ComplianceSection.tsx
 "use client";
 
-import {
-  Shield, Car, Calendar, FileText, WarningCircle as AlertCircle,
-} from "@phosphor-icons/react/ssr";
+import { Shield, Car, Calendar, FileText, WarningCircle as AlertCircle } from "@phosphor-icons/react/ssr";
 import Flatpickr from "react-flatpickr";
 import "flatpickr/dist/flatpickr.min.css";
 import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
 import DocUploadSlot from "./DocUploadSlot";
 import { formatDateToLocalYYYYMMDD } from "./types";
 import type { SectionProps } from "./types";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 interface ComplianceSectionProps extends SectionProps {
   idFrontFile: File | null;
@@ -20,12 +19,10 @@ interface ComplianceSectionProps extends SectionProps {
   existingDlFront?: string | null;
 }
 
-const labelClass =
-  "block text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
-const sectionClass =
-  "bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] p-4 sm:p-5";
+const labelClass = "block text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
+const sectionClass = "bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-4 sm:p-5";
 const inputBaseClass =
-  "w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
+  "w-full px-3.5 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
 
 export default function ComplianceSection({
   formData,
@@ -45,18 +42,12 @@ export default function ComplianceSection({
   return (
     <section className={sectionClass}>
       <div className="flex items-center gap-2.5 mb-4">
-        <div className="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center">
+        <div className="w-7 h-7 rounded-ui bg-purple-500/10 text-purple-500 flex items-center justify-center">
           <Shield size={16} aria-hidden="true" />
         </div>
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-bold text-[var(--color-ink)]">
-            Compliance & Documents
-          </h3>
-          {!requiresSelfDriveDL && (
-            <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 border border-amber-500/20">
-              DL Optional
-            </span>
-          )}
+          <h3 className="text-sm font-bold text-[var(--color-ink)]">Compliance & Documents</h3>
+          {!requiresSelfDriveDL && <StatusBadge label="DL optional" tone="warning" size="sm" dot={false} />}
         </div>
       </div>
 
@@ -64,16 +55,13 @@ export default function ComplianceSection({
         <div>
           <label className={labelClass}>
             Driving License Number{" "}
-            {!requiresSelfDriveDL && (
-              <span className="text-[var(--color-ink-subtle)] font-normal">
-                (Optional)
-              </span>
-            )}
+            {!requiresSelfDriveDL && <span className="text-[var(--color-ink-subtle)] font-normal">(Optional)</span>}
           </label>
           <div className="relative">
             <Car
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
             />
             <input
               type="text"
@@ -88,16 +76,13 @@ export default function ComplianceSection({
         <div>
           <label className={labelClass}>
             DL Expiry Date{" "}
-            {!requiresSelfDriveDL && (
-              <span className="text-[var(--color-ink-subtle)] font-normal">
-                (Optional)
-              </span>
-            )}
+            {!requiresSelfDriveDL && <span className="text-[var(--color-ink-subtle)] font-normal">(Optional)</span>}
           </label>
           <div className="relative group">
             <Calendar
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none z-10" aria-hidden="true"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none z-10"
+              aria-hidden="true"
             />
             <Flatpickr
               value={formData.dl_expiry}
@@ -114,16 +99,13 @@ export default function ComplianceSection({
         <div>
           <label className={labelClass}>
             DL Issue Date{" "}
-            {!requiresSelfDriveDL && (
-              <span className="text-[var(--color-ink-subtle)] font-normal">
-                (Optional)
-              </span>
-            )}
+            {!requiresSelfDriveDL && <span className="text-[var(--color-ink-subtle)] font-normal">(Optional)</span>}
           </label>
           <div className="relative group">
             <Calendar
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none z-10" aria-hidden="true"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none z-10"
+              aria-hidden="true"
             />
             <Flatpickr
               value={formData.dl_issued_date}
@@ -181,11 +163,9 @@ export default function ComplianceSection({
           )}
         </div>
         {!requiresSelfDriveDL && (
-          <p className="text-[10px] text-[var(--color-ink-muted)] mt-2 flex items-center gap-1.5">
+          <p className="text-2xs text-[var(--color-ink-muted)] mt-2 flex items-center gap-1.5">
             <AlertCircle size={12} className="text-amber-500" aria-hidden="true" />
-            Client DL not required for{" "}
-            {drivingArrangement === "own_driver" ? "own driver" : "chauffeur"}{" "}
-            arrangements.
+            Client DL not required for {drivingArrangement === "own_driver" ? "own driver" : "chauffeur"} arrangements.
           </p>
         )}
       </div>

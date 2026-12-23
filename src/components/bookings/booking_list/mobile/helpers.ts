@@ -1,5 +1,5 @@
 // src/components/bookings/booking_list/mobile/helpers.ts
-import type { PaymentSnapshot } from "./types";
+import type { BookingPaymentPill, PaymentSnapshot } from "./types";
 
 export const getWhatsAppNumber = (rawPhone?: string | null): string | null => {
   if (!rawPhone) return null;
@@ -11,53 +11,28 @@ export const getWhatsAppNumber = (rawPhone?: string | null): string | null => {
   return digits;
 };
 
-export const getBookingAvatarColors = (
-  status: string
-): { bg: string; icon: string } => {
-  switch (status) {
-    case "pending":
-      return { bg: "bg-status-pending", icon: "text-status-pending" };
-    case "confirmed":
-      return { bg: "bg-status-confirmed", icon: "text-status-confirmed" };
-    case "active":
-      return { bg: "bg-status-active", icon: "text-status-active" };
-    case "completed":
-      return { bg: "bg-status-completed", icon: "text-status-completed" };
-    case "cancelled":
-      return { bg: "bg-status-cancelled", icon: "text-status-cancelled" };
-    default:
-      return { bg: "bg-[var(--color-surface-hover)]", icon: "text-ink-muted" };
-  }
-};
-
-export const buildPaymentPill = (
-  total: number,
-  snapshot?: PaymentSnapshot
-): { label: string; classes: string; isPaid: boolean; isPartial: boolean } => {
+export const buildPaymentPill = (total: number, snapshot?: PaymentSnapshot): BookingPaymentPill => {
   const paid = snapshot?.amount_paid || 0;
 
   if (total > 0 && paid >= total) {
     return {
       label: "Paid",
-      classes:
-        "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+      tone: "success",
       isPaid: true,
       isPartial: false,
     };
   }
   if (paid > 0) {
     return {
-      label: "Partial",
-      classes:
-        "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+      label: "Partly paid",
+      tone: "warning",
       isPaid: false,
       isPartial: true,
     };
   }
   return {
     label: "Unpaid",
-    classes:
-      "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+    tone: "warning",
     isPaid: false,
     isPartial: false,
   };

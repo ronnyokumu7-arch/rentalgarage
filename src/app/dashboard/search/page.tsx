@@ -154,8 +154,8 @@ export default function SearchResultsPage() {
 
 function EmptyState({ title, description }: { title: string; description: string }) {
   return (
-    <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-12 flex flex-col items-center justify-center text-center">
-      <div className="w-14 h-14 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mb-4">
+    <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-12 flex flex-col items-center justify-center text-center">
+      <div className="w-14 h-14 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mb-4">
         <SearchIcon size={20} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
       </div>
       <h3 className="text-sm font-bold text-[var(--color-ink)] mb-1">{title}</h3>
@@ -203,10 +203,8 @@ function FilterChips({
             <Icon size={12} weight="bold" aria-hidden="true" />
             <span>{cat.label}</span>
             <span
-              className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-full ${
-                isActive
-                  ? "bg-white/20 text-white"
-                  : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
+              className={`text-2xs tabular-nums px-1.5 py-0.5 rounded-full ${
+                isActive ? "bg-white/20 text-white" : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
               }`}
             >
               {count}
@@ -268,9 +266,9 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+    <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
       <div className="flex items-center justify-between px-4 pt-3 pb-2">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-subtle)]">
+        <span className="text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-subtle)]">
           {title}
           <span className="ml-1.5 text-[var(--color-ink-faint)] normal-case tracking-normal font-medium">
             · {count} match{count === 1 ? "" : "es"}
@@ -279,15 +277,13 @@ function Section({
         {href && (
           <Link
             href={href}
-            className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary)] hover:opacity-80 transition-opacity flex-shrink-0"
+            className="text-2xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:opacity-80 transition-opacity flex-shrink-0"
           >
             View all →
           </Link>
         )}
       </div>
-      <div className="divide-y divide-[var(--color-surface-border)]/40">
-        {children}
-      </div>
+      <div className="divide-y divide-[var(--color-surface-border)]/40">{children}</div>
     </div>
   );
 }

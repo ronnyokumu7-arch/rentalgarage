@@ -24,7 +24,7 @@ export default function PartnersGate({ reason, onRetry }: { reason: GateReason; 
         title="Partner not found"
         description="This partner doesn't exist or isn't part of your agency."
         action={
-          <Link href={PARTNERS_PATH} className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold">
+          <Link href={PARTNERS_PATH} className="btn-primary px-4 py-2 rounded-ui text-sm font-semibold">
             Back to partners
           </Link>
         }
@@ -41,7 +41,7 @@ export default function PartnersGate({ reason, onRetry }: { reason: GateReason; 
           <button
             type="button"
             onClick={onRetry}
-            className="btn-outline px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"
+            className="btn-outline px-4 py-2 rounded-ui text-sm font-semibold flex items-center gap-2"
           >
             <ArrowClockwise size={16} aria-hidden="true" />
             Try again

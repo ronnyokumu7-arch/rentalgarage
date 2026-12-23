@@ -1,0 +1,57 @@
+/* src/app/typography.css — THE TYPE SCALE
+   ════════════════════════════════════════════════════════════════════════
+   Every font size in the app comes from here, as Tailwind classes:
+   text-3xs, text-2xs, text-xs, text-sm, text-base, text-lg … text-6xl.
+   Change a size here and it changes everywhere.
+
+   • Sizes are in rem, so they follow the density setting (the root size is
+     15px, or 14px in compact mode: see --density-font-size in globals.css).
+     Pixel values in the notes below are at the default 15px.
+   • Use these classes, not fixed sizes like text-[10px] or style={{ fontSize }}.
+     (Printable/public documents with deliberate fixed sizes are the exception.)
+   • Smallest readable size is 10px (3xs). Scale raised 2026-12-22:
+     3xs 9→10, 2xs 10→11, xs 11.25→12, sm 13→14; base and up unchanged.
+   ════════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* Tiny: badges, counters, dense table meta. 10px */
+  --text-3xs: 0.6667rem;
+  /* Small caps labels, chips, helper meta. 11px */
+  --text-2xs: 0.7333rem;
+  /* 3xs and 2xs set no line height of their own: like the fixed sizes they
+     replace, they keep the surrounding line height (set leading-* when needed). */
+
+  /* Captions, table headers, tooltips. 12px */
+  --text-xs: 0.8rem;
+  --text-xs--line-height: 1.4;
+
+  /* Secondary body text, form fields, buttons. 14px */
+  --text-sm: 0.9333rem;
+  --text-sm--line-height: 1.43;
+
+  /* Body text. = root size (15px) */
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+
+  /* Card titles, emphasised values. ≈17px */
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+
+  /* Section titles. ≈19px */
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+
+  /* Page titles, key figures. ≈22.5px */
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+
+  /* Hero figures and headings. */
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: calc(2.5 / 2.25);
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1;
+  --text-6xl: 3.75rem;
+  --text-6xl--line-height: 1;
+}

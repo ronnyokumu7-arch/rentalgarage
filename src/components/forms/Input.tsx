@@ -10,13 +10,7 @@ interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "
   size?: "sm" | "md" | "lg";
 }
 
-export default function Input({
-  icon: Icon,
-  error,
-  size = "md",
-  className = "",
-  ...props
-}: InputProps) {
+export default function Input({ icon: Icon, error, size = "md", className = "", ...props }: InputProps) {
   const sizeClasses = {
     sm: "h-8 text-xs px-2.5",
     md: "h-10 text-sm px-3",
@@ -33,16 +27,14 @@ export default function Input({
       <input
         {...props}
         className={`
-          w-full rounded-lg border bg-white outline-none transition-all
+          w-full rounded-ui border bg-white outline-none transition-all
           ${error ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20" : "border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"}
           ${sizeClasses[size]}
           ${Icon ? "pl-9" : ""}
           ${className}
         `}
       />
-      {error && (
-        <p className="mt-1 text-xs text-red-500">{error}</p>
-      )}
+      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
     </div>
   );
 }

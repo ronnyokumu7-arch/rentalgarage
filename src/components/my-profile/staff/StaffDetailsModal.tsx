@@ -59,7 +59,7 @@ export default function StaffDetailsModal({ user, onClose, onChangeEmail }: Prop
         hint="Leave it empty to remove your number."
         maxLength={30}
       />
-      <div className="flex items-start gap-3 rounded-xl border border-surface-border p-4">
+      <div className="flex items-start gap-3 rounded-ui border border-surface-border p-4">
         <Briefcase size={18} className="mt-0.5 shrink-0 text-ink-muted" aria-hidden="true" />
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Job title</p>

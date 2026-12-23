@@ -27,7 +27,12 @@ export default function PortalSection({ title, description, link, action, childr
             className="group inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover transition-colors"
           >
             {link.label}
-            <ArrowRight size={14} weight="bold" aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight
+              size={14}
+              weight="bold"
+              aria-hidden="true"
+              className="transition-transform group-hover:translate-x-0.5"
+            />
           </Link>
         )}
       </div>

@@ -32,7 +32,7 @@ export function useCalendar() {
   const filteredBookings = useMemo(() => {
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
-    
+
     return bookings.filter((b) => {
       const startDate = new Date(b.start_date);
       const isSameMonth = startDate.getFullYear() === year && startDate.getMonth() === month;

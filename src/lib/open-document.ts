@@ -5,7 +5,7 @@
 /** Call inside the click handler, so popup blockers allow the new tab. */
 export async function openDocumentInNewTab(
   getLink: () => Promise<string | null>,
-  getFile: () => Promise<Blob>,
+  getFile: () => Promise<Blob>
 ): Promise<boolean> {
   const tab = window.open("about:blank", "_blank");
   try {

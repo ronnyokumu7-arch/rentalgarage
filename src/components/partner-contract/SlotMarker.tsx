@@ -17,7 +17,9 @@ interface Props {
 export default function SlotMarker({ action, label, newTitle, newContent, undoLabel, busy, onUndo }: Props) {
   const removing = action === "remove";
   return (
-    <div className={`rounded-xl border px-4 py-3 ${removing ? "border-danger-border bg-danger-bg" : "border-primary-muted bg-primary-subtle"}`}>
+    <div
+      className={`rounded-ui border px-4 py-3 ${removing ? "border-danger-border bg-danger-bg" : "border-primary-muted bg-primary-subtle"}`}
+    >
       <div className="flex items-center justify-between gap-3">
         <p className={`flex items-center gap-1.5 text-xs font-bold ${removing ? "text-danger-text" : "text-primary"}`}>
           {removing ? <Trash size={14} aria-hidden="true" /> : <PencilSimpleLine size={14} aria-hidden="true" />}
@@ -27,7 +29,7 @@ export default function SlotMarker({ action, label, newTitle, newContent, undoLa
           type="button"
           onClick={onUndo}
           disabled={busy}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-ink-muted transition-colors hover:bg-surface hover:text-ink-primary disabled:opacity-50"
+          className="inline-flex items-center gap-1 rounded-ui px-2 py-1 text-xs font-semibold text-ink-muted transition-colors hover:bg-surface hover:text-ink-primary disabled:opacity-50"
         >
           {busy ? <Spinner size="sm" /> : <ArrowCounterClockwise size={13} aria-hidden="true" />}
           {undoLabel}

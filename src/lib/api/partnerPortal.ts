@@ -144,21 +144,27 @@ export const partnerPortalApi = {
       .post<PartnerContract>(`/partner/contracts/${id}/request-changes`, { note: note || null, changes })
       .then((r) => r.data),
 
-  contractChanges: (id: number) => partnerApi.get<ClauseChange[]>(`/partner/contracts/${id}/changes`).then((r) => r.data),
+  contractChanges: (id: number) =>
+    partnerApi.get<ClauseChange[]>(`/partner/contracts/${id}/changes`).then((r) => r.data),
 
-  contractVersions: (id: number) => partnerApi.get<ContractVersion[]>(`/partner/contracts/${id}/versions`).then((r) => r.data),
+  contractVersions: (id: number) =>
+    partnerApi.get<ContractVersion[]>(`/partner/contracts/${id}/versions`).then((r) => r.data),
 
-  contractWording: (id: number) => partnerApi.get<ContractWording>(`/partner/contracts/${id}/wording`).then((r) => r.data),
+  contractWording: (id: number) =>
+    partnerApi.get<ContractWording>(`/partner/contracts/${id}/wording`).then((r) => r.data),
 
   /** Suggest wording changes to the signed contract. */
   suggestContractChanges: (id: number, changes: ClauseChangeInput[]) =>
     partnerApi.post<ClauseChange[]>(`/partner/contracts/${id}/suggestions`, { changes }).then((r) => r.data),
 
   contractDocumentLink: (id: number) =>
-    partnerApi.get<{ url: string | null }>(`/partner/contracts/${id}/document`, { params: { link: 1 } }).then((r) => r.data.url),
+    partnerApi
+      .get<{ url: string | null }>(`/partner/contracts/${id}/document`, { params: { link: 1 } })
+      .then((r) => r.data.url),
 
   contractDocumentFile: (id: number) =>
     partnerApi.get<Blob>(`/partner/contracts/${id}/document`, { responseType: "blob" }).then((r) => r.data),
 
-  contractPdf: (id: number) => partnerApi.get<Blob>(`/partner/contracts/${id}/pdf`, { responseType: "blob" }).then((r) => r.data),
+  contractPdf: (id: number) =>
+    partnerApi.get<Blob>(`/partner/contracts/${id}/pdf`, { responseType: "blob" }).then((r) => r.data),
 };

@@ -3,10 +3,7 @@
 
 import { useMemo, useCallback } from "react";
 import { useAuth } from "@/context/auth-context";
-import {
-  DASHBOARD_VISIBLE_PAGE_SIZE,
-  useDashboardBookings,
-} from "@/hooks/dashboard/dashboardQueries";
+import { DASHBOARD_VISIBLE_PAGE_SIZE, useDashboardBookings } from "@/hooks/dashboard/dashboardQueries";
 import type { Booking } from "@/lib/types";
 
 /** Active trips due back within 24 hours, from the shared dashboard query. */
@@ -25,9 +22,7 @@ export function useReturningTodayTab() {
       .slice(0, DASHBOARD_VISIBLE_PAGE_SIZE)
       .filter((booking) => {
         if (booking.status !== "active") return false;
-        const returnAt = new Date(
-          booking.scheduled_return_at ?? booking.end_date,
-        ).getTime();
+        const returnAt = new Date(booking.scheduled_return_at ?? booking.end_date).getTime();
         return !Number.isNaN(returnAt) && returnAt - nowMs <= WINDOW_MS;
       })
       .sort((a, b) => {
@@ -44,12 +39,10 @@ export function useReturningTodayTab() {
    * ✅ Overdue helper — true when the scheduled return has already passed.
    */
   const isOverdue = useCallback((rental: Booking): boolean => {
-    const returnAt = new Date(
-      rental.scheduled_return_at ?? rental.end_date
-    ).getTime();
+    const returnAt = new Date(rental.scheduled_return_at ?? rental.end_date).getTime();
     if (Number.isNaN(returnAt)) return false;
     return returnAt < Date.now();
   }, []);
 
-  return { returns, loading: bookingsQuery.isFetching, isOverdue, refetch };
+  return { returns, loading: bookingsQuery.isPending, isOverdue, refetch };
 }

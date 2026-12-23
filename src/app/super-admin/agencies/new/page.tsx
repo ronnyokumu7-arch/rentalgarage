@@ -1,7 +1,13 @@
 // src/app/super-admin/agencies/new/page.tsx
 "use client";
 
-import { ArrowLeft, Sparkle as Sparkles, ShieldCheck, ArrowRight, CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
+import {
+  ArrowLeft,
+  Sparkle as Sparkles,
+  ShieldCheck,
+  ArrowRight,
+  CircleNotch as Loader2,
+} from "@phosphor-icons/react/ssr";
 import { useRouter } from "next/navigation";
 import { useTenantOnboarding } from "@/hooks/useTenantOnboarding";
 import WizardStepper from "@/components/tenants/wizard/WizardStepper";
@@ -17,16 +23,16 @@ const STEPS = [
 
 export default function NewTenantWizardPage() {
   const router = useRouter();
-  const { 
-    currentStep, 
-    isSubmitting, 
-    formData, 
-    updateField, 
-    handleNext, 
-    handlePrev, 
-    handleSubmit, 
-    showPassword, 
-    setShowPassword 
+  const {
+    currentStep,
+    isSubmitting,
+    formData,
+    updateField,
+    handleNext,
+    handlePrev,
+    handleSubmit,
+    showPassword,
+    setShowPassword,
   } = useTenantOnboarding();
 
   return (
@@ -45,10 +51,10 @@ export default function NewTenantWizardPage() {
       </div>
 
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)]">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)]">
         <div>
           <h1 className="text-2xl font-bold text-[var(--color-ink)] flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)]">
+            <div className="w-10 h-10 rounded-ui bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)]">
               <Sparkles size={20} aria-hidden="true" />
             </div>
             Onboard New Platform Tenant
@@ -57,11 +63,9 @@ export default function NewTenantWizardPage() {
             Provision dedicated workspace resources, domain rules, and primary admin access.
           </p>
         </div>
-        <div className="flex items-center gap-2 bg-[var(--color-surface-hover)] p-1.5 rounded-xl border border-[var(--color-surface-border)]">
+        <div className="flex items-center gap-2 bg-[var(--color-surface-hover)] p-1.5 rounded-ui border border-[var(--color-surface-border)]">
           <ShieldCheck size={16} className="text-[var(--color-success-text)] ml-2" aria-hidden="true" />
-          <span className="text-xs font-medium text-[var(--color-ink-muted)] pr-2">
-            Multi-Tenant Isolation Ready
-          </span>
+          <span className="text-xs font-medium text-[var(--color-ink-muted)] pr-2">Multi-Tenant Isolation Ready</span>
         </div>
       </div>
 
@@ -69,21 +73,16 @@ export default function NewTenantWizardPage() {
       <WizardStepper steps={STEPS} currentStep={currentStep} />
 
       {/* Form Card */}
-      <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-6 md:p-8">
-        
+      <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-6 md:p-8">
         {/* Render Current Step */}
-        {currentStep === 1 && (
-          <StepOrganization formData={formData} updateField={updateField} />
-        )}
-        {currentStep === 2 && (
-          <StepCompliance formData={formData} updateField={updateField} />
-        )}
+        {currentStep === 1 && <StepOrganization formData={formData} updateField={updateField} />}
+        {currentStep === 2 && <StepCompliance formData={formData} updateField={updateField} />}
         {currentStep === 3 && (
-          <StepAdmin 
-            formData={formData} 
-            updateField={updateField} 
-            showPassword={showPassword} 
-            setShowPassword={setShowPassword} 
+          <StepAdmin
+            formData={formData}
+            updateField={updateField}
+            showPassword={showPassword}
+            setShowPassword={setShowPassword}
           />
         )}
 
@@ -93,7 +92,7 @@ export default function NewTenantWizardPage() {
             type="button"
             onClick={handlePrev}
             disabled={currentStep === 1 || isSubmitting}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-[var(--color-ink-muted)] border border-[var(--color-surface-border)] hover:bg-[var(--color-surface-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            className="flex items-center gap-2 px-4 py-2 rounded-ui text-xs font-semibold text-[var(--color-ink-muted)] border border-[var(--color-surface-border)] hover:bg-[var(--color-surface-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
             <ArrowLeft size={14} aria-hidden="true" /> Back
           </button>
@@ -102,7 +101,7 @@ export default function NewTenantWizardPage() {
             <button
               type="button"
               onClick={handleNext}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-[var(--color-primary)] text-white hover:opacity-90 transition-all shadow-sm"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-ui text-xs font-semibold bg-[var(--color-primary)] text-white hover:opacity-90 transition-all shadow-sm"
             >
               Continue <ArrowRight size={14} aria-hidden="true" />
             </button>
@@ -111,7 +110,7 @@ export default function NewTenantWizardPage() {
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-[var(--color-primary)] text-white hover:opacity-90 transition-all shadow-md disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 rounded-ui text-xs font-bold bg-[var(--color-primary)] text-white hover:opacity-90 transition-all shadow-md disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

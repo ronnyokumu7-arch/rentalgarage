@@ -77,7 +77,7 @@ export default function PublicContractStatusBanner({ stage, onDownload, isDownlo
           <button
             type="button"
             onClick={onGoToSignature}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-bold text-white transition-all hover:opacity-90"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-ui text-xs font-bold text-white transition-all hover:opacity-90"
             style={{ backgroundColor: tone.main }}
           >
             <ArrowDown size={14} weight="bold" aria-hidden="true" /> Go to signature
@@ -87,7 +87,7 @@ export default function PublicContractStatusBanner({ stage, onDownload, isDownlo
           type="button"
           onClick={onDownload}
           disabled={isDownloading}
-          className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-ui text-xs font-semibold transition-all disabled:opacity-60 disabled:cursor-not-allowed"
           style={{
             backgroundColor: brand.colors.light.surface,
             border: `1px solid ${brand.colors.light.surfaceBorder}`,

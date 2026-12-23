@@ -37,7 +37,9 @@ export function useContractWording(contract: PartnerContract | undefined, sugges
     retry: false,
     onSuccess: (added) => {
       void qc.invalidateQueries({ queryKey: portalKeys.contractChanges(scope, id) });
-      toast.success(`Sent ${plural(added.length, "suggestion", "suggestions")}. Accepted ones come to you in an add-on to sign.`);
+      toast.success(
+        `Sent ${plural(added.length, "suggestion", "suggestions")}. Accepted ones come to you in an add-on to sign.`
+      );
     },
   });
 

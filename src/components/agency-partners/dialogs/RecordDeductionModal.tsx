@@ -29,7 +29,7 @@ export default function RecordDeductionModal({ detail, onClose }: { detail: Part
         amount: parsed,
         reason: reason.trim(),
         vehicle_id: vehicleId ? Number(vehicleId) : undefined,
-      }),
+      })
     );
     if (ok) onClose();
   };
@@ -75,7 +75,10 @@ export default function RecordDeductionModal({ detail, onClose }: { detail: Part
           label="Car"
           options={[
             { value: "", label: "Not for a specific car" },
-            ...vehicles.map((v) => ({ value: String(v.vehicle_id), label: `${v.plate_number} · ${v.make} ${v.model}` })),
+            ...vehicles.map((v) => ({
+              value: String(v.vehicle_id),
+              label: `${v.plate_number} · ${v.make} ${v.model}`,
+            })),
           ]}
           value={vehicleId}
           onChange={(e) => setVehicleId(e.target.value)}

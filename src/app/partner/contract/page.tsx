@@ -17,27 +17,47 @@ import type { PartnerContract } from "@/lib/partner-contract/types";
 function headline(c: PartnerContract): string {
   if (c.kind === "addendum" && c.status === "sent") return "An add-on is ready for you to sign";
   switch (c.status) {
-    case "sent": return "Ready for you to sign";
-    case "changes_requested": return "You asked for changes";
-    case "partner_signed": return "Waiting for your agency to countersign";
-    case "signed": return c.method === "paper" ? "Signed on paper by both sides" : "Signed by both sides";
-    default: return "Cancelled";
+    case "sent":
+      return "Ready for you to sign";
+    case "changes_requested":
+      return "You asked for changes";
+    case "partner_signed":
+      return "Waiting for your agency to countersign";
+    case "signed":
+      return c.method === "paper" ? "Signed on paper by both sides" : "Signed by both sides";
+    default:
+      return "Cancelled";
   }
 }
 
-function CurrentContract({ contract, files }: { contract: PartnerContract; files: ReturnType<typeof useContractFiles> }) {
+function CurrentContract({
+  contract,
+  files,
+}: {
+  contract: PartnerContract;
+  files: ReturnType<typeof useContractFiles>;
+}) {
   const status = PARTNER_CONTRACT_STATUS[contract.status];
   const paper = contract.method === "paper";
-  const action = contract.status === "sent" ? "Read and sign" : paper ? "Open signed copy" : `Read ${docName(contract)}`;
+  const action =
+    contract.status === "sent" ? "Read and sign" : paper ? "Open signed copy" : `Read ${docName(contract)}`;
   const when = contract.agency_signed_at ?? contract.partner_signed_at ?? contract.sent_at ?? contract.created_at;
-  const cta = "inline-flex items-center gap-2 rounded-xl bg-on-brand px-5 py-2.5 text-sm font-semibold text-primary shadow-sm transition-transform hover:-translate-y-0.5 disabled:opacity-60";
+  const cta =
+    "inline-flex items-center gap-2 rounded-ui bg-on-brand px-5 py-2.5 text-sm font-semibold text-primary shadow-sm transition-transform hover:-translate-y-0.5 disabled:opacity-60";
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-brand p-6 text-on-brand shadow-xl sm:p-8">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-on-brand/10 blur-3xl" />
+    <div className="relative overflow-hidden rounded-ui bg-gradient-brand p-6 text-on-brand shadow-xl sm:p-8">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-on-brand/10 blur-3xl"
+      />
       <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-3">
           <div className="flex items-center gap-3">
-            {paper ? <FileText size={30} weight="duotone" aria-hidden="true" /> : <Signature size={30} weight="duotone" aria-hidden="true" />}
+            {paper ? (
+              <FileText size={30} weight="duotone" aria-hidden="true" />
+            ) : (
+              <Signature size={30} weight="duotone" aria-hidden="true" />
+            )}
             {/* A light pill: the usual status colours don't read on the brand gradient. */}
             <span className="rounded-full bg-on-brand/15 px-3 py-1 text-xs font-bold text-on-brand ring-1 ring-on-brand/30">
               {status.label}
@@ -85,7 +105,7 @@ export default function PartnerContractsPage() {
       ) : list.failed ? (
         <PortalRetry what="your contract" onRetry={list.retry} />
       ) : !list.current && list.earlier.length === 0 ? (
-        <div className="rounded-2xl border border-surface-border bg-surface">
+        <div className="rounded-ui border border-surface-border bg-surface">
           <EmptyState
             icon={Signature}
             title="No contract yet"
@@ -96,8 +116,11 @@ export default function PartnerContractsPage() {
         <>
           {list.current && <CurrentContract contract={list.current} files={files} />}
           {list.earlier.length > 0 && (
-            <PortalSection title="Contract history" description="Add-ons, notices and earlier contracts, kept here for your records.">
-              <div className="divide-y divide-surface-border overflow-hidden rounded-2xl border border-surface-border bg-surface">
+            <PortalSection
+              title="Contract history"
+              description="Add-ons, notices and earlier contracts, kept here for your records."
+            >
+              <div className="divide-y divide-surface-border overflow-hidden rounded-ui border border-surface-border bg-surface">
                 {list.earlier.map((c) => (
                   <ContractListItem
                     key={c.id}

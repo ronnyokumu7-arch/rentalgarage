@@ -36,7 +36,16 @@ export function groupTransactions(entries: MoneyEntry[]): TransactionItem[] {
     const tripId = entry.trip_id as number;
     let group = trips.get(tripId);
     if (!group) {
-      group = { kind: "trip", key: `t${tripId}`, tripId, vehicleId: entry.vehicle_id, destination: entry.trip_destination, days: [], total: 0, reversedDays: 0 };
+      group = {
+        kind: "trip",
+        key: `t${tripId}`,
+        tripId,
+        vehicleId: entry.vehicle_id,
+        destination: entry.trip_destination,
+        days: [],
+        total: 0,
+        reversedDays: 0,
+      };
       trips.set(tripId, group);
       items.push(group);
     }

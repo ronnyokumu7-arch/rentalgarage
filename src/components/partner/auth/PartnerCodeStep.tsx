@@ -36,7 +36,7 @@ export default function PartnerCodeStep({ challenge, resendCode, onStartOver, re
       expiresInMinutes={challenge.expires_in_minutes}
       onStartOver={onStartOver}
     >
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-surface-border bg-surface-hover px-4 py-3">
+      <label className="flex cursor-pointer items-start gap-3 rounded-ui border border-surface-border bg-surface-hover px-4 py-3">
         <input
           type="checkbox"
           checked={remember}
@@ -46,8 +46,8 @@ export default function PartnerCodeStep({ challenge, resendCode, onStartOver, re
         <span className="text-sm text-ink-secondary">
           Remember this device
           <span className="block text-xs text-ink-subtle">
-            No code needed here while you use it at least once every 7 days. Otherwise you stay signed in for 12
-            hours. Only tick this on your own device.
+            No code needed here while you use it at least once every 7 days. Otherwise you stay signed in for 12 hours.
+            Only tick this on your own device.
           </span>
         </span>
       </label>

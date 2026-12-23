@@ -100,7 +100,7 @@ export default function FinancialsPage() {
           icon: <Banknote size={28} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />,
         },
       })[activeTab],
-    [activeTab],
+    [activeTab]
   );
 
   // ✅ Drive the mobile top bar (like Fleet page)
@@ -108,10 +108,8 @@ export default function FinancialsPage() {
 
   const isOnMobileTab = MOBILE_TABS.some((t) => t.id === activeTab);
   const floatingActive = isOnMobileTab ? activeTab : "overview";
-  const floatingToggleTarget: TabId =
-    activeTab === "payments" ? "overview" : "payments";
-  const FloatingTriggerIcon =
-    activeTab === "payments" ? LayoutDashboard : Banknote;
+  const floatingToggleTarget: TabId = activeTab === "payments" ? "overview" : "payments";
+  const FloatingTriggerIcon = activeTab === "payments" ? LayoutDashboard : Banknote;
 
   return (
     <div className="space-y-6 antialiased">
@@ -134,11 +132,7 @@ export default function FinancialsPage() {
         </div>
 
         <div className="hidden md:block">
-          <PremiumTabSwitcher
-            tabs={TABS}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-          />
+          <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
       </div>
 

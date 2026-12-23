@@ -30,12 +30,24 @@ interface PasswordCardProps {
   form: PasswordForm;
   /** Who will never ask for it, e.g. "your agency" or "your team". */
   neverAsks: string;
+  /** Card subtitle; defaults to the staff/partner wording. */
+  description?: string;
+  /** Shown after a successful change; defaults to the staff/partner wording. */
+  successText?: string;
 }
 
-export default function PasswordCard({ form, neverAsks }: PasswordCardProps) {
+const DEFAULT_DESCRIPTION = "Changing it signs you out on every other device.";
+const DEFAULT_SUCCESS = "Password changed. Other devices have been signed out and we've emailed you a confirmation.";
+
+export default function PasswordCard({
+  form,
+  neverAsks,
+  description = DEFAULT_DESCRIPTION,
+  successText = DEFAULT_SUCCESS,
+}: PasswordCardProps) {
   return (
     <div id="password" className="scroll-mt-24">
-      <PortalCard icon={Password} title="Password" description="Changing it signs you out on every other device.">
+      <PortalCard icon={Password} title="Password" description={description}>
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
           <form onSubmit={form.onSubmit} className="space-y-4 lg:col-span-3">
             <PasswordField
@@ -57,17 +69,17 @@ export default function PasswordCard({ form, neverAsks }: PasswordCardProps) {
             />
 
             {form.error && <FormAlert tone="error">{form.error}</FormAlert>}
-            {form.changed && (
-              <FormAlert tone="success">
-                Password changed. Other devices have been signed out and we&apos;ve emailed you a confirmation.
-              </FormAlert>
-            )}
+            {form.changed && <FormAlert tone="success">{successText}</FormAlert>}
 
-            <SubmitButton loading={form.submitting} loadingLabel="Updating..." disabled={!form.currentPassword || !form.isValid}>
+            <SubmitButton
+              loading={form.submitting}
+              loadingLabel="Updating..."
+              disabled={!form.currentPassword || !form.isValid}
+            >
               Change Password
             </SubmitButton>
           </form>
-          <aside className="space-y-3 rounded-2xl bg-surface-sunken p-5 text-sm text-ink-secondary lg:col-span-2 lg:self-start">
+          <aside className="space-y-3 rounded-ui bg-surface-sunken p-5 text-sm text-ink-secondary lg:col-span-2 lg:self-start">
             <p className="font-semibold text-ink-primary">Keep your account safe</p>
             <ul className="list-disc space-y-2 pl-4 text-ink-muted">
               <li>Use a password you don&apos;t use anywhere else.</li>

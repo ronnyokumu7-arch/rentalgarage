@@ -67,7 +67,7 @@ export default function TimeOffForm({ ask, asking, personalPrice }: Props) {
         onChange={(e) => form.setNote(e.target.value)}
         placeholder={form.kind === "service" ? "e.g. Full service and new brake pads" : "Optional"}
       />
-      <p className="flex items-start gap-2 rounded-xl bg-surface-sunken px-3 py-2.5 text-xs text-ink-secondary">
+      <p className="flex items-start gap-2 rounded-ui bg-surface-sunken px-3 py-2.5 text-xs text-ink-secondary">
         <Info size={14} weight="bold" aria-hidden="true" className="mt-0.5 shrink-0 text-info" />
         {payNote(form.kind, form.ready ? form.days : 0, personalPrice)}
       </p>

@@ -63,9 +63,14 @@ export default function TripEarningsRow({ group, plate, onReverse }: Props) {
         <ul id={panelId} className="mt-2 ml-6 divide-y divide-surface-border border-l border-surface-border pl-3">
           {group.days.map((day) => (
             <li key={day.id} className="flex items-center gap-3 py-2">
-              <p className={`min-w-0 flex-1 text-xs ${day.reversed ? "text-ink-muted line-through" : "text-ink-primary"}`}>
+              <p
+                className={`min-w-0 flex-1 text-xs ${day.reversed ? "text-ink-muted line-through" : "text-ink-primary"}`}
+              >
                 <span className="font-semibold">Day {day.day_index}</span>
-                <span className="text-ink-subtle"> · {formatDay(day.period_date)} · #{day.id}</span>
+                <span className="text-ink-subtle">
+                  {" "}
+                  · {formatDay(day.period_date)} · #{day.id}
+                </span>
               </p>
               <SignedAmount amount={day.amount} sign={1} struck={day.reversed} />
               <ReverseEntryButton entry={day} onReverse={onReverse} />

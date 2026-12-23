@@ -20,10 +20,10 @@ interface PageHeaderProps {
 }
 
 const actionStyles = {
-  primary:   "btn btn-primary",
+  primary: "btn btn-primary",
   secondary: "btn btn-secondary",
-  ghost:     "btn btn-ghost",
-  danger:    "btn btn-danger",
+  ghost: "btn btn-ghost",
+  danger: "btn btn-danger",
 };
 
 export default function PageHeader({
@@ -41,14 +41,9 @@ export default function PageHeader({
         <nav className="flex items-center gap-1.5 mb-2">
           {breadcrumb.map((crumb, i) => (
             <React.Fragment key={i}>
-              {i > 0 && (
-                <span className="text-ink-subtle text-xs">/</span>
-              )}
+              {i > 0 && <span className="text-ink-subtle text-xs">/</span>}
               {crumb.href ? (
-                <a
-                  href={crumb.href}
-                  className="text-xs text-ink-muted hover:text-primary transition-colors"
-                >
+                <a href={crumb.href} className="text-xs text-ink-muted hover:text-primary transition-colors">
                   {crumb.label}
                 </a>
               ) : (
@@ -64,21 +59,13 @@ export default function PageHeader({
         {/* Left — title block */}
         <div className="flex items-center gap-3 min-w-0">
           {Icon && (
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary-muted"
-            >
+            <div className="w-10 h-10 rounded-ui flex items-center justify-center flex-shrink-0 bg-primary-muted">
               <Icon size={20} className="text-primary-text" weight="light" aria-hidden="true" />
             </div>
           )}
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-ink-primary leading-tight truncate">
-              {title}
-            </h1>
-            {subtitle && (
-              <p className="text-sm text-ink-muted mt-0.5 leading-snug">
-                {subtitle}
-              </p>
-            )}
+            <h1 className="text-2xl font-bold text-ink-primary leading-tight truncate">{title}</h1>
+            {subtitle && <p className="text-sm text-ink-muted mt-0.5 leading-snug">{subtitle}</p>}
           </div>
         </div>
 

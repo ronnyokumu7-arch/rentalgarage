@@ -4,24 +4,21 @@
 import { User, MapPin, Shield, Bell, Key } from "@phosphor-icons/react/ssr";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 export default function ProfilePage() {
   return (
     <div className="space-y-6">
       {/* ── Header ── */}
-      <PageHeader 
-        title="My Profile" 
-        subtitle="Manage your account settings, contact information, and security preferences." 
+      <PageHeader
+        title="My Profile"
+        subtitle="Manage your account settings, contact information, and security preferences."
         icon={User}
-        breadcrumb={[
-          { label: "Dashboard", href: "/dashboard" },
-          { label: "Profile" }
-        ]}
+        breadcrumb={[{ label: "Dashboard", href: "/dashboard" }, { label: "Profile" }]}
       />
 
       {/* ── Profile Content Grid ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
         {/* Left Column: Personal Info */}
         <div className="lg:col-span-2 space-y-6">
           <SectionCard title="Personal Information" icon={User}>
@@ -40,7 +37,12 @@ export default function ProfilePage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-ink-muted mb-1.5">Role</label>
-                <input type="text" defaultValue="Agency Administrator" className="input bg-surface-hover cursor-not-allowed" readOnly />
+                <input
+                  type="text"
+                  defaultValue="Agency Administrator"
+                  className="input bg-surface-hover cursor-not-allowed"
+                  readOnly
+                />
               </div>
             </div>
           </SectionCard>
@@ -67,18 +69,18 @@ export default function ProfilePage() {
         <div className="space-y-6">
           <SectionCard title="Security" icon={Shield}>
             <div className="space-y-3">
-              <button className="w-full flex items-center justify-between p-3 rounded-lg border border-surface-border hover:bg-surface-hover transition-colors">
+              <button className="w-full flex items-center justify-between p-3 rounded-ui border border-surface-border hover:bg-surface-hover transition-colors">
                 <div className="flex items-center gap-3">
                   <Key size={16} className="text-ink-muted" aria-hidden="true" />
                   <span className="text-sm font-semibold text-ink">Change Password</span>
                 </div>
               </button>
-              <button className="w-full flex items-center justify-between p-3 rounded-lg border border-surface-border hover:bg-surface-hover transition-colors">
+              <button className="w-full flex items-center justify-between p-3 rounded-ui border border-surface-border hover:bg-surface-hover transition-colors">
                 <div className="flex items-center gap-3">
                   <Shield size={16} className="text-ink-muted" aria-hidden="true" />
                   <span className="text-sm font-semibold text-ink">Two-Factor Auth</span>
                 </div>
-                <span className="text-xs font-bold text-success-text bg-success-bg px-2 py-0.5 rounded-full">Enabled</span>
+                <StatusBadge label="Enabled" tone="success" />
               </button>
             </div>
           </SectionCard>
@@ -87,15 +89,26 @@ export default function ProfilePage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-ink">Email Notifications</span>
-                <input type="checkbox" defaultChecked className="h-4 w-4 rounded border-surface-border text-accent-dark focus:ring-accent-dark" />
+                <input
+                  type="checkbox"
+                  defaultChecked
+                  className="h-4 w-4 rounded-ui border-surface-border text-accent-dark focus:ring-accent-dark"
+                />
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-ink">SMS Alerts</span>
-                <input type="checkbox" className="h-4 w-4 rounded border-surface-border text-accent-dark focus:ring-accent-dark" />
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 rounded-ui border-surface-border text-accent-dark focus:ring-accent-dark"
+                />
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-ink">Booking Reminders</span>
-                <input type="checkbox" defaultChecked className="h-4 w-4 rounded border-surface-border text-accent-dark focus:ring-accent-dark" />
+                <input
+                  type="checkbox"
+                  defaultChecked
+                  className="h-4 w-4 rounded-ui border-surface-border text-accent-dark focus:ring-accent-dark"
+                />
               </div>
             </div>
           </SectionCard>

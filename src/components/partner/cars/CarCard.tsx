@@ -2,7 +2,7 @@
 // One of the partner's cars: what it's doing now and what it has earned.
 import Link from "next/link";
 import { CarProfile, MapPin, Signature } from "@phosphor-icons/react";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import PlateBadge from "@/components/partner/shared/PlateBadge";
 import { CAR_STATE, dueBackText, formatDay, money } from "@/lib/partner/format";
 import { newRateText, rateLabel } from "@/lib/partner/pay";
@@ -11,7 +11,7 @@ import type { PortalCar } from "@/lib/partner/types";
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">{label}</p>
       <p className="mt-0.5 truncate text-sm font-bold tabular-nums text-ink-primary">{value}</p>
     </div>
   );
@@ -43,7 +43,9 @@ function StatusLine({ car }: { car: PortalCar }) {
     return (
       <p className="flex min-w-0 items-center gap-1.5 text-sm text-warning-text">
         <Signature size={15} weight="bold" className="shrink-0" aria-hidden="true" />
-        <span className="truncate">{newRateText(car.proposed_daily_rate, car.proposed_rate_type ?? car.rate_type)}</span>
+        <span className="truncate">
+          {newRateText(car.proposed_daily_rate, car.proposed_rate_type ?? car.rate_type)}
+        </span>
       </p>
     );
   }
@@ -55,12 +57,12 @@ export default function CarCard({ car, detailed = false }: { car: PortalCar; det
   return (
     <Link
       href={`/partner/cars/${car.vehicle_id}`}
-      className="group flex min-w-0 flex-col gap-5 rounded-2xl border border-surface-border bg-surface p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:focus-ring"
+      className="group flex min-w-0 flex-col gap-5 rounded-ui border border-surface-border bg-surface p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-card-hover focus-visible:focus-ring"
       aria-label={`${car.year} ${car.make} ${car.model}, ${car.plate_number}: open its page`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary transition-colors group-hover:bg-primary-muted">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-ui bg-primary-subtle text-primary transition-colors group-hover:bg-primary-muted">
             <CarProfile size={24} weight="duotone" aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -73,9 +75,7 @@ export default function CarCard({ car, detailed = false }: { car: PortalCar; det
             </div>
           </div>
         </div>
-        <Badge variant={state.variant} size="sm" dot pulse={car.state === "on_trip"}>
-          {state.label}
-        </Badge>
+        <StatusBadge label={state.label} tone={state.tone} size="sm" pulse={car.state === "on_trip"} />
       </div>
 
       <StatusLine car={car} />

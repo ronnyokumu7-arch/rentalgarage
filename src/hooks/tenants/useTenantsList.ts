@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import toast from "@/lib/notifications";
 import { tenantsApi } from "@/lib/api/tenants";
 import type { Tenant } from "@/lib/types";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 // ✅ All destructive actions flow through the same confirmation modal pipeline.
 // No more window.confirm() (which violates no-alert ESLint rule).
@@ -26,27 +27,33 @@ export const useTenantsList = () => {
   const [showArchived, setShowArchived] = useState(false);
 
   // ✅ Fetch with proper params (backend does the scoping)
-  const fetchTenants = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await tenantsApi.list({
-        page: 1,
-        page_size: 200,
-        search: searchQuery || undefined,
-        status: statusFilter !== "ALL" ? (statusFilter as any) : undefined,
-        show_archived: showArchived,
-      });
-      setTenants(data);
-    } catch (error: any) {
-      toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastFailedToLoadTenantDirectory);
-    } finally {
-      setLoading(false);
-    }
-  }, [searchQuery, statusFilter, showArchived]);
+  const fetchTenants = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const data = await tenantsApi.list({
+          page: 1,
+          page_size: 200,
+          search: searchQuery || undefined,
+          status: statusFilter !== "ALL" ? (statusFilter as any) : undefined,
+          show_archived: showArchived,
+        });
+        setTenants(data);
+      } catch (error: any) {
+        if (!silent)
+          toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastFailedToLoadTenantDirectory);
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [searchQuery, statusFilter, showArchived]
+  );
 
   useEffect(() => {
     fetchTenants();
   }, [fetchTenants]);
+
+  useLiveRefresh(fetchTenants, true, ["tenants", "subscriptions"]);
 
   // ✅ Client-side filtering is now minimal (backend does the heavy lifting)
   const filteredTenants = useMemo(() => {
@@ -129,7 +136,12 @@ export const useTenantsList = () => {
 
       // Extend the trial
       await tenantsApi.extendTrial(subscription.id, { days });
-      toast.success(APP_MESSAGE_TEMPLATES.trialExtended(days, tenants.find(t => t.id === tenantId)?.name || APP_MESSAGES.toastTenant2));
+      toast.success(
+        APP_MESSAGE_TEMPLATES.trialExtended(
+          days,
+          tenants.find((t) => t.id === tenantId)?.name || APP_MESSAGES.toastTenant2
+        )
+      );
       await fetchTenants();
     } catch (error: any) {
       toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastFailedToExtendTrial);

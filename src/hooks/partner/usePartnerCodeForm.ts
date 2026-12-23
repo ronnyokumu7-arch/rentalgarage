@@ -11,15 +11,15 @@ import type { PartnerCodeChallenge } from "@/lib/partner/types";
 export function usePartnerCodeForm(
   challenge: PartnerCodeChallenge,
   resendCode: () => Promise<void>,
-  redirectTo?: string | null,
+  redirectTo?: string | null
 ) {
   const { verifyCode } = usePartnerAuth();
   const [remember, setRemember] = useState(false);
   const devices = useDeviceLimit((code, keep, replaceId) =>
     verifyCode(
       { challenge: challenge.challenge, code, remember: keep, ...(replaceId ? { replace_device_id: replaceId } : {}) },
-      redirectTo ?? undefined,
-    ),
+      redirectTo ?? undefined
+    )
   );
   const form = useLoginCodeForm((code) => devices.verify(code, remember), resendCode);
   return { form, remember, setRemember, devices };

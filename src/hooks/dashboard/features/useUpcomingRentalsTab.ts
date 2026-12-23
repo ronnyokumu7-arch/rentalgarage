@@ -3,10 +3,7 @@
 
 import { useMemo, useCallback } from "react";
 import { useAuth } from "@/context/auth-context";
-import {
-  DASHBOARD_VISIBLE_PAGE_SIZE,
-  useDashboardBookings,
-} from "@/hooks/dashboard/dashboardQueries";
+import { DASHBOARD_VISIBLE_PAGE_SIZE, useDashboardBookings } from "@/hooks/dashboard/dashboardQueries";
 import type { Booking } from "@/lib/types";
 
 /** Upcoming pending and confirmed bookings from the shared dashboard query. */
@@ -22,15 +19,12 @@ export function useUpcomingRentalsTab() {
       (bookingsQuery.data ?? [])
         .slice(0, DASHBOARD_VISIBLE_PAGE_SIZE)
         .filter((b: Booking) => b.status === "pending" || b.status === "confirmed")
-        .sort(
-          (a, b) =>
-            new Date(a.start_date).getTime() - new Date(b.start_date).getTime(),
-        ),
-    [bookingsQuery.data],
+        .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime()),
+    [bookingsQuery.data]
   );
   const refetch = useCallback(async () => {
     await bookingsQuery.refetch();
   }, [bookingsQuery]);
 
-  return { rentals, loading: bookingsQuery.isFetching, refetch };
+  return { rentals, loading: bookingsQuery.isPending, refetch };
 }

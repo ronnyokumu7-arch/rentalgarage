@@ -4,10 +4,18 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  MagnifyingGlass as Search, User,
-  SignOut as LogOut, CaretRight as ChevronRight, Command,
-  Sparkle as Sparkles, Question as HelpCircle,
-  CreditCard, Users, CalendarDots as CalendarDays, Car, CaretDown as ChevronDown,
+  MagnifyingGlass as Search,
+  User,
+  SignOut as LogOut,
+  CaretRight as ChevronRight,
+  Command,
+  Sparkle as Sparkles,
+  Question as HelpCircle,
+  CreditCard,
+  Users,
+  CalendarDots as CalendarDays,
+  Car,
+  CaretDown as ChevronDown,
   Buildings as Building2,
 } from "@phosphor-icons/react/ssr";
 import { useAuth } from "@/context/auth-context";
@@ -39,7 +47,7 @@ const SEARCH_SCOPES: SearchScope[] = [
   { id: "fleet", label: "Fleet", placeholder: "Search fleet...", icon: Car },
 ];
 
-/** 
+/**
  * ✅ Resolves the appropriate icon for the page based on the URL path,
  * pulling directly from the shared navIconMap.
  */
@@ -59,11 +67,7 @@ interface TopbarProps {
   onInfoClick?: () => void;
 }
 
-export default function Topbar({
-  pageTitle,
-  pageDescription,
-  onInfoClick,
-}: TopbarProps) {
+export default function Topbar({ pageTitle, pageDescription, onInfoClick }: TopbarProps) {
   const { user, tenant, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
@@ -166,9 +170,7 @@ export default function Topbar({
   const companyName = user?.role === "super_admin" ? "Rental Garage" : tenant?.name || "Agency";
   const isSuperAdmin = user?.role === "super_admin";
   const fullName = user?.full_name || user?.email || "User";
-  const jobTitle =
-    user?.job_title ||
-    (isSuperAdmin ? "System Admin" : user?.role?.replace("_", " ") || "Team Member");
+  const jobTitle = user?.job_title || (isSuperAdmin ? "System Admin" : user?.role?.replace("_", " ") || "Team Member");
 
   const renderAvatar = (size: "md" | "lg") => {
     const dims = { md: "w-9 h-9", lg: "w-12 h-12" };
@@ -250,7 +252,7 @@ export default function Topbar({
                 <NotificationDropdown /> {/* ✅ Mobile Expanded Header */}
                 <button
                   onClick={() => setMobileSearchOpen(true)}
-                  className="flex items-center justify-center w-9 h-9 rounded-xl text-ink-muted hover:bg-surface-hover hover:text-ink transition-all duration-200 active:scale-95"
+                  className="flex items-center justify-center w-9 h-9 rounded-ui text-ink-muted hover:bg-surface-hover hover:text-ink transition-all duration-200 active:scale-95"
                   aria-label="Search"
                 >
                   <Search size={17} weight="light" aria-hidden="true" />
@@ -259,9 +261,7 @@ export default function Topbar({
             </div>
 
             <div className="px-4 pb-4 animate-in fade-in slide-in-from-top-1 duration-200">
-              <p className="text-[13px] leading-relaxed text-ink-muted">
-                {pageDescription}
-              </p>
+              <p className="text-sm leading-relaxed text-ink-muted">{pageDescription}</p>
             </div>
           </div>
         ) : (
@@ -314,15 +314,18 @@ export default function Topbar({
                       aria-expanded={showScopeMenu}
                     >
                       {renderScopeMark(activeScope, 12)}
-                      <ChevronDown size={12} weight="bold" className="text-ink-muted flex-shrink-0" aria-hidden="true" />
+                      <ChevronDown
+                        size={12}
+                        weight="bold"
+                        className="text-ink-muted flex-shrink-0"
+                        aria-hidden="true"
+                      />
                     </button>
 
                     {showScopeMenu && (
-                      <div className="absolute left-0 top-full mt-2 w-48 bg-surface border border-surface-border rounded-xl shadow-[var(--shadow-dropdown)] z-[9999] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                      <div className="absolute left-0 top-full mt-2 w-48 bg-surface border border-surface-border rounded-ui shadow-[var(--shadow-dropdown)] z-[9999] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                         <div className="px-3 py-2 border-b border-surface-border">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-                            Search in
-                          </p>
+                          <p className="text-2xs font-bold uppercase tracking-wider text-ink-muted">Search in</p>
                         </div>
                         <div className="py-1">
                           {SEARCH_SCOPES.map((scope) => {
@@ -338,9 +341,7 @@ export default function Topbar({
                                   if (searchQuery.trim().length > 0) setDesktopDropdownOpen(true);
                                 }}
                                 className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium transition-colors ${
-                                  isActive
-                                    ? "bg-primary/10 text-primary"
-                                    : "text-ink hover:bg-surface-hover"
+                                  isActive ? "bg-primary/10 text-primary" : "text-ink hover:bg-surface-hover"
                                 }`}
                               >
                                 <span className="flex items-center justify-center w-4 h-4 flex-shrink-0">
@@ -368,7 +369,7 @@ export default function Topbar({
                     }}
                     onKeyDown={handleSearchKeyDown}
                     placeholder={activeScope.placeholder}
-                    className="flex-1 bg-transparent text-[13px] text-ink placeholder:text-ink-subtle outline-none min-w-0"
+                    className="flex-1 bg-transparent text-sm text-ink placeholder:text-ink-subtle outline-none min-w-0"
                     onFocus={() => {
                       setSearchFocused(true);
                       if (searchQuery.trim().length > 0) setDesktopDropdownOpen(true);
@@ -377,10 +378,10 @@ export default function Topbar({
                   />
 
                   <div className="flex items-center gap-1 flex-shrink-0">
-                    <kbd className="flex items-center justify-center w-5 h-5 rounded-md text-[10px] font-semibold text-ink-subtle border border-surface-border bg-surface-hover">
+                    <kbd className="flex items-center justify-center w-5 h-5 rounded-ui text-2xs font-semibold text-ink-subtle border border-surface-border bg-surface-hover">
                       <Command size={9} weight="bold" aria-hidden="true" />
                     </kbd>
-                    <kbd className="flex items-center justify-center px-1.5 h-5 rounded-md text-[10px] font-semibold text-ink-subtle border border-surface-border bg-surface-hover">
+                    <kbd className="flex items-center justify-center px-1.5 h-5 rounded-ui text-2xs font-semibold text-ink-subtle border border-surface-border bg-surface-hover">
                       K
                     </kbd>
                   </div>
@@ -402,13 +403,9 @@ export default function Topbar({
 
             <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0 ml-auto">
               <ThemeToggle />
-
               <div className="w-px h-6 bg-surface-border mx-0.5 sm:mx-1" />
-
               <NotificationDropdown /> {/* ✅ Desktop Header */}
-
               <div className="w-px h-6 bg-surface-border mx-0.5 sm:mx-1 hidden lg:block" />
-
               <div ref={menuRef} className="hidden lg:block relative">
                 <button
                   onClick={() => setShowUserMenu(!showUserMenu)}
@@ -421,7 +418,7 @@ export default function Topbar({
                 </button>
 
                 {showUserMenu && (
-                  <div className="absolute right-0 top-[calc(100%+8px)] w-[calc(100vw-2rem)] sm:w-[300px] max-w-[300px] rounded-2xl bg-surface border border-surface-border shadow-[var(--shadow-dropdown)] z-[9999] overflow-hidden animate-in slide-up fade-in duration-200">
+                  <div className="absolute right-0 top-[calc(100%+8px)] w-[calc(100vw-2rem)] sm:w-[300px] max-w-[300px] rounded-ui bg-surface border border-surface-border shadow-[var(--shadow-dropdown)] z-[9999] overflow-hidden animate-in slide-up fade-in duration-200">
                     <div className="px-4 pt-4 pb-3 border-b border-surface-border">
                       <div className="flex items-center gap-3">
                         <div className="relative flex-shrink-0">
@@ -430,7 +427,7 @@ export default function Topbar({
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-bold text-ink truncate leading-tight">{fullName}</p>
-                          <p className="text-[11px] text-ink-muted truncate mt-0.5 capitalize flex items-center gap-1.5">
+                          <p className="text-xs text-ink-muted truncate mt-0.5 capitalize flex items-center gap-1.5">
                             <span className="font-medium text-ink-subtle">{jobTitle}</span>
                             <span className="text-ink-faint font-light">|</span>
                             <span className="truncate">{companyName}</span>
@@ -442,42 +439,76 @@ export default function Topbar({
                     <div className="px-2 py-2 space-y-0.5">
                       <Link
                         href={getProfilePathForRole(user?.role, user?.id)}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-ink hover:bg-surface-hover transition-all duration-150 group"
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-ui text-sm text-ink hover:bg-surface-hover transition-all duration-150 group"
                       >
-                        <User size={16} weight="light" className="text-ink-muted group-hover:text-primary transition-colors" aria-hidden="true" />
+                        <User
+                          size={16}
+                          weight="light"
+                          className="text-ink-muted group-hover:text-primary transition-colors"
+                          aria-hidden="true"
+                        />
                         <span className="flex-1 font-medium">User Profile</span>
-                        <ChevronRight size={14} className="text-ink-subtle opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                        <ChevronRight
+                          size={14}
+                          className="text-ink-subtle opacity-0 group-hover:opacity-100 transition-opacity"
+                          aria-hidden="true"
+                        />
                       </Link>
 
                       <Link
                         href={
-                          isSuperAdmin
-                            ? "/super-admin/settings"
-                            : "/dashboard/settings?tab=general&module=business"
+                          isSuperAdmin ? "/super-admin/settings" : "/dashboard/settings?tab=general&module=business"
                         }
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-ink hover:bg-surface-hover transition-all duration-150 group"
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-ui text-sm text-ink hover:bg-surface-hover transition-all duration-150 group"
                       >
-                        <Building2 size={16} weight="light" className="text-ink-muted group-hover:text-primary transition-colors" aria-hidden="true" />
+                        <Building2
+                          size={16}
+                          weight="light"
+                          className="text-ink-muted group-hover:text-primary transition-colors"
+                          aria-hidden="true"
+                        />
                         <span className="flex-1 font-medium">Business Profile</span>
-                        <ChevronRight size={14} className="text-ink-subtle opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                        <ChevronRight
+                          size={14}
+                          className="text-ink-subtle opacity-0 group-hover:opacity-100 transition-opacity"
+                          aria-hidden="true"
+                        />
                       </Link>
 
                       <Link
                         href="/dashboard/financials?tab=invoices"
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-ink hover:bg-surface-hover transition-all duration-150 group"
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-ui text-sm text-ink hover:bg-surface-hover transition-all duration-150 group"
                       >
-                        <CreditCard size={16} weight="light" className="text-ink-muted group-hover:text-primary transition-colors" aria-hidden="true" />
+                        <CreditCard
+                          size={16}
+                          weight="light"
+                          className="text-ink-muted group-hover:text-primary transition-colors"
+                          aria-hidden="true"
+                        />
                         <span className="flex-1 font-medium">Billing & Invoices</span>
-                        <ChevronRight size={14} className="text-ink-subtle opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                        <ChevronRight
+                          size={14}
+                          className="text-ink-subtle opacity-0 group-hover:opacity-100 transition-opacity"
+                          aria-hidden="true"
+                        />
                       </Link>
 
                       <Link
                         href="/help"
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] text-ink hover:bg-surface-hover transition-all duration-150 group"
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-ui text-sm text-ink hover:bg-surface-hover transition-all duration-150 group"
                       >
-                        <HelpCircle size={16} weight="light" className="text-ink-muted group-hover:text-primary transition-colors" aria-hidden="true" />
+                        <HelpCircle
+                          size={16}
+                          weight="light"
+                          className="text-ink-muted group-hover:text-primary transition-colors"
+                          aria-hidden="true"
+                        />
                         <span className="flex-1 font-medium">Help Center</span>
-                        <ChevronRight size={14} className="text-ink-subtle opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                        <ChevronRight
+                          size={14}
+                          className="text-ink-subtle opacity-0 group-hover:opacity-100 transition-opacity"
+                          aria-hidden="true"
+                        />
                       </Link>
                     </div>
 
@@ -486,7 +517,7 @@ export default function Topbar({
                     <div className="px-2 py-2">
                       <button
                         onClick={logout}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-danger-text hover:bg-danger-bg dark:hover:bg-rose-500/10 transition-all duration-150 group"
+                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-ui text-sm font-medium text-danger-text hover:bg-danger-bg dark:hover:bg-rose-500/10 transition-all duration-150 group"
                       >
                         <LogOut size={16} weight="light" className="text-danger-text" aria-hidden="true" />
                         <span className="flex-1 text-left">Sign out</span>
@@ -495,10 +526,9 @@ export default function Topbar({
                   </div>
                 )}
               </div>
-
               <button
                 onClick={() => setMobileSearchOpen(true)}
-                className="sm:hidden flex items-center justify-center w-9 h-9 rounded-xl text-ink-muted hover:bg-surface-hover hover:text-ink transition-all duration-200 active:scale-95"
+                className="sm:hidden flex items-center justify-center w-9 h-9 rounded-ui text-ink-muted hover:bg-surface-hover hover:text-ink transition-all duration-200 active:scale-95"
                 aria-label="Search"
               >
                 <Search size={17} weight="light" aria-hidden="true" />
@@ -508,10 +538,7 @@ export default function Topbar({
         )}
       </header>
 
-      <MobileSearchModal
-        open={mobileSearchOpen}
-        onClose={() => setMobileSearchOpen(false)}
-      />
+      <MobileSearchModal open={mobileSearchOpen} onClose={() => setMobileSearchOpen(false)} />
     </>
   );
 }

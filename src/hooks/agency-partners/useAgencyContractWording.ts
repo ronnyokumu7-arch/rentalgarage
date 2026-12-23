@@ -17,7 +17,11 @@ import type { ClauseChange, PartnerContract } from "@/lib/partner-contract/types
 /** Contracts whose wording can still change: out for signature, or signed and backing the running partnership. */
 export function wordingCanChange(contract: PartnerContract | null, liveSigned: boolean): boolean {
   if (!contract || contract.kind !== "contract" || contract.method !== "digital" || !contract.terms) return false;
-  return contract.status === "sent" || contract.status === "changes_requested" || (contract.status === "signed" && liveSigned);
+  return (
+    contract.status === "sent" ||
+    contract.status === "changes_requested" ||
+    (contract.status === "signed" && liveSigned)
+  );
 }
 
 const isWaiting = (c: ClauseChange) => c.status === "accepted" && !c.applied_version && !c.applied_in_reference;
@@ -57,14 +61,18 @@ export function useAgencyContractWording(partnerId: number, contract: PartnerCon
         title: mode === "remove" ? undefined : values.title,
         content: mode === "remove" ? undefined : values.content,
         reason: values.reason || undefined,
-      }),
+      })
     );
     if (done) setEditing(null);
   };
 
   const saveNew = async (values: ClauseChangeValues) => {
     const done = await action.submit(() =>
-      agencyPartnersApi.addContractChange(partnerId, cid, { action: "add", ...values, reason: values.reason || undefined }),
+      agencyPartnersApi.addContractChange(partnerId, cid, {
+        action: "add",
+        ...values,
+        reason: values.reason || undefined,
+      })
     );
     if (done) setAdding(false);
   };
@@ -79,7 +87,7 @@ export function useAgencyContractWording(partnerId: number, contract: PartnerCon
         content: values.content,
         reason: values.reason || undefined,
         replaces_id: change.id,
-      }),
+      })
     );
 
   return {
@@ -112,7 +120,8 @@ export function useAgencyContractWording(partnerId: number, contract: PartnerCon
       action.submit(() => agencyPartnersApi.answerContractChange(partnerId, cid, change.id, "accept")),
     decline: (change: ClauseChange, reason: string) =>
       action.submit(() => agencyPartnersApi.answerContractChange(partnerId, cid, change.id, "decline", reason)),
-    undo: (change: ClauseChange) => action.submit(() => agencyPartnersApi.undoContractChange(partnerId, cid, change.id)),
+    undo: (change: ClauseChange) =>
+      action.submit(() => agencyPartnersApi.undoContractChange(partnerId, cid, change.id)),
     busy: action.submitting,
     error: action.error,
   };

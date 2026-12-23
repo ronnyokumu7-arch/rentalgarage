@@ -24,8 +24,9 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
-import PaymentStatusPill from "./PaymentStatusPill";
-import type { Payment, PaymentMethod, PaymentStatus } from "@/lib/types";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { statusOf, PAYMENT_STATUS, AVATAR_TONE } from "@/lib/status";
+import type { Payment, PaymentMethod } from "@/lib/types";
 
 interface PaymentsTableProps {
   data: Payment[];
@@ -64,9 +65,7 @@ function MethodLabel({ method }: { method: PaymentMethod }) {
   const style = methodStyles[method] || methodStyles.manual;
 
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${style.text}`}
-    >
+    <span className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide ${style.text}`}>
       <MethodIcon size={12} weight="bold" aria-hidden="true" />
       {method}
     </span>
@@ -76,16 +75,6 @@ function MethodLabel({ method }: { method: PaymentMethod }) {
 /* ──────────────────────────────────────────────────────────────────────
    Status dot (mobile card header) — dot, not a pill
 ────────────────────────────────────────────────────────────────────── */
-
-const getStatusDotColor = (status: PaymentStatus) => {
-  switch (status) {
-    case "completed": return "bg-[var(--color-success)]";
-    case "failed": return "bg-[var(--color-danger)]";
-    case "pending": return "bg-[var(--color-warning)]";
-    case "void": return "bg-[var(--color-ink-subtle)]";
-    default: return "bg-[var(--color-ink-subtle)]";
-  }
-};
 
 /** dd/mm/yy — kept for the mobile card */
 const formatDateShort = (date: Date) => {
@@ -174,12 +163,16 @@ export default function PaymentsTable({
     <div className="w-full">
       {/* ✅ MOBILE: Seamless Edge-to-Edge Pattern */}
       <div className="block md:hidden pb-4">
-        <div className="bg-[var(--color-surface)] first:rounded-t-2xl last:rounded-b-2xl">
+        <div className="bg-[var(--color-surface)] first:rounded-t-ui last:rounded-b-ui">
           {data.map((item, index) => {
-            const invoiceRef = (item as any).invoice?.invoice_number || (item as any).invoice_number || `Invoice #${item.invoice_id || "N/A"}`;
+            const invoiceRef =
+              (item as any).invoice?.invoice_number ||
+              (item as any).invoice_number ||
+              `Invoice #${item.invoice_id || "N/A"}`;
             const clientName = (item as any).client?.full_name || (item as any).client_name || "Unknown Client";
             const date = item.paid_at ? new Date(item.paid_at) : new Date(item.created_at);
-            const dotColor = getStatusDotColor(item.status);
+            // The avatar takes the payment status colour, the same as its Status pill.
+            const status = statusOf(PAYMENT_STATUS, item.status);
 
             return (
               <div
@@ -199,11 +192,11 @@ export default function PaymentsTable({
                 <div className="flex items-center justify-between w-full mb-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div className="relative flex-shrink-0">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 flex items-center justify-center shadow-sm">
-                        <Receipt size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
-                      </div>
-                      <div className="absolute -top-0.5 -right-0.5">
-                        <div className={`w-3 h-3 rounded-full ${dotColor} ring-2 ring-[var(--color-surface)] shadow-sm`} />
+                      <div
+                        className={`w-10 h-10 rounded-ui border flex items-center justify-center ${AVATAR_TONE[status.tone]}`}
+                        title={status.label}
+                      >
+                        <Receipt size={16} aria-hidden="true" />
                       </div>
                     </div>
 
@@ -215,19 +208,21 @@ export default function PaymentsTable({
                       </div>
                       <div className="flex items-center gap-1 mt-0.5">
                         <User size={10} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                        <span className="text-[10px] text-[var(--color-ink-muted)] truncate">
-                          {clientName}
-                        </span>
+                        <span className="text-2xs text-[var(--color-ink-muted)] truncate">{clientName}</span>
                       </div>
                     </div>
                   </div>
 
-                  <ChevronRight size={16} className="text-[var(--color-ink-subtle)] flex-shrink-0 ml-1" aria-hidden="true" />
+                  <ChevronRight
+                    size={16}
+                    className="text-[var(--color-ink-subtle)] flex-shrink-0 ml-1"
+                    aria-hidden="true"
+                  />
                 </div>
 
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="min-w-0">
-                    <p className="text-[9px] font-semibold text-[var(--color-ink-subtle)] uppercase tracking-wider mb-0.5">
+                    <p className="text-3xs font-semibold text-[var(--color-ink-subtle)] uppercase tracking-wider mb-0.5">
                       {item.status === "pending" ? "Amount Reported" : "Amount Received"}
                     </p>
                     <p className="text-lg font-extrabold text-[var(--color-ink)] leading-none tabular-nums tracking-tight">
@@ -238,7 +233,7 @@ export default function PaymentsTable({
                   <div className="flex flex-col items-end gap-1.5">
                     <MethodLabel method={item.method} />
                     {item.reference && (
-                      <span className="text-[9px] text-[var(--color-ink-muted)] font-mono truncate max-w-[120px]">
+                      <span className="text-3xs text-[var(--color-ink-muted)] font-mono truncate max-w-[120px]">
                         {item.reference}
                       </span>
                     )}
@@ -248,12 +243,10 @@ export default function PaymentsTable({
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-1.5">
                     <CalendarDays size={11} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-                    <span className="text-[10px] font-medium text-[var(--color-ink-muted)]">
-                      {formatDateShort(date)}
-                    </span>
+                    <span className="text-2xs font-medium text-[var(--color-ink-muted)]">{formatDateShort(date)}</span>
                   </div>
 
-                  <PaymentStatusPill status={item.status} />
+                  <StatusBadge {...statusOf(PAYMENT_STATUS, item.status)} />
                 </div>
               </div>
             );
@@ -292,13 +285,20 @@ export default function PaymentsTable({
               meta: { flex: true, minWidth: 180 } as ColumnMeta,
               cell: ({ row }) => {
                 const payment = row.original;
-                const invoiceRef = (payment as any).invoice?.invoice_number || (payment as any).invoice_number || `Invoice #${payment.invoice_id || "N/A"}`;
+                const invoiceRef =
+                  (payment as any).invoice?.invoice_number ||
+                  (payment as any).invoice_number ||
+                  `Invoice #${payment.invoice_id || "N/A"}`;
                 const bookingId = payment.booking_id || (payment as any).invoice?.booking_id;
+                const status = statusOf(PAYMENT_STATUS, payment.status);
 
                 return (
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center flex-shrink-0">
-                      <FileText size={16} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
+                    <div
+                      className={`w-9 h-9 rounded-full border flex items-center justify-center flex-shrink-0 ${AVATAR_TONE[status.tone]}`}
+                      title={status.label}
+                    >
+                      <FileText size={16} aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
                       {bookingId ? (
@@ -311,7 +311,11 @@ export default function PaymentsTable({
                           title="View Booking Profile"
                         >
                           {invoiceRef}
-                          <ExternalLink size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                          <ExternalLink
+                            size={12}
+                            className="opacity-0 group-hover:opacity-100 transition-opacity"
+                            aria-hidden="true"
+                          />
                         </button>
                       ) : (
                         <span className="text-sm font-bold text-[var(--color-ink)]">{invoiceRef}</span>
@@ -328,7 +332,8 @@ export default function PaymentsTable({
               meta: { width: 200 } as ColumnMeta,
               cell: ({ row }) => {
                 const payment = row.original;
-                const clientName = (payment as any).client?.full_name || (payment as any).client_name || "Unknown Client";
+                const clientName =
+                  (payment as any).client?.full_name || (payment as any).client_name || "Unknown Client";
                 const clientId = (payment as any).client?.id || (payment as any).client_id;
 
                 return clientId ? (
@@ -341,7 +346,11 @@ export default function PaymentsTable({
                     title="View Client Profile"
                   >
                     <span className="truncate">{clientName}</span>
-                    <ExternalLink size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+                    <ExternalLink
+                      size={12}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      aria-hidden="true"
+                    />
                   </button>
                 ) : (
                   <span className="text-sm text-[var(--color-ink-muted)] italic">{clientName}</span>
@@ -376,20 +385,18 @@ export default function PaymentsTable({
               cell: ({ row }) => {
                 const ref = row.original.reference;
                 return ref ? (
-                  <span className="text-[13px] font-mono text-[var(--color-ink)] truncate">
-                    {ref}
-                  </span>
+                  <span className="text-sm font-mono text-[var(--color-ink)] truncate">{ref}</span>
                 ) : (
-                  <span className="text-[13px] text-[var(--color-ink-subtle)]">—</span>
+                  <span className="text-sm text-[var(--color-ink-subtle)]">—</span>
                 );
               },
             },
-            /* 6. Payment Status — 160px — PaymentStatusPill */
+            /* 6. Payment Status — 160px — StatusBadge */
             {
               header: "Payment Status",
               accessorKey: "status",
               meta: { width: 160 } as ColumnMeta,
-              cell: ({ row }) => <PaymentStatusPill status={row.original.status} />,
+              cell: ({ row }) => <StatusBadge {...statusOf(PAYMENT_STATUS, row.original.status)} />,
             },
             /* 7. Date Received — 120px — last */
             {
@@ -400,9 +407,7 @@ export default function PaymentsTable({
                 const payment = row.original;
                 const date = payment.paid_at ? new Date(payment.paid_at) : new Date(payment.created_at);
                 return (
-                  <span className="text-[13px] text-[var(--color-ink-muted)] whitespace-nowrap">
-                    {formatDate(date)}
-                  </span>
+                  <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">{formatDate(date)}</span>
                 );
               },
             },

@@ -35,10 +35,7 @@ export function saveCollections(collections: VehicleCollection[]) {
   write(collections);
 }
 
-export function createCollection(
-  name: string,
-  vehicleIds: number[] = []
-): VehicleCollection {
+export function createCollection(name: string, vehicleIds: number[] = []): VehicleCollection {
   const collections = read();
   const collection: VehicleCollection = {
     id: `col_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -50,13 +47,8 @@ export function createCollection(
   return collection;
 }
 
-export function updateCollection(
-  id: string,
-  updates: Partial<Pick<VehicleCollection, "name" | "vehicleIds">>
-) {
-  const collections = read().map((c) =>
-    c.id === id ? { ...c, ...updates } : c
-  );
+export function updateCollection(id: string, updates: Partial<Pick<VehicleCollection, "name" | "vehicleIds">>) {
+  const collections = read().map((c) => (c.id === id ? { ...c, ...updates } : c));
   write(collections);
 }
 
@@ -75,9 +67,7 @@ export function addVehiclesToCollection(id: string, vehicleIds: number[]) {
 
 export function removeVehicleFromCollection(id: string, vehicleId: number) {
   const collections = read().map((c) =>
-    c.id === id
-      ? { ...c, vehicleIds: c.vehicleIds.filter((v) => v !== vehicleId) }
-      : c
+    c.id === id ? { ...c, vehicleIds: c.vehicleIds.filter((v) => v !== vehicleId) } : c
   );
   write(collections);
 }

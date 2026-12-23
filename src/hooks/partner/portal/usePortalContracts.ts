@@ -19,7 +19,7 @@ export function useContractFiles() {
     setBusy(`paper:${contract.id}`);
     const ok = await openDocumentInNewTab(
       () => partnerPortalApi.contractDocumentLink(contract.id),
-      () => partnerPortalApi.contractDocumentFile(contract.id),
+      () => partnerPortalApi.contractDocumentFile(contract.id)
     );
     setBusy(null);
     if (!ok) toast.error("We couldn't open the signed copy. Please try again.");

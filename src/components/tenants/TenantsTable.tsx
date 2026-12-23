@@ -3,12 +3,40 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Buildings as Building2, Envelope as Mail, User, Phone, CreditCard, Archive, ArrowCounterClockwise as RotateCcw, ShieldWarning as ShieldAlert, Eye, Calendar, Clock, X, MagnifyingGlass as Search, CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
+import {
+  Buildings as Building2,
+  Envelope as Mail,
+  User,
+  Phone,
+  CreditCard,
+  Archive,
+  ArrowCounterClockwise as RotateCcw,
+  ShieldWarning as ShieldAlert,
+  Eye,
+  Calendar,
+  Clock,
+  X,
+  MagnifyingGlass as Search,
+  CircleNotch as Loader2,
+  Plus,
+  Funnel as Filter,
+} from "@phosphor-icons/react/ssr";
 import type { Tenant } from "@/lib/types";
 import TenantCardGrid from "@/components/tenants/TenantCardGrid";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import OverlayPortal from "@/components/ui/OverlayPortal";
-import { TenantsToolbar } from "@/components/tenants/TenantsToolbar";
+import ListToolbar from "@/components/ui/ListToolbar";
+import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
+import type { FilterOption } from "@/components/ui/FilterDropdown";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { AVATAR_TONE, SUBSCRIPTION_STATUS, type StatusInfo } from "@/lib/status";
+
+const STATUS_OPTIONS: FilterOption[] = [
+  { label: "Active", value: "ACTIVE" },
+  { label: "Suspended", value: "SUSPENDED" },
+  { label: "Needs Attention", value: "ATTENTION" },
+  { label: "Vaulted", value: "VAULTED" },
+];
 
 interface TenantsTableProps {
   filteredTenants: Tenant[];
@@ -28,7 +56,6 @@ interface TenantsTableProps {
   handleExtendTrial: (tenantId: number | string, days: number) => void;
   handleCancelSubscription: (tenantId: number | string) => void;
   handleBulkExtendTrials: (days: number) => Promise<{ updated: number; days_added: number }>;
-  onExport?: (format: "csv" | "excel") => void;
 }
 
 export function TenantsTable({
@@ -49,7 +76,6 @@ export function TenantsTable({
   handleExtendTrial,
   handleCancelSubscription,
   handleBulkExtendTrials,
-  onExport,
 }: TenantsTableProps) {
   const router = useRouter();
 
@@ -110,7 +136,11 @@ export function TenantsTable({
         separator: true,
         onClick: () => handleRestore(tenant.id),
       });
-    } else if (tenant.effective_status === "suspended" || tenant.suspended_at || tenant.subscription_status === "suspended") {
+    } else if (
+      tenant.effective_status === "suspended" ||
+      tenant.suspended_at ||
+      tenant.subscription_status === "suspended"
+    ) {
       actions.push({
         label: "Unsuspend Agency",
         icon: RotateCcw,
@@ -143,42 +173,23 @@ export function TenantsTable({
     return actions;
   };
 
-  const getStatusBadge = (tenant: Tenant) => {
+  const tenantStatus = (tenant: Tenant): StatusInfo => {
     const status = tenant.effective_status;
-    
-    if (status === "vaulted" || tenant.is_archived) {
-      return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-ink-subtle)]" /> VAULTED
-        </span>
-      );
-    }
-    if (status === "suspended" || tenant.suspended_at || tenant.subscription_status === "suspended") {
-      return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[var(--color-danger-bg)] text-[var(--color-danger-text)] border border-[var(--color-danger-border)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-danger)]" /> SUSPENDED
-        </span>
-      );
-    }
-    if (status === "trial" || tenant.is_trial) {
-      return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> TRIAL
-        </span>
-      );
-    }
-    if (status === "attention") {
-      return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[var(--color-warning-bg)] text-[var(--color-warning-text)] border border-[var(--color-warning-border)]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-warning)]" /> ATTENTION
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> ACTIVE
-      </span>
-    );
+    return status === "vaulted" || tenant.is_archived
+      ? { label: "Vaulted", tone: "neutral", icon: Archive }
+      : status === "suspended" || tenant.suspended_at || tenant.subscription_status === "suspended"
+        ? SUBSCRIPTION_STATUS.suspended
+        : status === "trial" || tenant.is_trial
+          ? SUBSCRIPTION_STATUS.trial
+          : status === "attention"
+            ? { label: "Attention", tone: "warning", hint: "Needs a look from the platform team" }
+            : SUBSCRIPTION_STATUS.active;
+  };
+  const getStatusBadge = (tenant: Tenant) => <StatusBadge {...tenantStatus(tenant)} />;
+  /** The avatar takes the agency's status colour, the same as its Status pill. */
+  const avatarFor = (tenant: Tenant) => {
+    const info = tenantStatus(tenant);
+    return { cls: AVATAR_TONE[info.tone], label: info.label };
   };
 
   const handleExtendTrialSubmit = async () => {
@@ -201,36 +212,94 @@ export function TenantsTable({
 
   const isVaultView = showArchived === true;
   const isEmptyVault = isVaultView && filteredTenants.length === 0;
-  const isFiltering = searchQuery.trim() !== "" || statusFilter !== "all";
+  const isFiltering = searchQuery.trim() !== "" || statusFilter !== "ALL";
 
   return (
     <div className="space-y-4">
-      {/* ✅ Premium TenantsToolbar + Bulk Extend Button */}
-      <div className="flex items-center gap-2">
-        <div className="flex-1">
-          <TenantsToolbar
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            statusFilter={statusFilter}
-            setStatusFilter={setStatusFilter}
-            showArchived={showArchived}
-            setShowArchived={setShowArchived}
-            onExport={onExport}
-          />
-        </div>
-        
-        {/* ✅ Bulk Extend Trials Button */}
-        {!isVaultView && (
-          <button
-            onClick={() => setBulkExtendOpen(true)}
-            disabled={loading || bulkExtendLoading}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-          >
-            <Calendar size={14} aria-hidden="true" />
-            <span className="hidden sm:inline">Extend All Trials</span>
-            <span className="sm:hidden">+N Days</span>
-          </button>
-        )}
+      {/* Phones: pinned bar once the page header scrolls away */}
+      <MobilePageToolbar
+        mobileOnly
+        flush={false}
+        search={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Search name, email or KRA PIN..."
+        segments={[
+          { id: "active", label: "Active", icon: Building2 },
+          { id: "archived", label: "Vault", icon: Archive },
+        ]}
+        segment={showArchived ? "archived" : "active"}
+        onSegmentChange={(id) => setShowArchived(id === "archived")}
+        filters={[
+          {
+            id: "tenant-status-mobile",
+            label: "Status",
+            options: STATUS_OPTIONS,
+            value: statusFilter === "ALL" ? null : statusFilter,
+            onChange: setStatusFilter,
+            icon: Filter,
+          },
+        ]}
+        primaryAction={
+          <div className="flex gap-2">
+            {!isVaultView && (
+              <button
+                type="button"
+                onClick={() => setBulkExtendOpen(true)}
+                disabled={loading || bulkExtendLoading}
+                className="flex-1 h-10 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-ink)] text-sm font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Calendar size={16} aria-hidden="true" />
+                Extend Trials
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => router.push("/super-admin/agencies/new")}
+              className="flex-1 h-10 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99]"
+            >
+              <Plus size={16} weight="bold" aria-hidden="true" />
+              Onboard New
+            </button>
+          </div>
+        }
+      />
+      <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)]">
+        <ListToolbar
+          viewMode={showArchived ? "archived" : "active"}
+          onViewModeChange={(mode) => setShowArchived(mode === "archived")}
+          search={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="Search by name, email or KRA PIN..."
+          filterId="tenant-status"
+          filterLabel="Status"
+          filterValue={statusFilter === "ALL" ? null : statusFilter}
+          onFilterChange={setStatusFilter}
+          filterOptions={STATUS_OPTIONS}
+          filterIcon={Filter}
+          extraActions={
+            !isVaultView && (
+              <button
+                type="button"
+                onClick={() => setBulkExtendOpen(true)}
+                disabled={loading || bulkExtendLoading}
+                className="h-10 px-4 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-ink)] text-sm font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+              >
+                <Calendar size={16} aria-hidden="true" />
+                Extend All Trials
+              </button>
+            )
+          }
+          action={
+            <button
+              type="button"
+              onClick={() => router.push("/super-admin/agencies/new")}
+              className="w-full sm:w-auto h-10 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.98]"
+            >
+              <Plus size={16} weight="bold" aria-hidden="true" />
+              Onboard New
+            </button>
+          }
+        />
       </div>
 
       {/* ✅ MOBILE: TenantCardGrid with Sharp Edges */}
@@ -252,12 +321,14 @@ export function TenantsTable({
             compact={true}
             showGlassEffect={true}
             containerClassName="px-0 py-0"
-            maxHeight="calc(100vh - 200px)"
             rowActions={getActions}
             renderCardHeader={({ item }) => (
               <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-10 h-10 bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] flex-shrink-0">
+                  <div
+                    className={`w-10 h-10 rounded-ui border flex items-center justify-center flex-shrink-0 ${avatarFor(item).cls}`}
+                    title={avatarFor(item).label}
+                  >
                     <Building2 size={18} aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -267,7 +338,7 @@ export function TenantsTable({
                       <span className="truncate">{item.email}</span>
                     </div>
                     {item.profile?.tax_number && (
-                      <div className="text-[10px] text-[var(--color-ink-subtle)] font-mono mt-0.5">
+                      <div className="text-2xs text-[var(--color-ink-subtle)] font-mono mt-0.5">
                         PIN: {item.profile.tax_number}
                       </div>
                     )}
@@ -303,13 +374,13 @@ export function TenantsTable({
       {/* ✅ DESKTOP: loading → empty → DataTable */}
       <div className="hidden md:block">
         {loading ? (
-          <div className="border border-[var(--color-surface-border)] rounded-xl bg-[var(--color-surface)] p-12 flex items-center justify-center gap-2 text-[var(--color-ink-muted)]">
+          <div className="border border-[var(--color-surface-border)] rounded-ui bg-[var(--color-surface)] p-12 flex items-center justify-center gap-2 text-[var(--color-ink-muted)]">
             <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
             Loading agencies...
           </div>
         ) : filteredTenants.length === 0 ? (
-          <div className="border border-[var(--color-surface-border)] rounded-xl bg-[var(--color-surface)] p-12 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+          <div className="border border-[var(--color-surface-border)] rounded-ui bg-[var(--color-surface)] p-12 text-center">
+            <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
               {isEmptyVault ? (
                 <Archive size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
               ) : isFiltering ? (
@@ -325,8 +396,8 @@ export function TenantsTable({
               {isEmptyVault
                 ? "No agencies have been archived. Archived agencies will appear here and can be restored at any time."
                 : isFiltering
-                ? "Try adjusting your search query or filters."
-                : "Agencies will appear here once they are created."}
+                  ? "Try adjusting your search query or filters."
+                  : "Agencies will appear here once they are created."}
             </p>
           </div>
         ) : (
@@ -340,7 +411,10 @@ export function TenantsTable({
                   const tenant = row.original;
                   return (
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] flex-shrink-0 mt-0.5">
+                      <div
+                        className={`w-10 h-10 rounded-ui border flex items-center justify-center flex-shrink-0 mt-0.5 ${avatarFor(tenant).cls}`}
+                        title={avatarFor(tenant).label}
+                      >
                         <Building2 size={18} aria-hidden="true" />
                       </div>
                       <div>
@@ -349,7 +423,9 @@ export function TenantsTable({
                           <Mail size={12} aria-hidden="true" /> {tenant.email}
                         </div>
                         {tenant.profile?.tax_number && (
-                          <div className="text-[10px] text-[var(--color-ink-subtle)] font-mono mt-0.5">PIN: {tenant.profile.tax_number}</div>
+                          <div className="text-2xs text-[var(--color-ink-subtle)] font-mono mt-0.5">
+                            PIN: {tenant.profile.tax_number}
+                          </div>
                         )}
                       </div>
                     </div>
@@ -399,54 +475,54 @@ export function TenantsTable({
       {extendModalOpen && extendTenant && (
         <OverlayPortal onClose={() => setExtendModalOpen(false)}>
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm lg:backdrop-blur-none animate-in fade-in duration-200">
-          <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-lg)] rounded-2xl max-w-md w-full animate-in slide-in-from-bottom-4 duration-300">
-            <div className="flex items-center justify-between p-5 border-b border-[var(--color-surface-border)]">
-              <div>
-                <h3 className="text-base font-bold text-[var(--color-ink)]">Extend Trial</h3>
-                <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">{extendTenant.name}</p>
-              </div>
-              <button
-                onClick={() => setExtendModalOpen(false)}
-                className="p-2 rounded-lg hover:bg-[var(--color-surface-hover)] transition-colors"
-              >
-                <X size={16} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="p-5 space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-[var(--color-ink-muted)] mb-2">
-                  Extension Duration (Days)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={365}
-                  value={extendDays}
-                  onChange={(e) => setExtendDays(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
-                  placeholder="30"
-                />
-                <p className="text-xs text-[var(--color-ink-muted)] mt-1.5">
-                  Add 1-365 days to the current trial period.
-                </p>
-              </div>
-              <div className="flex gap-2.5 pt-2">
+            <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-lg)] rounded-ui max-w-md w-full animate-in slide-in-from-bottom-4 duration-300">
+              <div className="flex items-center justify-between p-5 border-b border-[var(--color-surface-border)]">
+                <div>
+                  <h3 className="text-base font-bold text-[var(--color-ink)]">Extend Trial</h3>
+                  <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">{extendTenant.name}</p>
+                </div>
                 <button
                   onClick={() => setExtendModalOpen(false)}
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] transition-all text-xs font-semibold"
+                  className="p-2 rounded-ui hover:bg-[var(--color-surface-hover)] transition-colors"
                 >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleExtendTrialSubmit}
-                  disabled={actionLoadingId === extendTenant.id || extendDays < 1 || extendDays > 365}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold"
-                >
-                  Extend {extendDays} Days
+                  <X size={16} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
                 </button>
               </div>
+              <div className="p-5 space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-[var(--color-ink-muted)] mb-2">
+                    Extension Duration (Days)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={365}
+                    value={extendDays}
+                    onChange={(e) => setExtendDays(Number(e.target.value))}
+                    className="w-full px-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
+                    placeholder="30"
+                  />
+                  <p className="text-xs text-[var(--color-ink-muted)] mt-1.5">
+                    Add 1-365 days to the current trial period.
+                  </p>
+                </div>
+                <div className="flex gap-2.5 pt-2">
+                  <button
+                    onClick={() => setExtendModalOpen(false)}
+                    className="flex-1 px-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] transition-all text-xs font-semibold"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleExtendTrialSubmit}
+                    disabled={actionLoadingId === extendTenant.id || extendDays < 1 || extendDays > 365}
+                    className="flex-1 px-4 py-2.5 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold"
+                  >
+                    Extend {extendDays} Days
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
           </div>
         </OverlayPortal>
       )}
@@ -455,57 +531,59 @@ export function TenantsTable({
       {bulkExtendOpen && (
         <OverlayPortal onClose={() => setBulkExtendOpen(false)}>
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm lg:backdrop-blur-none animate-in fade-in duration-200">
-          <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-lg)] rounded-2xl max-w-md w-full animate-in slide-in-from-bottom-4 duration-300">
-            <div className="flex items-center justify-between p-5 border-b border-[var(--color-surface-border)]">
-              <div>
-                <h3 className="text-base font-bold text-[var(--color-ink)]">Extend All Trials</h3>
-                <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">This will affect all active trial subscriptions.</p>
-              </div>
-              <button
-                onClick={() => setBulkExtendOpen(false)}
-                className="p-2 rounded-lg hover:bg-[var(--color-surface-hover)] transition-colors"
-              >
-                <X size={16} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="p-5 space-y-4">
-              <div className="p-3.5 rounded-xl bg-[var(--color-warning-bg)] border border-[var(--color-warning-border)]">
-                <p className="text-xs font-semibold text-[var(--color-warning-text)]">
-                  ⚠️ This action extends all active trials. Use with caution.
-                </p>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-[var(--color-ink-muted)] mb-2">
-                  Extension Duration (Days)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={365}
-                  value={bulkExtendDays}
-                  onChange={(e) => setBulkExtendDays(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
-                  placeholder="30"
-                />
-              </div>
-              <div className="flex gap-2.5 pt-2">
+            <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-lg)] rounded-ui max-w-md w-full animate-in slide-in-from-bottom-4 duration-300">
+              <div className="flex items-center justify-between p-5 border-b border-[var(--color-surface-border)]">
+                <div>
+                  <h3 className="text-base font-bold text-[var(--color-ink)]">Extend All Trials</h3>
+                  <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">
+                    This will affect all active trial subscriptions.
+                  </p>
+                </div>
                 <button
                   onClick={() => setBulkExtendOpen(false)}
-                  disabled={bulkExtendLoading}
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] transition-all disabled:opacity-50 text-xs font-semibold"
+                  className="p-2 rounded-ui hover:bg-[var(--color-surface-hover)] transition-colors"
                 >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleBulkExtendSubmit}
-                  disabled={bulkExtendLoading || bulkExtendDays < 1 || bulkExtendDays > 365}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold"
-                >
-                  {bulkExtendLoading ? "Extending..." : `Extend All +${bulkExtendDays} Days`}
+                  <X size={16} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
                 </button>
               </div>
+              <div className="p-5 space-y-4">
+                <div className="p-3.5 rounded-ui bg-[var(--color-warning-bg)] border border-[var(--color-warning-border)]">
+                  <p className="text-xs font-semibold text-[var(--color-warning-text)]">
+                    ⚠️ This action extends all active trials. Use with caution.
+                  </p>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[var(--color-ink-muted)] mb-2">
+                    Extension Duration (Days)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={365}
+                    value={bulkExtendDays}
+                    onChange={(e) => setBulkExtendDays(Number(e.target.value))}
+                    className="w-full px-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
+                    placeholder="30"
+                  />
+                </div>
+                <div className="flex gap-2.5 pt-2">
+                  <button
+                    onClick={() => setBulkExtendOpen(false)}
+                    disabled={bulkExtendLoading}
+                    className="flex-1 px-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] transition-all disabled:opacity-50 text-xs font-semibold"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleBulkExtendSubmit}
+                    disabled={bulkExtendLoading || bulkExtendDays < 1 || bulkExtendDays > 365}
+                    className="flex-1 px-4 py-2.5 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold"
+                  >
+                    {bulkExtendLoading ? "Extending..." : `Extend All +${bulkExtendDays} Days`}
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
           </div>
         </OverlayPortal>
       )}

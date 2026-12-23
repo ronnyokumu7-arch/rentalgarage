@@ -13,7 +13,10 @@ export function useTasksTab() {
 
   const handleClaimTask = async (rawId: any) => {
     const taskId = Number(rawId);
-    if (!taskId || isNaN(taskId)) { toast.error(APP_MESSAGES.invalidTaskId); return; }
+    if (!taskId || isNaN(taskId)) {
+      toast.error(APP_MESSAGES.invalidTaskId);
+      return;
+    }
     setUpdatingId(taskId);
     await handleClaim(taskId);
     setUpdatingId(null);
@@ -21,7 +24,10 @@ export function useTasksTab() {
 
   const handleCompleteTask = async (rawId: any) => {
     const taskId = Number(rawId);
-    if (!taskId || isNaN(taskId)) { toast.error(APP_MESSAGES.invalidTaskId); return; }
+    if (!taskId || isNaN(taskId)) {
+      toast.error(APP_MESSAGES.invalidTaskId);
+      return;
+    }
     setUpdatingId(taskId);
     await handleComplete(taskId);
     setUpdatingId(null);

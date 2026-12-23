@@ -84,9 +84,9 @@ export function useInlineVehicle(vehicle: Vehicle, onRefresh?: () => void) {
       });
       toast.success(APP_MESSAGES.toastVehicleDetailsUpdatedSuccessfully);
       setIsEditing(false);
-      
+
       // ✅ AUTO-REFRESH: notify fleet list to refetch (cross-context update)
-      window.dispatchEvent(new CustomEvent('vehicle:updated', { detail: { vehicleId: vehicle.id } }));
+      window.dispatchEvent(new CustomEvent("vehicle:updated", { detail: { vehicleId: vehicle.id } }));
     } catch {
       toast.error(APP_MESSAGES.toastFailedToUpdateVehicleDetails);
     } finally {
@@ -102,11 +102,11 @@ export function useInlineVehicle(vehicle: Vehicle, onRefresh?: () => void) {
       else if (action === "maintenance") await vehiclesApi.sendToMaintenance(vehicle.id);
       else if (action === "reactivate") await vehiclesApi.reactivate(vehicle.id);
       else if (action === "retire") await vehiclesApi.retire(vehicle.id);
-      
+
       toast.success(APP_MESSAGE_TEMPLATES.vehicleActionSucceeded(action));
-      
+
       // ✅ AUTO-REFRESH: notify fleet list to refetch (cross-context status change)
-      window.dispatchEvent(new CustomEvent('vehicle:updated', { detail: { vehicleId: vehicle.id } }));
+      window.dispatchEvent(new CustomEvent("vehicle:updated", { detail: { vehicleId: vehicle.id } }));
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGE_TEMPLATES.vehicleActionFailedFormatted(action, true));
     } finally {
@@ -132,12 +132,21 @@ export function useInlineVehicle(vehicle: Vehicle, onRefresh?: () => void) {
   };
 
   return {
-    isEditing, setIsEditing,
-    isSaving, isActionLoading,
-    uploadingDoc, viewingImage, setViewingImage,
-    formData, setFormData,
+    isEditing,
+    setIsEditing,
+    isSaving,
+    isActionLoading,
+    uploadingDoc,
+    viewingImage,
+    setViewingImage,
+    formData,
+    setFormData,
     isInsuranceExpired,
-    insuranceRef, serviceRef, inspectionRef,
-    handleSave, handleStatusAction, handleDocUpload,
+    insuranceRef,
+    serviceRef,
+    inspectionRef,
+    handleSave,
+    handleStatusAction,
+    handleDocUpload,
   };
 }

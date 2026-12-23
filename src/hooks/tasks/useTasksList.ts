@@ -5,13 +5,25 @@ import { tasksApi } from "@/lib/api/tasks";
 import { usersApi } from "@/lib/api/users";
 import type { Task, User } from "@/lib/types";
 import toast from "@/lib/notifications";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export type TaskTab = "tasks" | "assigned-to" | "completed";
 export type TimeFilter = "" | "today" | "week" | "month";
 
 // Native JS Date Helpers
-const getStartOfDay = (date: Date) => { const d = new Date(date); d.setHours(0, 0, 0, 0); return d; };
-const getStartOfWeek = (date: Date) => { const d = new Date(date); const day = d.getDay(); const diff = d.getDate() - day + (day === 0 ? -6 : 1); d.setDate(diff); d.setHours(0, 0, 0, 0); return d; };
+const getStartOfDay = (date: Date) => {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+const getStartOfWeek = (date: Date) => {
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  d.setDate(diff);
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
 const getStartOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
 
 export function useTasksList() {
@@ -19,7 +31,7 @@ export function useTasksList() {
   const [activeTab, setActiveTab] = useState<TaskTab>("tasks");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize] = useState(7);
-  
+
   // --- State: Filters ---
   const [search, setSearch] = useState("");
   const [priorityFilter, setPriorityFilter] = useState<string>("");
@@ -31,44 +43,51 @@ export function useTasksList() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
-  
+
   // --- State: Dropdown ---
   const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
   const [dropdownPos, setDropdownPos] = useState<{ top: number; right: number } | null>(null);
 
   // --- Data Fetching ---
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      let fetchedTasks: Task[] = [];
-      if (activeTab === "completed") {
-        fetchedTasks = await tasksApi.getMyTasks({ page_size: 200, status: "completed" });
-      } else {
-        fetchedTasks = await tasksApi.getMyTasks({ page_size: 200 });
-        // Only filter out completed tasks if we are strictly on the main "Tasks" tab
-        if (activeTab === "tasks") {
-          fetchedTasks = fetchedTasks.filter(t => t.status !== "completed");
+  const fetchData = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        let fetchedTasks: Task[] = [];
+        if (activeTab === "completed") {
+          fetchedTasks = await tasksApi.getMyTasks({ page_size: 200, status: "completed" });
+        } else {
+          fetchedTasks = await tasksApi.getMyTasks({ page_size: 200 });
+          // Only filter out completed tasks if we are strictly on the main "Tasks" tab
+          if (activeTab === "tasks") {
+            fetchedTasks = fetchedTasks.filter((t) => t.status !== "completed");
+          }
         }
+        setTasks(fetchedTasks);
+      } catch (error) {
+        console.error("Failed to fetch tasks:", error);
+        if (!silent) toast.error(APP_MESSAGES.tasksLoadFailed);
+      } finally {
+        if (!silent) setLoading(false);
       }
-      setTasks(fetchedTasks);
-    } catch (error) {
-      console.error("Failed to fetch tasks:", error);
-      toast.error(APP_MESSAGES.tasksLoadFailed);
-    } finally {
-      setLoading(false);
-    }
-  }, [activeTab]);
+    },
+    [activeTab]
+  );
 
   const fetchUsers = useCallback(async () => {
     try {
       const staff = await usersApi.list();
-      setUsers(staff.filter(u => u.is_active && !u.is_suspended));
+      setUsers(staff.filter((u) => u.is_active && !u.is_suspended));
     } catch (error) {
       console.error("Failed to fetch users:", error);
     }
   }, []);
 
-  useEffect(() => { fetchData(); fetchUsers(); }, [fetchData, fetchUsers]);
+  useEffect(() => {
+    fetchData();
+    fetchUsers();
+  }, [fetchData, fetchUsers]);
+  useLiveRefresh(fetchData, true, ["tasks"]);
 
   // --- Filtering Logic ---
   const filteredTasks = useMemo(() => {
@@ -96,11 +115,12 @@ export function useTasksList() {
 
       // 3. Standard Filters
       const searchLower = search.toLowerCase();
-      const assignee = users.find(u => u.id === task.user_id);
+      const assignee = users.find((u) => u.id === task.user_id);
       const assigneeName = assignee ? assignee.full_name.toLowerCase() : "";
 
-      const matchesSearch = !search || 
-        task.title.toLowerCase().includes(searchLower) || 
+      const matchesSearch =
+        !search ||
+        task.title.toLowerCase().includes(searchLower) ||
         (task.description && task.description.toLowerCase().includes(searchLower)) ||
         assigneeName.includes(searchLower);
 
@@ -121,23 +141,27 @@ export function useTasksList() {
   // --- Metrics Calculation ---
   const metrics = useMemo(() => {
     const now = new Date();
-    
-    const globalActive = tasks.filter(t => t.status !== "completed").length;
-    const globalOverdue = tasks.filter(t => t.status !== "completed" && t.due_date && new Date(t.due_date) < now).length;
-    const globalUnassigned = tasks.filter(t => t.status === "unassigned" || t.user_id === null).length;
+
+    const globalActive = tasks.filter((t) => t.status !== "completed").length;
+    const globalOverdue = tasks.filter(
+      (t) => t.status !== "completed" && t.due_date && new Date(t.due_date) < now
+    ).length;
+    const globalUnassigned = tasks.filter((t) => t.status === "unassigned" || t.user_id === null).length;
 
     const userMetrics = { total: 0, overdue: 0, completed: 0 };
     if (selectedUserId) {
-      const userTasks = tasks.filter(t => t.user_id?.toString() === selectedUserId);
-      userMetrics.total = userTasks.filter(t => t.status !== "completed").length;
-      userMetrics.overdue = userTasks.filter(t => t.status !== "completed" && t.due_date && new Date(t.due_date) < now).length;
-      userMetrics.completed = userTasks.filter(t => t.status === "completed").length;
+      const userTasks = tasks.filter((t) => t.user_id?.toString() === selectedUserId);
+      userMetrics.total = userTasks.filter((t) => t.status !== "completed").length;
+      userMetrics.overdue = userTasks.filter(
+        (t) => t.status !== "completed" && t.due_date && new Date(t.due_date) < now
+      ).length;
+      userMetrics.completed = userTasks.filter((t) => t.status === "completed").length;
     }
 
-    const completedTasks = tasks.filter(t => t.status === "completed" && t.completed_at);
-    const completedToday = completedTasks.filter(t => new Date(t.completed_at!) >= getStartOfDay(now)).length;
-    const completedThisWeek = completedTasks.filter(t => new Date(t.completed_at!) >= getStartOfWeek(now)).length;
-    const completedThisMonth = completedTasks.filter(t => new Date(t.completed_at!) >= getStartOfMonth(now)).length;
+    const completedTasks = tasks.filter((t) => t.status === "completed" && t.completed_at);
+    const completedToday = completedTasks.filter((t) => new Date(t.completed_at!) >= getStartOfDay(now)).length;
+    const completedThisWeek = completedTasks.filter((t) => new Date(t.completed_at!) >= getStartOfWeek(now)).length;
+    const completedThisMonth = completedTasks.filter((t) => new Date(t.completed_at!) >= getStartOfMonth(now)).length;
 
     return {
       totalActive: globalActive,
@@ -180,35 +204,46 @@ export function useTasksList() {
     try {
       await tasksApi.assign(taskId, userId);
       toast.success(APP_MESSAGES.taskAssigned);
-      setOpenDropdownId(null); setDropdownPos(null);
-      await fetchData();
-    } catch (error: any) { toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToAssignTask); }
+      setOpenDropdownId(null);
+      setDropdownPos(null);
+      await fetchData(true);
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToAssignTask);
+    }
   };
 
   const handleClaim = async (taskId: number) => {
     try {
       await tasksApi.claim(taskId);
       toast.success(APP_MESSAGES.taskClaimed);
-      await fetchData();
-    } catch (error: any) { toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToClaimTask); }
+      await fetchData(true);
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToClaimTask);
+    }
   };
 
   const handleStatusChange = async (taskId: number, newStatus: Task["status"]) => {
     try {
       await tasksApi.update(taskId, { status: newStatus });
       toast.success(APP_MESSAGE_TEMPLATES.taskStatusMarked(newStatus));
-      setOpenDropdownId(null); setDropdownPos(null);
-      await fetchData();
-    } catch (error: any) { toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateTask); }
+      setOpenDropdownId(null);
+      setDropdownPos(null);
+      await fetchData(true);
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateTask);
+    }
   };
 
   const handleReopen = async (taskId: number) => {
     try {
       await tasksApi.update(taskId, { status: "pending" });
       toast.success(APP_MESSAGES.toastTaskReopened);
-      setOpenDropdownId(null); setDropdownPos(null);
-      await fetchData();
-    } catch (error: any) { toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToReopenTask); }
+      setOpenDropdownId(null);
+      setDropdownPos(null);
+      await fetchData(true);
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToReopenTask);
+    }
   };
 
   const handleArchive = async (taskId: number) => {
@@ -216,26 +251,49 @@ export function useTasksList() {
     try {
       await tasksApi.update(taskId, { status: "completed" });
       toast.success(APP_MESSAGES.toastTaskArchivedSuccessfully);
-      setOpenDropdownId(null); setDropdownPos(null);
-      await fetchData();
-    } catch (error: any) { toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToArchiveTask); }
+      setOpenDropdownId(null);
+      setDropdownPos(null);
+      await fetchData(true);
+    } catch (error: any) {
+      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToArchiveTask);
+    }
   };
 
-  useEffect(() => { setCurrentPage(1); }, [search, priorityFilter, categoryFilter, selectedUserId, timeFilter, activeTab]);
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, priorityFilter, categoryFilter, selectedUserId, timeFilter, activeTab]);
 
   return {
-    activeTab, setActiveTab,
-    currentPage, setCurrentPage,
-    pageSize, totalPages,
-    search, setSearch,
-    priorityFilter, setPriorityFilter,
-    categoryFilter, setCategoryFilter,
-    selectedUserId, setSelectedUserId,
-    timeFilter, setTimeFilter,
-    loading, users, tasks, filteredTasks, paginatedTasks,
+    activeTab,
+    setActiveTab,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    totalPages,
+    search,
+    setSearch,
+    priorityFilter,
+    setPriorityFilter,
+    categoryFilter,
+    setCategoryFilter,
+    selectedUserId,
+    setSelectedUserId,
+    timeFilter,
+    setTimeFilter,
+    loading,
+    users,
+    tasks,
+    filteredTasks,
+    paginatedTasks,
     metrics,
-    openDropdownId, dropdownPos, handleToggleDropdown,
-    handleAssign, handleClaim, handleStatusChange, handleReopen, handleArchive,
+    openDropdownId,
+    dropdownPos,
+    handleToggleDropdown,
+    handleAssign,
+    handleClaim,
+    handleStatusChange,
+    handleReopen,
+    handleArchive,
     refetch: fetchData,
   };
 }

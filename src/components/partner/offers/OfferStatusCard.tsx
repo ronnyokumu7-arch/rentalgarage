@@ -36,7 +36,7 @@ export default function OfferStatusCard({ offer, withdrawing, onWithdraw }: Prop
       {offer.status === "approved" && offer.vehicle_id ? (
         <Link
           href={`/partner/cars/${offer.vehicle_id}`}
-          className="btn-primary flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold"
+          className="btn-primary flex w-full items-center justify-center gap-2 rounded-ui py-2.5 text-sm font-semibold"
         >
           Go to the car
           <ArrowRight size={16} weight="bold" aria-hidden="true" />
@@ -46,14 +46,14 @@ export default function OfferStatusCard({ offer, withdrawing, onWithdraw }: Prop
           type="button"
           onClick={onWithdraw}
           disabled={withdrawing}
-          className="w-full rounded-xl border border-surface-border py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50"
+          className="w-full rounded-ui border border-surface-border py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50"
         >
           {withdrawing ? "Withdrawing..." : "Withdraw this car"}
         </button>
       ) : (
         <Link
           href="/partner/cars/new"
-          className="flex w-full items-center justify-center rounded-xl border border-surface-border py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+          className="flex w-full items-center justify-center rounded-ui border border-surface-border py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
         >
           Add a car
         </Link>

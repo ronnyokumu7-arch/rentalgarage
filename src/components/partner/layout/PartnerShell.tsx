@@ -6,16 +6,18 @@ import { useState, type ReactNode } from "react";
 import PartnerSidebar from "@/components/partner/layout/PartnerSidebar";
 import PartnerMobileHeader from "@/components/partner/layout/PartnerMobileHeader";
 import PartnerContentGate from "@/components/partner/layout/PartnerContentGate";
-import { useLiveQueries } from "@/hooks/useLiveQueries";
+import LiveSync from "@/components/live/LiveSync";
+import { usePartnerAuth } from "@/context/PartnerAuthProvider";
 
 export default function PartnerShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  // Everything in the portal (agency answers, new trips, earnings) shows up without a refresh.
-  useLiveQueries(["partner-portal"]);
+  const { partner } = usePartnerAuth();
 
   return (
     // The page itself scrolls (like the agency dashboard); the sidebar stays put.
     <div className="flex min-h-screen bg-bg">
+      {/* Everything in the portal (agency answers, new trips, earnings) shows up without a refresh. */}
+      <LiveSync audience="partner" sessionKey={partner?.id ?? null} />
       <PartnerSidebar isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
       <div className="flex-1 flex flex-col min-w-0">
         <PartnerMobileHeader onOpenMenu={() => setMenuOpen(true)} />

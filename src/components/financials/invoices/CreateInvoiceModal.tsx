@@ -9,6 +9,8 @@ import { bookingsApi, type GenerateInvoicePayload } from "@/lib/api/bookings";
 import { invoicesApi } from "@/lib/api/invoices";
 import type { Booking, Invoice } from "@/lib/types";
 import toast from "react-hot-toast";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { INVOICE_STATUS, statusOf } from "@/lib/status";
 
 interface CreateInvoiceModalProps {
   open: boolean;
@@ -17,8 +19,9 @@ interface CreateInvoiceModalProps {
 }
 
 // ── Design System Constants ──────────────────────────────────────────────────
-const inputClass = "w-full px-4 py-3 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all duration-200 text-sm";
-const labelClass = "block text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-2";
+const inputClass =
+  "w-full px-4 py-3 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all duration-200 text-sm";
+const labelClass = "block text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-2";
 
 export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateInvoiceModalProps) {
   const [selectedBookingId, setSelectedBookingId] = useState<number | null>(null);
@@ -37,16 +40,16 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
   // ✅ Fetch invoices when modal opens (for existing invoice lookup)
   useEffect(() => {
     if (open) {
-      invoicesApi.list().then(setInvoices).catch(() => toast.error("Failed to load invoices"));
+      invoicesApi
+        .list()
+        .then(setInvoices)
+        .catch(() => toast.error("Failed to load invoices"));
     }
   }, [open]);
 
   // ✅ Use the reusable hook to fetch eligible bookings
   const fetchEligibleBookings = async () => {
-    const [bData, iData] = await Promise.all([
-      bookingsApi.list(),
-      invoicesApi.list()
-    ]);
+    const [bData, iData] = await Promise.all([bookingsApi.list(), invoicesApi.list()]);
 
     const invoiceMap = new Map<number, Invoice>();
     iData.forEach((invoice) => {
@@ -61,13 +64,13 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
 
     // Filter to only eligible bookings
     return bData.filter((b) => {
-      const isBookingActive = ['pending', 'confirmed', 'active'].includes(b.status);
+      const isBookingActive = ["pending", "confirmed", "active"].includes(b.status);
       if (!isBookingActive) return false;
 
       const invoice = invoiceMap.get(b.id);
       if (!invoice) return true;
 
-      return invoice.status !== 'paid' && invoice.status !== 'void';
+      return invoice.status !== "paid" && invoice.status !== "void";
     });
   };
 
@@ -76,7 +79,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
       inv.booking_id === selectedBookingId &&
       inv.doc_type === "invoice" &&
       inv.status !== "paid" &&
-      inv.status !== "void",
+      inv.status !== "void"
   );
   const isExtensionInvoice = existingInvoice?.invoice_kind === "extension";
 
@@ -98,15 +101,14 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
     return Number(selectedBookingObj.daily_rate) || 0;
   }, [selectedBookingObj]);
   const canEditDailyRate =
-    !isExtensionInvoice &&
-    selectedBookingObj?.service_type === "selfdrive" &&
-    effectiveDailyRate > 0;
+    !isExtensionInvoice && selectedBookingObj?.service_type === "selfdrive" && effectiveDailyRate > 0;
 
-  const grossAmount = isExtensionInvoice && existingInvoice
-    ? Number(existingInvoice.amount_due) + Number(existingInvoice.discount_amount || 0)
-    : selectedBookingObj
-      ? Number(selectedBookingObj.total_amount) || 0
-      : 0;
+  const grossAmount =
+    isExtensionInvoice && existingInvoice
+      ? Number(existingInvoice.amount_due) + Number(existingInvoice.discount_amount || 0)
+      : selectedBookingObj
+        ? Number(selectedBookingObj.total_amount) || 0
+        : 0;
   const additionalFees = selectedBookingObj
     ? [
         { label: "Delivery fee", amount: Number(selectedBookingObj.delivery_fee) || 0 },
@@ -115,9 +117,10 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
       ].filter((fee) => fee.amount > 0)
     : [];
   const additionalFeesTotal = additionalFees.reduce((total, fee) => total + fee.amount, 0);
-  const rentalOrServiceSubtotal = selectedBookingObj?.service_type === "selfdrive"
-    ? effectiveDailyRate * billableDays
-    : grossAmount - additionalFeesTotal;
+  const rentalOrServiceSubtotal =
+    selectedBookingObj?.service_type === "selfdrive"
+      ? effectiveDailyRate * billableDays
+      : grossAmount - additionalFeesTotal;
   const otherCharges = grossAmount - rentalOrServiceSubtotal - additionalFeesTotal;
   const dailyRateInput = adjustedDailyRate.trim() ? Number(adjustedDailyRate) : NaN;
   const totalInput = adjustedTotal.trim() ? Number(adjustedTotal) : NaN;
@@ -128,23 +131,16 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
     Number.isFinite(parsedActivePrice) &&
     parsedActivePrice >= 0 &&
     !/\.\d{3,}$/.test(activePriceInput.trim());
-  const unroundedTargetTotal = priceEditMode === "daily_rate"
-    ? dailyRateInput * billableDays + (grossAmount - effectiveDailyRate * billableDays)
-    : totalInput;
-  const hasValidTargetTotal =
-    validAdjustedPrice && Number.isFinite(unroundedTargetTotal) && unroundedTargetTotal >= 0;
-  const roundMoney = (amount: number) =>
-    Math.round((amount + Number.EPSILON) * 100) / 100;
+  const unroundedTargetTotal =
+    priceEditMode === "daily_rate"
+      ? dailyRateInput * billableDays + (grossAmount - effectiveDailyRate * billableDays)
+      : totalInput;
+  const hasValidTargetTotal = validAdjustedPrice && Number.isFinite(unroundedTargetTotal) && unroundedTargetTotal >= 0;
+  const roundMoney = (amount: number) => Math.round((amount + Number.EPSILON) * 100) / 100;
   const amountDue = hasValidTargetTotal ? roundMoney(unroundedTargetTotal) : 0;
-  const discountAmount = hasValidTargetTotal
-    ? roundMoney(Math.max(0, grossAmount - amountDue))
-    : 0;
-  const discountPercent = grossAmount > 0
-    ? Number((discountAmount / grossAmount * 100).toFixed(6))
-    : 0;
-  const priceIncrease = hasValidTargetTotal
-    ? roundMoney(Math.max(0, amountDue - grossAmount))
-    : 0;
+  const discountAmount = hasValidTargetTotal ? roundMoney(Math.max(0, grossAmount - amountDue)) : 0;
+  const discountPercent = grossAmount > 0 ? Number(((discountAmount / grossAmount) * 100).toFixed(6)) : 0;
+  const priceIncrease = hasValidTargetTotal ? roundMoney(Math.max(0, amountDue - grossAmount)) : 0;
   const amountPaid = Number(existingInvoice?.amount_paid) || 0;
   const balanceDue = Math.max(0, amountDue - amountPaid);
   const discountBelowPaidAmount = Boolean(existingInvoice) && amountPaid > amountDue;
@@ -189,8 +185,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
       const rate = (totalInput - (grossAmount - effectiveDailyRate * billableDays)) / billableDays;
       setAdjustedDailyRate(rate >= 0 ? rate.toFixed(2) : "");
     } else if (mode === "total" && Number.isFinite(dailyRateInput)) {
-      const total = dailyRateInput * billableDays +
-        (grossAmount - effectiveDailyRate * billableDays);
+      const total = dailyRateInput * billableDays + (grossAmount - effectiveDailyRate * billableDays);
       setAdjustedTotal(total >= 0 ? roundMoney(total).toFixed(2) : "");
     }
 
@@ -207,7 +202,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
       setAdjustedDailyRate(effectiveDailyRate > 0 ? effectiveDailyRate.toFixed(2) : "");
       setAdjustedTotal(Number.isFinite(currentTotal) ? currentTotal.toFixed(2) : "");
       setDiscountReason(existingInvoice?.discount_reason || "");
-      setDueDate((existingInvoice?.due_date || selectedBookingObj.end_date).split('T')[0]);
+      setDueDate((existingInvoice?.due_date || selectedBookingObj.end_date).split("T")[0]);
       setNotes(existingInvoice?.notes || `Auto-generated for Booking #${selectedBookingObj.booking_number}`);
     } else {
       setPriceEditMode("total");
@@ -240,14 +235,10 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
       };
 
       await bookingsApi.generateInvoice(selectedBookingId, payload);
-      toast.success(
-        existingInvoice
-          ? "Invoice updated successfully!"
-          : "Invoice generated successfully!"
-      );
-      
+      toast.success(existingInvoice ? "Invoice updated successfully!" : "Invoice generated successfully!");
+
       // ✅ AUTO-REFRESH: notify invoices list to refetch (new/updated invoice appears instantly)
-      window.dispatchEvent(new CustomEvent('invoice:updated'));
+      window.dispatchEvent(new CustomEvent("invoice:updated"));
 
       onCreated();
       handleClose();
@@ -265,27 +256,21 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
     onClose();
   };
 
-  const getStatusStyle = (status: string) => {
-    switch (status) {
-      case "paid": return "bg-[var(--color-success-bg)] text-[var(--color-success-text)]";
-      case "overdue": return "bg-[var(--color-danger-bg)] text-[var(--color-danger-text)]";
-      case "void": return "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]";
-      case "sent": return "bg-[var(--color-primary-muted)] text-[var(--color-primary-text)]";
-      default: return "bg-[var(--color-warning-bg)] text-[var(--color-warning-text)]";
-    }
-  };
-
   // ✅ Render premium booking card for the selector (Uses enriched fields)
   const renderBookingCard = (booking: Booking) => {
     const invoice = invoices.find((inv) => inv.booking_id === booking.id);
-    const statusLabel = invoice ? `Invoice: ${invoice.status}` : "No Invoice Yet";
-    const statusStyle = invoice ? getStatusStyle(invoice.status) : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]";
+    const status = invoice
+      ? {
+          ...statusOf(INVOICE_STATUS, invoice.status),
+          label: `Invoice: ${statusOf(INVOICE_STATUS, invoice.status).label}`,
+        }
+      : { label: "No invoice yet", tone: "neutral" as const };
     const clientName = booking.client_name || booking.client?.full_name || "Unknown Client";
     const vehiclePlate = booking.vehicle_plate || booking.vehicle?.plate_number || "N/A";
 
     return (
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-ui bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 flex items-center justify-center flex-shrink-0">
           <FileText size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
@@ -293,28 +278,27 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
             <p className="text-sm font-bold text-[var(--color-ink)] truncate">
               {booking.booking_number || `Booking #${booking.id}`}
             </p>
-            <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${statusStyle}`}>
-              {statusLabel}
-            </span>
+            <StatusBadge {...status} size="sm" />
           </div>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-[10px] text-[var(--color-ink-muted)] flex items-center gap-1">
+            <span className="text-2xs text-[var(--color-ink-muted)] flex items-center gap-1">
               <User size={10} aria-hidden="true" />
               {clientName}
             </span>
-            <span className="text-[10px] text-[var(--color-ink-subtle)]">•</span>
-            <span className="text-[10px] font-mono text-[var(--color-ink-muted)] flex items-center gap-1">
+            <span className="text-2xs text-[var(--color-ink-subtle)]">•</span>
+            <span className="text-2xs font-mono text-[var(--color-ink-muted)] flex items-center gap-1">
               <Car size={10} aria-hidden="true" />
               {vehiclePlate}
             </span>
           </div>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-[10px] text-[var(--color-ink-muted)] flex items-center gap-1">
+            <span className="text-2xs text-[var(--color-ink-muted)] flex items-center gap-1">
               <CalendarDays size={10} aria-hidden="true" />
-              {new Date(booking.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })} → {new Date(booking.end_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+              {new Date(booking.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })} →{" "}
+              {new Date(booking.end_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
             </span>
-            <span className="text-[10px] text-[var(--color-ink-subtle)]">•</span>
-            <span className="text-[10px] font-bold text-[var(--color-primary)]">
+            <span className="text-2xs text-[var(--color-ink-subtle)]">•</span>
+            <span className="text-2xs font-bold text-[var(--color-primary)]">
               {booking.currency_code} {Number(booking.total_amount).toLocaleString()}
             </span>
           </div>
@@ -324,9 +308,14 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
   };
 
   return (
-    <Modal open={open} onClose={handleClose} title="Generate Invoice" subtitle="Adjust the rental rate or invoice total; reductions are shown as discounts" size="wide">
+    <Modal
+      open={open}
+      onClose={handleClose}
+      title="Generate Invoice"
+      subtitle="Adjust the rental rate or invoice total; reductions are shown as discounts"
+      size="wide"
+    >
       <div className="space-y-6">
-
         {/* ✅ Premium Entity Selector */}
         <PremiumEntitySelector
           fetcher={fetchEligibleBookings}
@@ -349,35 +338,39 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
 
         {/* Booking & Invoice Preview */}
         {selectedBookingObj && (
-          <div className="p-5 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] space-y-4">
+          <div className="p-5 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider">Booking Details</span>
+              <span className="text-2xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider">
+                Booking Details
+              </span>
               <div className="flex items-center gap-2">
-                <span className="px-2 py-1 rounded-full text-[10px] font-bold uppercase bg-[var(--color-surface)] text-[var(--color-ink-muted)]">
-                  {billableDays} day{billableDays > 1 ? 's' : ''}
-                </span>
-                {existingInvoice && (
-                  <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${getStatusStyle(existingInvoice.status)}`}>
-                    {existingInvoice.status}
-                  </span>
-                )}
+                <StatusBadge label={`${billableDays} day${billableDays > 1 ? "s" : ""}`} dot={false} />
+                {existingInvoice && <StatusBadge {...statusOf(INVOICE_STATUS, existingInvoice.status)} />}
               </div>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div>
-                <p className="text-[10px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1">Start</p>
+                <p className="text-2xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1">Start</p>
                 <p className="text-sm font-bold text-[var(--color-ink)]">
-                  {new Date(selectedBookingObj.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                  {new Date(selectedBookingObj.start_date).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                  })}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1">End</p>
+                <p className="text-2xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1">End</p>
                 <p className="text-sm font-bold text-[var(--color-ink)]">
-                  {new Date(selectedBookingObj.end_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                  {new Date(selectedBookingObj.end_date).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                  })}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1">Current Total</p>
+                <p className="text-2xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1">
+                  Current Total
+                </p>
                 <p className="text-sm font-bold text-[var(--color-ink)]">
                   {selectedBookingObj.currency_code} {Number(selectedBookingObj.total_amount).toLocaleString()}
                 </p>
@@ -389,7 +382,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
         {/* Customization Form */}
         {selectedBookingObj && (
           <div className="space-y-4">
-            <div className="p-4 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] space-y-2">
+            <div className="p-4 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] space-y-2">
               <p className={labelClass}>Price breakdown</p>
               {isExtensionInvoice ? (
                 <div className="flex items-center justify-between gap-3 text-xs">
@@ -404,7 +397,9 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                         ? `Original vehicle rental · ${formatMoney(effectiveDailyRate)} × ${billableDays} day${billableDays === 1 ? "" : "s"}`
                         : "Base service charge"}
                     </span>
-                    <span className="font-semibold text-[var(--color-ink)]">{formatMoney(rentalOrServiceSubtotal)}</span>
+                    <span className="font-semibold text-[var(--color-ink)]">
+                      {formatMoney(rentalOrServiceSubtotal)}
+                    </span>
                   </div>
                   {additionalFees.map((fee) => (
                     <div key={fee.label} className="flex items-center justify-between gap-3 text-xs">
@@ -418,7 +413,8 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                         {otherCharges < 0 ? "Booking adjustment" : "Other booking charges"}
                       </span>
                       <span className="font-semibold text-[var(--color-ink)]">
-                        {otherCharges < 0 ? "− " : ""}{formatMoney(Math.abs(otherCharges))}
+                        {otherCharges < 0 ? "− " : ""}
+                        {formatMoney(Math.abs(otherCharges))}
                       </span>
                     </div>
                   )}
@@ -433,7 +429,9 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
               {discountAmount > 0 && (
                 <div className="flex items-center justify-between gap-3 text-xs">
                   <span className="text-[var(--color-success-text)]">Discount ({discountPercentDisplay}%)</span>
-                  <span className="font-semibold text-[var(--color-success-text)]">− {formatMoney(discountAmount)}</span>
+                  <span className="font-semibold text-[var(--color-success-text)]">
+                    − {formatMoney(discountAmount)}
+                  </span>
                 </div>
               )}
               {priceIncrease > 0 && (
@@ -472,7 +470,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                   <button
                     type="button"
                     onClick={() => handlePriceEditModeChange("daily_rate")}
-                    className={`rounded-xl border-2 p-2.5 text-left text-xs font-semibold transition-all ${
+                    className={`rounded-ui border-2 p-2.5 text-left text-xs font-semibold transition-all ${
                       priceEditMode === "daily_rate"
                         ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5 text-[var(--color-primary)]"
                         : "border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink-muted)]"
@@ -483,7 +481,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                   <button
                     type="button"
                     onClick={() => handlePriceEditModeChange("total")}
-                    className={`rounded-xl border-2 p-2.5 text-left text-xs font-semibold transition-all ${
+                    className={`rounded-ui border-2 p-2.5 text-left text-xs font-semibold transition-all ${
                       priceEditMode === "total"
                         ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5 text-[var(--color-primary)]"
                         : "border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink-muted)]"
@@ -492,7 +490,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                     Edit invoice total
                   </button>
                 </div>
-                <p className="mt-1.5 text-[10px] text-[var(--color-ink-muted)]">
+                <p className="mt-1.5 text-2xs text-[var(--color-ink-muted)]">
                   Fees and other booking charges remain unchanged.
                 </p>
               </div>
@@ -501,9 +499,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
             <div className={`grid gap-3 ${canEditDailyRate ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
               {canEditDailyRate && (
                 <div>
-                  <label className={labelClass}>
-                    Adjusted daily rate ({selectedBookingObj.currency_code})
-                  </label>
+                  <label className={labelClass}>Adjusted daily rate ({selectedBookingObj.currency_code})</label>
                   <input
                     type="number"
                     step="0.01"
@@ -518,9 +514,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                 </div>
               )}
               <div>
-                <label className={labelClass}>
-                  Adjusted invoice total ({selectedBookingObj.currency_code})
-                </label>
+                <label className={labelClass}>Adjusted invoice total ({selectedBookingObj.currency_code})</label>
                 <input
                   type="number"
                   step="0.01"
@@ -535,7 +529,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
               </div>
             </div>
             {!hasValidTargetTotal && (
-              <p className="-mt-2 text-[10px] text-[var(--color-danger-text)]">
+              <p className="-mt-2 text-2xs text-[var(--color-danger-text)]">
                 Enter a non-negative amount with no more than two decimal places.
               </p>
             )}
@@ -561,12 +555,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
               <label className={labelClass}>
                 Due Date <span className="text-[var(--color-danger)]">*</span>
               </label>
-              <input
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className={inputClass}
-              />
+              <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={inputClass} />
             </div>
 
             <div>
@@ -579,7 +568,6 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                 placeholder="e.g., +KES 500 for airport pickup, 10% loyalty discount applied..."
               />
             </div>
-
           </div>
         )}
 
@@ -588,16 +576,20 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
           <button
             type="button"
             onClick={handleClose}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-ui text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={loading || !selectedBookingId || !dueDate || !hasValidTargetTotal || discountBelowPaidAmount}
-            className="flex w-full sm:w-auto items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex w-full sm:w-auto items-center justify-center gap-2 px-6 py-2.5 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <FileText size={14} aria-hidden="true" />}
+            {loading ? (
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <FileText size={14} aria-hidden="true" />
+            )}
             {loading ? "Processing..." : existingInvoice ? "Update Invoice" : "Generate Invoice"}
           </button>
         </div>

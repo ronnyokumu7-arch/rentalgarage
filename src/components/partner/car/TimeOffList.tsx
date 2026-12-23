@@ -2,7 +2,7 @@
 // The car's time-off requests and the agency's answers.
 "use client";
 
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import Spinner from "@/components/ui/Spinner";
 import { dayRange, money, plural, TIME_OFF_KIND, TIME_OFF_STATUS } from "@/lib/partner/format";
 import type { PortalTimeOff } from "@/lib/partner/types";
@@ -29,9 +29,7 @@ export default function TimeOffList({ requests, cancelling, onCancel }: Props) {
                   {r.cost && Number(r.cost) > 0 && r.status === "approved" && <> · {money(r.cost)} from your pay</>}
                 </p>
               </div>
-              <Badge variant={status.variant} size="sm">
-                {status.label}
-              </Badge>
+              <StatusBadge label={status.label} tone={status.tone} size="sm" dot={false} />
             </div>
             {r.note && <p className="text-xs text-ink-secondary">You wrote: {r.note}</p>}
             {r.agency_note && <p className="text-xs text-ink-secondary">Agency: {r.agency_note}</p>}

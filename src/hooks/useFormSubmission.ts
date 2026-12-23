@@ -40,7 +40,7 @@ export function useFormSubmission() {
         setSubmitting(false);
       }
     },
-    [clearErrors],
+    [clearErrors]
   );
 
   return { submitting, error, fieldErrors, run, clearErrors, setError };

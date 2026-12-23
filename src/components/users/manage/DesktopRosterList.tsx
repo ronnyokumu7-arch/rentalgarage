@@ -63,7 +63,7 @@ export default function DesktopRosterList({
   onInvite,
 }: DesktopRosterListProps) {
   return (
-    <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
+    <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
       <UsersToolbar
         search={search}
         setSearch={setSearch}
@@ -78,7 +78,7 @@ export default function DesktopRosterList({
       />
       {/* ✅ Clip the table's bottom corners — the toolbar stays outside any overflow-hidden
              so the filter dropdown escapes freely (fixes the filter clipping on short lists). */}
-      <div className="rounded-b-2xl overflow-hidden">
+      <div className="rounded-b-ui overflow-hidden">
         <UsersTable
           users={users}
           loading={loading}

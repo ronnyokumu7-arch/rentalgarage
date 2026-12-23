@@ -27,7 +27,7 @@ export function useCreateTask() {
   const [dueDate, setDueDate] = useState("");
   const [assignedTo, setAssignedTo] = useState<number | null>(null);
   const [relatedEntity, setRelatedEntity] = useState<RelatedEntity>({ type: null, id: null, label: "" });
-  
+
   // UI State
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<TabType>("users");
@@ -43,52 +43,87 @@ export function useCreateTask() {
     usersApi.list().then(setUsers);
     clientsApi.list().then(setClients);
     vehiclesApi.list().then(setVehicles);
-    
+
     // ✅ FIXED: Fetch all bookings, then filter client-side
     bookingsApi.list().then((data) => {
-      const filtered = data.filter(
-        (b) => b.status === "active" || b.status === "confirmed"
-      );
+      const filtered = data.filter((b) => b.status === "active" || b.status === "confirmed");
       setBookings(filtered);
     });
   }, []);
 
   // Filtering Logic
-  const filteredUsers = useMemo(() => users.filter(u => 
-    u.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    u.email.toLowerCase().includes(searchQuery.toLowerCase())
-  ), [users, searchQuery]);
+  const filteredUsers = useMemo(
+    () =>
+      users.filter(
+        (u) =>
+          u.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          u.email.toLowerCase().includes(searchQuery.toLowerCase())
+      ),
+    [users, searchQuery]
+  );
 
-  const filteredClients = useMemo(() => clients.filter(c =>
-    c.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    phoneMatches(c.phone, searchQuery)
-  ), [clients, searchQuery]);
+  const filteredClients = useMemo(
+    () =>
+      clients.filter(
+        (c) => c.full_name.toLowerCase().includes(searchQuery.toLowerCase()) || phoneMatches(c.phone, searchQuery)
+      ),
+    [clients, searchQuery]
+  );
 
-  const filteredVehicles = useMemo(() => vehicles.filter(v =>
-    v.plate_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    `${v.make} ${v.model}`.toLowerCase().includes(searchQuery.toLowerCase())
-  ), [vehicles, searchQuery]);
+  const filteredVehicles = useMemo(
+    () =>
+      vehicles.filter(
+        (v) =>
+          v.plate_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          `${v.make} ${v.model}`.toLowerCase().includes(searchQuery.toLowerCase())
+      ),
+    [vehicles, searchQuery]
+  );
 
-  const filteredBookings = useMemo(() => bookings.filter(b =>
-    b.booking_number?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    b.id.toString().includes(searchQuery)
-  ), [bookings, searchQuery]);
+  const filteredBookings = useMemo(
+    () =>
+      bookings.filter(
+        (b) =>
+          b.booking_number?.toLowerCase().includes(searchQuery.toLowerCase()) || b.id.toString().includes(searchQuery)
+      ),
+    [bookings, searchQuery]
+  );
 
   // Reset
   const reset = () => {
-    setTitle(""); setDescription(""); setPriority("medium"); setCategory("operations");
-    setDueDate(""); setAssignedTo(null); setRelatedEntity({ type: null, id: null, label: "" });
+    setTitle("");
+    setDescription("");
+    setPriority("medium");
+    setCategory("operations");
+    setDueDate("");
+    setAssignedTo(null);
+    setRelatedEntity({ type: null, id: null, label: "" });
     setSearchQuery("");
   };
 
   return {
-    title, setTitle, description, setDescription,
-    priority, setPriority, category, setCategory,
-    dueDate, setDueDate, assignedTo, setAssignedTo,
-    relatedEntity, setRelatedEntity,
-    searchQuery, setSearchQuery, activeTab, setActiveTab,
-    users: filteredUsers, clients: filteredClients,
-    vehicles: filteredVehicles, bookings: filteredBookings,
-    reset
+    title,
+    setTitle,
+    description,
+    setDescription,
+    priority,
+    setPriority,
+    category,
+    setCategory,
+    dueDate,
+    setDueDate,
+    assignedTo,
+    setAssignedTo,
+    relatedEntity,
+    setRelatedEntity,
+    searchQuery,
+    setSearchQuery,
+    activeTab,
+    setActiveTab,
+    users: filteredUsers,
+    clients: filteredClients,
+    vehicles: filteredVehicles,
+    bookings: filteredBookings,
+    reset,
   };
 }

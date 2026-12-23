@@ -6,8 +6,15 @@ import type { Payment, PaymentMethod, PaymentStatus } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 type DateRange =
-  | "all" | "today" | "yesterday" | "this_week" | "this_month"
-  | "last_month" | "last_3_months" | "last_6_months" | "last_year";
+  | "all"
+  | "today"
+  | "yesterday"
+  | "this_week"
+  | "this_month"
+  | "last_month"
+  | "last_3_months"
+  | "last_6_months"
+  | "last_year";
 
 export function usePayments() {
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -17,34 +24,37 @@ export function usePayments() {
   const [statusFilter, setStatusFilter] = useState<PaymentStatus | "all">("all");
   const [dateFilter, setDateFilter] = useState<DateRange>("all");
   const [currentPage, setCurrentPage] = useState(1);
-  
+
   const pageSize = 10;
 
   // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
-  const fetchPayments = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const params = {
-        page_size: 200,
-        ...(statusFilter !== "all" && { status: statusFilter }),
-        ...(methodFilter !== "all" && { method: methodFilter })
-      };
-      
-      const data = await paymentsApi.list(params);
-      setPayments(data || []);
-    } catch (error) {
-      console.error("Failed to load payments", error);
-      // Only show error toasts on manual fetches, not silent background polls
-      if (!silent) {
-        toast.error(APP_MESSAGES.toastFailedToLoadPayments);
-      }
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [statusFilter, methodFilter]);
+  const fetchPayments = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const params = {
+          page_size: 200,
+          ...(statusFilter !== "all" && { status: statusFilter }),
+          ...(methodFilter !== "all" && { method: methodFilter }),
+        };
 
-  // ✅ Background polling (SILENT) - useLiveRefresh passes silent=true
-  useLiveRefresh(fetchPayments);
+        const data = await paymentsApi.list(params);
+        setPayments(data || []);
+      } catch (error) {
+        console.error("Failed to load payments", error);
+        // Only show error toasts on manual fetches, not silent background polls
+        if (!silent) {
+          toast.error(APP_MESSAGES.toastFailedToLoadPayments);
+        }
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [statusFilter, methodFilter]
+  );
+
+  // Re-reads quietly when payments change anywhere.
+  useLiveRefresh(fetchPayments, true, ["payments"]);
 
   // Initial load (LOUD)
   useEffect(() => {
@@ -54,12 +64,12 @@ export function usePayments() {
   // ✅ Event listeners (SILENT) - payment events from other tabs/modals
   useEffect(() => {
     const handlePaymentEvent = () => fetchPayments(true);
-    window.addEventListener('payment:created', handlePaymentEvent);
-    window.addEventListener('payment:updated', handlePaymentEvent);
-    
+    window.addEventListener("payment:created", handlePaymentEvent);
+    window.addEventListener("payment:updated", handlePaymentEvent);
+
     return () => {
-      window.removeEventListener('payment:created', handlePaymentEvent);
-      window.removeEventListener('payment:updated', handlePaymentEvent);
+      window.removeEventListener("payment:created", handlePaymentEvent);
+      window.removeEventListener("payment:updated", handlePaymentEvent);
     };
   }, [fetchPayments]);
 
@@ -110,23 +120,29 @@ export function usePayments() {
   // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
   const filteredPayments = useMemo(() => {
     let result = payments;
-    
+
     if (methodFilter !== "all") {
-      result = result.filter(p => p.method === methodFilter);
+      result = result.filter((p) => p.method === methodFilter);
     }
-    
+
     if (statusFilter !== "all") {
-      result = result.filter(p => p.status === statusFilter);
+      result = result.filter((p) => p.status === statusFilter);
     }
-    
+
     if (search) {
       const q = search.toLowerCase();
       result = result.filter(
         (p) =>
-          ((p as any).client_name && String((p as any).client_name).toLowerCase().includes(q)) ||
+          ((p as any).client_name &&
+            String((p as any).client_name)
+              .toLowerCase()
+              .includes(q)) ||
           (p.reference && p.reference.toLowerCase().includes(q)) ||
           p.invoice_id.toString().includes(q) ||
-          ((p as any).invoice_number && String((p as any).invoice_number).toLowerCase().includes(q))
+          ((p as any).invoice_number &&
+            String((p as any).invoice_number)
+              .toLowerCase()
+              .includes(q))
       );
     }
 
@@ -137,7 +153,7 @@ export function usePayments() {
         return paymentDate >= getDateRange.start && paymentDate < getDateRange.end;
       });
     }
-    
+
     return result;
   }, [payments, search, methodFilter, statusFilter, dateFilter, getDateRange]);
 
@@ -149,23 +165,23 @@ export function usePayments() {
   }, [filteredPayments, currentPage, pageSize]);
 
   // Reset to page 1 when filters change
-  useEffect(() => { 
-    setCurrentPage(1); 
+  useEffect(() => {
+    setCurrentPage(1);
   }, [search, methodFilter, statusFilter, dateFilter]);
 
   return {
     filteredPayments,
     paginatedPayments,
     loading,
-    search, 
+    search,
     setSearch,
-    methodFilter, 
+    methodFilter,
     setMethodFilter,
-    statusFilter, 
+    statusFilter,
     setStatusFilter,
     dateFilter,
     setDateFilter,
-    currentPage, 
+    currentPage,
     setCurrentPage,
     totalPages,
     totalItems: filteredPayments.length,

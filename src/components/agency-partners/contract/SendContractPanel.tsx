@@ -42,8 +42,8 @@ export default function SendContractPanel(props: Props) {
       <div className="space-y-5">
         {props.live ? (
           <p className="text-sm text-ink-secondary">
-            This partnership is already running, so the contract keeps its start date and payday, and lists their cars at today&apos;s rates.
-            Its lease runs from today.
+            This partnership is already running, so the contract keeps its start date and payday, and lists their cars
+            at today&apos;s rates. Its lease runs from today.
           </p>
         ) : (
           <>
@@ -60,7 +60,8 @@ export default function SendContractPanel(props: Props) {
             />
             {validDate && (
               <FormAlert tone="info">
-                Payday: <span className="font-semibold">{paydayText(props.startsOn, null)}</span>, from {formatDay(firstPayday(props.startsOn))}.
+                Payday: <span className="font-semibold">{paydayText(props.startsOn, null)}</span>, from{" "}
+                {formatDay(firstPayday(props.startsOn))}.
               </FormAlert>
             )}
           </>
@@ -91,7 +92,7 @@ export default function SendContractPanel(props: Props) {
           </form>
           <Link
             href="/dashboard/partners/contract-wording"
-            className="flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-semibold text-ink-muted transition-colors hover:text-primary"
+            className="flex items-center justify-center gap-2 rounded-ui py-2 text-xs font-semibold text-ink-muted transition-colors hover:text-primary"
           >
             <PencilSimpleLine size={14} aria-hidden="true" />
             Edit the contract wording first

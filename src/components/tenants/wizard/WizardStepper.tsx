@@ -20,21 +20,21 @@ export default function WizardStepper({ steps, currentStep }: WizardStepperProps
         return (
           <div
             key={step.id}
-            className={`p-3 md:p-4 rounded-xl border transition-all flex flex-col md:flex-row items-center gap-3 ${
+            className={`p-3 md:p-4 rounded-ui border transition-all flex flex-col md:flex-row items-center gap-3 ${
               isActive
                 ? "bg-[var(--color-surface)] border-[var(--color-primary)] shadow-[var(--shadow-md)]"
                 : isComplete
-                ? "bg-[var(--color-surface-hover)]/60 border-[var(--color-surface-border)] text-[var(--color-ink-muted)]"
-                : "bg-[var(--color-surface)]/40 border-[var(--color-surface-border)] opacity-60"
+                  ? "bg-[var(--color-surface-hover)]/60 border-[var(--color-surface-border)] text-[var(--color-ink-muted)]"
+                  : "bg-[var(--color-surface)]/40 border-[var(--color-surface-border)] opacity-60"
             }`}
           >
             <div
-              className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs transition-colors ${
+              className={`w-8 h-8 rounded-ui flex items-center justify-center font-bold text-xs transition-colors ${
                 isActive
                   ? "bg-[var(--color-primary)] text-white"
                   : isComplete
-                  ? "bg-[var(--color-success-bg)] text-[var(--color-success-text)]"
-                  : "bg-[var(--color-surface-hover)] text-[var(--color-ink-subtle)]"
+                    ? "bg-[var(--color-success-bg)] text-[var(--color-success-text)]"
+                    : "bg-[var(--color-surface-hover)] text-[var(--color-ink-subtle)]"
               }`}
             >
               {isComplete ? <Check size={14} aria-hidden="true" /> : step.id}
@@ -47,9 +47,7 @@ export default function WizardStepper({ steps, currentStep }: WizardStepperProps
               >
                 {step.label}
               </p>
-              <p className="text-[10px] text-[var(--color-ink-subtle)] hidden md:block">
-                Step 0{step.id}
-              </p>
+              <p className="text-2xs text-[var(--color-ink-subtle)] hidden md:block">Step 0{step.id}</p>
             </div>
           </div>
         );

@@ -41,7 +41,7 @@ export const EARLY_END_WINDOW_HOURS = 4;
 /** True when finishing the trip now counts as ending it early (End early dialog, reason required). */
 export function endsEarly(
   booking: Pick<Booking, "status" | "scheduled_return_at" | "end_date">,
-  now: Date = new Date(),
+  now: Date = new Date()
 ): boolean {
   if (booking.status !== "active") return false;
   const expected = booking.scheduled_return_at ?? booking.end_date;

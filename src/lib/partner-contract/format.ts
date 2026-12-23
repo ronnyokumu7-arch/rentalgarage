@@ -1,24 +1,24 @@
 // src/lib/partner-contract/format.ts
 // How a contract's status reads, for the agency and for the partner.
-import type { BadgeVariant } from "@/components/ui/Badge";
+import type { StatusTone } from "@/lib/status";
 import type { ContractStatus, PartnerContract } from "./types";
 
-type Label = { label: string; variant: BadgeVariant };
+type Label = { label: string; tone: StatusTone };
 
 export const AGENCY_CONTRACT_STATUS: Record<ContractStatus, Label> = {
-  sent: { label: "Waiting for partner", variant: "warning" },
-  changes_requested: { label: "Changes asked for", variant: "warning" },
-  partner_signed: { label: "Ready to countersign", variant: "info" },
-  signed: { label: "Signed", variant: "success" },
-  cancelled: { label: "Cancelled", variant: "neutral" },
+  sent: { label: "Waiting for partner", tone: "warning" },
+  changes_requested: { label: "Changes asked for", tone: "warning" },
+  partner_signed: { label: "Ready to countersign", tone: "info" },
+  signed: { label: "Signed", tone: "success" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export const PARTNER_CONTRACT_STATUS: Record<ContractStatus, Label> = {
-  sent: { label: "Ready to sign", variant: "warning" },
-  changes_requested: { label: "Changes asked for", variant: "info" },
-  partner_signed: { label: "Waiting for agency", variant: "info" },
-  signed: { label: "Signed", variant: "success" },
-  cancelled: { label: "Cancelled", variant: "neutral" },
+  sent: { label: "Ready to sign", tone: "warning" },
+  changes_requested: { label: "Changes asked for", tone: "info" },
+  partner_signed: { label: "Waiting for agency", tone: "info" },
+  signed: { label: "Signed", tone: "success" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export const isOpenContract = (c: PartnerContract) =>
@@ -26,7 +26,9 @@ export const isOpenContract = (c: PartnerContract) =>
 
 /** The open contract or add-on if there is one, else the newest signed contract. */
 export function currentContract(contracts: PartnerContract[]): PartnerContract | null {
-  return contracts.find(isOpenContract) ?? contracts.find((c) => c.kind === "contract" && c.status === "signed") ?? null;
+  return (
+    contracts.find(isOpenContract) ?? contracts.find((c) => c.kind === "contract" && c.status === "signed") ?? null
+  );
 }
 
 /** The newest signed contract (not an add-on or notice). */
@@ -49,12 +51,22 @@ export const contractMoney = (rate: string) =>
 export function contractDay(day: string | null | undefined): string {
   if (!day) return "—";
   const [y, m, d] = day.slice(0, 10).split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-KE", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 export function contractMoment(iso: string | null | undefined): string {
   if (!iso) return "—";
   return new Date(iso).toLocaleString("en-KE", {
-    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Africa/Nairobi",
   });
 }

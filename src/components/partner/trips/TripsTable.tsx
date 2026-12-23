@@ -5,7 +5,7 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowRight, Info } from "@phosphor-icons/react";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import DataTable from "@/components/ui/DataTable";
 import PlateBadge from "@/components/partner/shared/PlateBadge";
 import { TRIP_STATUS, dueBackText, money, shortDateTime } from "@/lib/partner/format";
@@ -13,11 +13,7 @@ import type { PortalTrip } from "@/lib/partner/types";
 
 function StatusCell({ trip }: { trip: PortalTrip }) {
   const status = TRIP_STATUS[trip.status];
-  return (
-    <Badge variant={status.variant} size="xs" dot pulse={trip.status === "active"}>
-      {status.label}
-    </Badge>
-  );
+  return <StatusBadge label={status.label} tone={status.tone} size="sm" pulse={trip.status === "active"} />;
 }
 
 function TripCell({ trip }: { trip: PortalTrip }) {
@@ -67,7 +63,12 @@ function DatesCell({ trip }: { trip: PortalTrip }) {
 export default function TripsTable({ trips }: { trips: PortalTrip[] }) {
   const columns = useMemo<ColumnDef<PortalTrip>[]>(
     () => [
-      { id: "trip", header: "Trip", cell: ({ row }) => <TripCell trip={row.original} />, meta: { flex: true, minWidth: 180 } },
+      {
+        id: "trip",
+        header: "Trip",
+        cell: ({ row }) => <TripCell trip={row.original} />,
+        meta: { flex: true, minWidth: 180 },
+      },
       { id: "car", header: "Car", cell: ({ row }) => <CarCell trip={row.original} />, meta: { width: 220 } },
       { id: "dates", header: "When", cell: ({ row }) => <DatesCell trip={row.original} />, meta: { width: 215 } },
       { id: "status", header: "Status", cell: ({ row }) => <StatusCell trip={row.original} />, meta: { width: 135 } },
@@ -97,7 +98,7 @@ export default function TripsTable({ trips }: { trips: PortalTrip[] }) {
         meta: { align: "right", width: 175 },
       },
     ],
-    [],
+    []
   );
 
   return (

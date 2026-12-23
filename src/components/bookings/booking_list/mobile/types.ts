@@ -1,5 +1,6 @@
 // src/components/bookings/booking_list/mobile/types.ts
 import type { Booking, Client, Vehicle } from "@/lib/types";
+import type { StatusTone } from "@/lib/status";
 
 export interface PaymentSnapshot {
   amount_paid: number;
@@ -9,7 +10,7 @@ export interface PaymentSnapshot {
 
 export interface BookingPaymentPill {
   label: string;
-  classes: string;
+  tone: StatusTone;
   isPaid: boolean;
   isPartial: boolean;
 }

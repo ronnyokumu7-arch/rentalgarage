@@ -18,7 +18,7 @@ export function useBookingsPage() {
 
   const bookingsData = useBookingsList();
   const { clientMap, vehicleMap, isLoading: isRefDataLoading } = useBookingsReferenceData();
-  
+
   const {
     isOpen: isExtendModalOpen,
     selectedBooking,

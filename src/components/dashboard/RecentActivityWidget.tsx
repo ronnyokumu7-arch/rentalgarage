@@ -1,7 +1,13 @@
 // src/components/dashboard/RecentActivityWidget.tsx
 "use client";
 
-import { Pulse as Activity, Clock, CalendarDots as CalendarDays, CalendarDots as CalendarRange, CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
+import {
+  Pulse as Activity,
+  Clock,
+  CalendarDots as CalendarDays,
+  CalendarDots as CalendarRange,
+  CircleNotch as Loader2,
+} from "@phosphor-icons/react/ssr";
 import { useActivityTab } from "@/hooks/dashboard/features/useActivityTab";
 import UnifiedActivityCard from "@/components/dashboard/UnifiedActivityCard";
 
@@ -21,12 +27,12 @@ export default function RecentActivityWidget() {
   const visibleActivities = activities.slice(0, 6);
 
   return (
-    <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden flex flex-col">
+    <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden flex flex-col">
       {/* ── HEADER ─────────────────────────────────────────────────── */}
       {/* ✅ Simplified header: purely informational, no filter here */}
       <div className="px-5 py-3.5 border-b border-[var(--color-surface-border)] bg-gradient-to-r from-[var(--color-surface-hover)]/50 to-transparent">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-purple-500/20 flex-shrink-0">
+          <div className="w-10 h-10 rounded-ui bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-purple-500/20 flex-shrink-0">
             <Activity size={20} aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -34,9 +40,7 @@ export default function RecentActivityWidget() {
               Recent Activity
               <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
             </h3>
-            <p className="text-xs text-[var(--color-ink-muted)] truncate">
-              Track what's happening
-            </p>
+            <p className="text-xs text-[var(--color-ink-muted)] truncate">Track what's happening</p>
           </div>
         </div>
       </div>
@@ -58,9 +62,7 @@ export default function RecentActivityWidget() {
             </p>
           </div>
         ) : (
-          visibleActivities.map((activity) => (
-            <UnifiedActivityCard key={activity.id} activity={activity} />
-          ))
+          visibleActivities.map((activity) => <UnifiedActivityCard key={activity.id} activity={activity} />)
         )}
       </div>
 
@@ -78,7 +80,7 @@ export default function RecentActivityWidget() {
                 onClick={() => setTimeFilter(filter.id)}
                 aria-label={filter.label}
                 title={filter.label}
-                className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg transition-all text-[11px] font-bold ${
+                className={`flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-ui transition-all text-xs font-bold ${
                   isActive
                     ? "bg-[var(--color-surface)] text-[var(--color-ink)] shadow-sm"
                     : "text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)]"

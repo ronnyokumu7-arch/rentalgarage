@@ -2,9 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  CircleNotch as Loader2
-} from "@phosphor-icons/react/ssr";
+import { CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
 import Modal from "@/components/ui/Modal";
 
 export type SheetStatusTone = "success" | "warning" | "danger" | "info";
@@ -60,7 +58,7 @@ export default function BookingActionsSheet({
       onClose();
       return;
     }
-    
+
     setPending(action.label);
     try {
       await action.onClick();
@@ -71,20 +69,14 @@ export default function BookingActionsSheet({
   };
 
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="Booking Actions"
-      subtitle={statusLabel}
-      size="sm"
-    >
+    <Modal open={open} onClose={onClose} title="Booking Actions" subtitle={statusLabel} size="sm">
       <div className="space-y-2.5">
         {/* ✅ Clean Status Chip */}
-        <div className={`flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[var(--color-surface-hover)]/50 border border-[var(--color-surface-border)]/60 mb-2 ${toneColor}`}>
+        <div
+          className={`flex items-center gap-2 px-3 py-2.5 rounded-ui bg-[var(--color-surface-hover)]/50 border border-[var(--color-surface-border)]/60 mb-2 ${toneColor}`}
+        >
           <span className={`w-2 h-2 rounded-full ${toneBg}`} />
-          <span className="text-[11px] font-bold uppercase tracking-wider">
-            {statusLabel}
-          </span>
+          <span className="text-xs font-bold uppercase tracking-wider">{statusLabel}</span>
         </div>
 
         {actions.map((action) => (
@@ -93,8 +85,8 @@ export default function BookingActionsSheet({
             type="button"
             onClick={() => handleAction(action)}
             disabled={pending !== null}
-            className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-bold border transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed ${
-              action.kind === "view" 
+            className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-ui text-sm font-bold border transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed ${
+              action.kind === "view"
                 ? "text-[var(--color-ink)] bg-[var(--color-surface-hover)]/50 hover:bg-[var(--color-surface-hover)] border-[var(--color-surface-border)]/60"
                 : actionTone[action.tone || "default"]
             }`}
@@ -111,7 +103,7 @@ export default function BookingActionsSheet({
         <button
           type="button"
           onClick={onClose}
-          className="w-full mt-3 px-4 py-3 rounded-xl text-sm font-bold text-[var(--color-ink-muted)] bg-transparent hover:bg-[var(--color-surface-hover)] transition-colors"
+          className="w-full mt-3 px-4 py-3 rounded-ui text-sm font-bold text-[var(--color-ink-muted)] bg-transparent hover:bg-[var(--color-surface-hover)] transition-colors"
         >
           Cancel
         </button>

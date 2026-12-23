@@ -7,13 +7,7 @@ interface SkeletonCardProps {
 }
 
 /** Reusable skeleton line */
-function Line({
-  width = "w-full",
-  height = "h-3",
-}: {
-  width?: string;
-  height?: string;
-}) {
+function Line({ width = "w-full", height = "h-3" }: { width?: string; height?: string }) {
   return <div className={`skeleton ${width} ${height}`} />;
 }
 
@@ -23,7 +17,7 @@ function CardSkeleton({ rows = 3 }: { rows: number }) {
     <div className="card">
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
-        <div className="skeleton w-10 h-10 rounded-xl" />
+        <div className="skeleton w-10 h-10 rounded-ui" />
         <div className="flex-1 space-y-2">
           <Line width="w-1/3" height="h-4" />
           <Line width="w-1/2" height="h-3" />
@@ -58,9 +52,7 @@ function TableSkeleton({ rows = 5 }: { rows: number }) {
             <tr key={i}>
               {[...Array(5)].map((_, j) => (
                 <td key={j} className="table-td">
-                  <Line
-                    width={j === 0 ? "w-24" : j === 4 ? "w-16" : "w-full"}
-                  />
+                  <Line width={j === 0 ? "w-24" : j === 4 ? "w-16" : "w-full"} />
                 </td>
               ))}
             </tr>
@@ -76,10 +68,7 @@ function ListSkeleton({ rows = 4 }: { rows: number }) {
   return (
     <div className="flex flex-col gap-3">
       {[...Array(rows)].map((_, i) => (
-        <div
-          key={i}
-          className="flex items-center gap-3 p-3 rounded-xl border border-surface-border"
-        >
+        <div key={i} className="flex items-center gap-3 p-3 rounded-ui border border-surface-border">
           <div className="skeleton w-10 h-10 rounded-full flex-shrink-0" />
           <div className="flex-1 space-y-2">
             <Line width="w-1/3" height="h-3" />
@@ -97,7 +86,7 @@ function ProfileSkeleton() {
   return (
     <div className="card">
       <div className="flex items-start gap-5">
-        <div className="skeleton w-20 h-20 rounded-2xl flex-shrink-0" />
+        <div className="skeleton w-20 h-20 rounded-ui flex-shrink-0" />
         <div className="flex-1 space-y-3">
           <Line width="w-1/3" height="h-5" />
           <Line width="w-1/4" height="h-3" />
@@ -116,7 +105,7 @@ function StatSkeleton() {
   return (
     <div className="card">
       <div className="flex items-center gap-3 mb-4">
-        <div className="skeleton w-10 h-10 rounded-xl" />
+        <div className="skeleton w-10 h-10 rounded-ui" />
         <Line width="w-24" height="h-3" />
       </div>
       <Line width="w-1/2" height="h-7" />
@@ -125,11 +114,7 @@ function StatSkeleton() {
   );
 }
 
-export default function SkeletonCard({
-  variant = "card",
-  rows = 3,
-  className:_className = "",
-}: SkeletonCardProps) {
+export default function SkeletonCard({ variant = "card", rows = 3, className: _className = "" }: SkeletonCardProps) {
   switch (variant) {
     case "table":
       return <TableSkeleton rows={rows} />;

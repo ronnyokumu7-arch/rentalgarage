@@ -37,12 +37,8 @@ export const profileApi = {
       .then((r) => r.data),
 
   startEmailChange: (new_email: string, current_password: string) =>
-    apiClient
-      .post<LoginCodeChallenge>("/auth/me/email", { new_email, current_password }, quiet)
-      .then((r) => r.data),
+    apiClient.post<LoginCodeChallenge>("/auth/me/email", { new_email, current_password }, quiet).then((r) => r.data),
 
   confirmEmailChange: (challenge: string, code: string) =>
-    apiClient
-      .post<LoginResponse>("/auth/me/email/confirm", { challenge, code }, thisDevice())
-      .then((r) => r.data),
+    apiClient.post<LoginResponse>("/auth/me/email/confirm", { challenge, code }, thisDevice()).then((r) => r.data),
 };

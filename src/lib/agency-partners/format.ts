@@ -1,15 +1,8 @@
 // src/lib/agency-partners/format.ts
 // Labels and formatting for the agency's partner screens.
 import { formatCurrency } from "@/lib/utils/currency";
-import type { BadgeVariant } from "@/components/ui/Badge";
-import type {
-  MoneyEntry,
-  PartnerAccountStatus,
-  PayoutMethod,
-  CarOfferStatus,
-  TimeOffKind,
-  TimeOffStatus,
-} from "@/lib/agency-partners/types";
+import type { StatusTone } from "@/lib/status";
+import type { MoneyEntry, PayoutMethod, CarOfferStatus, TimeOffKind, TimeOffStatus } from "@/lib/agency-partners/types";
 
 export const PARTNERS_PATH = "/dashboard/partners";
 export const partnerPath = (id: number) => `${PARTNERS_PATH}/${id}`;
@@ -76,7 +69,10 @@ export function paydayText(startsOn: string, payoutDay: number | null): string {
 export function inviteNotice(expiresAt: string | null, now: Date = new Date()): { expired: boolean; text: string } {
   const expires = expiresAt ? new Date(expiresAt) : null;
   if (!expires || Number.isNaN(expires.getTime())) {
-    return { expired: true, text: "No invite link is active. Use Re-send invite in the menu so they can set up their account." };
+    return {
+      expired: true,
+      text: "No invite link is active. Use Re-send invite in the menu so they can set up their account.",
+    };
   }
   if (expires <= now) {
     return {
@@ -84,15 +80,11 @@ export function inviteNotice(expiresAt: string | null, now: Date = new Date()): 
       text: `The invite expired on ${formatDateTime(expiresAt)}. Use Re-send invite in the menu so they can set up their account.`,
     };
   }
-  return { expired: false, text: `Invite sent. It expires on ${formatDateTime(expiresAt)}. Re-send it from the menu if needed.` };
+  return {
+    expired: false,
+    text: `Invite sent. It expires on ${formatDateTime(expiresAt)}. Re-send it from the menu if needed.`,
+  };
 }
-
-export const ACCOUNT_STATUS: Record<PartnerAccountStatus, { label: string; variant: BadgeVariant; hint: string }> = {
-  invited: { label: "Invited", variant: "warning", hint: "Hasn't set up their account yet" },
-  active: { label: "Active", variant: "success", hint: "Can sign in to the partner portal" },
-  suspended: { label: "Suspended", variant: "danger", hint: "Can't sign in until reactivated" },
-  inactive: { label: "No access", variant: "neutral", hint: "Needs a new sign-in link" },
-};
 
 export const PAYOUT_METHODS: { value: PayoutMethod; label: string; needsReference: boolean }[] = [
   { value: "mpesa", label: "M-Pesa", needsReference: true },
@@ -138,21 +130,21 @@ export const TIME_OFF_KIND: Record<TimeOffKind, string> = {
 };
 
 /** Wording for the agency. The partner portal has its own (lib/partner/format). */
-export const TIME_OFF_STATUS: Record<TimeOffStatus, { label: string; variant: BadgeVariant }> = {
-  pending: { label: "Needs your answer", variant: "warning" },
-  approved: { label: "Approved", variant: "success" },
-  declined: { label: "Declined", variant: "neutral" },
-  cancelled: { label: "Cancelled", variant: "neutral" },
+export const TIME_OFF_STATUS: Record<TimeOffStatus, { label: string; tone: StatusTone }> = {
+  pending: { label: "Needs your answer", tone: "warning" },
+  approved: { label: "Approved", tone: "success" },
+  declined: { label: "Declined", tone: "neutral" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 /** Agency wording for cars a partner offers. */
-export const CAR_OFFER_STATUS: Record<CarOfferStatus, { label: string; variant: BadgeVariant }> = {
-  draft: { label: "Draft", variant: "neutral" },
-  submitted: { label: "To review", variant: "warning" },
-  changes_requested: { label: "Waiting for partner", variant: "info" },
-  approved: { label: "Accepted", variant: "success" },
-  declined: { label: "Declined", variant: "neutral" },
-  withdrawn: { label: "Withdrawn", variant: "neutral" },
+export const CAR_OFFER_STATUS: Record<CarOfferStatus, { label: string; tone: StatusTone }> = {
+  draft: { label: "Draft", tone: "neutral" },
+  submitted: { label: "To review", tone: "warning" },
+  changes_requested: { label: "Waiting for partner", tone: "info" },
+  approved: { label: "Accepted", tone: "success" },
+  declined: { label: "Declined", tone: "neutral" },
+  withdrawn: { label: "Withdrawn", tone: "neutral" },
 };
 
 /** "KES 2,500.00 a day" / "KES 30,000.00 a month": a partner's rate with its pay type. */

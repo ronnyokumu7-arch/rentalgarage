@@ -15,7 +15,7 @@ const TONES: Record<Tone, { className: string; Icon: typeof Info; role: "alert" 
 export default function FormAlert({ tone, children }: { tone: Tone; children: ReactNode }) {
   const { className, Icon, role } = TONES[tone];
   return (
-    <div role={role} className={`p-3 rounded-lg border text-xs font-medium flex items-start gap-2 ${className}`}>
+    <div role={role} className={`p-3 rounded-ui border text-xs font-medium flex items-start gap-2 ${className}`}>
       <Icon size={16} weight="fill" className="shrink-0 mt-px" aria-hidden="true" />
       <div>{children}</div>
     </div>

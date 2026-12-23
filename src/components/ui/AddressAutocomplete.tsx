@@ -1,7 +1,7 @@
 // src/components/ui/AddressAutocomplete.tsx
 "use client";
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from "react";
 import { MapPin } from "@phosphor-icons/react/ssr";
 
 interface AddressAutocompleteProps {
@@ -17,7 +17,7 @@ export default function AddressAutocomplete({
   onChange,
   placeholder = "Search address...",
   label = "Address",
-  className = ""
+  className = "",
 }: AddressAutocompleteProps) {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -33,8 +33,8 @@ export default function AddressAutocomplete({
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   // Debounced search function
@@ -76,11 +76,12 @@ export default function AddressAutocomplete({
     setSuggestions([]);
   };
 
-  const inputClass = "w-full px-3 py-2 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
+  const inputClass =
+    "w-full px-3 py-2 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
 
   return (
     <div ref={wrapperRef} className={`relative ${className}`}>
-      <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5">
+      <label className="block text-2xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5">
         {label}
       </label>
       <div className="relative">
@@ -106,12 +107,12 @@ export default function AddressAutocomplete({
 
       {/* Suggestions Dropdown */}
       {showSuggestions && suggestions.length > 0 && (
-        <div className="absolute z-50 w-full mt-1 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-lg shadow-xl max-h-60 overflow-y-auto">
+        <div className="absolute z-50 w-full mt-1 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-xl max-h-60 overflow-y-auto">
           {suggestions.map((address, idx) => (
             <button
               key={idx}
               type="button"
-              className="w-full px-3 py-2.5 text-left text-xs hover:bg-[var(--color-surface-hover)] first:rounded-t-lg last:rounded-b-lg transition-colors border-b border-[var(--color-surface-border)] last:border-0"
+              className="w-full px-3 py-2.5 text-left text-xs hover:bg-[var(--color-surface-hover)] first:rounded-t-ui last:rounded-b-ui transition-colors border-b border-[var(--color-surface-border)] last:border-0"
               onClick={() => handleSelect(address)}
             >
               <div className="flex items-start gap-2">

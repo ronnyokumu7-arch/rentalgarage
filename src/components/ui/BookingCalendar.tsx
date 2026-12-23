@@ -1,6 +1,10 @@
 "use client";
 import React, { useState } from "react";
-import { CaretLeft as ChevronLeft, CaretRight as ChevronRight, Calendar as CalendarIcon } from "@phosphor-icons/react/ssr";
+import {
+  CaretLeft as ChevronLeft,
+  CaretRight as ChevronRight,
+  Calendar as CalendarIcon,
+} from "@phosphor-icons/react/ssr";
 
 interface CalendarEvent {
   id: string | number;
@@ -44,8 +48,18 @@ export default function BookingCalendar({ events = [], currentMonth }: BookingCa
   };
 
   const monthNames = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
   ];
 
   const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -69,13 +83,13 @@ export default function BookingCalendar({ events = [], currentMonth }: BookingCa
         <div className="flex items-center gap-1">
           <button
             onClick={() => navigateMonth(-1)}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:bg-surface-hover transition-colors"
+            className="w-7 h-7 rounded-ui flex items-center justify-center text-ink-muted hover:bg-surface-hover transition-colors"
           >
             <ChevronLeft size={16} aria-hidden="true" />
           </button>
           <button
             onClick={() => navigateMonth(1)}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-ink-muted hover:bg-surface-hover transition-colors"
+            className="w-7 h-7 rounded-ui flex items-center justify-center text-ink-muted hover:bg-surface-hover transition-colors"
           >
             <ChevronRight size={16} aria-hidden="true" />
           </button>
@@ -101,7 +115,7 @@ export default function BookingCalendar({ events = [], currentMonth }: BookingCa
             <div
               key={index}
               className={`
-                min-h-[60px] p-1 rounded-lg border transition-all
+                min-h-[60px] p-1 rounded-ui border transition-all
                 ${!date ? "invisible" : ""}
                 ${isToday ? "bg-accent-bg/30 border-accent/30" : "bg-surface border-surface-border"}
                 ${dayEvents.length > 0 ? "cursor-pointer hover:border-accent/50" : ""}
@@ -109,10 +123,12 @@ export default function BookingCalendar({ events = [], currentMonth }: BookingCa
             >
               {date && (
                 <>
-                  <div className={`
+                  <div
+                    className={`
                     text-xs font-medium mb-1 w-6 h-6 flex items-center justify-center rounded-full
                     ${isToday ? "bg-accent-dark text-white" : "text-ink"}
-                  `}>
+                  `}
+                  >
                     {date.getDate()}
                   </div>
                   <div className="space-y-0.5">
@@ -120,7 +136,7 @@ export default function BookingCalendar({ events = [], currentMonth }: BookingCa
                       <div
                         key={event.id}
                         className={`
-                          text-[9px] px-1 py-0.5 rounded truncate
+                          text-3xs px-1 py-0.5 rounded-ui truncate
                           ${event.type === "check-in" ? "bg-success-bg text-success-text" : ""}
                           ${event.type === "check-out" ? "bg-warning-bg text-warning-text" : ""}
                           ${event.type === "maintenance" ? "bg-danger-bg text-danger-text" : ""}
@@ -130,9 +146,7 @@ export default function BookingCalendar({ events = [], currentMonth }: BookingCa
                       </div>
                     ))}
                     {dayEvents.length > 2 && (
-                      <div className="text-[9px] text-ink-subtle pl-1">
-                        +{dayEvents.length - 2} more
-                      </div>
+                      <div className="text-3xs text-ink-subtle pl-1">+{dayEvents.length - 2} more</div>
                     )}
                   </div>
                 </>
@@ -145,15 +159,15 @@ export default function BookingCalendar({ events = [], currentMonth }: BookingCa
       {/* Legend */}
       <div className="flex items-center gap-4 mt-4 pt-3 border-t border-surface-border">
         <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded bg-success-bg" />
+          <div className="w-3 h-3 rounded-ui bg-success-bg" />
           <span className="text-xs text-ink-subtle">Check-in</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded bg-warning-bg" />
+          <div className="w-3 h-3 rounded-ui bg-warning-bg" />
           <span className="text-xs text-ink-subtle">Check-out</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded bg-danger-bg" />
+          <div className="w-3 h-3 rounded-ui bg-danger-bg" />
           <span className="text-xs text-ink-subtle">Maintenance</span>
         </div>
       </div>

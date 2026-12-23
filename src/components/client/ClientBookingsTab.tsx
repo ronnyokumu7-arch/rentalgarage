@@ -12,15 +12,9 @@ import type { Booking, Vehicle } from "@/lib/types";
 import SectionCard from "@/components/ui/SectionCard";
 import DataTable from "@/components/ui/DataTable";
 import Pagination from "@/components/ui/Pagination";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { statusOf, BOOKING_STATUS } from "@/lib/status";
 import Spinner from "@/components/ui/Spinner";
-
-const statusColors: Record<string, "warning" | "accent" | "success" | "neutral" | "danger"> = {
-  pending: "warning", confirmed: "accent", active: "success", completed: "neutral", cancelled: "danger", no_show: "danger"
-};
-const statusLabels: Record<string, string> = {
-  pending: "Pending", confirmed: "Confirmed", active: "Active", completed: "Completed", cancelled: "Cancelled", no_show: "No Show"
-};
 
 export default function ClientBookingsTab({ clientId }: { clientId: number }) {
   const router = useRouter();
@@ -36,7 +30,7 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
       try {
         const [bookingsData, vehiclesData] = await Promise.all([
           bookingsApi.list({ client_id: clientId }),
-          vehiclesApi.list()
+          vehiclesApi.list(),
         ]);
         setBookings(bookingsData);
         setVehicles(vehiclesData);
@@ -49,7 +43,7 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
     fetchData();
   }, [clientId]);
 
-  const vehicleMap = new Map(vehicles.map(v => [v.id, v]));
+  const vehicleMap = new Map(vehicles.map((v) => [v.id, v]));
   const totalPages = Math.ceil(bookings.length / pageSize);
   const paginated = bookings.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
@@ -88,7 +82,9 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
         const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
         return (
           <div className="min-w-0">
-            <p className="text-xs text-gray-500">{start.toLocaleDateString()} → {end.toLocaleDateString()}</p>
+            <p className="text-xs text-gray-500">
+              {start.toLocaleDateString()} → {end.toLocaleDateString()}
+            </p>
             <p className="text-xs font-medium text-gray-700">{days} days</p>
           </div>
         );
@@ -97,9 +93,7 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
     {
       accessorKey: "status",
       header: "Status",
-      cell: ({ row }) => (
-        <Badge variant={statusColors[row.original.status]} dot>{statusLabels[row.original.status]}</Badge>
-      ),
+      cell: ({ row }) => <StatusBadge {...statusOf(BOOKING_STATUS, row.original.status)} />,
     },
     {
       accessorKey: "total_amount",
@@ -107,7 +101,11 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
       cell: ({ row }) => (
         <span className="text-sm font-semibold text-gray-900 flex items-center gap-1">
           <Banknote size={12} className="text-emerald-600" aria-hidden="true" />
-          {new Intl.NumberFormat("en-US", { style: "currency", currency: row.original.currency_code, maximumFractionDigits: 0 }).format(row.original.total_amount)}
+          {new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: row.original.currency_code,
+            maximumFractionDigits: 0,
+          }).format(row.original.total_amount)}
         </span>
       ),
     },
@@ -117,7 +115,7 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
       cell: ({ row }) => (
         <button
           onClick={() => router.push(`/dashboard/bookings/${row.original.id}`)}
-          className="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+          className="w-7 h-7 flex items-center justify-center rounded-ui bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors"
           title="View Booking"
         >
           <ChevronRight size={14} aria-hidden="true" />
@@ -126,7 +124,12 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
     },
   ];
 
-  if (loading) return <div className="flex justify-center p-8"><Spinner size="sm" /></div>;
+  if (loading)
+    return (
+      <div className="flex justify-center p-8">
+        <Spinner size="sm" />
+      </div>
+    );
 
   return (
     <SectionCard className="!p-0 bg-white border-slate-200 shadow-sm overflow-hidden">
@@ -156,22 +159,27 @@ export default function ClientBookingsTab({ clientId }: { clientId: number }) {
                       {vehicle ? `${vehicle.make} ${vehicle.model}` : `Vehicle #${booking.vehicle_id}`}
                     </span>
                     <span className="block mt-1 text-xs text-slate-500">
-                      {new Date(booking.start_date).toLocaleDateString()} → {new Date(booking.end_date).toLocaleDateString()}
+                      {new Date(booking.start_date).toLocaleDateString()} →{" "}
+                      {new Date(booking.end_date).toLocaleDateString()}
                     </span>
                     <span className="block mt-1 text-xs font-semibold text-slate-700">
                       {booking.currency_code} {Number(booking.total_amount).toLocaleString()}
                     </span>
                   </span>
-                  <Badge variant={statusColors[booking.status]} dot>
-                    {statusLabels[booking.status]}
-                  </Badge>
+                  <StatusBadge {...statusOf(BOOKING_STATUS, booking.status)} />
                 </button>
               );
             })}
           </div>
           {totalPages > 1 && (
             <div className="hidden md:block p-3 border-t border-slate-100">
-              <Pagination currentPage={currentPage} totalPages={totalPages} totalItems={bookings.length} pageSize={pageSize} onPageChange={setCurrentPage} />
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={bookings.length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+              />
             </div>
           )}
         </>

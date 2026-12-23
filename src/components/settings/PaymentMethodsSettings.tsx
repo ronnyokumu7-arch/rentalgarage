@@ -9,12 +9,12 @@ import type { PaymentGatewayPayload, GatewayType } from "@/lib/types";
 
 /**
  * @component PaymentMethodsSettings
- * @description 
+ * @description
  * The Tenant-facing wrapper for payment gateway configuration.
- * 
- * It wires the `usePaymentGateways` hook (scoped to the logged-in tenant) 
- * into the decoupled `PaymentGatewaysSection` UI. This component contains 
- * no API logic of its own—it simply resolves the create-vs-update decision 
+ *
+ * It wires the `usePaymentGateways` hook (scoped to the logged-in tenant)
+ * into the decoupled `PaymentGatewaysSection` UI. This component contains
+ * no API logic of its own—it simply resolves the create-vs-update decision
  * and passes data + callbacks down.
  */
 export default function PaymentMethodsSettings() {
@@ -39,11 +39,7 @@ export default function PaymentMethodsSettings() {
    * If a configId is present, we're editing an existing config → PATCH.
    * If not, we're adding a new gateway → POST.
    */
-  const handleSave = async (
-    payload: PaymentGatewayPayload,
-    gatewayType: GatewayType | string,
-    configId?: number
-  ) => {
+  const handleSave = async (payload: PaymentGatewayPayload, gatewayType: GatewayType | string, configId?: number) => {
     if (configId) {
       await updateGateway({ gatewayType, configId, payload });
     } else {
@@ -54,7 +50,7 @@ export default function PaymentMethodsSettings() {
   // ✅ GUARD: If there&apos;s no tenant context, fail gracefully (no crash)
   if (!tenantId) {
     return (
-      <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-2xl shadow-[var(--shadow-card)] p-8 text-center">
+      <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-card)] p-8 text-center">
         <p className="text-sm text-[var(--color-ink-muted)]">
           We couldn't identify your agency workspace. Please sign in again.
         </p>
@@ -65,7 +61,7 @@ export default function PaymentMethodsSettings() {
   return (
     <div className="space-y-4">
       {/* Context Banner: Explains where these details appear */}
-      <div className="flex items-start gap-3 p-4 rounded-2xl bg-[var(--color-primary-muted)] border border-[var(--color-primary)]/20">
+      <div className="flex items-start gap-3 p-4 rounded-ui bg-[var(--color-primary-muted)] border border-[var(--color-primary)]/20">
         <Info size={16} className="text-[var(--color-primary-text)] mt-0.5 flex-shrink-0" aria-hidden="true" />
         <p className="text-sm text-[var(--color-primary-text)] leading-relaxed">
           These payment methods are displayed on your invoices so clients know exactly how to pay for their bookings.

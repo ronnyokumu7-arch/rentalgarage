@@ -2,13 +2,21 @@
 
 import { useState } from "react";
 import {
-  Calendar, Wrench, ShieldCheck, WarningCircle as AlertCircle, Pulse as Activity, TrendUp as TrendingUp,
-  CheckCircle as CheckCircle2, Clock, Gauge,
+  Calendar,
+  Wrench,
+  ShieldCheck,
+  WarningCircle as AlertCircle,
+  Pulse as Activity,
+  TrendUp as TrendingUp,
+  CheckCircle as CheckCircle2,
+  Clock,
+  Gauge,
 } from "@phosphor-icons/react/ssr";
 import type { Vehicle } from "@/lib/types";
 import type { VehicleDerivedStats } from "@/hooks/fleet/useVehicleDetail";
 import { formatMoney } from "@/lib/fleet/constants";
 import { bodyTypeLabel } from "@/lib/fleet/body-types";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 interface VehicleSpecsPanelProps {
   vehicle: Vehicle;
@@ -31,11 +39,7 @@ const SPEC_ROWS = (v: Vehicle) => [
   { label: "Next Service", value: v.next_service_km ? `${v.next_service_km} km` : "Not set" },
 ];
 
-export default function VehicleSpecsPanel({
-  vehicle,
-  stats,
-  onOpenDocument,
-}: VehicleSpecsPanelProps) {
+export default function VehicleSpecsPanel({ vehicle, stats, onOpenDocument }: VehicleSpecsPanelProps) {
   const [activeTab, setActiveTab] = useState<Tab>("activity");
 
   const tabs: { id: Tab; label: string }[] = [
@@ -82,24 +86,17 @@ export default function VehicleSpecsPanel({
 
   const serviceBadge =
     serviceState === "due"
-      ? { label: "Service Due", tone: "rose" as const }
+      ? { label: "Service due", tone: "danger" as const }
       : serviceState === "soon"
-        ? { label: "Approaching", tone: "amber" as const }
+        ? { label: "Approaching", tone: "warning" as const }
         : serviceState === "ok"
-          ? { label: "On Schedule", tone: "emerald" as const }
-          : { label: "Not Set", tone: "muted" as const };
-
-  const badgeClasses = {
-    rose: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
-    amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
-    emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
-    muted: "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border-[var(--color-surface-border)]",
-  };
+          ? { label: "On schedule", tone: "success" as const }
+          : { label: "Not set", tone: "neutral" as const };
 
   return (
     <div className="space-y-3">
       {/* Specs card — always visible above the tabbed content */}
-      <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] p-4 sm:p-5">
+      <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-4 sm:p-5">
         <div className="flex items-center gap-2 mb-4">
           <Calendar size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
           <h2 className="text-sm font-bold text-[var(--color-ink)] tracking-tight">Vehicle Specs</h2>
@@ -107,9 +104,7 @@ export default function VehicleSpecsPanel({
         <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {SPEC_ROWS(vehicle).map((row) => (
             <div key={row.label} className="min-w-0">
-              <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                {row.label}
-              </dt>
+              <dt className="text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">{row.label}</dt>
               <dd
                 className={`text-xs sm:text-sm font-semibold text-[var(--color-ink)] mt-0.5 truncate ${
                   row.mono ? "font-mono" : ""
@@ -123,33 +118,27 @@ export default function VehicleSpecsPanel({
       </div>
 
       {/* ✅ NEW: Features & Equipment Card */}
-      <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] p-4 sm:p-5">
+      <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-4 sm:p-5">
         <div className="flex items-center gap-2 mb-3">
           <Wrench size={16} className="text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
           <h2 className="text-sm font-bold text-[var(--color-ink)] tracking-tight">Features & Equipment</h2>
         </div>
-        
+
         {vehicle.features && vehicle.features.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {vehicle.features.map((feature, idx) => (
-              <span
-                key={idx}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20"
-              >
-                <CheckCircle2 size={10} aria-hidden="true" />
-                {feature}
-              </span>
+              <StatusBadge key={idx} label={feature} tone="info" icon={CheckCircle2} />
             ))}
           </div>
         ) : (
-          <p className="text-[11px] text-[var(--color-ink-muted)] italic">
+          <p className="text-xs text-[var(--color-ink-muted)] italic">
             No features configured. Edit vehicle details to add equipment like spare wheel, car jack, radio, etc.
           </p>
         )}
       </div>
 
       {/* ✅ PREMIUM TABBED CONTENT — fixed-height panel, unified across tabs */}
-      <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] overflow-hidden">
+      <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] overflow-hidden">
         {/* Tab bar — equal-width tabs, no awkward stretch */}
         <div className="flex items-center border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/30">
           {tabs.map((t) => {
@@ -158,7 +147,7 @@ export default function VehicleSpecsPanel({
               <button
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
-                className={`flex-1 relative h-10 text-[11px] font-bold tracking-wide transition-colors ${
+                className={`flex-1 relative h-10 text-xs font-bold tracking-wide transition-colors ${
                   isActive
                     ? "text-[var(--color-primary)]"
                     : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
@@ -214,14 +203,14 @@ export default function VehicleSpecsPanel({
                 <button
                   key={doc.kind}
                   onClick={() => onOpenDocument(doc.kind)}
-                  className={`w-full flex items-center gap-3 p-3 rounded-lg border transition-colors text-left ${
+                  className={`w-full flex items-center gap-3 p-3 rounded-ui border transition-colors text-left ${
                     doc.hasFile || "optional" in doc
                       ? "border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 hover:border-[var(--color-primary)]/40"
                       : "border-rose-500/30 bg-rose-500/5 hover:border-rose-500/50"
                   }`}
                 >
                   <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                    className={`w-8 h-8 rounded-ui flex items-center justify-center flex-shrink-0 ${
                       doc.hasFile
                         ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                         : "optional" in doc
@@ -229,15 +218,23 @@ export default function VehicleSpecsPanel({
                           : "bg-rose-500/10 text-rose-500"
                     }`}
                   >
-                    {doc.hasFile ? <ShieldCheck size={14} aria-hidden="true" /> : <AlertCircle size={14} aria-hidden="true" />}
+                    {doc.hasFile ? (
+                      <ShieldCheck size={14} aria-hidden="true" />
+                    ) : (
+                      <AlertCircle size={14} aria-hidden="true" />
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-[var(--color-ink)]">{doc.label}</p>
-                    <p className="text-[10px] text-[var(--color-ink-muted)] truncate">
-                      {doc.hasFile ? doc.meta : "optional" in doc ? "Optional — tap to upload" : "Missing — tap to upload"}
+                    <p className="text-2xs text-[var(--color-ink-muted)] truncate">
+                      {doc.hasFile
+                        ? doc.meta
+                        : "optional" in doc
+                          ? "Optional — tap to upload"
+                          : "Missing — tap to upload"}
                     </p>
                   </div>
-                  <span className="text-[10px] font-bold text-[var(--color-primary)] flex-shrink-0">
+                  <span className="text-2xs font-bold text-[var(--color-primary)] flex-shrink-0">
                     {doc.hasFile ? "View" : "Upload"}
                   </span>
                 </button>
@@ -252,7 +249,7 @@ export default function VehicleSpecsPanel({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                    className={`w-8 h-8 rounded-ui flex items-center justify-center flex-shrink-0 ${
                       serviceState === "due"
                         ? "bg-rose-500/10 text-rose-500"
                         : serviceState === "soon"
@@ -272,7 +269,7 @@ export default function VehicleSpecsPanel({
                           ? `Next service at ${vehicle.next_service_km} km`
                           : "—"}
                     </p>
-                    <p className="text-[10px] text-[var(--color-ink-muted)]">
+                    <p className="text-2xs text-[var(--color-ink-muted)]">
                       {serviceState === "unset"
                         ? "Set a threshold from the actions menu"
                         : kmRemaining !== null
@@ -283,17 +280,13 @@ export default function VehicleSpecsPanel({
                     </p>
                   </div>
                 </div>
-                <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border flex-shrink-0 ${badgeClasses[serviceBadge.tone]}`}
-                >
-                  {serviceBadge.label}
-                </span>
+                <StatusBadge {...serviceBadge} className="shrink-0" />
               </div>
 
               {/* Progress bar */}
               {serviceState !== "unset" && vehicle.next_service_km && (
                 <div>
-                  <div className="flex items-center justify-between text-[9px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1.5">
+                  <div className="flex items-center justify-between text-3xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider mb-1.5">
                     <span>{vehicle.current_mileage} km</span>
                     <span>{vehicle.next_service_km} km</span>
                   </div>
@@ -307,10 +300,7 @@ export default function VehicleSpecsPanel({
                             : "bg-gradient-to-r from-emerald-400 to-emerald-600"
                       }`}
                       style={{
-                        width: `${Math.min(
-                          100,
-                          (vehicle.current_mileage / vehicle.next_service_km) * 100
-                        )}%`,
+                        width: `${Math.min(100, (vehicle.current_mileage / vehicle.next_service_km) * 100)}%`,
                       }}
                     />
                   </div>
@@ -344,7 +334,6 @@ export default function VehicleSpecsPanel({
               </div>
             </div>
           )}
-
         </div>
       </div>
     </div>
@@ -371,9 +360,7 @@ function ActivityRow({
 
   return (
     <div className="flex items-center gap-3">
-      <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${colors[tone]}`}>
-        {icon}
-      </div>
+      <div className={`w-7 h-7 rounded-ui flex items-center justify-center flex-shrink-0 ${colors[tone]}`}>{icon}</div>
       <span className="text-xs text-[var(--color-ink-muted)] flex-1">{label}</span>
       <span className="text-xs font-bold text-[var(--color-ink)] tabular-nums">{value}</span>
     </div>
@@ -391,24 +378,14 @@ function ServiceMetaRow({
   value: string;
   tone?: "muted" | "amber";
 }) {
-  const iconColor =
-    tone === "amber"
-      ? "text-amber-500"
-      : "text-[var(--color-ink-subtle)]";
-  const valueColor =
-    tone === "amber"
-      ? "text-amber-600 dark:text-amber-400"
-      : "text-[var(--color-ink)]";
+  const iconColor = tone === "amber" ? "text-amber-500" : "text-[var(--color-ink-subtle)]";
+  const valueColor = tone === "amber" ? "text-amber-600 dark:text-amber-400" : "text-[var(--color-ink)]";
 
   return (
     <div className="flex items-center gap-3">
-      <span className={`w-4 flex items-center justify-center flex-shrink-0 ${iconColor}`}>
-        {icon}
-      </span>
-      <span className="text-[11px] text-[var(--color-ink-muted)] flex-1">{label}</span>
-      <span className={`text-[11px] font-semibold tabular-nums ${valueColor}`}>
-        {value}
-      </span>
+      <span className={`w-4 flex items-center justify-center flex-shrink-0 ${iconColor}`}>{icon}</span>
+      <span className="text-xs text-[var(--color-ink-muted)] flex-1">{label}</span>
+      <span className={`text-xs font-semibold tabular-nums ${valueColor}`}>{value}</span>
     </div>
   );
 }

@@ -10,7 +10,9 @@ import PublicContractCompanyHeader from "@/components/contracts/public/PublicCon
 import PublicContractDetails from "@/components/contracts/public/PublicContractDetails";
 import PublicContractTermsSection from "@/components/contracts/public/PublicContractTermsSection";
 import PublicContractSignTab from "@/components/contracts/public/PublicContractSignTab";
-import PublicContractStatusBanner, { type ContractSigningStage } from "@/components/contracts/public/PublicContractStatusBanner";
+import PublicContractStatusBanner, {
+  type ContractSigningStage,
+} from "@/components/contracts/public/PublicContractStatusBanner";
 import ContractLoadingState from "@/components/ui/ContractLoadingState";
 import ContractErrorState from "@/components/ui/ContractErrorState";
 
@@ -35,23 +37,22 @@ export default function PublicContractViewPage() {
   const searchParams = useSearchParams();
   const portalToken = searchParams.get("portal");
   const token = params.token as string;
-  
-  const { 
-    contract, 
-    loading: contractLoading, 
-    error, 
-    signed, 
-    signContract, 
+
+  const {
+    contract,
+    loading: contractLoading,
+    error,
+    signed,
+    signContract,
     submitHandover,
     downloadPdf,
-    isDownloadingPdf
+    isDownloadingPdf,
   } = usePublicContract(token);
 
   // Right after the handover is signed, take the client straight to step 2 so
   // the handover's own signature isn't mistaken for signing the contract.
   const signSectionRef = useRef<HTMLDivElement>(null);
-  const scrollToSignature = () =>
-    signSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollToSignature = () => signSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   const handoverDone = Boolean(contract?.handover_signed_at);
   const handoverWasDone = useRef<boolean | null>(null);
   useEffect(() => {
@@ -75,20 +76,21 @@ export default function PublicContractViewPage() {
 
   // ✅ NEW: 3-State Execution Logic
   const isHandoverSigned = !!contract.handover_signed_at;
-  const handoverItems = contract.handover_items?.length
-    ? contract.handover_items
-    : DEFAULT_HANDOVER_ITEMS;
+  const handoverItems = contract.handover_items?.length ? contract.handover_items : DEFAULT_HANDOVER_ITEMS;
   const requiresHandover = handoverItems.length > 0;
-  
+
   const stage: ContractSigningStage = signed
-    ? requiresHandover && !isHandoverSigned ? "legacy" : "done"
-    : requiresHandover && !isHandoverSigned ? "handover" : "sign";
-  const canPayNow = Boolean(contract.invoice_token)
-    && contract.invoice_status !== "paid"
-    && contract.invoice_status !== "void";
+    ? requiresHandover && !isHandoverSigned
+      ? "legacy"
+      : "done"
+    : requiresHandover && !isHandoverSigned
+      ? "handover"
+      : "sign";
+  const canPayNow =
+    Boolean(contract.invoice_token) && contract.invoice_status !== "paid" && contract.invoice_status !== "void";
 
   return (
-    <div 
+    <div
       className="min-h-screen py-6 sm:py-12 px-3 sm:px-6 lg:px-8 force-light"
       style={{
         backgroundColor: brand.colors.light.bg,
@@ -96,12 +98,18 @@ export default function PublicContractViewPage() {
       }}
     >
       <div className="max-w-4xl mx-auto">
+        {portalToken && (
+          <a
+            href={`/portal/${portalToken}`}
+            className="mb-4 inline-flex items-center gap-2 rounded-ui border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-sm hover:bg-stone-50"
+          >
+            ← Back to your client portal
+          </a>
+        )}
 
-        {portalToken && <a href={`/portal/${portalToken}`} className="mb-4 inline-flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-sm hover:bg-stone-50">← Back to your client portal</a>}
-        
         {/* ✅ Main document card */}
-        <div 
-          className="rounded-xl sm:rounded-2xl overflow-hidden"
+        <div
+          className="rounded-ui sm:rounded-ui overflow-hidden"
           style={{
             backgroundColor: brand.colors.light.surface,
             border: `1px solid ${brand.colors.light.surfaceBorder}`,
@@ -119,9 +127,9 @@ export default function PublicContractViewPage() {
           />
 
           <PublicContractDetails contract={contract} />
-          
+
           {/* ✅ WIRED: Pass all dynamic terms and policies from the backend */}
-          <PublicContractTermsSection 
+          <PublicContractTermsSection
             key={token}
             contractTerms={contract.contract_terms}
             effectivePolicies={contract.effective_policies}
@@ -131,24 +139,16 @@ export default function PublicContractViewPage() {
             isContractSigned={signed}
             onSubmitHandover={submitHandover}
           />
-          
+
           {!signed && (!requiresHandover || isHandoverSigned) && (
             <div ref={signSectionRef} className="scroll-mt-4">
-              <PublicContractSignTab 
-                contract={contract}
-                onSign={signContract}
-                isSigned={signed}
-              />
+              <PublicContractSignTab contract={contract} onSign={signContract} isSigned={signed} />
             </div>
           )}
-
         </div>
 
         <div className="mt-6 sm:mt-8 text-center">
-          <p 
-            className="text-xs"
-            style={{ color: brand.colors.ink.faint }}
-          >
+          <p className="text-xs" style={{ color: brand.colors.ink.faint }}>
             Secured by Rental Garage • Contract generated on {formatDate(contract.created_at)}
           </p>
         </div>
@@ -173,7 +173,7 @@ export default function PublicContractViewPage() {
             </div>
             <a
               href={`/invoice/${contract.invoice_token}`}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-ui px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 sm:w-auto"
               style={{
                 background: brand.colors.primaryGradient,
                 boxShadow: `0 8px 18px ${brand.colors.primaryGlow}`,

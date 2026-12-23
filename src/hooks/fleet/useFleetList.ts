@@ -23,7 +23,6 @@ export function useFleetList() {
   const [actionLoadingId, setActionLoadingId] = useState<number | null>(null);
   const [openDropdownId, setOpenDropdownId] = useState<number | null>(null);
 
-
   // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
   const fetchVehicles = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -40,8 +39,8 @@ export function useFleetList() {
     }
   }, []);
 
-  // ✅ Background polling (SILENT) - useLiveRefresh passes silent=true
-  useLiveRefresh(fetchVehicles);
+  // Re-reads quietly when cars change anywhere.
+  useLiveRefresh(fetchVehicles, true, ["vehicles"]);
 
   // Initial load (LOUD)
   useEffect(() => {
@@ -196,14 +195,20 @@ export function useFleetList() {
   return {
     vehicles,
     loading,
-    search, setSearch,
-    statusFilter, setStatusFilter,
-    currentPage, setCurrentPage,
+    search,
+    setSearch,
+    statusFilter,
+    setStatusFilter,
+    currentPage,
+    setCurrentPage,
     pageSize,
-    garageVehicle, setGarageVehicle,
-    garageModalOpen, setGarageModalOpen,
+    garageVehicle,
+    setGarageVehicle,
+    garageModalOpen,
+    setGarageModalOpen,
     actionLoadingId,
-    openDropdownId, setOpenDropdownId,
+    openDropdownId,
+    setOpenDropdownId,
     handleStatusAction,
     handleArchive,
     handleRetire,

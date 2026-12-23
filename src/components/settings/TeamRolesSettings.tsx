@@ -5,7 +5,12 @@ import { APP_MESSAGES } from "@/lib/app-messages";
 import { useEffect, useState } from "react";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import {
-  ShieldCheck, CircleNotch as Loader2, FloppyDisk as Save, CheckCircle as CheckCircle2, Plus, Sparkle as Sparkles,
+  ShieldCheck,
+  CircleNotch as Loader2,
+  FloppyDisk as Save,
+  CheckCircle as CheckCircle2,
+  Plus,
+  Sparkle as Sparkles,
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import { roleTemplatesApi, type RoleTemplate, type PermissionMatrix } from "@/lib/api/role-templates";
@@ -15,7 +20,7 @@ export default function TeamRolesSettings() {
   const [saving, setSaving] = useState(false);
   const [matrix, setMatrix] = useState<PermissionMatrix>({});
   const [templates, setTemplates] = useState<RoleTemplate[]>([]);
-  
+
   const [selectedRoleId, setSelectedRoleId] = useState<number | null>(null);
   const [activePermissions, setActivePermissions] = useState<Set<string>>(new Set());
   const [hasChanges, setHasChanges] = useState(false);
@@ -25,10 +30,7 @@ export default function TeamRolesSettings() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const [matrixData, templatesData] = await Promise.all([
-          roleTemplatesApi.getMatrix(),
-          roleTemplatesApi.list(),
-        ]);
+        const [matrixData, templatesData] = await Promise.all([roleTemplatesApi.getMatrix(), roleTemplatesApi.list()]);
         setMatrix(matrixData);
         setTemplates(templatesData || []);
 
@@ -68,15 +70,15 @@ export default function TeamRolesSettings() {
   };
 
   const toggleCategory = (category: string) => {
-    const categoryPerms = matrix[category]?.map(p => p.key) || [];
-    const allSelected = categoryPerms.every(k => activePermissions.has(k));
-    
+    const categoryPerms = matrix[category]?.map((p) => p.key) || [];
+    const allSelected = categoryPerms.every((k) => activePermissions.has(k));
+
     setActivePermissions((prev) => {
       const next = new Set(prev);
       if (allSelected) {
-        categoryPerms.forEach(k => next.delete(k));
+        categoryPerms.forEach((k) => next.delete(k));
       } else {
-        categoryPerms.forEach(k => next.add(k));
+        categoryPerms.forEach((k) => next.add(k));
       }
       return next;
     });
@@ -109,21 +111,19 @@ export default function TeamRolesSettings() {
     );
   }
 
-  const currentRoleName = templates.find(t => t.id === selectedRoleId)?.job_title;
+  const currentRoleName = templates.find((t) => t.id === selectedRoleId)?.job_title;
 
   return (
     <div className="flex flex-col lg:flex-row gap-6 animate-in fade-in duration-300">
-      
       {/* LEFT PANEL: Role Selector */}
       {/* ✅ On mobile: horizontal pills. On desktop: sidebar list */}
       <div className="w-full lg:w-72 flex-shrink-0">
-        <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-2xl shadow-[var(--shadow-card)] overflow-hidden lg:sticky lg:top-6">
-          
+        <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-card)] overflow-hidden lg:sticky lg:top-6">
           <div className="px-4 py-3 lg:px-5 lg:py-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50 flex items-center justify-between">
-            <h3 className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] flex items-center gap-2">
+            <h3 className="text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)] flex items-center gap-2">
               <Sparkles size={12} className="text-[var(--color-primary)]" aria-hidden="true" /> Team Roles
             </h3>
-            <span className="text-[10px] font-bold text-[var(--color-ink-muted)] lg:hidden bg-[var(--color-surface)] px-2 py-0.5 rounded-full">
+            <span className="text-2xs font-bold text-[var(--color-ink-muted)] lg:hidden bg-[var(--color-surface)] px-2 py-0.5 rounded-full">
               {templates.length}
             </span>
           </div>
@@ -142,7 +142,11 @@ export default function TeamRolesSettings() {
                       : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] border border-transparent hover:border-[var(--color-surface-border)]"
                   }`}
                 >
-                  <ShieldCheck size={14} className={isActive ? "text-white" : "text-[var(--color-ink-subtle)]"} aria-hidden="true" />
+                  <ShieldCheck
+                    size={14}
+                    className={isActive ? "text-white" : "text-[var(--color-ink-subtle)]"}
+                    aria-hidden="true"
+                  />
                   {template.job_title}
                 </button>
               );
@@ -161,13 +165,17 @@ export default function TeamRolesSettings() {
                     <li key={template.id}>
                       <button
                         onClick={() => handleSelectRole(template.id)}
-                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-ui text-left transition-all ${
                           isActive
                             ? "bg-[var(--color-primary)]/10 text-[var(--color-primary-text)] border border-[var(--color-primary)]/20"
                             : "text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] border border-transparent"
                         }`}
                       >
-                        <ShieldCheck size={16} className={isActive ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"} aria-hidden="true" />
+                        <ShieldCheck
+                          size={16}
+                          className={isActive ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"}
+                          aria-hidden="true"
+                        />
                         <span className="text-sm font-medium truncate">{template.job_title}</span>
                       </button>
                     </li>
@@ -178,7 +186,7 @@ export default function TeamRolesSettings() {
           </div>
 
           <div className="p-3 border-t border-[var(--color-surface-border)]">
-            <button className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/5 hover:bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 transition-all active:scale-95">
+            <button className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-ui text-xs font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/5 hover:bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 transition-all active:scale-95">
               <Plus size={14} aria-hidden="true" /> Add New Role
             </button>
           </div>
@@ -190,7 +198,7 @@ export default function TeamRolesSettings() {
         {selectedRoleId ? (
           <>
             {/* Header Action Bar */}
-            <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-2xl shadow-[var(--shadow-card)] p-4 lg:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-card)] p-4 lg:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="min-w-0">
                 <h3 className="text-base lg:text-lg font-bold text-[var(--color-ink)] truncate">
                   Permissions for {currentRoleName}
@@ -202,9 +210,15 @@ export default function TeamRolesSettings() {
               <button
                 onClick={handleSave}
                 disabled={!hasChanges || saving}
-                className="flex-shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs lg:text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-95 shadow-[var(--shadow-md)]"
+                className="flex-shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-xs lg:text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-95 shadow-[var(--shadow-md)]"
               >
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : hasChanges ? <Save className="w-4 h-4" aria-hidden="true" /> : <CheckCircle2 className="w-4 h-4" aria-hidden="true" />}
+                {saving ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                ) : hasChanges ? (
+                  <Save className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                )}
                 {saving ? "Saving..." : hasChanges ? "Save Changes" : "All Saved"}
               </button>
             </div>
@@ -212,35 +226,44 @@ export default function TeamRolesSettings() {
             {/* Category Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {Object.entries(matrix).map(([category, permissions]) => {
-                const categoryKeys = permissions.map(p => p.key);
-                const selectedCount = categoryKeys.filter(k => activePermissions.has(k)).length;
+                const categoryKeys = permissions.map((p) => p.key);
+                const selectedCount = categoryKeys.filter((k) => activePermissions.has(k)).length;
                 const allSelected = selectedCount === categoryKeys.length;
                 const someSelected = selectedCount > 0 && !allSelected;
 
                 return (
-                  <div key={category} className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-2xl p-4 lg:p-5 shadow-sm">
+                  <div
+                    key={category}
+                    className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui p-4 lg:p-5 shadow-sm"
+                  >
                     <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--color-surface-border)]/50">
                       <h4 className="text-sm font-bold text-[var(--color-ink)]">{category}</h4>
-                      <button 
+                      <button
                         onClick={() => toggleCategory(category)}
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md transition-colors ${
-                          allSelected 
-                            ? "bg-[var(--color-success-bg)] text-[var(--color-success-text)]" 
+                        className={`text-2xs font-bold uppercase tracking-wider px-2 py-1 rounded-ui transition-colors ${
+                          allSelected
+                            ? "bg-[var(--color-success-bg)] text-[var(--color-success-text)]"
                             : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
                         }`}
                       >
-                        {allSelected ? "All Granted" : someSelected ? `${selectedCount}/${categoryKeys.length}` : "None"}
+                        {allSelected
+                          ? "All Granted"
+                          : someSelected
+                            ? `${selectedCount}/${categoryKeys.length}`
+                            : "None"}
                       </button>
                     </div>
                     <div className="space-y-3">
                       {permissions.map((perm) => {
                         const isOn = activePermissions.has(perm.key);
                         return (
-                          <label 
-                            key={perm.key} 
+                          <label
+                            key={perm.key}
                             className="flex items-center justify-between gap-3 cursor-pointer group py-1"
                           >
-                            <span className={`text-sm transition-colors ${isOn ? "text-[var(--color-ink)] font-medium" : "text-[var(--color-ink-muted)]"}`}>
+                            <span
+                              className={`text-sm transition-colors ${isOn ? "text-[var(--color-ink)] font-medium" : "text-[var(--color-ink-muted)]"}`}
+                            >
                               {perm.label}
                             </span>
                             {/* ✅ Premium Switch */}
@@ -271,7 +294,7 @@ export default function TeamRolesSettings() {
             </div>
           </>
         ) : (
-          <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-2xl shadow-[var(--shadow-card)] p-12 text-center">
+          <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-card)] p-12 text-center">
             <ShieldCheck className="w-12 h-12 text-[var(--color-ink-subtle)] mx-auto mb-4" aria-hidden="true" />
             <h3 className="text-lg font-bold text-[var(--color-ink)] mb-2">No Role Selected</h3>
             <p className="text-sm text-[var(--color-ink-muted)]">Select a role to edit its permissions.</p>

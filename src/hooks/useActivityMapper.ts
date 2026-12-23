@@ -65,7 +65,20 @@ export function useActivityMapper() {
     }
 
     // ✅ 3. BOOKING DEEP-LINKS
-    if (["booking_created", "create_booking", "booking_confirmed", "update_booking_status", "update_booking", "archive_booking", "restore_booking", "extend_booking", "trip_ending_today", "trip_overdue"].includes(type)) {
+    if (
+      [
+        "booking_created",
+        "create_booking",
+        "booking_confirmed",
+        "update_booking_status",
+        "update_booking",
+        "archive_booking",
+        "restore_booking",
+        "extend_booking",
+        "trip_ending_today",
+        "trip_overdue",
+      ].includes(type)
+    ) {
       return {
         id: activity.id,
         type,
@@ -77,13 +90,26 @@ export function useActivityMapper() {
         link: `/dashboard/bookings/${activity.booking_id || activity.target_id || activity.id}`,
         client_name,
         client_phone,
-        meta: summary.booking_days ? `${summary.booking_days} Days` : (summary.extra_days ? `+${summary.extra_days} Days` : activity.meta),
+        meta: summary.booking_days
+          ? `${summary.booking_days} Days`
+          : summary.extra_days
+            ? `+${summary.extra_days} Days`
+            : activity.meta,
         priority: activity.priority,
       };
     }
 
     // ✅ 4. VEHICLE/FLEET DEEP-LINKS
-    if (["vehicle_rented", "vehicle_returned", "vehicle_added", "create_vehicle", "mileage_due", "vehicle_insurance_expiring"].includes(type)) {
+    if (
+      [
+        "vehicle_rented",
+        "vehicle_returned",
+        "vehicle_added",
+        "create_vehicle",
+        "mileage_due",
+        "vehicle_insurance_expiring",
+      ].includes(type)
+    ) {
       const vehicle_id = activity.vehicle_id || activity.target_id || activity.id;
       const plate = summary.plate_number || activity.plate_number;
 
@@ -98,7 +124,11 @@ export function useActivityMapper() {
         link: `/dashboard/fleet/${vehicle_id}`,
         client_name,
         client_phone,
-        meta: summary.mileage ? `${summary.mileage} KM` : (summary.days_left ? `${summary.days_left} days left` : activity.meta),
+        meta: summary.mileage
+          ? `${summary.mileage} KM`
+          : summary.days_left
+            ? `${summary.days_left} days left`
+            : activity.meta,
         priority: activity.priority,
       };
     }

@@ -8,7 +8,7 @@ export default function PartnerMobileHeader({ onOpenMenu }: { onOpenMenu: () => 
       <button
         type="button"
         onClick={onOpenMenu}
-        className="p-2 rounded-lg hover:bg-surface-hover text-ink-primary"
+        className="p-2 rounded-ui hover:bg-surface-hover text-ink-primary"
         aria-label="Open menu"
       >
         <List size={24} weight="bold" />

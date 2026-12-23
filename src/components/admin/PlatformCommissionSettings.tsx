@@ -3,14 +3,21 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import React, { useEffect, useState } from "react";
-import { Wallet, Bank as Landmark, Phone, CircleNotch as Loader2, FloppyDisk as Save, Info } from "@phosphor-icons/react/ssr";
+import {
+  Wallet,
+  Bank as Landmark,
+  Phone,
+  CircleNotch as Loader2,
+  FloppyDisk as Save,
+  Info,
+} from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 
 const inputCls =
-  "w-full px-3 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-sm text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30";
+  "w-full px-3 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-sm text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30";
 const labelCls = "block text-xs font-semibold text-[var(--color-ink-muted)] mb-1.5";
-const hintCls = "text-[10px] text-[var(--color-ink-subtle)] mt-1";
+const hintCls = "text-2xs text-[var(--color-ink-subtle)] mt-1";
 
 export default function PlatformCommissionSettings() {
   const { settings, loading, saving, save } = usePlatformSettings();
@@ -77,7 +84,7 @@ export default function PlatformCommissionSettings() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6 max-w-3xl">
       {/* ── PAYG ENGINE ─────────────────────────────────────── */}
-      <section className="p-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm space-y-4">
+      <section className="p-5 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm space-y-4">
         <h3 className="text-sm font-bold text-[var(--color-ink)] flex items-center gap-2">
           <Wallet size={16} className="text-emerald-500" aria-hidden="true" /> PAYG Commission Engine
         </h3>
@@ -112,7 +119,7 @@ export default function PlatformCommissionSettings() {
       </section>
 
       {/* ── M-PESA PAYBILL TRIPLE ───────────────────────────── */}
-      <section className="p-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm space-y-4">
+      <section className="p-5 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm space-y-4">
         <h3 className="text-sm font-bold text-[var(--color-ink)] flex items-center gap-2">
           <Landmark size={16} className="text-blue-500" aria-hidden="true" /> M-Pesa Paybill — where tenants pay you
         </h3>
@@ -151,9 +158,9 @@ export default function PlatformCommissionSettings() {
             </p>
           </div>
         </div>
-        <div className="p-3 rounded-xl bg-blue-500/5 border border-blue-500/20 flex items-start gap-2">
+        <div className="p-3 rounded-ui bg-blue-500/5 border border-blue-500/20 flex items-start gap-2">
           <Info size={14} className="text-blue-500 shrink-0 mt-0.5" aria-hidden="true" />
-          <p className="text-[11px] text-[var(--color-ink-muted)]">
+          <p className="text-xs text-[var(--color-ink-muted)]">
             Changes go live instantly on every Tenant&apos;s <span className="font-bold">/commission/pay</span> page.
             You reconcile payments by matching the M-Pesa confirmation codes in the Commission tab.
           </p>
@@ -161,7 +168,7 @@ export default function PlatformCommissionSettings() {
       </section>
 
       {/* ── RECORD KEEPING ──────────────────────────────────── */}
-      <section className="p-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm">
+      <section className="p-5 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-sm">
         <h3 className="text-sm font-bold text-[var(--color-ink)] flex items-center gap-2 mb-4">
           <Phone size={16} className="text-amber-500" aria-hidden="true" /> Record Keeping & Support Contacts
         </h3>
@@ -191,15 +198,19 @@ export default function PlatformCommissionSettings() {
 
       {/* ── FOOTER ──────────────────────────────────────────── */}
       <div className="flex items-center justify-between gap-4">
-        <p className="text-[10px] text-[var(--color-ink-subtle)]">
+        <p className="text-2xs text-[var(--color-ink-subtle)]">
           {settings ? `Last updated ${new Date(settings.updated_at).toLocaleString()}` : ""}
         </p>
         <button
           type="submit"
           disabled={saving}
-          className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--color-primary)] text-white text-sm font-bold hover:opacity-90 transition-all disabled:opacity-50 shadow-lg shadow-[var(--color-primary)]/20"
+          className="flex items-center gap-2 px-6 py-3 rounded-ui bg-[var(--color-primary)] text-white text-sm font-bold hover:opacity-90 transition-all disabled:opacity-50 shadow-lg shadow-[var(--color-primary)]/20"
         >
-          {saving ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
+          {saving ? (
+            <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <Save size={16} aria-hidden="true" />
+          )}
           {saving ? "Saving..." : "Save Changes"}
         </button>
       </div>

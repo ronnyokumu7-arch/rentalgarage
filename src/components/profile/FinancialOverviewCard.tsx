@@ -11,11 +11,7 @@ interface FinancialOverviewCardProps {
   onAction: (type: "invoice" | "contract", action: "copy" | "download", id: number) => void;
 }
 
-export default function FinancialOverviewCard({ 
-  invoices, 
-  contracts, 
-  onAction 
-}: FinancialOverviewCardProps) {
+export default function FinancialOverviewCard({ invoices, contracts, onAction }: FinancialOverviewCardProps) {
   const [activeTab, setActiveTab] = useState<"invoices" | "contracts">("invoices");
 
   const recentInvoices = invoices.slice(0, 3);
@@ -38,7 +34,6 @@ export default function FinancialOverviewCard({
 
   return (
     <SectionCard className="card p-0 overflow-hidden">
-      
       {/* Header Bar with Premium Colored Toggle Switch */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/20">
         <div className="flex items-center gap-2.5">
@@ -47,37 +42,45 @@ export default function FinancialOverviewCard({
         </div>
 
         {/* Premium Colored Toggle Switch */}
-        <div className="flex items-center gap-1 p-1 bg-[var(--color-surface)] rounded-xl border border-[var(--color-surface-border)] shadow-xs">
+        <div className="flex items-center gap-1 p-1 bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-xs">
           <button
             onClick={() => setActiveTab("invoices")}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
-              activeTab === "invoices" 
-                ? "bg-[var(--color-primary)] text-white shadow-sm" 
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-ui text-xs font-semibold transition-all whitespace-nowrap ${
+              activeTab === "invoices"
+                ? "bg-[var(--color-primary)] text-white shadow-sm"
                 : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)]"
             }`}
           >
             <FileText size={14} aria-hidden="true" />
             <span>Invoices</span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${
-              activeTab === "invoices" ? "bg-white/20 text-white" : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
-            }`}>
+            <span
+              className={`text-2xs font-mono px-1.5 py-0.5 rounded-ui ${
+                activeTab === "invoices"
+                  ? "bg-white/20 text-white"
+                  : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
+              }`}
+            >
               {invoices.length}
             </span>
           </button>
-          
+
           <button
             onClick={() => setActiveTab("contracts")}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
-              activeTab === "contracts" 
-                ? "bg-[var(--color-primary)] text-white shadow-sm" 
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-ui text-xs font-semibold transition-all whitespace-nowrap ${
+              activeTab === "contracts"
+                ? "bg-[var(--color-primary)] text-white shadow-sm"
                 : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)]"
             }`}
           >
             <FileSignature size={14} aria-hidden="true" />
             <span>Contracts</span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${
-              activeTab === "contracts" ? "bg-white/20 text-white" : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
-            }`}>
+            <span
+              className={`text-2xs font-mono px-1.5 py-0.5 rounded-ui ${
+                activeTab === "contracts"
+                  ? "bg-white/20 text-white"
+                  : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
+              }`}
+            >
               {contracts.length}
             </span>
           </button>
@@ -86,10 +89,9 @@ export default function FinancialOverviewCard({
 
       {/* Content Area */}
       <div className="p-5">
-        
         {/* INVOICES LIST */}
-        {activeTab === "invoices" && (
-          recentInvoices.length > 0 ? (
+        {activeTab === "invoices" &&
+          (recentInvoices.length > 0 ? (
             <div className="space-y-3">
               {/* Table Header */}
               <div className="grid grid-cols-12 gap-4 px-3 py-2 border-b border-[var(--color-surface-border)]/50">
@@ -99,21 +101,19 @@ export default function FinancialOverviewCard({
                 <div className="col-span-3 label">Status</div>
                 <div className="col-span-1"></div>
               </div>
-              
+
               {/* Rows */}
               {recentInvoices.map((inv) => (
-                <div 
-                  key={inv.id} 
-                  className="grid grid-cols-12 gap-4 px-3 py-3 items-center rounded-xl bg-[var(--color-surface-hover)]/30 border border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/30 transition-all group"
+                <div
+                  key={inv.id}
+                  className="grid grid-cols-12 gap-4 px-3 py-3 items-center rounded-ui bg-[var(--color-surface-hover)]/30 border border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/30 transition-all group"
                 >
                   {/* Invoice Ref */}
                   <div className="col-span-3 flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] shrink-0">
+                    <div className="w-8 h-8 rounded-ui bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)] shrink-0">
                       <FileText size={14} aria-hidden="true" />
                     </div>
-                    <span className="font-mono font-medium text-[var(--color-ink)] truncate">
-                      {inv.invoice_number}
-                    </span>
+                    <span className="font-mono font-medium text-[var(--color-ink)] truncate">{inv.invoice_number}</span>
                   </div>
 
                   {/* Due Date */}
@@ -157,16 +157,13 @@ export default function FinancialOverviewCard({
           ) : (
             <div className="py-8 text-center">
               <p className="text-[var(--color-ink)] font-semibold text-base mb-1">No Invoices Found</p>
-              <p className="text-[var(--color-ink-muted)] text-sm">
-                Invoices for this client will appear here.
-              </p>
+              <p className="text-[var(--color-ink-muted)] text-sm">Invoices for this client will appear here.</p>
             </div>
-          )
-        )}
+          ))}
 
         {/* CONTRACTS LIST */}
-        {activeTab === "contracts" && (
-          recentContracts.length > 0 ? (
+        {activeTab === "contracts" &&
+          (recentContracts.length > 0 ? (
             <div className="space-y-3">
               {/* Table Header */}
               <div className="grid grid-cols-12 gap-4 px-3 py-2 border-b border-[var(--color-surface-border)]/50">
@@ -175,16 +172,16 @@ export default function FinancialOverviewCard({
                 <div className="col-span-3 label">Status</div>
                 <div className="col-span-1"></div>
               </div>
-              
+
               {/* Rows */}
               {recentContracts.map((contract) => (
-                <div 
-                  key={contract.id} 
-                  className="grid grid-cols-12 gap-4 px-3 py-3 items-center rounded-xl bg-[var(--color-surface-hover)]/30 border border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/30 transition-all group"
+                <div
+                  key={contract.id}
+                  className="grid grid-cols-12 gap-4 px-3 py-3 items-center rounded-ui bg-[var(--color-surface-hover)]/30 border border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/30 transition-all group"
                 >
                   {/* Booking Ref */}
                   <div className="col-span-4 flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-ui bg-purple-500/10 text-purple-500 flex items-center justify-center shrink-0">
                       <FileSignature size={14} aria-hidden="true" />
                     </div>
                     <span className="font-mono font-medium text-[var(--color-ink)] truncate">
@@ -231,9 +228,7 @@ export default function FinancialOverviewCard({
                 Active agreements for this client will appear here.
               </p>
             </div>
-          )
-        )}
-
+          ))}
       </div>
     </SectionCard>
   );

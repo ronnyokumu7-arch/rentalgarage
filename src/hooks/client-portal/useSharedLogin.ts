@@ -47,7 +47,7 @@ export function useSharedLogin() {
       setTenantId(null);
       setStep(found.length ? "agency" : "no-accounts");
     },
-    [loginWithTicket],
+    [loginWithTicket]
   );
 
   const start = useCallback(
@@ -64,7 +64,7 @@ export function useSharedLogin() {
         setResendIn(RESEND_WAIT_SECONDS);
         setStep("code");
       }),
-    [email, password, submission, openAccounts],
+    [email, password, submission, openAccounts]
   );
 
   const submitCredentials = (event: FormEvent) => {

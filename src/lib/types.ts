@@ -7,52 +7,52 @@ export interface User {
   full_name: string;
   role: UserRole;
   tenant_id?: number | null;
-  
+
   // Account Status
   is_active: boolean;
   is_suspended: boolean;
   suspension_reason?: string | null;
-  
+
   // Tenant Ownership (Agency Owner)
   is_tenant_owner?: boolean;
-  
+
   // Contact & Role Details
   phone_number?: string | null;
   department?: string | null;
   job_title?: string | null;
-  
+
   // Security & Access
   permissions?: string[];
   two_factor_enabled?: boolean;
   last_login_at?: string | null;
   password_changed_at?: string | null;
-  
+
   // Compliance
   id_number?: string | null;
   dl_number?: string | null;
   dl_expiry?: string | null;
-  
+
   // Media & Documents (Base64 or external URLs)
   avatar_url?: string | null;
   id_image_url?: string | null;
   dl_image_url?: string | null;
-  
+
   // Verification & Onboarding Lifecycle
   email_verified?: boolean;
   phone_verified?: boolean;
   is_onboarded?: boolean;
-  
+
   // Invite System
   invite_token?: string | null;
   invite_expires_at?: string | null;
-  
+
   // Security Audit
   account_locked_until?: string | null;
-  
+
   // UI Preferences
   theme_preference?: string | null;
   density_preference?: string | null;
-  
+
   // Timestamps
   created_at: string;
   updated_at: string;
@@ -123,45 +123,45 @@ export type DrivingArrangement = "pending" | "self_drive" | "own_driver" | "chau
 export interface Client {
   id: number;
   tenant_id: number;
-  
+
   // ✅ Name split (first_name/last_name are primary, full_name is computed)
   first_name: string | null;
   last_name: string | null;
   full_name: string;
-  
+
   email: string | null;
   phone: string;
-  
+
   // ✅ Identity slot
   id_type: "national_id" | "passport";
   id_number: string | null;
-  
+
   // ✅ Driving License
   dl_number: string | null;
   dl_expiry: string | null;
   dl_issued_date: string | null;
-  
+
   // ✅ Driving Arrangement
   driving_arrangement: DrivingArrangement;
-  
+
   // ✅ PORTAL AUTHENTICATION
   is_portal_user: boolean;
   last_login_at: string | null;
 
   // ✅ DRIVER LINKING
   // Legacy block (backend currently returns this via computed field)
-  driver?: ClientDriverBlock | null; 
+  driver?: ClientDriverBlock | null;
   // Future unified list (for the "My Drivers" portal view)
-  drivers?: Driver[] | null; 
-  
+  drivers?: Driver[] | null;
+
   status: ClientStatus;
-  
+
   // ✅ Vetting Track (read-only on frontend, managed by backend)
   verification_status: ClientVerificationStatus;
   selfie_with_id_image: string | null;
   vetted_at: string | null;
   rejection_notes: string | null;
-  
+
   // Addresses & Documents
   residential_address: string | null;
   work_address: string | null;
@@ -169,15 +169,15 @@ export interface Client {
   id_image_back: string | null;
   dl_image_front: string | null;
   avatar_image: string | null;
-  
+
   // Emergency Contact
   next_of_kin_name: string | null;
   next_of_kin_phone: string | null;
-  
+
   // Risk Flags
   is_flagged: boolean;
   flag_notes: string | null;
-  
+
   // Lifecycle
   is_archived: boolean;
   archived_at: string | null;
@@ -212,14 +212,14 @@ export type ClientCreate = {
   next_of_kin_name?: string | null;
   next_of_kin_phone?: string | null;
   driving_arrangement?: DrivingArrangement;
-  driver?: ClientDriverBlock | null; 
-  
+  driver?: ClientDriverBlock | null;
+
   // ✅ PORTAL AUTHENTICATION
   is_portal_user?: boolean;
   password?: string;
 };
 
-// ✅ ClientUpdate: All fields are optional. 
+// ✅ ClientUpdate: All fields are optional.
 // We use Partial<> to ensure we don't have to send the whole object on PATCH.
 export type ClientUpdate = Partial<{
   first_name: string;
@@ -238,21 +238,19 @@ export type ClientUpdate = Partial<{
   next_of_kin_phone: string | null;
   driving_arrangement: DrivingArrangement;
   driver: ClientDriverBlock | null;
-  
+
   // ✅ PORTAL AUTHENTICATION
   is_portal_user: boolean;
   password: string;
 }>;
 
 // ── Vehicles ────────────────────────────────────────────────────────────────
-export type VehicleStatus =
-  | "pending_activation" | "available" | "rented" 
-  | "maintenance" | "retired";  // ✅ awaiting_mileage removed
+export type VehicleStatus = "pending_activation" | "available" | "rented" | "maintenance" | "retired"; // ✅ awaiting_mileage removed
 
 export interface Vehicle {
   id: number;
   tenant_id: number;
-  
+
   make: string;
   model: string;
   year: number;
@@ -265,19 +263,19 @@ export interface Vehicle {
   daily_rate: number;
   current_mileage: number;
   next_service_km: number | null;
-  
+
   // ✅ LIFECYCLE: return mileage not yet logged (vehicle stays rentable)
   mileage_due: boolean;
-  
+
   // ✅ MILESTONE 2 & 3: Service Support Flags
   supports_airport_transfer: boolean;
   airport_transfer_base_rate: number | null;
   supports_wedding_service: boolean;
   wedding_base_rate: number | null;
-  
+
   // ✅ NEW: Vehicle Features/Equipment List (e.g., ["Spare Wheel", "Car Jack", "Radio"])
   features: string[] | null;
-  
+
   insurance_number: string | null;
   insurance_expiry: string | null;
   insurance_doc: string | null;
@@ -305,13 +303,13 @@ export interface VehicleCreate {
   insurance_number?: string | null;
   insurance_expiry?: string | null;
   notes?: string | null;
-  
+
   // ✅ MILESTONE 2 & 3: Service Support Flags
   supports_airport_transfer?: boolean;
   airport_transfer_base_rate?: number | null;
   supports_wedding_service?: boolean;
   wedding_base_rate?: number | null;
-  
+
   // ✅ NEW: Vehicle Features/Equipment List
   features?: string[] | null;
 }
@@ -338,7 +336,7 @@ export interface VehicleUpdate {
   airport_transfer_base_rate?: number | null;
   supports_wedding_service?: boolean;
   wedding_base_rate?: number | null;
-  
+
   // ✅ NEW: Vehicle Features/Equipment List
   features?: string[] | null;
 }
@@ -366,7 +364,7 @@ export interface DriverCreate extends DriverBase {
   status?: DriverStatus;
   pay_mode?: DriverPayMode;
   client_id?: number | null; // ✅ NEW: Link to client for client drivers
-  
+
   daily_fee?: number | string | null;
   overtime_hourly_fee?: number | string | null;
   night_accommodation_fee?: number | string | null;
@@ -389,7 +387,7 @@ export interface DriverUpdate {
   status?: DriverStatus;
   pay_mode?: DriverPayMode;
   client_id?: number | null; // ✅ NEW: Link to client for client drivers
-  
+
   daily_fee?: number | string | null;
   overtime_hourly_fee?: number | string | null;
   night_accommodation_fee?: number | string | null;
@@ -404,7 +402,7 @@ export interface Driver {
   id: number;
   tenant_id: number;
   client_id?: number | null; // ✅ NEW: Link to personal driver arrangement
-  
+
   full_name: string;
   phone: string;
   email?: string | null;
@@ -412,12 +410,12 @@ export interface Driver {
   dl_number: string;
   dl_expiry?: string | null;
   dl_issued_date?: string | null; // ✅ NEW
-  
+
   profile_photo_key?: string | null;
   id_front_key?: string | null;
   id_back_key?: string | null;
   dl_photo_key?: string | null;
-  
+
   // ✅ NEW: Vetting Track
   verification_status: DriverVerificationStatus;
   selfie_with_id_key?: string | null;
@@ -446,7 +444,7 @@ export interface DriverListItem {
   employment_type: DriverEmploymentType;
   pay_mode: DriverPayMode;
   client_id?: number | null; // ✅ NEW: Expose client link in list view
-  
+
   dl_expiry?: string | null;
   daily_fee?: number | string | null;
   delivery_commission?: number | string | null;
@@ -458,31 +456,29 @@ export interface DriverListItem {
 }
 
 // ─── Bookings ────────────────────────────────────────────────────────────────
-export type BookingStatus =
-  | "pending" | "confirmed" | "active"
-  | "completed" | "cancelled";  // ✅ no_show + awaiting_mileage removed (now 5 states)
+export type BookingStatus = "pending" | "confirmed" | "active" | "completed" | "cancelled"; // ✅ no_show + awaiting_mileage removed (now 5 states)
 
 // ✅ LIFECYCLE: WHY a booking was cancelled (preserved as data, not a status)
 export type CancellationReason =
-  | "client_cancelled"   // client backed out in advance
-  | "agency_cancelled"   // operator voided it
-  | "no_show"            // client never arrived (forfeit tier)
-  | "expired_unpaid";    // quotation/invoice lapsed unpaid
+  | "client_cancelled" // client backed out in advance
+  | "agency_cancelled" // operator voided it
+  | "no_show" // client never arrived (forfeit tier)
+  | "expired_unpaid"; // quotation/invoice lapsed unpaid
 
 // WHY the agency ended a running trip early (End trip early action).
 // "vehicle_fault": a partner's car earns its last unfinished day only if 12+ hours of it passed.
 export type EarlyEndReason =
-  | "vehicle_change"       // client wants a different car
-  | "client_ended_early"   // client returned the car early
-  | "vehicle_fault"        // car broke down / can't continue
+  | "vehicle_change" // client wants a different car
+  | "client_ended_early" // client returned the car early
+  | "vehicle_fault" // car broke down / can't continue
   | "other";
 
 // ✅ MILESTONE 1.1 & 3: Service type enum (aligned with backend constants)
 export type ServiceType =
   | "selfdrive"
   | "airport_transfer"
-  | "wedding"          // ✅ Aligned with backend (was "chauffeur_wedding")
-  | "pro_driver"       // ✅ Aligned with backend (was "chauffeur_pro_driver")
+  | "wedding" // ✅ Aligned with backend (was "chauffeur_wedding")
+  | "pro_driver" // ✅ Aligned with backend (was "chauffeur_pro_driver")
   | "chauffeur_hourly"
   | "corporate"
   | "city_excursion"
@@ -490,13 +486,7 @@ export type ServiceType =
   | "route_stops_service";
 
 export type BillingModel =
-  | "rolling_24h"
-  | "event_base"
-  | "hourly"
-  | "package"
-  | "fixed_route"
-  | "distance_time"
-  | "route_stops";
+  "rolling_24h" | "event_base" | "hourly" | "package" | "fixed_route" | "distance_time" | "route_stops";
 
 export interface ServiceConfig {
   billing_model: BillingModel | null;
@@ -576,7 +566,7 @@ export interface Booking {
   service_type: ServiceType;
   pickup_at?: string | null;
   scheduled_return_at?: string | null;
-  actual_return_at?: string | null;  // ✅ LIFECYCLE: set on complete (late-return reconciliation)
+  actual_return_at?: string | null; // ✅ LIFECYCLE: set on complete (late-return reconciliation)
   pricing_day_hours?: number | null;
   pricing_grace_minutes?: number | null;
   pricing_overtime_hourly_rate?: number | string | null;
@@ -597,7 +587,7 @@ export interface Booking {
   driver_id?: number | null;
 
   // ✅ MILESTONE 3: Service-specific details (JSON)
-  // Stores add-ons and configurations specific to the service_type 
+  // Stores add-ons and configurations specific to the service_type
   // (e.g., wedding extra hours, decoration fees, airport tolls).
   service_details?: Record<string, any> | null;
 
@@ -737,15 +727,15 @@ export interface Contract {
   share_token_expires_at?: string | null;
   signed_at?: string | null;
   signed_by_client: boolean;
-  client_signed_at: string | null;  // ✅ set on public sign
+  client_signed_at: string | null; // ✅ set on public sign
   created_at: string;
   updated_at: string;
 
   // ✅ NEW: Handover Checklist & Second Signature
-  handover_items: string[] | null;          // Snapshot of vehicle features at contract creation
-  handover_checklist: Record<string, boolean> | null;  // Client's tick-box selections
-  handover_signature_image_path: string | null;        // URL of the handover signature image
-  handover_signed_at: string | null;                   // When the client signed the handover
+  handover_items: string[] | null; // Snapshot of vehicle features at contract creation
+  handover_checklist: Record<string, boolean> | null; // Client's tick-box selections
+  handover_signature_image_path: string | null; // URL of the handover signature image
+  handover_signed_at: string | null; // When the client signed the handover
 
   booking_number?: string | null;
   client_id?: number | null;
@@ -800,9 +790,9 @@ export interface PublicContractView {
   }> | null;
 
   // ✅ NEW: Handover Checklist for the public signing page
-  handover_items?: string[] | null;                  // Snapshot of vehicle features to tick off
-  handover_checklist?: Record<string, boolean> | null;  // Client's current tick-box state (for resume)
-  handover_signed_at?: string | null;                // When handover was signed (null = not yet signed)
+  handover_items?: string[] | null; // Snapshot of vehicle features to tick off
+  handover_checklist?: Record<string, boolean> | null; // Client's current tick-box state (for resume)
+  handover_signed_at?: string | null; // When handover was signed (null = not yet signed)
 }
 
 // ─── Invoices ────────────────────────────────────────────────────────────────
@@ -817,7 +807,7 @@ export interface Invoice {
   booking_id: number | null;
   invoice_number: string;
   status: InvoiceStatus;
-  doc_type: InvoiceDocType;  // ✅ LIFECYCLE: quotation | invoice (legacy defaults to invoice)
+  doc_type: InvoiceDocType; // ✅ LIFECYCLE: quotation | invoice (legacy defaults to invoice)
   invoice_kind: "booking" | "extension";
   share_token?: string | null;
   share_token_expires_at?: string | null;
@@ -870,11 +860,11 @@ export interface InvoiceUpdate {
 // ─── Public Invoice Views ────────────────────────────────────────────────────
 export interface PublicPaymentDetails {
   // ── M-Pesa (from MpesaConfig) ───────────────────────────────────
-  method_type?: string | null;        // "paybill" | "till" | "pochi"
+  method_type?: string | null; // "paybill" | "till" | "pochi"
   business_shortcode?: string | null; // Paybill number
-  till_number?: string | null;        // Till or Pochi number
-  account_number?: string | null;     // Paybill account reference
-  account_name?: string | null;       // Display name for clients
+  till_number?: string | null; // Till or Pochi number
+  account_number?: string | null; // Paybill account reference
+  account_name?: string | null; // Display name for clients
 
   // ── Airtel Money (from AirtelMoneyConfig) ───────────────────────
   airtel_number?: string | null;
@@ -906,7 +896,7 @@ export interface PublicInvoiceView {
   amount_due: number | string;
   currency_code: string;
   status: InvoiceStatus;
-  doc_type: InvoiceDocType;  // ✅ LIFECYCLE: drives morphing page (quotation vs invoice mode)
+  doc_type: InvoiceDocType; // ✅ LIFECYCLE: drives morphing page (quotation vs invoice mode)
   invoice_kind: "booking" | "extension";
   due_date: string;
   remaining_balance?: number | string | null;
@@ -959,7 +949,7 @@ export interface Payment {
   recorded_by: number | null;
   notes: string | null;
   created_at: string;
-  
+
   booking_id?: number | null;
   invoice_number?: string | null;
   client_id?: number | null;
@@ -1003,7 +993,8 @@ export interface RoleTemplate {
 
 // ─── Tasks & Action Center ──────────────────────────────────────────────────
 export type TaskStatus = "unassigned" | "pending" | "in_progress" | "in_review" | "blocked" | "completed";
-export type TaskCategory = "fleet" | "finance" | "hr" | "booking" | "compliance" | "maintenance" | "operations" | "other";
+export type TaskCategory =
+  "fleet" | "finance" | "hr" | "booking" | "compliance" | "maintenance" | "operations" | "other";
 export type TaskPriority = "low" | "medium" | "high" | "urgent";
 
 export interface Task {
@@ -1057,8 +1048,7 @@ export interface TaskUpdate {
 
 // ─── Tenants & Subscriptions ─────────────────────────────────────────────────
 export type SubscriptionStatus =
-  | "trial" | "starter_trial" | "pending_verification"
-  | "active" | "past_due" | "suspended" | "cancelled";
+  "trial" | "starter_trial" | "pending_verification" | "active" | "past_due" | "suspended" | "cancelled";
 
 export type PaymentMethodType = "mpesa" | "airtel_money" | "card" | "paypal" | "bank";
 
@@ -1192,7 +1182,7 @@ export interface UpdateTenantPayload {
 }
 
 // ─── Payment Gateways ────────────────────────────────────────────────────────
-// Note: "stripe" is used for the gateway type, while "card" might be used 
+// Note: "stripe" is used for the gateway type, while "card" might be used
 // for the actual transaction method in the Payment model.
 export type GatewayType = "mpesa" | "airtel_money" | "bank" | "stripe" | "paypal";
 export type GatewayEnvironment = "sandbox" | "production";
@@ -1204,27 +1194,65 @@ export interface PaymentGatewayConfig {
   is_active: boolean;
   environment: GatewayEnvironment;
   // Dynamic masked credentials (e.g., consumer_key: "****1234")
-  [key: string]: any; 
+  [key: string]: any;
 }
 
 export interface PaymentGatewayPayload {
   environment?: GatewayEnvironment;
   is_active?: boolean;
   // Dynamic credentials to send to the backend (e.g., consumer_key, secret_key)
-  [key: string]: any; 
+  [key: string]: any;
 }
 
 // ─── Agency Health Dashboard Types ───────────────────────────────────────────
-export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
-export type TrendDirection = 'up' | 'down' | 'stable';
+export type RiskLevel = "low" | "medium" | "high" | "critical";
+export type TrendDirection = "up" | "down" | "stable";
 
-export interface HealthScore { score: number; riskLevel: RiskLevel; trend: TrendDirection; lastCalculatedAt: string; }
-export interface ActivityPulse { loginsLast7Days: number; loginsLast30Days: number; activeDaysThisMonth: number; lastActiveAt: string | null; avgSessionDurationMinutes: number; }
-export interface FleetUtilization { totalVehicles: number; activeVehicles: number; utilizationPercentage: number; idleVehiclesCount: number; }
-export interface RevenueVelocity { bookingsThisWeek: number; bookingsLastWeek: number; bookingsThisMonth: number; trend: TrendDirection; weeklyData: number[]; }
-export interface PaymentReliability { currentStreak: number; onTimePaymentRate: number; totalInvoicesPaid: number; overdueInvoicesCount: number; }
-export interface FeatureAdoption { modulesUsed: string[]; totalAvailableModules: number; adoptionPercentage: number; mostUsedModule: string; leastUsedModule: string | null; }
-export interface SupportTicketTrend { openTickets: number; closedThisMonth: number; avgResolutionTimeHours: number; trend: TrendDirection; }
+export interface HealthScore {
+  score: number;
+  riskLevel: RiskLevel;
+  trend: TrendDirection;
+  lastCalculatedAt: string;
+}
+export interface ActivityPulse {
+  loginsLast7Days: number;
+  loginsLast30Days: number;
+  activeDaysThisMonth: number;
+  lastActiveAt: string | null;
+  avgSessionDurationMinutes: number;
+}
+export interface FleetUtilization {
+  totalVehicles: number;
+  activeVehicles: number;
+  utilizationPercentage: number;
+  idleVehiclesCount: number;
+}
+export interface RevenueVelocity {
+  bookingsThisWeek: number;
+  bookingsLastWeek: number;
+  bookingsThisMonth: number;
+  trend: TrendDirection;
+  weeklyData: number[];
+}
+export interface PaymentReliability {
+  currentStreak: number;
+  onTimePaymentRate: number;
+  totalInvoicesPaid: number;
+  overdueInvoicesCount: number;
+}
+export interface FeatureAdoption {
+  modulesUsed: string[];
+  totalAvailableModules: number;
+  adoptionPercentage: number;
+  mostUsedModule: string;
+  leastUsedModule: string | null;
+}
+export interface SupportTicketTrend {
+  openTickets: number;
+  closedThisMonth: number;
+  avgResolutionTimeHours: number;
+  trend: TrendDirection;
+}
 
 export interface AgencyHealthData {
   score: HealthScore;
@@ -1253,8 +1281,6 @@ export interface UserUpdatePayload {
   density_preference?: string;
 }
 
-export type BadgeVariant = "success" | "warning" | "danger" | "accent" | "neutral" | "default";
-
 // ─── Pagination ──────────────────────────────────────────────────────────────
 export interface PaginatedResponse<T> {
   items: T[];
@@ -1264,17 +1290,9 @@ export interface PaginatedResponse<T> {
   total_pages: number;
 }
 
-
 // ─── Notifications ───────────────────────────────────────────────────────────
 
-export type NotificationType = 
-  | "booking" 
-  | "payment" 
-  | "client" 
-  | "vehicle" 
-  | "system" 
-  | "alert" 
-  | "contract";
+export type NotificationType = "booking" | "payment" | "client" | "vehicle" | "system" | "alert" | "contract";
 
 export type NotificationPriority = "low" | "normal" | "high";
 

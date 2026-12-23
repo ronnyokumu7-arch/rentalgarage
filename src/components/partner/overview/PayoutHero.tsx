@@ -9,7 +9,7 @@ import { runningText, statementMix, type PayMix } from "@/lib/partner/pay";
 function MiniFigure({ label, value, sign }: { label: string; value: string; sign?: "+" | "−" }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-on-brand/70">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-on-brand/70">{label}</p>
       <p className="mt-1 truncate text-sm font-bold tabular-nums text-on-brand sm:text-base">
         {sign && <span className="mr-0.5 text-on-brand/70">{sign}</span>}
         {money(value)}
@@ -42,10 +42,16 @@ export default function PayoutHero({ statement, mix, monthlyPay }: Props) {
   const running = runningText(statement);
 
   return (
-    <div className="relative min-w-0 overflow-hidden rounded-3xl bg-gradient-brand p-6 text-on-brand shadow-xl sm:p-8">
+    <div className="relative min-w-0 overflow-hidden rounded-ui bg-gradient-brand p-6 text-on-brand shadow-xl sm:p-8">
       {/* Soft light in the corners: brand colour only, purely decorative. */}
-      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-on-brand/10 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-on-brand/5 blur-3xl" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-on-brand/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-on-brand/5 blur-3xl"
+      />
 
       <div className="relative space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -84,7 +90,9 @@ export default function PayoutHero({ statement, mix, monthlyPay }: Props) {
           </p>
         </div>
 
-        <div className={`grid gap-4 border-t border-on-brand/15 pt-5 ${earned.length > 1 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
+        <div
+          className={`grid gap-4 border-t border-on-brand/15 pt-5 ${earned.length > 1 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}
+        >
           {earned.map((f) => (
             <MiniFigure key={f.label} label={f.label} value={f.value} sign="+" />
           ))}
@@ -93,7 +101,7 @@ export default function PayoutHero({ statement, mix, monthlyPay }: Props) {
         </div>
 
         {running && (
-          <p className="inline-flex items-center gap-2 rounded-xl bg-on-brand/10 px-3 py-2 text-xs text-on-brand">
+          <p className="inline-flex items-center gap-2 rounded-ui bg-on-brand/10 px-3 py-2 text-xs text-on-brand">
             <Clock size={14} weight="bold" aria-hidden="true" className="shrink-0" />
             {running}
           </p>

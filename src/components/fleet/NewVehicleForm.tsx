@@ -39,13 +39,11 @@ interface NewVehicleFormProps {
 }
 
 const inputClass =
-  "w-full px-3 py-2.5 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
+  "w-full px-3 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
 const selectClass =
-  "w-full px-3 py-2.5 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm appearance-none cursor-pointer";
-const labelClass =
-  "block text-[10px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
-const sectionClass =
-  "bg-[var(--color-surface)] rounded-xl border border-[var(--color-surface-border)] p-3.5 sm:p-4";
+  "w-full px-3 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm appearance-none cursor-pointer";
+const labelClass = "block text-2xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
+const sectionClass = "bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-3.5 sm:p-4";
 
 export default function NewVehicleForm({
   loading,
@@ -77,7 +75,7 @@ export default function NewVehicleForm({
     file: File | null;
     setFile: (f: File | null) => void;
   }) => (
-    <label className="group relative flex flex-col items-center justify-center p-2 sm:p-3 rounded-lg border-2 border-dashed border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/50 hover:bg-[var(--color-primary)]/5 transition-all cursor-pointer min-h-[70px]">
+    <label className="group relative flex flex-col items-center justify-center p-2 sm:p-3 rounded-ui border-2 border-dashed border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/50 hover:bg-[var(--color-primary)]/5 transition-all cursor-pointer min-h-[70px]">
       <input
         type="file"
         accept="image/*,application/pdf"
@@ -89,7 +87,7 @@ export default function NewVehicleForm({
           <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[var(--color-success-bg)] text-[var(--color-success-text)] flex items-center justify-center mb-1 flex-shrink-0">
             <CheckCircle size={12} aria-hidden="true" />
           </div>
-          <p className="text-[9px] font-bold text-[var(--color-ink)] truncate max-w-[60px] sm:max-w-[70px] text-center">
+          <p className="text-3xs font-bold text-[var(--color-ink)] truncate max-w-[60px] sm:max-w-[70px] text-center">
             {file.name}
           </p>
         </>
@@ -98,7 +96,7 @@ export default function NewVehicleForm({
           <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] group-hover:text-[var(--color-primary)] flex items-center justify-center mb-1 flex-shrink-0">
             <Icon size={12} aria-hidden="true" />
           </div>
-          <p className="text-[9px] font-semibold text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink)] text-center leading-tight">
+          <p className="text-3xs font-semibold text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink)] text-center leading-tight">
             {label}
           </p>
         </>
@@ -112,9 +110,23 @@ export default function NewVehicleForm({
       className="max-w-6xl mx-auto p-3.5 sm:p-6 grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4 items-start pb-12 sm:pb-6"
     >
       {draftReady && (pendingVehicleId || formData.make || formData.plate_number || formData.daily_rate) && (
-        <div className="lg:col-span-2 flex items-center justify-between gap-3 rounded-lg bg-[var(--color-surface-hover)] px-3 py-2 text-[11px] text-[var(--color-ink-muted)]">
-          <span>{pendingVehicleId ? `Vehicle #${pendingVehicleId} is saved. Re-select any documents that still need uploading, then submit to continue without creating a duplicate.` : draftStorageAvailable ? "Your vehicle form is saved in this browser tab for 24 hours. Selected files need to be chosen again if you return." : "Your browser could not save this draft. Keep this page open until you finish."}</span>
-          {!pendingVehicleId && clearDraft && <button type="button" onClick={clearDraft} className="shrink-0 font-semibold text-[var(--color-danger)] hover:underline">Discard draft</button>}
+        <div className="lg:col-span-2 flex items-center justify-between gap-3 rounded-ui bg-[var(--color-surface-hover)] px-3 py-2 text-xs text-[var(--color-ink-muted)]">
+          <span>
+            {pendingVehicleId
+              ? `Vehicle #${pendingVehicleId} is saved. Re-select any documents that still need uploading, then submit to continue without creating a duplicate.`
+              : draftStorageAvailable
+                ? "Your vehicle form is saved in this browser tab for 24 hours. Selected files need to be chosen again if you return."
+                : "Your browser could not save this draft. Keep this page open until you finish."}
+          </span>
+          {!pendingVehicleId && clearDraft && (
+            <button
+              type="button"
+              onClick={clearDraft}
+              className="shrink-0 font-semibold text-[var(--color-danger)] hover:underline"
+            >
+              Discard draft
+            </button>
+          )}
         </div>
       )}
       {/* LEFT COLUMN: Identity + Compliance */}
@@ -122,7 +134,7 @@ export default function NewVehicleForm({
         {/* Section 1: Identity */}
         <section className={sectionClass}>
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-6 h-6 rounded-md bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center flex-shrink-0">
+            <div className="w-6 h-6 rounded-ui bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center flex-shrink-0">
               <Car size={14} aria-hidden="true" />
             </div>
             <h3 className="text-sm font-bold text-[var(--color-ink)]">Vehicle Identity</h3>
@@ -157,7 +169,8 @@ export default function NewVehicleForm({
                   </select>
                   <ChevronDown
                     size={14}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none"
+                    aria-hidden="true"
                   />
                 </div>
               </div>
@@ -169,7 +182,8 @@ export default function NewVehicleForm({
                 <div className="relative">
                   <Hash
                     size={13}
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true"
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none"
+                    aria-hidden="true"
                   />
                   <input
                     type="text"
@@ -206,23 +220,23 @@ export default function NewVehicleForm({
         {/* Section 2: Compliance */}
         <section className={sectionClass}>
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-6 h-6 rounded-md bg-purple-500/10 text-purple-500 flex items-center justify-center flex-shrink-0">
+            <div className="w-6 h-6 rounded-ui bg-purple-500/10 text-purple-500 flex items-center justify-center flex-shrink-0">
               <Shield size={14} aria-hidden="true" />
             </div>
             <h3 className="text-sm font-bold text-[var(--color-ink)]">Compliance</h3>
           </div>
 
           {hasInsurance ? (
-            <div className="mb-3 p-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg flex items-center gap-2">
+            <div className="mb-3 p-2 bg-emerald-500/10 border border-emerald-500/20 rounded-ui flex items-center gap-2">
               <CheckCircle size={13} className="text-emerald-500 flex-shrink-0" aria-hidden="true" />
-              <p className="text-[10px] sm:text-xs text-emerald-400 font-medium">
+              <p className="text-2xs sm:text-xs text-emerald-400 font-medium">
                 Vehicle can be activated immediately after onboarding.
               </p>
             </div>
           ) : (
-            <div className="mb-3 p-2 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-center gap-2">
+            <div className="mb-3 p-2 bg-amber-500/10 border border-amber-500/20 rounded-ui flex items-center gap-2">
               <AlertCircle size={13} className="text-amber-500 flex-shrink-0" aria-hidden="true" />
-              <p className="text-[10px] sm:text-xs text-amber-400 font-medium">
+              <p className="text-2xs sm:text-xs text-amber-400 font-medium">
                 Add insurance details to enable immediate activation.
               </p>
             </div>
@@ -244,7 +258,8 @@ export default function NewVehicleForm({
               <div className="relative">
                 <Calendar
                   size={13}
-                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true"
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none"
+                  aria-hidden="true"
                 />
                 <input
                   type="date"
@@ -259,24 +274,9 @@ export default function NewVehicleForm({
           <div>
             <label className={labelClass}>Documents ({docCount}/3 uploaded)</label>
             <div className="grid grid-cols-3 gap-2">
-              <FileUploadSlot
-                label="Insurance"
-                icon={FileText}
-                file={insuranceFile}
-                setFile={setInsuranceFile}
-              />
-              <FileUploadSlot
-                label="Inspection"
-                icon={FileText}
-                file={inspectionFile}
-                setFile={setInspectionFile}
-              />
-              <FileUploadSlot
-                label="Service (optional)"
-                icon={FileText}
-                file={serviceFile}
-                setFile={setServiceFile}
-              />
+              <FileUploadSlot label="Insurance" icon={FileText} file={insuranceFile} setFile={setInsuranceFile} />
+              <FileUploadSlot label="Inspection" icon={FileText} file={inspectionFile} setFile={setInspectionFile} />
+              <FileUploadSlot label="Service (optional)" icon={FileText} file={serviceFile} setFile={setServiceFile} />
             </div>
           </div>
         </section>
@@ -287,7 +287,7 @@ export default function NewVehicleForm({
         {/* Financials */}
         <section className={sectionClass}>
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-6 h-6 rounded-md bg-emerald-500/10 text-emerald-500 flex items-center justify-center flex-shrink-0">
+            <div className="w-6 h-6 rounded-ui bg-emerald-500/10 text-emerald-500 flex items-center justify-center flex-shrink-0">
               <DollarSign size={14} aria-hidden="true" />
             </div>
             <h3 className="text-sm font-bold text-[var(--color-ink)]">Financials & Usage</h3>
@@ -314,7 +314,8 @@ export default function NewVehicleForm({
                 <div className="relative">
                   <Gauge
                     size={13}
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none" aria-hidden="true"
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none"
+                    aria-hidden="true"
                   />
                   <input
                     type="number"
@@ -344,7 +345,7 @@ export default function NewVehicleForm({
         {/* ✅ NEW: Features & Equipment */}
         <section className={sectionClass}>
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-6 h-6 rounded-md bg-cyan-500/10 text-cyan-500 flex items-center justify-center flex-shrink-0">
+            <div className="w-6 h-6 rounded-ui bg-cyan-500/10 text-cyan-500 flex items-center justify-center flex-shrink-0">
               <Wrench size={14} aria-hidden="true" />
             </div>
             <h3 className="text-sm font-bold text-[var(--color-ink)]">Features & Equipment</h3>
@@ -354,10 +355,10 @@ export default function NewVehicleForm({
             value={formData.features || ""}
             onChange={(e) => updateField("features", e.target.value)}
             rows={3}
-            className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm resize-none"
+            className="w-full px-3 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm resize-none"
             placeholder="Spare Wheel, Car Jack, First Aid Kit, Radio, Reflective Vest"
           />
-          <p className="text-[10px] text-[var(--color-ink-muted)] mt-1.5 leading-relaxed">
+          <p className="text-2xs text-[var(--color-ink-muted)] mt-1.5 leading-relaxed">
             Separate items with commas. These appear on the client&apos;s handover checklist at signing.
           </p>
         </section>
@@ -365,7 +366,7 @@ export default function NewVehicleForm({
         {/* Internal Notes */}
         <section className={sectionClass}>
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-6 h-6 rounded-md bg-amber-500/10 text-amber-500 flex items-center justify-center flex-shrink-0">
+            <div className="w-6 h-6 rounded-ui bg-amber-500/10 text-amber-500 flex items-center justify-center flex-shrink-0">
               <StickyNote size={14} aria-hidden="true" />
             </div>
             <h3 className="text-sm font-bold text-[var(--color-ink)]">Internal Notes</h3>
@@ -374,17 +375,17 @@ export default function NewVehicleForm({
             value={formData.notes}
             onChange={(e) => updateField("notes", e.target.value)}
             rows={3}
-            className="w-full px-3 py-2.5 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm resize-none"
+            className="w-full px-3 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm resize-none"
             placeholder="Any specific conditions, accessories, or notes about this vehicle..."
           />
         </section>
 
         {/* CTA Card */}
-        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-surface-border)] p-4">
+        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-4">
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-lg shadow-[var(--color-primary)]/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-lg shadow-[var(--color-primary)]/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
           >
             {loading ? (
               <>
@@ -398,7 +399,7 @@ export default function NewVehicleForm({
               </>
             )}
           </button>
-          <p className="text-[10px] text-center text-[var(--color-ink-muted)] mt-2">
+          <p className="text-2xs text-center text-[var(--color-ink-muted)] mt-2">
             Vehicle will be added in pending activation state
           </p>
         </div>

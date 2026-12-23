@@ -13,14 +13,15 @@ import {
   Clock,
   CurrencyDollar,
   User,
-  CheckCircle,
-  WarningCircle,
   XCircle,
   Phone,
 } from "@phosphor-icons/react";
 
 import { useClientAuth } from "@/context/ClientAuthProvider";
 import { clientsApi, type PortalBooking } from "@/lib/api/clients";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { BOOKING_STATUS, statusOf } from "@/lib/status";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 type LoadError = "not_found" | "failed" | null;
 
@@ -34,23 +35,31 @@ export default function ClientBookingDetailsPage() {
   const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
   const bookingId = Number(rawId);
 
-  const loadBooking = useCallback(() => {
-    if (!Number.isInteger(bookingId) || bookingId <= 0) {
-      setError("not_found");
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    clientsApi
-      .getMyBooking(bookingId)
-      .then((data) => setBooking(data))
-      .catch((err) => {
-        console.error("Failed to fetch booking:", err);
-        setError(err?.response?.status === 404 ? "not_found" : "failed");
-      })
-      .finally(() => setLoading(false));
-  }, [bookingId]);
+  // `silent` re-reads (live changes, returning to the tab) keep the page as it is.
+  const loadBooking = useCallback(
+    (silent = false) => {
+      if (!Number.isInteger(bookingId) || bookingId <= 0) {
+        setError("not_found");
+        setLoading(false);
+        return;
+      }
+      if (!silent) {
+        setLoading(true);
+        setError(null);
+      }
+      clientsApi
+        .getMyBooking(bookingId)
+        .then((data) => setBooking(data))
+        .catch((err) => {
+          console.error("Failed to fetch booking:", err);
+          if (!silent) setError(err?.response?.status === 404 ? "not_found" : "failed");
+        })
+        .finally(() => {
+          if (!silent) setLoading(false);
+        });
+    },
+    [bookingId]
+  );
 
   useEffect(() => {
     if (authLoading) return;
@@ -59,7 +68,10 @@ export default function ClientBookingDetailsPage() {
       return;
     }
     loadBooking();
-  }, [authLoading, client, loadBooking]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, client?.id, loadBooking]);
+
+  useLiveRefresh(loadBooking, Boolean(client), ["bookings", "invoices", "contracts", "payments", "quotations"]);
 
   if (authLoading || loading) {
     return (
@@ -73,7 +85,7 @@ export default function ClientBookingDetailsPage() {
     const notFound = error !== "failed";
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-        <div className="w-16 h-16 rounded-2xl bg-danger-bg flex items-center justify-center mb-4">
+        <div className="w-16 h-16 rounded-ui bg-danger-bg flex items-center justify-center mb-4">
           <XCircle size={32} className="text-danger" />
         </div>
         <h2 className="text-lg font-bold text-ink font-display mb-2">
@@ -87,13 +99,13 @@ export default function ClientBookingDetailsPage() {
         <div className="flex items-center gap-3">
           {!notFound && (
             <button
-              onClick={loadBooking}
-              className="px-4 py-2 rounded-lg text-sm font-semibold bg-surface border border-surface-border hover:bg-surface-hover transition-colors"
+              onClick={() => loadBooking()}
+              className="px-4 py-2 rounded-ui text-sm font-semibold bg-surface border border-surface-border hover:bg-surface-hover transition-colors"
             >
               Retry
             </button>
           )}
-          <Link href="/client/bookings" className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold">
+          <Link href="/client/bookings" className="btn-primary px-4 py-2 rounded-ui text-sm font-semibold">
             Back to Bookings
           </Link>
         </div>
@@ -101,7 +113,7 @@ export default function ClientBookingDetailsPage() {
     );
   }
 
-  const statusConfig = getStatusConfig(booking.status);
+  const status = statusOf(BOOKING_STATUS, booking.status);
   const startDate = formatDate(booking.start_date);
   const endDate = formatDate(booking.end_date);
   const pickupTime = formatTime(booking.pickup_at || booking.start_date);
@@ -113,35 +125,25 @@ export default function ClientBookingDetailsPage() {
       <div className="flex items-center gap-3">
         <Link
           href="/client/bookings"
-          className="p-2 rounded-lg hover:bg-surface-hover text-ink-muted transition-colors"
+          className="p-2 rounded-ui hover:bg-surface-hover text-ink-muted transition-colors"
           aria-label="Back to bookings"
         >
           <ArrowLeft size={20} weight="bold" />
         </Link>
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-ink-muted font-mono">
-            Booking #{booking.booking_number || booking.id}
-          </p>
+          <p className="text-xs text-ink-muted font-mono">Booking #{booking.booking_number || booking.id}</p>
           <h1 className="text-lg sm:text-xl font-bold text-ink font-display tracking-tight truncate">
             Booking Details
           </h1>
         </div>
-        <span
-          className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border ${statusConfig.bgClass}`}
-        >
-          {statusConfig.icon}
-          {statusConfig.label}
+        <span className="hidden sm:inline-flex">
+          <StatusBadge {...status} />
         </span>
       </div>
 
       {/* Mobile Status Badge */}
       <div className="sm:hidden">
-        <span
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border ${statusConfig.bgClass}`}
-        >
-          {statusConfig.icon}
-          {statusConfig.label}
-        </span>
+        <StatusBadge {...status} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -151,7 +153,7 @@ export default function ClientBookingDetailsPage() {
           <SectionCard title="Trip Summary" icon={<Car size={20} className="text-primary" weight="bold" />}>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-bg-elevated flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-ui bg-bg-elevated flex items-center justify-center shrink-0">
                   <Car size={20} className="text-ink-muted" weight="bold" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -213,9 +215,7 @@ export default function ClientBookingDetailsPage() {
                   {booking.driver.full_name.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-bold text-ink font-display text-base truncate">
-                    {booking.driver.full_name}
-                  </p>
+                  <p className="font-bold text-ink font-display text-base truncate">{booking.driver.full_name}</p>
                   {booking.driver.phone && (
                     <div className="flex items-center gap-3 mt-1.5 text-xs text-ink-muted">
                       <span className="inline-flex items-center gap-1">
@@ -232,13 +232,9 @@ export default function ClientBookingDetailsPage() {
           {/* Cancellation (if applicable) */}
           {booking.status === "cancelled" && (
             <SectionCard title="Cancellation" icon={<XCircle size={20} className="text-primary" weight="bold" />}>
-              <p className="text-sm text-ink">
-                {booking.cancellation_reason || "This booking was cancelled."}
-              </p>
+              <p className="text-sm text-ink">{booking.cancellation_reason || "This booking was cancelled."}</p>
               {booking.cancelled_at && (
-                <p className="text-xs text-ink-muted mt-2">
-                  Cancelled on {formatDate(booking.cancelled_at)}
-                </p>
+                <p className="text-xs text-ink-muted mt-2">Cancelled on {formatDate(booking.cancelled_at)}</p>
               )}
             </SectionCard>
           )}
@@ -285,25 +281,15 @@ export default function ClientBookingDetailsPage() {
 
 // ─── Reusable Components ───────────────────────────────────────────────────
 
-function SectionCard({
-  title,
-  icon,
-  children,
-}: {
-  title: string;
-  icon: React.ReactNode;
-  children: React.ReactNode;
-}) {
+function SectionCard({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-surface rounded-2xl border border-surface-border shadow-card overflow-hidden"
+      className="bg-surface rounded-ui border border-surface-border shadow-card overflow-hidden"
     >
       <div className="flex items-center gap-2.5 px-5 py-3.5 border-b border-surface-border bg-bg/50">
-        <div className="w-8 h-8 rounded-lg bg-primary-muted flex items-center justify-center">
-          {icon}
-        </div>
+        <div className="w-8 h-8 rounded-ui bg-primary-muted flex items-center justify-center">{icon}</div>
         <h2 className="font-bold text-ink font-display text-sm">{title}</h2>
       </div>
       <div className="p-5">{children}</div>
@@ -313,10 +299,10 @@ function SectionCard({
 
 function LocationRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="flex items-start gap-2.5 p-3 rounded-xl bg-bg/50 border border-surface-border-subtle">
+    <div className="flex items-start gap-2.5 p-3 rounded-ui bg-bg/50 border border-surface-border-subtle">
       <div className="mt-0.5 shrink-0">{icon}</div>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-0.5">{label}</p>
+        <p className="text-2xs font-bold uppercase tracking-wider text-ink-muted mb-0.5">{label}</p>
         <p className="text-sm text-ink font-medium truncate">{value}</p>
       </div>
     </div>
@@ -335,10 +321,10 @@ function ScheduleBlock({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="p-4 rounded-xl bg-bg/50 border border-surface-border-subtle">
+    <div className="p-4 rounded-ui bg-bg/50 border border-surface-border-subtle">
       <div className="flex items-center gap-2 mb-2">
         {icon}
-        <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">{label}</p>
+        <p className="text-2xs font-bold uppercase tracking-wider text-ink-muted">{label}</p>
       </div>
       <p className="font-bold text-ink font-display text-sm">{date}</p>
       <p className="text-xs text-ink-muted mt-0.5 inline-flex items-center gap-1">
@@ -372,47 +358,6 @@ function PriceRow({
 }
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
-
-function getStatusConfig(status: string) {
-  switch (status) {
-    case "active":
-      return {
-        label: "Active",
-        bgClass: "bg-status-active text-status-active border-status-active-border",
-        icon: <CheckCircle size={12} weight="fill" />,
-      };
-    case "confirmed":
-      return {
-        label: "Confirmed",
-        bgClass: "bg-status-confirmed text-status-confirmed border-status-confirmed-border",
-        icon: <CheckCircle size={12} weight="fill" />,
-      };
-    case "pending":
-      return {
-        label: "Pending",
-        bgClass: "bg-status-pending text-status-pending border-status-pending-border",
-        icon: <Clock size={12} weight="fill" />,
-      };
-    case "completed":
-      return {
-        label: "Completed",
-        bgClass: "bg-status-completed text-status-completed border-status-completed-border",
-        icon: <CheckCircle size={12} weight="fill" />,
-      };
-    case "cancelled":
-      return {
-        label: "Cancelled",
-        bgClass: "bg-status-cancelled text-status-cancelled border-status-cancelled-border",
-        icon: <XCircle size={12} weight="fill" />,
-      };
-    default:
-      return {
-        label: status,
-        bgClass: "bg-surface-hover text-ink-muted border-surface-border",
-        icon: <WarningCircle size={12} weight="fill" />,
-      };
-  }
-}
 
 function formatDate(dateStr: string | null | undefined): string {
   if (!dateStr) return "TBD";

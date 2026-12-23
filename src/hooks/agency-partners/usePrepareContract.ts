@@ -44,7 +44,7 @@ export function usePrepareContract(partnerId: number, live: boolean, enabled: bo
     setLease,
     leaseStart,
     preview,
-    canSend: Boolean(preview.data) && !preview.isFetching && months !== null && (live || date !== null),
+    canSend: Boolean(preview.data) && !preview.isPlaceholderData && months !== null && (live || date !== null),
     send,
     sending: action.submitting,
     error: action.error,

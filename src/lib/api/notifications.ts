@@ -1,10 +1,10 @@
-import api from '@/lib/api-client'; // ⚠️ Adjust this import to match your actual API client setup
-import type { 
-  Notification, 
-  NotificationCountResponse, 
-  NotificationListResponse, 
-  BulkNotificationAction 
-} from '@/lib/types';
+import api from "@/lib/api-client"; // ⚠️ Adjust this import to match your actual API client setup
+import type {
+  Notification,
+  NotificationCountResponse,
+  NotificationListResponse,
+  BulkNotificationAction,
+} from "@/lib/types";
 
 // ============================================================================
 // REQUEST PARAMS
@@ -13,7 +13,7 @@ import type {
 export interface GetNotificationsParams {
   page?: number;
   per_page?: number;
-  filter?: 'all' | 'unread' | 'read'; // ✅ UPDATED: Replaced unread_only with filter
+  filter?: "all" | "unread" | "read"; // ✅ UPDATED: Replaced unread_only with filter
 }
 
 // ============================================================================
@@ -24,17 +24,15 @@ export interface GetNotificationsParams {
  * Fetch unread and total notification counts (for the TopBar badge).
  */
 export const getNotificationCounts = async (): Promise<NotificationCountResponse> => {
-  const { data } = await api.get('/notifications/counts');
+  const { data } = await api.get("/notifications/counts");
   return data;
 };
 
 /**
  * Fetch paginated notifications (for the dropdown list).
  */
-export const getNotifications = async (
-  params: GetNotificationsParams = {}
-): Promise<NotificationListResponse> => {
-  const { data } = await api.get('/notifications/', { params });
+export const getNotifications = async (params: GetNotificationsParams = {}): Promise<NotificationListResponse> => {
+  const { data } = await api.get("/notifications/", { params });
   return data;
 };
 
@@ -63,7 +61,7 @@ export const archiveNotification = async (notificationId: number): Promise<Notif
  * Mark all unread notifications as read.
  */
 export const markAllNotificationsAsRead = async (): Promise<void> => {
-  await api.patch('/notifications/read-all');
+  await api.patch("/notifications/read-all");
 };
 
 /**
@@ -71,7 +69,7 @@ export const markAllNotificationsAsRead = async (): Promise<void> => {
  */
 export const markMultipleNotificationsAsRead = async (ids: number[]): Promise<void> => {
   const payload: BulkNotificationAction = { ids };
-  await api.post('/notifications/bulk-read', payload);
+  await api.post("/notifications/bulk-read", payload);
 };
 
 /**
@@ -79,7 +77,7 @@ export const markMultipleNotificationsAsRead = async (ids: number[]): Promise<vo
  */
 export const deleteMultipleNotifications = async (ids: number[]): Promise<void> => {
   const payload: BulkNotificationAction = { ids };
-  await api.post('/notifications/bulk-delete', payload);
+  await api.post("/notifications/bulk-delete", payload);
 };
 
 /**
@@ -87,5 +85,5 @@ export const deleteMultipleNotifications = async (ids: number[]): Promise<void> 
  * Used by the "Clear read" button in the UI to keep the inbox clean.
  */
 export const clearReadNotifications = async (): Promise<void> => {
-  await api.post('/notifications/clear-read');
+  await api.post("/notifications/clear-read");
 };

@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { ArrowSquareOut, Warning } from "@phosphor-icons/react";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import Spinner from "@/components/ui/Spinner";
 import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import { CAR_OFFER_STATUS, formatDay } from "@/lib/agency-partners/format";
@@ -29,7 +29,8 @@ interface Props {
 export default function CarOfferRow({ offer, blockedReason, dialogs, onOpenDocument, isOpening }: Props) {
   const status = CAR_OFFER_STATUS[offer.status];
   const toReview = offer.status === "submitted";
-  const mileage = offer.current_mileage === null ? "mileage not given" : `${offer.current_mileage.toLocaleString("en-KE")} km`;
+  const mileage =
+    offer.current_mileage === null ? "mileage not given" : `${offer.current_mileage.toLocaleString("en-KE")} km`;
 
   return (
     <li className="space-y-3 py-4">
@@ -49,16 +50,17 @@ export default function CarOfferRow({ offer, blockedReason, dialogs, onOpenDocum
               </span>
             )}
             {bodyAndSeats(offer.body_type, offer.seats) ?? "body type not given"} · {mileage}
-            {offer.next_service_km !== null && ` · next service ${offer.next_service_km.toLocaleString("en-KE")} km`} · insurance {offer.insurance_number ?? "—"}, expires {formatDay(offer.insurance_expiry)}
+            {offer.next_service_km !== null && ` · next service ${offer.next_service_km.toLocaleString("en-KE")} km`} ·
+            insurance {offer.insurance_number ?? "—"}, expires {formatDay(offer.insurance_expiry)}
             {offer.submitted_at && ` · sent ${formatDay(offer.submitted_at)}`}
           </p>
         </div>
-        <Badge variant={status.variant} size="sm">
-          {status.label}
-        </Badge>
+        <StatusBadge label={status.label} tone={status.tone} size="sm" dot={false} />
       </div>
 
-      {offer.features.length > 0 && <p className="text-xs text-ink-secondary">Comes with: {offer.features.join(", ")}</p>}
+      {offer.features.length > 0 && (
+        <p className="text-xs text-ink-secondary">Comes with: {offer.features.join(", ")}</p>
+      )}
       {offer.partner_note && <p className="text-xs text-ink-secondary">Partner: {offer.partner_note}</p>}
       {offer.agency_note && <p className="text-xs text-ink-secondary">You: {offer.agency_note}</p>}
 
@@ -70,17 +72,17 @@ export default function CarOfferRow({ offer, blockedReason, dialogs, onOpenDocum
               type="button"
               onClick={() => onOpenDocument(kind)}
               disabled={isOpening(kind)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border px-2.5 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-ui border border-surface-border px-2.5 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50"
             >
               {isOpening(kind) ? <Spinner size="sm" /> : <ArrowSquareOut size={14} aria-hidden="true" />}
               {label}
             </button>
-          ) : null,
+          ) : null
         )}
         {offer.status === "approved" && offer.vehicle_id && (
           <Link
             href={`/dashboard/fleet/${offer.vehicle_id}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-surface-hover"
+            className="inline-flex items-center gap-1.5 rounded-ui border border-surface-border px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-surface-hover"
           >
             Open in Fleet
           </Link>
@@ -88,7 +90,7 @@ export default function CarOfferRow({ offer, blockedReason, dialogs, onOpenDocum
       </div>
 
       {toReview && blockedReason && (
-        <p className="flex items-start gap-1.5 rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-xs text-warning-text">
+        <p className="flex items-start gap-1.5 rounded-ui border border-warning-border bg-warning-bg px-3 py-2 text-xs text-warning-text">
           <Warning size={14} weight="fill" aria-hidden="true" className="mt-px shrink-0" />
           {blockedReason}
         </p>
@@ -100,21 +102,21 @@ export default function CarOfferRow({ offer, blockedReason, dialogs, onOpenDocum
             type="button"
             onClick={() => dialogs.open({ kind: "approveCar", offer })}
             disabled={!!blockedReason}
-            className="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-primary rounded-ui px-3 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
             Accept
           </button>
           <button
             type="button"
             onClick={() => dialogs.open({ kind: "carChanges", offer })}
-            className="rounded-lg border border-surface-border px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+            className="rounded-ui border border-surface-border px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
           >
             Ask for changes
           </button>
           <button
             type="button"
             onClick={() => dialogs.open({ kind: "declineCar", offer })}
-            className="rounded-lg px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:text-danger-text"
+            className="rounded-ui px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:text-danger-text"
           >
             Decline
           </button>

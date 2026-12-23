@@ -66,10 +66,12 @@ export const APP_MESSAGES = {
   toastFailedToUpdatePayoutDetails: "Failed to update payout details",
   toastNewPasswordsDoNotMatch: "New passwords do not match",
   toastPasswordChangedSuccessfully: "Password changed successfully",
-  toastFailedToChangePasswordPleaseCheckYourCurrentPasswor: "Failed to change password. Please check your current password.",
+  toastFailedToChangePasswordPleaseCheckYourCurrentPasswor:
+    "Failed to change password. Please check your current password.",
   toastPasswordMustBeAtLeast8CharactersLong: "Password must be at least 8 characters long.",
   toastPasswordsDoNotMatch2: "Passwords do not match.",
-  toastDrivingLicenseNumberAndDlImageAreRequiredForDrivers: "Driving License number and DL image are required for Drivers.",
+  toastDrivingLicenseNumberAndDlImageAreRequiredForDrivers:
+    "Driving License number and DL image are required for Drivers.",
   toastAccountActivatedSuccessfullyRedirectingToLogin: "Account activated successfully! Redirecting to login...",
   toastQuotationAccepted: "Quotation accepted",
   toastYourBookingDocumentsAreReady: "Your booking documents are ready",
@@ -88,7 +90,8 @@ export const APP_MESSAGES = {
   toastTakeOrChooseASupportedImageFormat: "Take or choose a supported image format.",
   toastTakeASelfieHoldingYourIdToContinue: "Take a selfie holding your ID to continue.",
   toastPaymentRejected: "Payment rejected.",
-  toastPaymentReferenceReceiptCodeIsRequiredForManualProvi: "Payment Reference / Receipt Code is required for manual provisioning.",
+  toastPaymentReferenceReceiptCodeIsRequiredForManualProvi:
+    "Payment Reference / Receipt Code is required for manual provisioning.",
   toastCommissionAmountMustBeGreaterThan0: "Commission amount must be greater than 0",
   toastGracePeriodMustBeBetween0And30Days: "Grace period must be between 0 and 30 days",
   toastPlatformSettingsSavedLiveForAllTenants: "Platform settings saved — live for all tenants.",
@@ -117,7 +120,8 @@ export const APP_MESSAGES = {
   toastCouldNotLoadAvailableVehicles: "Could not load available vehicles",
   toastChooseAVehicleAndAValidPickupAndReturnTime: "Choose a vehicle and a valid pickup and return time",
   toastQuotationCreatedAndClientPortalLinkCopied: "Quotation created and client portal link copied",
-  toastQuotationCreatedCopyItsPortalLinkFromTheQuotationsL: "Quotation created. Copy its portal link from the quotations list.",
+  toastQuotationCreatedCopyItsPortalLinkFromTheQuotationsL:
+    "Quotation created. Copy its portal link from the quotations list.",
   toastPleaseEnterAValidClientDailyRateGreaterThan0: "Please enter a valid Client Daily Rate greater than 0.",
   toastAgencySignatureApplied: "Agency signature applied!",
   toastVehicleDetailsUpdated: "Vehicle details updated",
@@ -171,7 +175,8 @@ export const APP_MESSAGES = {
   toastFailedToArchiveClient: "Failed to archive client",
   toastFailedToLoadClients: "Failed to load clients",
   toastClientSuspendedSuccessfully: "Client suspended successfully",
-  toastActionBlockedExpiredOrMissingComplianceDocumentsPle: "Action blocked: Expired or missing compliance documents. Please renew DL and upload documents first.",
+  toastActionBlockedExpiredOrMissingComplianceDocumentsPle:
+    "Action blocked: Expired or missing compliance documents. Please renew DL and upload documents first.",
   toastClientReactivatedSuccessfully: "Client reactivated successfully",
   toastClientArchivedSuccessfully: "Client archived successfully",
   toastContractLinkCopied: "Contract link copied!",
@@ -213,10 +218,13 @@ export const APP_MESSAGES = {
   toastFailedToUpdateTask: "Failed to update task",
   toastFailedToAssignTask: "Failed to assign task",
   toastNoContractAvailableToDownload: "No contract available to download",
-  toastPaymentReportedItWillUpdateAfterTheAgencyConfirmsRe: "Payment reported. It will update after the agency confirms receipt.",
+  toastPaymentReportedItWillUpdateAfterTheAgencyConfirmsRe:
+    "Payment reported. It will update after the agency confirms receipt.",
   toastBookingConfirmedInvoiceContractGenerated: "Booking confirmed! Invoice & contract generated.",
-  toastScheduleUpdatedPleaseReviewAndConfirmTheNewQuotatio: "Schedule updated. Please review and confirm the new quotation.",
-  toastPaymentSubmittedForReviewYourPlanWillBeActivatedUpo: "Payment submitted for review. Your plan will be activated upon verification.",
+  toastScheduleUpdatedPleaseReviewAndConfirmTheNewQuotatio:
+    "Schedule updated. Please review and confirm the new quotation.",
+  toastPaymentSubmittedForReviewYourPlanWillBeActivatedUpo:
+    "Payment submitted for review. Your plan will be activated upon verification.",
   toastAutoRenewSettingUpdated: "Auto-renew setting updated.",
   toastFailedToLoadBusinessSettings: "Failed to load business settings",
   toastLogoMustBeUnder2mb: "Logo must be under 2MB",
@@ -266,7 +274,8 @@ export const APP_MESSAGES = {
   toastThisInviteLinkIsNoLongerValid: "This invite link is no longer valid.",
   toastTheseDetailsAreAlreadyRegistered: "These details are already registered.",
   toastPleaseCheckYourInputAndTryAgain: "Please check your input and try again.",
-  toastFailedToSubmitApplication: "We couldn't send your details. Please check your connection and try again. Your answers are still here.",
+  toastFailedToSubmitApplication:
+    "We couldn't send your details. Please check your connection and try again. Your answers are still here.",
   toastCouldNotAcceptThisQuotation: "Could not accept this quotation",
   toastCouldNotPrepareYourBookingDocuments: "Could not prepare your booking documents",
   toastInvalidOrExpiredContractLink: "Invalid or expired contract link.",
@@ -276,7 +285,8 @@ export const APP_MESSAGES = {
   toastApprovalFailedCheckServerLogs: "Approval failed. Check server logs.",
   toastRejectionFailed: "Rejection failed.",
   toastFailedToCreateUser: "Failed to create user",
-  toastWeCouldNotSaveYourDetailsOrUploadADocumentPleaseTry: "We could not save your details or upload a document. Please try again.",
+  toastWeCouldNotSaveYourDetailsOrUploadADocumentPleaseTry:
+    "We could not save your details or upload a document. Please try again.",
   toastYourVerificationCouldNotBeSubmittedPleaseTryAgain: "Your verification could not be submitted. Please try again.",
   toastFailedToLoadCommissionPayments: "Failed to load commission payments.",
   toastVerificationFailed2: "Verification failed.",
@@ -374,11 +384,14 @@ export const APP_MESSAGE_TEMPLATES = {
   clientStatusFailed: (action: string) => `Failed to ${action} client`,
   userActionFailed: (action: string) => `Failed to ${action} user`,
   vehicleActionFailed: (action: string) => `Failed to ${action} vehicle`,
-  vehicleActionFailedFormatted: (action: string, withPeriod = false) => `Failed to ${action.replace(/_/g, " ")} vehicle${withPeriod ? "." : ""}`,
+  vehicleActionFailedFormatted: (action: string, withPeriod = false) =>
+    `Failed to ${action.replace(/_/g, " ")} vehicle${withPeriod ? "." : ""}`,
   contractSentVia: (method: string) => `Contract sent via ${method}!`,
   trialExtended: (days: number, tenantName: string) => `Trial extended by ${days} days for ${tenantName}`,
-  activeTrialsExtended: (updated: number, days: number) => `Extended ${updated} active trial${updated !== 1 ? "s" : ""} by ${days} days`,
-  tenantSuspended: (tenantName: string) => `${tenantName} has been suspended. They can no longer access their dashboard.`,
+  activeTrialsExtended: (updated: number, days: number) =>
+    `Extended ${updated} active trial${updated !== 1 ? "s" : ""} by ${days} days`,
+  tenantSuspended: (tenantName: string) =>
+    `${tenantName} has been suspended. They can no longer access their dashboard.`,
   tenantMovedToVault: (tenantName: string) => `${tenantName} has been moved to the Vault.`,
   tenantUnsuspended: (tenantName: string) => `${tenantName} has been unsuspended.`,
   tenantRestored: (tenantName: string) => `${tenantName} has been restored.`,
@@ -386,12 +399,14 @@ export const APP_MESSAGE_TEMPLATES = {
   bookingExtended: (days: number) => `Booking extended by ${days} day(s)!`,
   clientDocumentUploaded: (type: string) => `${type.replace("_", " ")} uploaded successfully!`,
   clientActionFailed: (action: string, withPeriod = false) => `Failed to ${action} client${withPeriod ? "." : ""}`,
-  bookingActionFailed: (action: string, withPeriod = false) => `Failed to ${action.replace("_", " ")} booking${withPeriod ? "." : ""}`,
+  bookingActionFailed: (action: string, withPeriod = false) =>
+    `Failed to ${action.replace("_", " ")} booking${withPeriod ? "." : ""}`,
   cannotCreateBooking: (quoteError: string) => `Cannot create booking: ${quoteError}`,
   clientDocumentLinkCopied: (docType: string) => `${docType} link copied to clipboard`,
   clientDocumentDownloaded: (docType: string) => `${docType} downloaded successfully`,
   clientDocumentActionFailed: (action: string, docType: string) => `Failed to ${action} ${docType}`,
-  clientDocumentUploadSucceeded: (docType: string) => `${docType.replace("_", " ").toUpperCase()} uploaded successfully!`,
+  clientDocumentUploadSucceeded: (docType: string) =>
+    `${docType.replace("_", " ").toUpperCase()} uploaded successfully!`,
   clientDocumentUploadFailed: (docType: string) => `Failed to upload ${docType.replace("_", " ")}.`,
   bookingActionSucceeded: (action: string) => `Booking ${action.replace("_", " ")} successfully!`,
   vehicleActionSucceeded: (action: string) => `Vehicle ${action.replace(/_/g, " ")} successfully!`,
@@ -405,6 +420,8 @@ export const APP_MESSAGE_TEMPLATES = {
   taskStatusMarked: (status: string) => `Task marked as ${status.replace("_", " ")}`,
   clientActionSucceeded: (action: string) => `Client ${action}d successfully!`,
   paymentVerifiedTrips: (count: number) => `Payment verified — ${count} trip(s) marked paid. Tenant unlocked.`,
-  partialClientDocumentSave: (clientId: number, failedUploads: string[]) => `Client #${clientId} was created, but some documents were not saved. Submit again to retry: ${failedUploads.join("; ")}`,
-  vehicleAlreadySaved: (vehicleId: number, detail?: string) => `Vehicle #${vehicleId} is already saved. Re-select any document that needs another upload${detail ? `: ${detail}` : "."}`,
+  partialClientDocumentSave: (clientId: number, failedUploads: string[]) =>
+    `Client #${clientId} was created, but some documents were not saved. Submit again to retry: ${failedUploads.join("; ")}`,
+  vehicleAlreadySaved: (vehicleId: number, detail?: string) =>
+    `Vehicle #${vehicleId} is already saved. Re-select any document that needs another upload${detail ? `: ${detail}` : "."}`,
 };

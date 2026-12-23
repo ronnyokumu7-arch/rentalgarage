@@ -54,7 +54,7 @@ export default function BookingsPage() {
 
   const endEarlyBooking = useMemo(
     () => bookingsData.bookings.find((b) => b.id === endEarlyBookingId) ?? null,
-    [endEarlyBookingId, bookingsData.bookings],
+    [endEarlyBookingId, bookingsData.bookings]
   );
 
   // ✅ NEW: Find the actual booking object for the modal
@@ -107,7 +107,11 @@ export default function BookingsPage() {
       { label: "Completed", value: "completed", count: filtered.filter((b) => b.status === "completed").length },
       { label: "Cancelled", value: "cancelled", count: filtered.filter((b) => b.status === "cancelled").length },
       { label: "No Show", value: "no_show", count: filtered.filter((b) => (b.status as string) === "no_show").length },
-      { label: "Awaiting Mileage", value: "awaiting_mileage", count: filtered.filter((b) => (b.status as string) === "awaiting_mileage").length },
+      {
+        label: "Awaiting Mileage",
+        value: "awaiting_mileage",
+        count: filtered.filter((b) => (b.status as string) === "awaiting_mileage").length,
+      },
     ];
   }, [bookingsData.filteredBookings]);
 
@@ -144,7 +148,7 @@ export default function BookingsPage() {
               handleTabChange={handleTabChange}
             />
           </div>
-          <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
+          <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
             <BookingsList
               bookingsData={bookingsData}
               clientMap={clientMap}
@@ -158,7 +162,7 @@ export default function BookingsPage() {
           </div>
         </>
       ) : isRefDataLoading ? (
-        <div className="h-48 sm:h-64 flex items-center justify-center text-xs sm:text-sm text-[var(--color-ink-muted)] bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)]">
+        <div className="h-48 sm:h-64 flex items-center justify-center text-xs sm:text-sm text-[var(--color-ink-muted)] bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)]">
           Loading calendar assets...
         </div>
       ) : (

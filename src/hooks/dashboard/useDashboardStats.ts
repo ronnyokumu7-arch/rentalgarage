@@ -29,7 +29,7 @@ export function useDashboardStats() {
     const diffToMonday = day === 0 ? -6 : 1 - day;
     const thisMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
     const lastMonday = new Date(thisMonday.getFullYear(), thisMonday.getMonth(), thisMonday.getDate() - 7);
-    
+
     // ✅ Fair comparison: only include elapsed days of last week
     const currentDayOfWeek = day === 0 ? 6 : day - 1; // 0 = Monday, 6 = Sunday
     const lastWeekEnd = lastMonday.getTime() + (currentDayOfWeek + 1) * 24 * 60 * 60 * 1000 - 1;
@@ -43,17 +43,15 @@ export function useDashboardStats() {
       .reduce((sum, p) => sum + Number(p.amount || 0), 0);
   }, [payments]);
 
-  const weekOverWeekPercent = lastWeekRevenue > 0
-    ? (((thisWeekRevenue - lastWeekRevenue) / lastWeekRevenue) * 100).toFixed(1)
-    : "0.0";
+  const weekOverWeekPercent =
+    lastWeekRevenue > 0 ? (((thisWeekRevenue - lastWeekRevenue) / lastWeekRevenue) * 100).toFixed(1) : "0.0";
   const isWeekGrowth = thisWeekRevenue >= lastWeekRevenue;
 
   // ── THIS MONTH ──────────────────────────────────────────────
   const mtdRevenue = stats.mtdRevenue || 0;
   const lastMonthRevenue = mtdRevenue * 0.85; // existing estimate
-  const monthOverMonthPercent = lastMonthRevenue > 0
-    ? (((mtdRevenue - lastMonthRevenue) / lastMonthRevenue) * 100).toFixed(1)
-    : "0.0";
+  const monthOverMonthPercent =
+    lastMonthRevenue > 0 ? (((mtdRevenue - lastMonthRevenue) / lastMonthRevenue) * 100).toFixed(1) : "0.0";
   const isPositiveGrowth = mtdRevenue >= lastMonthRevenue;
 
   // ── THIS YEAR ───────────────────────────────────────────────
@@ -80,9 +78,10 @@ export function useDashboardStats() {
       .reduce((sum, p) => sum + Number(p.amount || 0), 0);
   }, [payments]);
 
-  const yearOverYearPercent = lastYearSamePeriodRevenue > 0
-    ? (((thisYearRevenue - lastYearSamePeriodRevenue) / lastYearSamePeriodRevenue) * 100).toFixed(1)
-    : "0.0";
+  const yearOverYearPercent =
+    lastYearSamePeriodRevenue > 0
+      ? (((thisYearRevenue - lastYearSamePeriodRevenue) / lastYearSamePeriodRevenue) * 100).toFixed(1)
+      : "0.0";
   const isYearGrowth = thisYearRevenue >= lastYearSamePeriodRevenue;
 
   return {

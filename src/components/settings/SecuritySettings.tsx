@@ -25,7 +25,12 @@ export default function SecuritySettings() {
         </p>
       ) : (
         <div className="space-y-3">
-          <RememberedDeviceList devices={devices} actionLabel="Remove" onAction={(d) => void remove(d.id)} busyId={removingId} />
+          <RememberedDeviceList
+            devices={devices}
+            actionLabel="Remove"
+            onAction={(d) => void remove(d.id)}
+            busyId={removingId}
+          />
           <p className="text-xs text-ink-subtle">
             Removing a device signs it out. Don&apos;t recognise one? Remove it and reset your password.
           </p>

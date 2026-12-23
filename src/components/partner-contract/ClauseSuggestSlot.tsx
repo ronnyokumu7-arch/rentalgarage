@@ -27,7 +27,7 @@ interface Props {
 }
 
 const ghost =
-  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-surface-hover hover:text-primary";
+  "inline-flex items-center gap-1.5 rounded-ui px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-surface-hover hover:text-primary";
 
 export default function ClauseSuggestSlot(p: Props) {
   if (p.open) {

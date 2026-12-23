@@ -5,19 +5,26 @@ import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useTheme } from "next-themes";
 import {
-  Car, Archive, Shield, CircleNotch as Loader2, Prohibit as Ban, Wrench,
-  CarProfile as CarFront, PencilSimple as Pencil,
+  Car,
+  Archive,
+  Shield,
+  CircleNotch as Loader2,
+  Prohibit as Ban,
+  Wrench,
+  Folder,
+  FolderPlus,
+  Gauge,
+  Funnel,
+  CarProfile as CarFront,
+  PencilSimple as Pencil,
 } from "@phosphor-icons/react/ssr";
 import CardGrid, { RowAction } from "@/components/ui/CardGrid";
 import CollectionsModal from "@/components/fleet/CollectionsModal";
-import FleetToolbar from "@/components/fleet/mobile/FleetToolbar";
+import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import FleetBanners from "@/components/fleet/mobile/FleetBanners";
 import FleetSection from "@/components/fleet/mobile/FleetSection";
 import type { FleetSectionData } from "@/components/fleet/mobile/types";
-import {
-  getCollections,
-  type VehicleCollection,
-} from "@/lib/collections";
+import { getCollections, type VehicleCollection } from "@/lib/collections";
 import type { Vehicle, VehicleStatus } from "@/lib/types";
 
 interface MobileFleetListProps {
@@ -76,8 +83,6 @@ export default function MobileFleetList({
   const selectedIds = useMemo(() => new Set(selected.map((v) => v.id)), [selected]);
 
   const [searchFocused, setSearchFocused] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // ─── Collections ──────────────────────────────────────────────────
   const [collections, setCollections] = useState<VehicleCollection[]>([]);
@@ -105,8 +110,7 @@ export default function MobileFleetList({
     setEditingCollectionId(id);
     setCollectionsModalOpen(true);
   };
-  const toggleSection = (id: string) =>
-    setCollapsedSections((prev) => ({ ...prev, [id]: !prev[id] }));
+  const toggleSection = (id: string) => setCollapsedSections((prev) => ({ ...prev, [id]: !prev[id] }));
 
   // ─── Long press ───────────────────────────────────────────────────
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -208,12 +212,6 @@ export default function MobileFleetList({
     if (selected.length === 0) return;
     setEditingCollectionId(null);
     setCollectionsModalOpen(true);
-  };
-
-  const handleClearSearch = () => {
-    setSearch("");
-    setSearchFocused(false);
-    searchInputRef.current?.blur();
   };
 
   // ─── Row actions ──────────────────────────────────────────────────
@@ -334,9 +332,7 @@ export default function MobileFleetList({
 
     const sections = collections.map((c) => ({
       collection: c,
-      vehicles: c.vehicleIds
-        .map((id) => baseVehicles.find((v) => v.id === id))
-        .filter((v): v is Vehicle => Boolean(v)),
+      vehicles: c.vehicleIds.map((id) => baseVehicles.find((v) => v.id === id)).filter((v): v is Vehicle => Boolean(v)),
     }));
 
     const groupedIds = new Set(collections.flatMap((c) => c.vehicleIds));
@@ -349,7 +345,11 @@ export default function MobileFleetList({
   }, [collections, baseVehicles, collectionFilter]);
 
   const displayVehicles = baseVehicles;
-  const hasActiveFilter = statusFilter !== "" || collectionFilter !== null;
+  // Status filter: the everyday statuses, then the garage (pending activation and maintenance are left out of the list).
+  const statusFilterOptions = [
+    ...statusOptions.filter((opt) => opt.value !== "pending_activation" && opt.value !== "maintenance"),
+    { label: "Garage", value: "maintenance" },
+  ];
 
   // ─── Row handler factory ─────────────────────────────────────────
   const makeHandlers = (item: Vehicle) => ({
@@ -365,9 +365,7 @@ export default function MobileFleetList({
         toggleSelection(item);
         return;
       }
-      const trigger = document.querySelector(
-        `[data-card-actions="${item.id}"] button`
-      ) as HTMLButtonElement | null;
+      const trigger = document.querySelector(`[data-card-actions="${item.id}"] button`) as HTMLButtonElement | null;
       trigger?.click();
     },
     onMoreClick: (e: React.MouseEvent) => {
@@ -376,41 +374,49 @@ export default function MobileFleetList({
         toggleSelection(item);
         return;
       }
-      const trigger = document.querySelector(
-        `[data-card-actions="${item.id}"] button`
-      ) as HTMLButtonElement | null;
+      const trigger = document.querySelector(`[data-card-actions="${item.id}"] button`) as HTMLButtonElement | null;
       trigger?.click();
     },
   });
 
   return (
     <div className="md:hidden animate-in fade-in duration-300 relative">
-      <FleetToolbar
-        isSelecting={isSelecting}
-        selectedCount={selected.length}
-        onClearSelection={clearSelection}
-        onBatchAddToCollection={handleBatchAddToCollection}
-        onBatchMileage={handleBatchMileage}
-        onBatchMaintenance={handleBatchMaintenance}
-        onBatchArchive={handleBatchArchive}
+      <MobilePageToolbar
+        sticky
         search={search}
-        setSearch={setSearch}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search vehicle, plate, driver..."
         onSearchFocus={() => setSearchFocused(true)}
         onSearchBlur={() => setTimeout(() => setSearchFocused(false), 150)}
-        onClearSearch={handleClearSearch}
-        searchInputRef={searchInputRef}
-        filtersOpen={filtersOpen}
-        onToggleFilters={() => setFiltersOpen((v) => !v)}
-        // ✅ Cast to satisfy FleetToolbar's current interface
-        statusFilter={statusFilter as VehicleStatus | "" | "mileage_due"}
-        setStatusFilter={setStatusFilter as (v: VehicleStatus | "" | "mileage_due") => void}
-        statusOptions={statusOptions}
-        collectionFilter={collectionFilter}
-        setCollectionFilter={setCollectionFilter}
-        collections={collections}
-        onCreateCollection={openCreateCollection}
-        hasActiveFilter={hasActiveFilter}
-        searchFocused={searchFocused}
+        filters={[
+          {
+            id: "fleet-collection",
+            label: "Collection",
+            options: collections.map((c) => ({ label: c.name, value: c.id })),
+            value: collectionFilter,
+            onChange: setCollectionFilter,
+            icon: Folder,
+            footerAction: { label: "New collection", icon: FolderPlus, onClick: openCreateCollection },
+          },
+          {
+            id: "fleet-status",
+            label: "Status",
+            options: statusFilterOptions,
+            value: statusFilter || null,
+            onChange: (v) => setStatusFilter((v ?? "") as VehicleStatus | ""),
+            icon: Funnel,
+          },
+        ]}
+        selection={{
+          count: selected.length,
+          onClear: clearSelection,
+          actions: [
+            { label: "Add to collection", icon: FolderPlus, onClick: handleBatchAddToCollection, primary: true },
+            { label: "Update mileage", icon: Gauge, onClick: handleBatchMileage },
+            { label: "Send to maintenance", icon: Wrench, onClick: handleBatchMaintenance },
+            { label: "Archive", icon: Archive, onClick: handleBatchArchive },
+          ],
+        }}
       />
 
       <FleetBanners
@@ -428,12 +434,10 @@ export default function MobileFleetList({
         </div>
       ) : displayVehicles.length === 0 ? (
         <div className="p-12 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
             <Car size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
           </div>
-          <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">
-            No vehicles found
-          </h3>
+          <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No vehicles found</h3>
           <p className="text-sm text-[var(--color-ink-muted)] mb-4">
             {search || statusFilter
               ? "Try adjusting your search query or filters."
@@ -442,14 +446,11 @@ export default function MobileFleetList({
         </div>
       ) : (
         <div className="pb-4">
-          <div className="bg-[var(--color-surface)] rounded-2xl overflow-hidden">
+          <div className="bg-[var(--color-surface)] rounded-ui overflow-hidden">
             {groupedSections.map((section, sIdx) => {
               const isUngrouped = section.collection === null;
-              const sectionId = isUngrouped
-                ? "__ungrouped__"
-                : section.collection!.id;
-              const isCollapsed =
-                !isUngrouped && collapsedSections[sectionId];
+              const sectionId = isUngrouped ? "__ungrouped__" : section.collection!.id;
+              const isCollapsed = !isUngrouped && collapsedSections[sectionId];
 
               return (
                 <FleetSection
@@ -457,11 +458,7 @@ export default function MobileFleetList({
                   section={section}
                   isCollapsed={isCollapsed}
                   onToggleCollapse={() => toggleSection(sectionId)}
-                  onEditCollection={
-                    isUngrouped
-                      ? undefined
-                      : () => openEditCollection(section.collection!.id)
-                  }
+                  onEditCollection={isUngrouped ? undefined : () => openEditCollection(section.collection!.id)}
                   isMounted={mounted}
                   isDark={isDark}
                   isSelecting={isSelecting}
@@ -492,16 +489,13 @@ export default function MobileFleetList({
 
       {/* FAB stack */}
       {!isSelecting && !searchFocused && (
-        <div
-          data-fab-stack
-          className="fixed right-4 bottom-[108px] z-[65] flex flex-col items-end gap-3"
-        >
+        <div data-fab-stack className="fixed right-4 bottom-[108px] z-[65] flex flex-col items-end gap-3">
           {activeTab !== "fleet" && (
             <button
               type="button"
               onClick={() => handleTabChange("fleet")}
               aria-label="Back to Vehicles"
-              className="w-12 h-12 rounded-xl bg-[var(--color-surface)]/80 backdrop-blur-xl border border-[var(--color-surface-border)] shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-surface-hover)]/90 transition-all"
+              className="w-12 h-12 rounded-ui bg-[var(--color-surface)]/80 backdrop-blur-xl border border-[var(--color-surface-border)] shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-surface-hover)]/90 transition-all"
             >
               <CarFront size={18} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
             </button>
@@ -511,14 +505,10 @@ export default function MobileFleetList({
             type="button"
             onClick={onAddVehicle}
             aria-label="Add Vehicle"
-            className="w-14 h-14 rounded-xl bg-[var(--color-primary)]/20 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-primary)]/30 transition-all"
+            className="w-14 h-14 rounded-ui bg-[var(--color-primary)]/20 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center active:scale-95 hover:bg-[var(--color-primary)]/30 transition-all"
           >
             <div className="relative flex items-center justify-center">
-              <CarFront
-                size={22}
-                weight="regular"
-                className="text-[var(--color-primary)]" aria-hidden="true"
-              />
+              <CarFront size={22} weight="regular" className="text-[var(--color-primary)]" aria-hidden="true" />
             </div>
           </button>
         </div>

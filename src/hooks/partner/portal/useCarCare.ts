@@ -29,7 +29,7 @@ export function useCarCare(id: number) {
       qc.setQueryData(portalKeys.car(scope, id), car);
       void qc.invalidateQueries({ queryKey: portalKeys.cars(scope) });
     },
-    [qc, scope, id],
+    [qc, scope, id]
   );
 
   const update = useMutation({
@@ -57,7 +57,7 @@ export function useCarCare(id: number) {
       }
       upload.mutate({ kind, file });
     },
-    [upload],
+    [upload]
   );
 
   const openDocument = useCallback(
@@ -65,19 +65,19 @@ export function useCarCare(id: number) {
       setOpening(kind);
       const ok = await openDocumentInNewTab(
         () => partnerPortalApi.carDocumentLink(id, kind),
-        () => partnerPortalApi.carDocumentFile(id, kind),
+        () => partnerPortalApi.carDocumentFile(id, kind)
       );
       setOpening(null);
       if (!ok) toast.error("We couldn't open the document. Please try again.");
     },
-    [id],
+    [id]
   );
 
   return {
     save: update.mutateAsync,
     saving: update.isPending,
     uploadDocument,
-    uploading: upload.isPending ? upload.variables?.kind ?? null : null,
+    uploading: upload.isPending ? (upload.variables?.kind ?? null) : null,
     openDocument,
     opening,
   };

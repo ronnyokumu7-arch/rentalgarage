@@ -53,7 +53,7 @@ async function rotate(): Promise<PartnerTokens | null> {
     const res = await axios.post<PartnerTokens>(
       `${env.NEXT_PUBLIC_API_URL}/partner/auth/refresh`,
       refresh_token ? { refresh_token } : {},
-      { withCredentials: true, timeout: 15000 },
+      { withCredentials: true, timeout: 15000 }
     );
     const tokens = res.data;
     storePartnerTokens(tokens.access_token, tokens.refresh_token);
@@ -133,7 +133,7 @@ partnerApi.interceptors.response.use(
       showAppToast(body);
     }
     return Promise.reject(error);
-  },
+  }
 );
 
 export default partnerApi;

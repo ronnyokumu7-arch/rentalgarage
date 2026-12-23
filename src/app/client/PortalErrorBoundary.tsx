@@ -30,14 +30,14 @@ export class PortalErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6">
-          <div className="w-16 h-16 rounded-2xl bg-danger-bg flex items-center justify-center mb-4">
+          <div className="w-16 h-16 rounded-ui bg-danger-bg flex items-center justify-center mb-4">
             <span className="text-2xl text-danger">!</span>
           </div>
           <h2 className="text-lg font-bold text-ink font-display mb-2">Something went wrong</h2>
           <p className="text-sm text-ink-muted mb-6 max-w-md">
             We encountered an unexpected error. Please try refreshing the page.
           </p>
-          <Link href="/portal/dashboard" className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold">
+          <Link href="/portal/dashboard" className="btn-primary px-4 py-2 rounded-ui text-sm font-semibold">
             Return to Dashboard
           </Link>
         </div>

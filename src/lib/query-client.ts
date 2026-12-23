@@ -1,18 +1,25 @@
 import { QueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
+import { LIVE_FALLBACK_MS, isLiveConnected } from "@/lib/live/status";
 
 const makeQueryClient = () => {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        // ✅ Data stays fresh for 1 minute (prevents immediate refetches)
-        staleTime: 60 * 1000,
+        // Live changes arrive from the server (see components/live/LiveSync),
+        // so cached data counts as current for a while.
+        staleTime: 30 * 1000,
 
-        // ✅ Keep data in cache for 5 minutes even if not actively used
+        // Keep data in cache for 5 minutes even if not actively used
         gcTime: 5 * 60 * 1000,
 
-        // ✅ Stop the "refetch on window focus" storm
-        refetchOnWindowFocus: false,
+        // Coming back to the tab or the network re-checks stale data quietly.
+        refetchOnWindowFocus: true,
+        refetchOnReconnect: true,
+
+        // Safety net: re-check every minute only while the live stream is down.
+        refetchInterval: () => (isLiveConnected() ? false : LIVE_FALLBACK_MS),
+        refetchIntervalInBackground: false,
 
         // ✅ Smart retry: skip auth errors, retry network errors up to 3 times
         retry: (failureCount, error: unknown) => {

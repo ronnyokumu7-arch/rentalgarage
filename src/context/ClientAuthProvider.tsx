@@ -1,18 +1,12 @@
 // src/context/ClientAuthProvider.tsx
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import apiClient from "@/lib/api-client";
 import { clientsApi, type PortalClient } from "@/lib/api/clients";
 import { clientPortalLoginApi } from "@/lib/api/clientPortalLogin";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 const CLIENT_TOKEN_KEY = "rm_client_token";
 /** The agency last signed in to on this device (its login shortcut). */
@@ -147,6 +141,20 @@ export function ClientAuthProvider({ children }: { children: ReactNode }) {
     void bootstrap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // When the agency changes this client (verification, details), pick it up
+  // quietly. A failed re-read keeps the session and the screen as they are.
+  const rereadClient = useCallback(async () => {
+    try {
+      const profile = await clientsApi.getMyProfile();
+      setState((s) =>
+        s.isAuthenticated ? { ...s, client: toPortalClient(profile as unknown as Record<string, unknown>) } : s
+      );
+    } catch {
+      // The next normal request handles an ended session.
+    }
+  }, []);
+  useLiveRefresh(rereadClient, state.isAuthenticated, ["clients"]);
 
   const startSession = (access_token: string, client: unknown) => {
     const portalClient = toPortalClient(client as Record<string, unknown>);

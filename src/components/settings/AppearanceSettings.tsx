@@ -3,7 +3,15 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useEffect, useState } from "react";
-import { Monitor, Sun, Moon, SquaresFour as LayoutGrid, TextAlignJustify as AlignJustify, Check, CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
+import {
+  Monitor,
+  Sun,
+  Moon,
+  SquaresFour as LayoutGrid,
+  TextAlignJustify as AlignJustify,
+  Check,
+  CircleNotch as Loader2,
+} from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import { userPreferencesApi, type UserPreferences } from "@/lib/api/user-preferences";
 
@@ -94,9 +102,8 @@ export default function AppearanceSettings() {
 
   return (
     <div className="space-y-4 animate-in fade-in duration-300">
-
       {/* ─── THEME ─────────────────────────────────────────────── */}
-      <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-2xl shadow-sm overflow-hidden">
+      <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-sm overflow-hidden">
         <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--color-surface-border)]">
           <h3 className="text-sm font-bold text-[var(--color-ink)]">Theme</h3>
           <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">
@@ -114,7 +121,7 @@ export default function AppearanceSettings() {
                 <button
                   key={t}
                   onClick={() => handleThemeChange(t)}
-                  className={`relative flex flex-col items-center gap-2 py-3 px-2 rounded-xl border transition-all active:scale-[0.98] ${
+                  className={`relative flex flex-col items-center gap-2 py-3 px-2 rounded-ui border transition-all active:scale-[0.98] ${
                     isActive
                       ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
                       : "border-[var(--color-surface-border)] hover:border-[var(--color-surface-border-strong)] hover:bg-[var(--color-surface-hover)]/40"
@@ -126,7 +133,7 @@ export default function AppearanceSettings() {
                     </span>
                   )}
                   <div
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${
+                    className={`w-9 h-9 rounded-ui flex items-center justify-center transition-colors ${
                       isActive
                         ? "bg-[var(--color-primary)] text-white"
                         : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
@@ -149,12 +156,10 @@ export default function AppearanceSettings() {
       </div>
 
       {/* ─── DENSITY ───────────────────────────────────────────── */}
-      <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-2xl shadow-sm overflow-hidden">
+      <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-sm overflow-hidden">
         <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--color-surface-border)]">
           <h3 className="text-sm font-bold text-[var(--color-ink)]">Density</h3>
-          <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">
-            Control the spacing and size of UI elements.
-          </p>
+          <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">Control the spacing and size of UI elements.</p>
         </div>
 
         <div className="p-3 sm:p-4">
@@ -168,14 +173,14 @@ export default function AppearanceSettings() {
                 <button
                   key={d}
                   onClick={() => handleDensityChange(d)}
-                  className={`relative flex items-center gap-3 p-3 rounded-xl border transition-all active:scale-[0.98] ${
+                  className={`relative flex items-center gap-3 p-3 rounded-ui border transition-all active:scale-[0.98] ${
                     isActive
                       ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
                       : "border-[var(--color-surface-border)] hover:border-[var(--color-surface-border-strong)] hover:bg-[var(--color-surface-hover)]/40"
                   }`}
                 >
                   <div
-                    className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center transition-colors ${
+                    className={`w-9 h-9 shrink-0 rounded-ui flex items-center justify-center transition-colors ${
                       isActive
                         ? "bg-[var(--color-primary)] text-white"
                         : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
@@ -191,9 +196,7 @@ export default function AppearanceSettings() {
                     >
                       {label}
                     </p>
-                    <p className="text-[10px] text-[var(--color-ink-muted)] truncate mt-0.5">
-                      {desc}
-                    </p>
+                    <p className="text-2xs text-[var(--color-ink-muted)] truncate mt-0.5">{desc}</p>
                   </div>
                   {isActive && (
                     <span className="shrink-0 w-4 h-4 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center">
@@ -209,7 +212,7 @@ export default function AppearanceSettings() {
 
       {/* ─── Saving indicator ─────────────────────────────────── */}
       {isSaving && (
-        <div className="fixed bottom-6 right-4 sm:right-6 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-lg px-3.5 py-2.5 flex items-center gap-2 animate-in slide-in-from-bottom-2 z-50">
+        <div className="fixed bottom-6 right-4 sm:right-6 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-lg px-3.5 py-2.5 flex items-center gap-2 animate-in slide-in-from-bottom-2 z-50">
           <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--color-primary)]" aria-hidden="true" />
           <span className="text-xs font-semibold text-[var(--color-ink)]">Saving…</span>
         </div>

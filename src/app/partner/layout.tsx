@@ -12,7 +12,5 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isPublic = isPartnerPublicPath(pathname);
 
-  return (
-    <PartnerAuthProvider>{isPublic ? children : <PartnerShell>{children}</PartnerShell>}</PartnerAuthProvider>
-  );
+  return <PartnerAuthProvider>{isPublic ? children : <PartnerShell>{children}</PartnerShell>}</PartnerAuthProvider>;
 }

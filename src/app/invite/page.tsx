@@ -1,7 +1,7 @@
 // src/app/invite/page.tsx
 "use client";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { Suspense, useState, useEffect } from "react";
@@ -168,15 +168,17 @@ function InviteContent() {
   if (pageError || !preview) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-8 text-center">
+        <div className="w-full max-w-md bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-8 text-center">
           <div className="w-16 h-16 rounded-full bg-[var(--color-danger-bg)] flex items-center justify-center mx-auto mb-4">
             <AlertCircle size={32} className="text-[var(--color-danger-text)]" aria-hidden="true" />
           </div>
           <h2 className="text-xl font-bold text-[var(--color-ink)] mb-2">Invalid Invite Link</h2>
-          <p className="text-sm text-[var(--color-ink-muted)] mb-6">{pageError || "This invite link is invalid or has expired."}</p>
+          <p className="text-sm text-[var(--color-ink-muted)] mb-6">
+            {pageError || "This invite link is invalid or has expired."}
+          </p>
           <button
             onClick={() => router.push("/login")}
-            className="w-full px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all"
+            className="w-full px-4 py-2.5 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all"
           >
             Go to Login
           </button>
@@ -189,7 +191,7 @@ function InviteContent() {
   if (success) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-8 text-center animate-in zoom-in-95 duration-300">
+        <div className="w-full max-w-md bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-8 text-center animate-in zoom-in-95 duration-300">
           <div className="w-16 h-16 rounded-full bg-[var(--color-success-bg)] flex items-center justify-center mx-auto mb-4">
             <CheckCircle size={32} className="text-[var(--color-success-text)]" aria-hidden="true" />
           </div>

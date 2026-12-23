@@ -27,23 +27,26 @@ export function useClientsList() {
   const pageSize = 10;
 
   // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
-  const fetchClients = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const data = view === "active" ? await clientsApi.list() : await clientsApi.listArchived();
-      setClients(data);
-    } catch {
-      // Only show error toasts on manual fetches, not silent background polls
-      if (!silent) {
-        toast.error(APP_MESSAGES.toastFailedToLoadClients);
+  const fetchClients = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const data = view === "active" ? await clientsApi.list() : await clientsApi.listArchived();
+        setClients(data);
+      } catch {
+        // Only show error toasts on manual fetches, not silent background polls
+        if (!silent) {
+          toast.error(APP_MESSAGES.toastFailedToLoadClients);
+        }
+      } finally {
+        if (!silent) setLoading(false);
       }
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [view]);
+    },
+    [view]
+  );
 
-  // ✅ Background polling (SILENT) - useLiveRefresh passes silent=true
-  useLiveRefresh(fetchClients, pathname === "/dashboard/clients", 30_000);
+  // Re-reads quietly when clients change anywhere.
+  useLiveRefresh(fetchClients, pathname === "/dashboard/clients", ["clients"]);
 
   // Initial load (LOUD)
   useEffect(() => {
@@ -64,13 +67,13 @@ export function useClientsList() {
         fetchClients(true);
       }
     };
-    
-    window.addEventListener('client:created', handleClientEvent);
-    window.addEventListener('client:invite:created', handleClientEvent);
-    
+
+    window.addEventListener("client:created", handleClientEvent);
+    window.addEventListener("client:invite:created", handleClientEvent);
+
     return () => {
-      window.removeEventListener('client:created', handleClientEvent);
-      window.removeEventListener('client:invite:created', handleClientEvent);
+      window.removeEventListener("client:created", handleClientEvent);
+      window.removeEventListener("client:invite:created", handleClientEvent);
     };
   }, [pathname, fetchClients]);
 
@@ -121,7 +124,7 @@ export function useClientsList() {
         (t) => (
           <div className="flex flex-col gap-2">
             <span className="font-semibold text-sm">{APP_MESSAGES.toastVerificationLinkGeneratedWithExclamation}</span>
-            <code className="text-[10px] bg-black/5 dark:bg-white/10 p-1.5 rounded break-all font-mono">
+            <code className="text-2xs bg-black/5 dark:bg-white/10 p-1.5 rounded-ui break-all font-mono">
               {verificationLink}
             </code>
             <button
@@ -141,7 +144,9 @@ export function useClientsList() {
       // Manual action -> Loud refetch
       await fetchClients(false);
     } catch (error: any) {
-      toast.error(error.response?.data?.message || error.response?.data?.detail || APP_MESSAGES.toastFailedToStartVerification);
+      toast.error(
+        error.response?.data?.message || error.response?.data?.detail || APP_MESSAGES.toastFailedToStartVerification
+      );
     } finally {
       setActionLoadingId(null);
       setOpenDropdownId(null);

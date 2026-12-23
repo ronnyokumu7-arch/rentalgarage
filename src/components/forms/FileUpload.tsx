@@ -19,13 +19,14 @@ interface FileUploadProps {
 
 // ✅ MILESTONE: Smartphone/scanner-friendly accept list.
 // iPhone HEIC/HEIF, Android AVIF, scanners (BMP/TIFF), plus standard web formats + PDF.
-const DEFAULT_ACCEPT = "image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,image/bmp,image/tiff,application/pdf";
+const DEFAULT_ACCEPT =
+  "image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,image/bmp,image/tiff,application/pdf";
 
 export default function FileUpload({
   value,
   onChange,
   accept = DEFAULT_ACCEPT,
-  maxSizeMB = 25,   // ✅ MILESTONE: 25 MB raw (server compresses to ≤4 MB stored)
+  maxSizeMB = 25, // ✅ MILESTONE: 25 MB raw (server compresses to ≤4 MB stored)
   preview = true,
   label = "Upload file",
   hint,
@@ -108,7 +109,7 @@ export default function FileUpload({
     if (inputRef.current) inputRef.current.value = "";
   };
 
-  const shapeClass = shape === "circle" ? "rounded-full" : "rounded-xl";
+  const shapeClass = shape === "circle" ? "rounded-full" : "rounded-ui";
 
   // Preview mode with image
   if (preview && previewUrl) {
@@ -118,15 +119,9 @@ export default function FileUpload({
         <div className="relative group inline-block">
           <div
             className={`${shapeClass} overflow-hidden border-2 border-surface-border
-              bg-surface-hover ${
-                shape === "circle" ? "w-24 h-24" : "w-32 h-32"
-              }`}
+              bg-surface-hover ${shape === "circle" ? "w-24 h-24" : "w-32 h-32"}`}
           >
-            <img
-              src={previewUrl}
-              alt="Preview"
-              className="w-full h-full object-cover"
-            />
+            <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
           </div>
           {!disabled && (
             <button
@@ -167,9 +162,7 @@ export default function FileUpload({
             {displayError}
           </p>
         )}
-        {!displayError && hint && (
-          <p className="mt-2 text-xs text-ink-subtle">{hint}</p>
-        )}
+        {!displayError && hint && <p className="mt-2 text-xs text-ink-subtle">{hint}</p>}
       </div>
     );
   }
@@ -184,19 +177,19 @@ export default function FileUpload({
         onDragLeave={handleDragLeave}
         onClick={() => !disabled && inputRef.current?.click()}
         className={`relative flex flex-col items-center justify-center gap-2
-          px-6 py-8 rounded-xl border-2 border-dashed cursor-pointer
+          px-6 py-8 rounded-ui border-2 border-dashed cursor-pointer
           transition-all duration-150
           ${
             dragOver
               ? "border-accent bg-accent-bg"
               : displayError
-              ? "border-danger bg-danger-bg/30"
-              : "border-surface-border bg-surface hover:border-accent hover:bg-accent-bg/30"
+                ? "border-danger bg-danger-bg/30"
+                : "border-surface-border bg-surface hover:border-accent hover:bg-accent-bg/30"
           }
           ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
       >
         <div
-          className={`w-10 h-10 rounded-xl flex items-center justify-center
+          className={`w-10 h-10 rounded-ui flex items-center justify-center
             ${dragOver ? "bg-accent text-white" : "bg-accent-bg text-accent-dark"}`}
         >
           {value ? (
@@ -208,18 +201,13 @@ export default function FileUpload({
 
         {value ? (
           <div className="text-center">
-            <p className="text-sm font-medium text-ink truncate max-w-[200px]">
-              {value.name}
-            </p>
-            <p className="text-xs text-ink-muted mt-0.5">
-              {(value.size / 1024).toFixed(1)} KB · Click to replace
-            </p>
+            <p className="text-sm font-medium text-ink truncate max-w-[200px]">{value.name}</p>
+            <p className="text-xs text-ink-muted mt-0.5">{(value.size / 1024).toFixed(1)} KB · Click to replace</p>
           </div>
         ) : (
           <div className="text-center">
             <p className="text-sm font-medium text-ink">
-              <span className="text-accent-dark">Click to upload</span> or drag
-              and drop
+              <span className="text-accent-dark">Click to upload</span> or drag and drop
             </p>
             <p className="text-xs text-ink-muted mt-0.5">
               {hint || `Up to ${maxSizeMB}MB — JPG, PNG, HEIC, PDF accepted. We compress automatically.`}

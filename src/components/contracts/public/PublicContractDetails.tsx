@@ -138,7 +138,7 @@ function DetailSection({
       <div className="flex items-start gap-3">
         {/* ✅ Icon chip: warm surface bg + muted icon color */}
         <div 
-          className="p-2 rounded-lg shrink-0"
+          className="p-2 rounded-ui shrink-0"
           style={{ 
             background: brand.colors.light.surfaceWarm, 
             color: brand.colors.ink.muted 

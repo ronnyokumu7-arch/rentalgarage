@@ -2,16 +2,11 @@
 "use client";
 
 import { useState } from "react";
-import {
-  FileText,
-  Upload,
-  Eye,
-  MagnifyingGlassPlus as ZoomIn,
-  ShieldCheck,
-} from "@phosphor-icons/react/ssr";
+import { FileText, Upload, Eye, MagnifyingGlassPlus as ZoomIn, ShieldCheck } from "@phosphor-icons/react/ssr";
 import SectionCard from "@/components/ui/SectionCard";
 import SecureImage from "@/components/ui/SecureImage";
 import type { Client } from "@/lib/types";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 interface ComplianceDocumentsSectionProps {
   client: Client;
@@ -79,11 +74,8 @@ export default function ComplianceDocumentsSection({
   // ✅ Defensive: if the active tab was dlFront but the DL slot got
   //    hidden (e.g. client arrangement changed underneath us on refetch),
   //    fall back to the first available doc.
-  const activeDoc =
-    docConfig.find((d) => d.id === activeDocTab) ?? docConfig[0];
-  const activeSrc = activeDoc.file
-    ? URL.createObjectURL(activeDoc.file)
-    : activeDoc.existing;
+  const activeDoc = docConfig.find((d) => d.id === activeDocTab) ?? docConfig[0];
+  const activeSrc = activeDoc.file ? URL.createObjectURL(activeDoc.file) : activeDoc.existing;
 
   // ✅ Empty state only considers docs that can actually be uploaded here.
   //    Driver ID/DL live in ClientDriverSection, not here.
@@ -94,28 +86,24 @@ export default function ComplianceDocumentsSection({
     !files.idFrontFile &&
     (!showDlSlot || !files.dlFrontFile);
 
-  const hasUnsaved =
-    !!files.idFrontFile ||
-    (showDlSlot && !!files.dlFrontFile);
+  const hasUnsaved = !!files.idFrontFile || (showDlSlot && !!files.dlFrontFile);
 
   return (
     <SectionCard title="Compliance Documents" icon={FileText}>
       {isEmpty ? (
         <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-dashed border-[var(--color-surface-border)] flex items-center justify-center mb-4">
+          <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-dashed border-[var(--color-surface-border)] flex items-center justify-center mb-4">
             <FileText size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
           </div>
-          <h3 className="text-sm font-bold text-[var(--color-ink)] mb-1">
-            No Documents Uploaded
-          </h3>
+          <h3 className="text-sm font-bold text-[var(--color-ink)] mb-1">No Documents Uploaded</h3>
           <p className="text-xs text-[var(--color-ink-muted)] max-w-xs mb-6">
-            This client hasn't submitted any compliance documents yet. Once they
-            complete vetting, you'll be able to review them here.
+            This client hasn't submitted any compliance documents yet. Once they complete vetting, you'll be able to
+            review them here.
           </p>
           {client.status === "pending" && (
             <button
               onClick={onManageVerification}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/5 hover:bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 transition-all"
+              className="flex items-center gap-2 px-4 py-2 rounded-ui text-xs font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/5 hover:bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 transition-all"
             >
               <ShieldCheck size={14} aria-hidden="true" /> Send Verification Link
             </button>
@@ -126,32 +114,26 @@ export default function ComplianceDocumentsSection({
           {/* DESKTOP VIEW */}
           <div className="hidden md:block space-y-4">
             <div
-              className={`relative aspect-[1.58/1] rounded-xl overflow-hidden border border-[var(--color-surface-border)] bg-[#1A1714] shadow-sm group ${activeSrc ? "cursor-pointer" : ""}`}
+              className={`relative aspect-[1.58/1] rounded-ui overflow-hidden border border-[var(--color-surface-border)] bg-[#1A1714] shadow-sm group ${activeSrc ? "cursor-pointer" : ""}`}
               onClick={() => activeSrc && onPreview(activeSrc, activeDoc.label)}
             >
               {activeSrc ? (
                 <>
-                  <SecureImage
-                    src={activeSrc}
-                    alt={activeDoc.label}
-                    className="w-full h-full object-contain"
-                  />
+                  <SecureImage src={activeSrc} alt={activeDoc.label} className="w-full h-full object-contain" />
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-3 backdrop-blur-[2px]">
-                    <span className="px-3 py-1.5 rounded-lg bg-white/20 text-white text-xs font-bold flex items-center gap-1.5">
+                    <span className="px-3 py-1.5 rounded-ui bg-white/20 text-white text-xs font-bold flex items-center gap-1.5">
                       <ZoomIn size={14} aria-hidden="true" /> Click to Zoom
                     </span>
                     {activeDoc.id !== "selfie" && (
                       <label
                         onClick={(e) => e.stopPropagation()}
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold transition-all cursor-pointer shadow-lg"
+                        className="flex items-center gap-1.5 px-4 py-2 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold transition-all cursor-pointer shadow-lg"
                       >
                         <Upload size={14} aria-hidden="true" /> Replace Document
                         <input
                           type="file"
                           accept="image/*"
-                          onChange={(e) =>
-                            activeDoc.setFile(e.target.files?.[0] || null)
-                          }
+                          onChange={(e) => activeDoc.setFile(e.target.files?.[0] || null)}
                           className="hidden"
                         />
                       </label>
@@ -159,25 +141,21 @@ export default function ComplianceDocumentsSection({
                   </div>
                 </>
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-ink-subtle)] border-2 border-dashed border-[var(--color-surface-border)] rounded-xl bg-[var(--color-surface-hover)]/30">
+                <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-ink-subtle)] border-2 border-dashed border-[var(--color-surface-border)] rounded-ui bg-[var(--color-surface-hover)]/30">
                   <div className="w-12 h-12 rounded-full bg-[var(--color-surface-hover)] flex items-center justify-center mb-3">
                     <Upload size={20} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
                   </div>
-                  <span className="text-sm font-semibold text-[var(--color-ink)] mb-1">
-                    Not Uploaded
-                  </span>
+                  <span className="text-sm font-semibold text-[var(--color-ink)] mb-1">Not Uploaded</span>
                   <span className="text-xs text-[var(--color-ink-muted)] mb-4 text-center px-4">
                     {activeDoc.label} has not been provided yet
                   </span>
                   {activeDoc.id !== "selfie" && (
-                    <label className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white text-xs font-bold cursor-pointer shadow-sm hover:bg-[var(--color-primary-hover)] transition-all active:scale-95">
+                    <label className="flex items-center gap-2 px-4 py-2 rounded-ui bg-[var(--color-primary)] text-white text-xs font-bold cursor-pointer shadow-sm hover:bg-[var(--color-primary-hover)] transition-all active:scale-95">
                       <Upload size={14} aria-hidden="true" /> Upload Now
                       <input
                         type="file"
                         accept="image/*"
-                        onChange={(e) =>
-                          activeDoc.setFile(e.target.files?.[0] || null)
-                        }
+                        onChange={(e) => activeDoc.setFile(e.target.files?.[0] || null)}
                         className="hidden"
                       />
                     </label>
@@ -187,41 +165,26 @@ export default function ComplianceDocumentsSection({
             </div>
 
             {/* ✅ 4 columns when DL slot is present, 3 otherwise */}
-            <div
-              className={`grid gap-2 ${
-                showDlSlot ? "grid-cols-4" : "grid-cols-3"
-              }`}
-            >
+            <div className={`grid gap-2 ${showDlSlot ? "grid-cols-4" : "grid-cols-3"}`}>
               {docConfig.map((doc) => {
-                const src = doc.file
-                  ? URL.createObjectURL(doc.file)
-                  : doc.existing;
+                const src = doc.file ? URL.createObjectURL(doc.file) : doc.existing;
                 const isActive = activeDoc.id === doc.id;
                 return (
                   <button
                     key={doc.id}
                     onClick={() => setActiveDocTab(doc.id)}
-                    className={`relative aspect-[1.58/1] rounded-lg overflow-hidden border-2 transition-all bg-[#1A1714] ${
+                    className={`relative aspect-[1.58/1] rounded-ui overflow-hidden border-2 transition-all bg-[#1A1714] ${
                       isActive
                         ? "border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/20"
                         : "border-transparent opacity-60 hover:opacity-100"
                     }`}
                   >
                     {src ? (
-                      <SecureImage
-                        src={src}
-                        alt={doc.label}
-                        className="w-full h-full object-cover"
-                      />
+                      <SecureImage src={src} alt={doc.label} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center bg-[var(--color-surface-hover)]">
-                        <FileText
-                          size={14}
-                          className="text-[var(--color-ink-subtle)] mb-0.5" aria-hidden="true"
-                        />
-                        <span className="text-[8px] font-bold text-[var(--color-ink-subtle)] uppercase">
-                          Empty
-                        </span>
+                        <FileText size={14} className="text-[var(--color-ink-subtle)] mb-0.5" aria-hidden="true" />
+                        <span className="text-3xs font-bold text-[var(--color-ink-subtle)] uppercase">Empty</span>
                       </div>
                     )}
                     {doc.file && (
@@ -236,27 +199,16 @@ export default function ComplianceDocumentsSection({
           {/* MOBILE VIEW */}
           <div className="md:hidden -mx-4 px-4 pb-2 overflow-x-auto snap-x snap-mandatory flex gap-4 custom-scrollbar">
             {docConfig.map((doc) => {
-              const src = doc.file
-                ? URL.createObjectURL(doc.file)
-                : doc.existing;
+              const src = doc.file ? URL.createObjectURL(doc.file) : doc.existing;
               return (
-                <div
-                  key={doc.id}
-                  className="snap-center shrink-0 w-[85%] space-y-2"
-                >
-                  <div className="relative aspect-[1.58/1] rounded-xl overflow-hidden border border-[var(--color-surface-border)] bg-[#1A1714] shadow-sm">
+                <div key={doc.id} className="snap-center shrink-0 w-[85%] space-y-2">
+                  <div className="relative aspect-[1.58/1] rounded-ui overflow-hidden border border-[var(--color-surface-border)] bg-[#1A1714] shadow-sm">
                     {src ? (
-                      <SecureImage
-                        src={src}
-                        alt={doc.label}
-                        className="w-full h-full object-cover"
-                      />
+                      <SecureImage src={src} alt={doc.label} className="w-full h-full object-cover" />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-ink-subtle)] border-2 border-dashed border-[var(--color-surface-border)] m-1 rounded-lg">
+                      <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-ink-subtle)] border-2 border-dashed border-[var(--color-surface-border)] m-1 rounded-ui">
                         <Upload size={20} className="mb-1" aria-hidden="true" />
-                        <span className="text-[10px] font-medium text-[var(--color-ink-muted)]">
-                          Not Uploaded
-                        </span>
+                        <span className="text-2xs font-medium text-[var(--color-ink-muted)]">Not Uploaded</span>
                       </div>
                     )}
 
@@ -275,9 +227,7 @@ export default function ComplianceDocumentsSection({
                           <input
                             type="file"
                             accept="image/*"
-                            onChange={(e) =>
-                              doc.setFile(e.target.files?.[0] || null)
-                            }
+                            onChange={(e) => doc.setFile(e.target.files?.[0] || null)}
                             className="hidden"
                           />
                         </label>
@@ -285,19 +235,9 @@ export default function ComplianceDocumentsSection({
                     </div>
                   </div>
                   <div className="flex items-center justify-between px-1">
-                    <p className="text-[11px] font-bold text-[var(--color-ink-muted)]">
-                      {doc.label}
-                    </p>
-                    {doc.file && (
-                      <span className="text-[9px] font-bold uppercase text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded">
-                        Pending
-                      </span>
-                    )}
-                    {!src && (
-                      <span className="text-[9px] font-bold uppercase text-[var(--color-ink-subtle)] bg-[var(--color-surface-hover)] px-1.5 py-0.5 rounded">
-                        Empty
-                      </span>
-                    )}
+                    <p className="text-xs font-bold text-[var(--color-ink-muted)]">{doc.label}</p>
+                    {doc.file && <StatusBadge label="Pending" tone="warning" size="sm" />}
+                    {!src && <StatusBadge label="Empty" size="sm" />}
                   </div>
                 </div>
               );
@@ -307,24 +247,22 @@ export default function ComplianceDocumentsSection({
       )}
 
       {hasUnsaved && (
-        <div className="mt-5 flex items-center justify-between bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-xl p-3 animate-in slide-in-from-top-2">
+        <div className="mt-5 flex items-center justify-between bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 rounded-ui p-3 animate-in slide-in-from-top-2">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-[var(--color-primary)] animate-pulse" />
-            <span className="text-xs font-bold text-[var(--color-primary)]">
-              Unsaved documents
-            </span>
+            <span className="text-xs font-bold text-[var(--color-primary)]">Unsaved documents</span>
           </div>
           <div className="flex gap-2">
             <button
               onClick={onDiscard}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface)] transition-colors"
+              className="px-3 py-1.5 rounded-ui text-xs font-bold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface)] transition-colors"
             >
               Discard
             </button>
             <button
               onClick={onSave}
               disabled={loading}
-              className="px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-sm transition-all disabled:opacity-50"
+              className="px-4 py-1.5 rounded-ui text-xs font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-sm transition-all disabled:opacity-50"
             >
               {loading ? "Uploading..." : "Save Documents"}
             </button>

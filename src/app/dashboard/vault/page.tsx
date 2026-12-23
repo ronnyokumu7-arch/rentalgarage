@@ -37,14 +37,12 @@ export default function VaultPage() {
           <div className="flex items-center gap-3">
             {/* ✅ Vault signature: tinted container kept, hidden on mobile */}
             <span className="hidden sm:inline-flex">
-              <div className="p-3 rounded-2xl bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20">
+              <div className="p-3 rounded-ui bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20">
                 <Archive size={24} className="text-[var(--color-primary)]" aria-hidden="true" />
               </div>
             </span>
 
-            <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight">
-              History Library
-            </h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight">History Library</h1>
           </div>
           {/* ✅ Subheading aligns to container's left edge */}
           <p className="text-sm sm:text-base leading-relaxed text-[var(--color-ink-muted)] mt-1">
@@ -54,14 +52,10 @@ export default function VaultPage() {
       </div>
 
       {/* Tab Navigation + Content Card */}
-      <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+      <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
         {/* Tab Switcher — stays inside the card */}
         <div className="p-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/50">
-          <PremiumTabSwitcher
-            tabs={VAULT_TABS}
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-          />
+          <PremiumTabSwitcher tabs={VAULT_TABS} activeTab={activeTab} onTabChange={setActiveTab} />
         </div>
 
         {/* Tab Content Area */}
@@ -81,9 +75,7 @@ export default function VaultPage() {
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Users size={48} className="text-[var(--color-ink-subtle)] mb-4" aria-hidden="true" />
               <h3 className="text-lg font-bold text-[var(--color-ink)] mb-2">Clients Vault</h3>
-              <p className="text-sm text-[var(--color-ink-muted)] max-w-md">
-                Loading archived client records...
-              </p>
+              <p className="text-sm text-[var(--color-ink-muted)] max-w-md">Loading archived client records...</p>
             </div>
           )}
 
@@ -91,9 +83,7 @@ export default function VaultPage() {
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Car size={48} className="text-[var(--color-ink-subtle)] mb-4" aria-hidden="true" />
               <h3 className="text-lg font-bold text-[var(--color-ink)] mb-2">Vehicles Vault</h3>
-              <p className="text-sm text-[var(--color-ink-muted)] max-w-md">
-                Loading retired and archived vehicles...
-              </p>
+              <p className="text-sm text-[var(--color-ink-muted)] max-w-md">Loading retired and archived vehicles...</p>
             </div>
           )}
 
@@ -101,9 +91,7 @@ export default function VaultPage() {
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <FileText size={48} className="text-[var(--color-ink-subtle)] mb-4" aria-hidden="true" />
               <h3 className="text-lg font-bold text-[var(--color-ink)] mb-2">Financials Vault</h3>
-              <p className="text-sm text-[var(--color-ink-muted)] max-w-md">
-                Loading voided invoices and contracts...
-              </p>
+              <p className="text-sm text-[var(--color-ink-muted)] max-w-md">Loading voided invoices and contracts...</p>
             </div>
           )}
 
@@ -121,9 +109,7 @@ export default function VaultPage() {
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <CheckSquare size={48} className="text-[var(--color-ink-subtle)] mb-4" aria-hidden="true" />
               <h3 className="text-lg font-bold text-[var(--color-ink)] mb-2">Tasks Archive</h3>
-              <p className="text-sm text-[var(--color-ink-muted)] max-w-md">
-                Loading completed and archived tasks...
-              </p>
+              <p className="text-sm text-[var(--color-ink-muted)] max-w-md">Loading completed and archived tasks...</p>
             </div>
           )}
 

@@ -23,11 +23,7 @@ const variantStyles = {
   danger: "bg-danger-bg hover:bg-danger-bg/70 text-danger border-danger/20",
 };
 
-export default function QuickActions({
-  actions,
-  columns = 3,
-  className = "",
-}: QuickActionsProps) {
+export default function QuickActions({ actions, columns = 3, className = "" }: QuickActionsProps) {
   const colClasses = {
     2: "grid-cols-2",
     3: "grid-cols-2 md:grid-cols-3",
@@ -43,7 +39,7 @@ export default function QuickActions({
             key={i}
             onClick={action.onClick}
             disabled={action.disabled}
-            className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl
+            className={`flex flex-col items-center justify-center gap-2 p-4 rounded-ui
               border transition-all duration-150
               ${variantStyles[action.variant || "default"]}
               ${action.disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:scale-[1.02]"}

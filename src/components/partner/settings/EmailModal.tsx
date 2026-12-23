@@ -14,7 +14,14 @@ export default function EmailModal({ currentEmail, onClose }: { currentEmail: st
 
   if (form.sentMessage) {
     return (
-      <FormModal open onClose={onClose} title="Check your new inbox" submitLabel="Done" submitting={false} onSubmit={onClose}>
+      <FormModal
+        open
+        onClose={onClose}
+        title="Check your new inbox"
+        submitLabel="Done"
+        submitting={false}
+        onSubmit={onClose}
+      >
         <FormAlert tone="success">{form.sentMessage}</FormAlert>
         <p className="text-sm text-ink-secondary">
           We also told {currentEmail} about this. If the email doesn&apos;t arrive, check the spam folder or try again.

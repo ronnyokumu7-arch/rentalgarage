@@ -82,7 +82,7 @@ export default function PublicContractHandoverTab({
   if (showSuccess) {
     return (
       <div
-        className="w-full space-y-6 rounded-xl border p-4 sm:p-6"
+        className="w-full space-y-6 rounded-ui border p-4 sm:p-6"
         style={{ backgroundColor: brand.colors.success.bg, borderColor: brand.colors.success.border }}
       >
         <div className="flex items-center gap-3">
@@ -120,7 +120,7 @@ export default function PublicContractHandoverTab({
                 {item.name}
               </span>
               {!item.checked && (
-                <span className="text-[10px] font-semibold ml-auto" style={{ color: brand.colors.ink.faint }}>
+                <span className="text-2xs font-semibold ml-auto" style={{ color: brand.colors.ink.faint }}>
                   Absent
                 </span>
               )}
@@ -134,7 +134,7 @@ export default function PublicContractHandoverTab({
   // ── Active state ────────────────────────────────────────────────────────
   return (
     <div
-      className="w-full space-y-6 rounded-xl border p-4 sm:p-6"
+      className="w-full space-y-6 rounded-ui border p-4 sm:p-6"
       style={{ borderColor: brand.colors.info.border, backgroundColor: brand.colors.info.bg }}
     >
       {/* Header */}
@@ -166,7 +166,7 @@ export default function PublicContractHandoverTab({
               type="checkbox"
               checked={item.checked}
               onChange={() => handleToggle(item.name)}
-              className="w-4 h-4 rounded focus:ring-2 cursor-pointer shrink-0"
+              className="w-4 h-4 rounded-ui focus:ring-2 cursor-pointer shrink-0"
               style={{ accentColor: brand.colors.info.main }}
             />
             <span 
@@ -188,7 +188,7 @@ export default function PublicContractHandoverTab({
           <button
             type="button"
             onClick={handleClear}
-            className="flex items-center gap-1.5 text-xs font-semibold px-2 py-1 rounded-lg transition-colors active:scale-95"
+            className="flex items-center gap-1.5 text-xs font-semibold px-2 py-1 rounded-ui transition-colors active:scale-95"
             style={{ color: brand.colors.ink.muted }}
             onMouseEnter={(e) => {
               e.currentTarget.style.color = brand.colors.danger.main;
@@ -205,7 +205,7 @@ export default function PublicContractHandoverTab({
           </button>
         </div>
         <div
-          className="border-2 border-dashed rounded-xl overflow-hidden relative group"
+          className="border-2 border-dashed rounded-ui overflow-hidden relative group"
           style={{
             borderColor: brand.colors.light.surfaceBorderStrong,
             backgroundColor: brand.colors.light.surface,
@@ -217,7 +217,7 @@ export default function PublicContractHandoverTab({
 
       {/* Confirmation checkbox */}
       <div
-        className="flex items-start gap-3 p-4 rounded-xl border"
+        className="flex items-start gap-3 p-4 rounded-ui border"
         style={{ backgroundColor: brand.colors.info.bg, borderColor: brand.colors.info.border }}
       >
         <input
@@ -225,7 +225,7 @@ export default function PublicContractHandoverTab({
           id="handover-confirm"
           checked={confirmed}
           onChange={(e) => setConfirmed(e.target.checked)}
-          className="mt-0.5 w-4 h-4 rounded focus:ring-2 cursor-pointer shrink-0"
+          className="mt-0.5 w-4 h-4 rounded-ui focus:ring-2 cursor-pointer shrink-0"
           style={{ accentColor: brand.colors.info.main }}
         />
         <label
@@ -243,7 +243,7 @@ export default function PublicContractHandoverTab({
       <button
         onClick={handleSubmit}
         disabled={!confirmed || submitting}
-        className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all shadow-lg active:scale-[0.98] active:shadow-inner"
+        className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-ui text-sm font-bold transition-all shadow-lg active:scale-[0.98] active:shadow-inner"
         style={{
           backgroundColor: confirmed && !submitting ? brand.colors.info.main : brand.colors.light.surfaceActive,
           color: confirmed && !submitting ? "#FFFFFF" : brand.colors.ink.faint,

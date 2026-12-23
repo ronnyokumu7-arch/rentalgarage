@@ -35,22 +35,17 @@ export default function SectionCard({
     ghost: "bg-transparent border border-dashed border-[var(--color-surface-border)]",
   };
 
-  const dividerColor =
-    variant === "dark" ? "border-white/[0.08]" : "border-[var(--color-surface-border)]";
+  const dividerColor = variant === "dark" ? "border-white/[0.08]" : "border-[var(--color-surface-border)]";
 
   const hasHeader = title || subtitle || Icon || actions;
 
   // Handle flexible padding while preserving !important overrides
-  const paddingClass = typeof padding === 'string' 
-    ? padding 
-    : padding 
-      ? "p-6" 
-      : "";
+  const paddingClass = typeof padding === "string" ? padding : padding ? "p-6" : "";
 
   return (
     <div
       onClick={onClick}
-      className={`rounded-2xl overflow-hidden transition-all duration-200 ${baseStyles[variant]} ${
+      className={`rounded-ui overflow-hidden transition-all duration-200 ${baseStyles[variant]} ${
         onClick ? "cursor-pointer active:scale-[0.995]" : ""
       } ${className}`}
     >
@@ -61,9 +56,9 @@ export default function SectionCard({
           <div className="flex items-center gap-3 min-w-0">
             {Icon && (
               <div
-                className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border ${
-                  variant === "dark" 
-                    ? "bg-white/10 border-white/10 text-[var(--color-primary)]" 
+                className={`w-10 h-10 rounded-ui flex items-center justify-center flex-shrink-0 border ${
+                  variant === "dark"
+                    ? "bg-white/10 border-white/10 text-[var(--color-primary)]"
                     : "bg-[var(--color-primary)]/5 border-[var(--color-primary)]/10 text-[var(--color-primary)]"
                 }`}
               >
@@ -71,23 +66,13 @@ export default function SectionCard({
               </div>
             )}
             <div className="min-w-0">
-              {title && (
-                <h3 className="text-sm font-bold text-[var(--color-ink)] leading-tight truncate">
-                  {title}
-                </h3>
-              )}
+              {title && <h3 className="text-sm font-bold text-[var(--color-ink)] leading-tight truncate">{title}</h3>}
               {subtitle && (
-                <p className="text-[11px] text-[var(--color-ink-muted)] mt-0.5 leading-snug truncate">
-                  {subtitle}
-                </p>
+                <p className="text-xs text-[var(--color-ink-muted)] mt-0.5 leading-snug truncate">{subtitle}</p>
               )}
             </div>
           </div>
-          {actions && (
-            <div className="flex items-center gap-2 flex-shrink-0 ml-4">
-              {actions}
-            </div>
-          )}
+          {actions && <div className="flex items-center gap-2 flex-shrink-0 ml-4">{actions}</div>}
         </div>
       )}
       <div className={paddingClass}>{children}</div>

@@ -9,7 +9,12 @@ export default function BackToPartner({ href, name }: { href: string; name: stri
       href={href}
       className="group inline-flex items-center gap-2 text-sm font-semibold text-ink-muted transition-colors hover:text-primary"
     >
-      <ArrowLeft size={16} weight="bold" aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5" />
+      <ArrowLeft
+        size={16}
+        weight="bold"
+        aria-hidden="true"
+        className="transition-transform group-hover:-translate-x-0.5"
+      />
       {name}
     </Link>
   );

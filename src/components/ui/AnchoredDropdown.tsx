@@ -21,12 +21,7 @@ const MAX_DROPDOWN_HEIGHT = 320;
 const VIEWPORT_GUTTER = 8;
 
 /** Renders a picker menu in its overlay layer so scroll containers cannot clip it. */
-export default function AnchoredDropdown({
-  open,
-  anchorRef,
-  onClose,
-  children,
-}: AnchoredDropdownProps) {
+export default function AnchoredDropdown({ open, anchorRef, onClose, children }: AnchoredDropdownProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   const [position, setPosition] = useState<DropdownPosition | null>(null);
@@ -50,7 +45,7 @@ export default function AnchoredDropdown({
       const maxHeight = Math.min(MAX_DROPDOWN_HEIGHT, availableHeight);
       const left = Math.min(
         Math.max(VIEWPORT_GUTTER, rect.left),
-        Math.max(VIEWPORT_GUTTER, window.innerWidth - rect.width - VIEWPORT_GUTTER),
+        Math.max(VIEWPORT_GUTTER, window.innerWidth - rect.width - VIEWPORT_GUTTER)
       );
 
       setPosition({
@@ -65,11 +60,7 @@ export default function AnchoredDropdown({
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target;
-      if (
-        target instanceof Node &&
-        !anchorRef.current?.contains(target) &&
-        !dropdownRef.current?.contains(target)
-      ) {
+      if (target instanceof Node && !anchorRef.current?.contains(target) && !dropdownRef.current?.contains(target)) {
         onCloseRef.current();
       }
     };
@@ -94,7 +85,7 @@ export default function AnchoredDropdown({
   return createPortal(
     <div
       ref={dropdownRef}
-      className="fixed z-[11001] overflow-y-auto overscroll-contain rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] shadow-xl"
+      className="fixed z-[11001] overflow-y-auto overscroll-contain rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] shadow-xl"
       style={{
         top: position.top,
         left: position.left,
@@ -104,6 +95,6 @@ export default function AnchoredDropdown({
     >
       {children}
     </div>,
-    portalTarget,
+    portalTarget
   );
 }

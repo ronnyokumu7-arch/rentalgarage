@@ -24,9 +24,13 @@ export default function PartnerAccountFooter() {
         <button
           type="button"
           onClick={() => void logout()}
-          className="group/logout relative flex h-10 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-medium text-ink-subtle transition-all duration-300 hover:bg-danger-bg hover:text-danger"
+          className="group/logout relative flex h-10 flex-1 items-center justify-center gap-2 rounded-ui text-sm font-medium text-ink-subtle transition-all duration-300 hover:bg-danger-bg hover:text-danger"
         >
-          <SignOut size={18} aria-hidden="true" className="transition-transform duration-300 group-hover/logout:translate-x-0.5" />
+          <SignOut
+            size={18}
+            aria-hidden="true"
+            className="transition-transform duration-300 group-hover/logout:translate-x-0.5"
+          />
           Sign out
           <span
             aria-hidden="true"

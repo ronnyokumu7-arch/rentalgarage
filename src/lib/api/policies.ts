@@ -1,10 +1,7 @@
 // src/lib/api/policies.ts
 import apiClient from "@/lib/api-client";
 
-export type PolicyCategory =
-  | "agency_policies"
-  | "statutory_declaration"
-  | "general_conditions";
+export type PolicyCategory = "agency_policies" | "statutory_declaration" | "general_conditions";
 
 export interface CategoryLabel {
   value: PolicyCategory;
@@ -60,12 +57,10 @@ export interface PolicyUpdatePayload {
 
 export const policiesApi = {
   /** Platform default document (single source of truth). */
-  getDefaults: () =>
-    apiClient.get<PolicyDocumentDTO>("/policies/defaults").then((r) => r.data),
+  getDefaults: () => apiClient.get<PolicyDocumentDTO>("/policies/defaults").then((r) => r.data),
 
   /** Merged effective document in contract order. */
-  getEffective: () =>
-    apiClient.get<PolicyDocumentDTO>("/policies/effective").then((r) => r.data),
+  getEffective: () => apiClient.get<PolicyDocumentDTO>("/policies/effective").then((r) => r.data),
 
   /** Tenant's override + custom rows (paginated backend — unwrap defensively). */
   list: async (): Promise<TenantPolicyRow[]> => {
@@ -74,14 +69,12 @@ export const policiesApi = {
     return Array.isArray(data) ? data : (data?.items ?? []);
   },
 
-  create: (payload: PolicyCreatePayload) =>
-    apiClient.post<TenantPolicyRow>("/policies/", payload).then((r) => r.data),
+  create: (payload: PolicyCreatePayload) => apiClient.post<TenantPolicyRow>("/policies/", payload).then((r) => r.data),
 
   update: (id: number, payload: PolicyUpdatePayload) =>
     apiClient.patch<TenantPolicyRow>(`/policies/${id}`, payload).then((r) => r.data),
 
-  toggle: (id: number) =>
-    apiClient.post<TenantPolicyRow>(`/policies/${id}/toggle`).then((r) => r.data),
+  toggle: (id: number) => apiClient.post<TenantPolicyRow>(`/policies/${id}/toggle`).then((r) => r.data),
 
   remove: (id: number) => apiClient.delete(`/policies/${id}`),
 };

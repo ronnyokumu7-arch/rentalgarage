@@ -12,6 +12,13 @@ export interface FilterOption {
   count?: number;
 }
 
+/** A command shown under the options, e.g. "New collection". */
+export interface FilterFooterAction {
+  label: string;
+  icon?: React.ElementType;
+  onClick: () => void;
+}
+
 interface FilterDropdownProps {
   filterId: string;
   label: string;
@@ -27,7 +34,13 @@ interface FilterDropdownProps {
    * - "ghost": no border, no fill. Primary icon when active, hover tint only.
    */
   variant?: "solid" | "ghost";
+  /** Optional command shown under the options. */
+  footerAction?: FilterFooterAction;
 }
+
+/** "Status" → "Statuses", "Category" → "Categories", "Type" → "Types". */
+const plural = (word: string) =>
+  /s$/i.test(word) ? `${word}es` : /[^aeiou]y$/i.test(word) ? `${word.slice(0, -1)}ies` : `${word}s`;
 
 export default function FilterDropdown({
   filterId,
@@ -38,6 +51,7 @@ export default function FilterDropdown({
   icon: CustomIcon,
   allowClear = true,
   variant = "solid",
+  footerAction,
 }: FilterDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
@@ -46,7 +60,9 @@ export default function FilterDropdown({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const Icon = CustomIcon || Filter;
 
-  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -64,7 +80,10 @@ export default function FilterDropdown({
 
   useEffect(() => {
     if (!isOpen) return;
-    const close = () => { setIsOpen(false); setMenuPos(null); };
+    const close = () => {
+      setIsOpen(false);
+      setMenuPos(null);
+    };
     window.addEventListener("scroll", close, true);
     window.addEventListener("resize", close);
     return () => {
@@ -91,7 +110,8 @@ export default function FilterDropdown({
 
   // ✅ STRICT HEIGHT LOCK: h-10 (40px) ensures perfect alignment with Search and CTA buttons.
   // No py-* classes are used here to prevent height conflicts.
-  const triggerBase = "h-10 rounded-xl flex items-center transition-all border focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20";
+  const triggerBase =
+    "h-10 rounded-ui flex items-center transition-all border focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20";
 
   // ✅ Responsive layout: Icon-only on mobile (w-9), expands to show label on desktop (sm:w-auto)
   const triggerLayout = "w-9 justify-center px-0 sm:w-auto sm:justify-between sm:px-3 sm:gap-2";
@@ -123,9 +143,7 @@ export default function FilterDropdown({
         <Icon size={15} className="flex-shrink-0" aria-hidden="true" />
 
         {/* ✅ Label visible on desktop, hidden on mobile to keep it compact */}
-        <span className="hidden sm:inline text-xs sm:text-sm font-medium truncate">
-          {displayLabel}
-        </span>
+        <span className="hidden sm:inline text-xs sm:text-sm font-medium truncate">{displayLabel}</span>
 
         {/* ✅ Chevron visible on desktop */}
         <ChevronDown
@@ -136,15 +154,24 @@ export default function FilterDropdown({
       </button>
 
       {mounted && isOpen && menuPos && (
-        <OverlayPortal onClose={() => { setIsOpen(false); setMenuPos(null); }} lockScroll={false}>
+        <OverlayPortal
+          onClose={() => {
+            setIsOpen(false);
+            setMenuPos(null);
+          }}
+          lockScroll={false}
+        >
           <>
             <OverlayBackdrop
-              onDismiss={() => { setIsOpen(false); setMenuPos(null); }}
+              onDismiss={() => {
+                setIsOpen(false);
+                setMenuPos(null);
+              }}
               zIndexClassName="z-[9998]"
             />
             <div
               data-dropdown-menu={filterId}
-              className="fixed z-[9999] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+              className="fixed z-[9999] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
               style={{ top: menuPos.top, right: menuPos.right }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -153,14 +180,18 @@ export default function FilterDropdown({
                   <>
                     <button
                       type="button"
-                      onClick={() => { onChange(null); setIsOpen(false); setMenuPos(null); }}
+                      onClick={() => {
+                        onChange(null);
+                        setIsOpen(false);
+                        setMenuPos(null);
+                      }}
                       className={`w-full flex items-center justify-between px-4 py-2.5 text-xs sm:text-sm font-medium transition-colors ${
                         value === null
                           ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
                           : "text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)]"
                       }`}
                     >
-                      <span>All {label}s</span>
+                      <span>All {plural(label)}</span>
                       {value === null && <Check size={14} aria-hidden="true" />}
                     </button>
                     <div className="h-px bg-[var(--color-surface-border)]" />
@@ -171,7 +202,11 @@ export default function FilterDropdown({
                   <button
                     key={option.value}
                     type="button"
-                    onClick={() => { onChange(option.value); setIsOpen(false); setMenuPos(null); }}
+                    onClick={() => {
+                      onChange(option.value);
+                      setIsOpen(false);
+                      setMenuPos(null);
+                    }}
                     className={`w-full flex items-center justify-between px-4 py-2.5 text-xs sm:text-sm font-medium transition-colors ${
                       value === option.value
                         ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
@@ -181,11 +216,13 @@ export default function FilterDropdown({
                     <span className="truncate">{option.label}</span>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       {option.count !== undefined && (
-                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
-                          value === option.value
-                            ? "bg-[var(--color-primary)]/20 text-[var(--color-primary)]"
-                            : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
-                        }`}>
+                        <span
+                          className={`text-2xs font-bold px-1.5 py-0.5 rounded-ui ${
+                            value === option.value
+                              ? "bg-[var(--color-primary)]/20 text-[var(--color-primary)]"
+                              : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
+                          }`}
+                        >
                           {option.count}
                         </span>
                       )}
@@ -199,10 +236,31 @@ export default function FilterDropdown({
                 <div className="border-t border-[var(--color-surface-border)] p-2">
                   <button
                     type="button"
-                    onClick={() => { onChange(null); setIsOpen(false); setMenuPos(null); }}
-                    className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)] rounded-lg transition-colors"
+                    onClick={() => {
+                      onChange(null);
+                      setIsOpen(false);
+                      setMenuPos(null);
+                    }}
+                    className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)] rounded-ui transition-colors"
                   >
                     Clear Filter
+                  </button>
+                </div>
+              )}
+
+              {footerAction && (
+                <div className="border-t border-[var(--color-surface-border)] p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsOpen(false);
+                      setMenuPos(null);
+                      footerAction.onClick();
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 rounded-ui transition-colors"
+                  >
+                    {footerAction.icon && <footerAction.icon size={14} aria-hidden="true" />}
+                    {footerAction.label}
                   </button>
                 </div>
               )}

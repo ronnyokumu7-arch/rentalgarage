@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { activityLogsApi } from "@/lib/api/activityLogs";
 import { useActivityMapper } from "@/hooks/useActivityMapper";
 import type { ActivityData } from "@/components/dashboard/UnifiedActivityCard";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 type TimeFilter = "today" | "week" | "month";
 
@@ -13,7 +14,7 @@ const getDateRange = (filter: TimeFilter): { start_date: string; end_date: strin
   const now = new Date();
   const start = new Date(now);
   const end = new Date(now);
-  
+
   end.setHours(23, 59, 59, 999);
 
   if (filter === "today") {
@@ -42,11 +43,11 @@ export function useActivityTab(initialFilter: TimeFilter = "week") {
   // ✅ Use a ref to keep the mapper stable (prevents infinite loop)
   const mapperRef = useRef(useActivityMapper());
 
-  const fetchActivities = useCallback(async (filter: TimeFilter) => {
-    setLoading(true);
+  const fetchActivities = useCallback(async (filter: TimeFilter, silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const { start_date, end_date } = getDateRange(filter);
-      
+
       const response = await activityLogsApi.list({
         start_date,
         end_date,
@@ -55,18 +56,16 @@ export function useActivityTab(initialFilter: TimeFilter = "week") {
         page: 1,
         page_size: 50,
       });
-      
+
       // ✅ MAP the raw ActivityLog objects to ActivityData
-      const mappedActivities = (response.items || []).map((activity) =>
-        mapperRef.current.mapActivity(activity)
-      );
-      
+      const mappedActivities = (response.items || []).map((activity) => mapperRef.current.mapActivity(activity));
+
       setActivities(mappedActivities);
     } catch (e) {
       console.error("Failed to fetch activity logs:", e);
-      setActivities([]);
+      if (!silent) setActivities([]);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []); // ✅ Empty dependency array = only runs once
 
@@ -74,9 +73,14 @@ export function useActivityTab(initialFilter: TimeFilter = "week") {
     fetchActivities(timeFilter);
   }, [timeFilter, fetchActivities]);
 
-  const refetch = useCallback(() => {
-    fetchActivities(timeFilter);
-  }, [fetchActivities, timeFilter]);
+  const refetch = useCallback(
+    (silent = false) => {
+      fetchActivities(timeFilter, silent);
+    },
+    [fetchActivities, timeFilter]
+  );
+
+  useLiveRefresh(refetch, true, ["activity"]);
 
   return {
     activities,

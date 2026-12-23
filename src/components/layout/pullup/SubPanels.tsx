@@ -6,16 +6,33 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context"; // ✅ Added for profile routing
 import { getProfilePathForRole } from "@/lib/auth-routing";
 import {
-  CaretLeft as ChevronLeft, CaretRight as ChevronRight, SlidersHorizontal, UserGear as UserCog,
-  Bank as LandmarkIcon, HardDrives as ServerCog, Shield as ShieldHalf, SquaresFour as LayoutDashboard,
-  FileText, Signature as FileSignature, Users, Buildings as Building2, Palette, Bell, Scroll as ScrollText, CurrencyDollar as DollarSign,
+  CaretLeft as ChevronLeft,
+  CaretRight as ChevronRight,
+  SlidersHorizontal,
+  UserGear as UserCog,
+  Bank as LandmarkIcon,
+  HardDrives as ServerCog,
+  Shield as ShieldHalf,
+  SquaresFour as LayoutDashboard,
+  FileText,
+  Signature as FileSignature,
+  Users,
+  Buildings as Building2,
+  Palette,
+  Bell,
+  Scroll as ScrollText,
+  CurrencyDollar as DollarSign,
   User, // ✅ Added for Profile Settings icon
 } from "@phosphor-icons/react/ssr";
 
 export function ParentPanel({
-  title, children, onBack,
+  title,
+  children,
+  onBack,
 }: {
-  title: string; children: React.ReactNode; onBack: () => void;
+  title: string;
+  children: React.ReactNode;
+  onBack: () => void;
 }) {
   return (
     <div className="animate-in slide-in-from-right-8 fade-in duration-300 flex flex-col h-full">
@@ -34,31 +51,50 @@ export function ParentPanel({
 }
 
 export function SubPanelItem({
-  icon: Icon, title, description, onClick, active,
+  icon: Icon,
+  title,
+  description,
+  onClick,
+  active,
 }: {
-  icon: React.ElementType; title: string; description?: string;
-  onClick?: () => void; active?: boolean;
+  icon: React.ElementType;
+  title: string;
+  description?: string;
+  onClick?: () => void;
+  active?: boolean;
 }) {
   return (
     <button
       onClick={onClick}
-      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-left ${
+      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-ui transition-colors text-left ${
         active
           ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
           : "hover:bg-[var(--color-surface-hover)] text-[var(--color-ink)]"
       }`}
     >
-      <Icon size={18} className={active ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"} aria-hidden="true" />
+      <Icon
+        size={18}
+        className={active ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"}
+        aria-hidden="true"
+      />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold">{title}</p>
-        {description && <p className="text-[10px] text-[var(--color-ink-muted)] truncate">{description}</p>}
+        {description && <p className="text-2xs text-[var(--color-ink-muted)] truncate">{description}</p>}
       </div>
       <ChevronRight size={14} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
     </button>
   );
 }
 
-export function SettingsPanel({ onBack, onNavigate, onClose }: { onBack: () => void; onNavigate: (panel: string) => void; onClose?: () => void; }) {
+export function SettingsPanel({
+  onBack,
+  onNavigate,
+  onClose,
+}: {
+  onBack: () => void;
+  onNavigate: (panel: string) => void;
+  onClose?: () => void;
+}) {
   const router = useRouter();
   const { user } = useAuth();
 
@@ -92,7 +128,10 @@ export function SettingsPanel({ onBack, onNavigate, onClose }: { onBack: () => v
 
         {SETTINGS_TABS.map((tab) => (
           <SubPanelItem
-            key={tab.id} icon={tab.icon} title={tab.label} description={tab.description}
+            key={tab.id}
+            icon={tab.icon}
+            title={tab.label}
+            description={tab.description}
             onClick={() => onNavigate(`settings:${tab.id}`)}
           />
         ))}
@@ -101,20 +140,18 @@ export function SettingsPanel({ onBack, onNavigate, onClose }: { onBack: () => v
   );
 }
 
-const MODULES_WITH_PAGES = new Set([
-  "business",
-  "policies",
-  "appearance",
-  "roles",
-  "users",
-  "billing",
-  "payments",
-]);
+const MODULES_WITH_PAGES = new Set(["business", "policies", "appearance", "roles", "users", "billing", "payments"]);
 
 export function SettingsSubPanel({
-  tabId, onBack, onNavigate, onClose,
+  tabId,
+  onBack,
+  onNavigate,
+  onClose,
 }: {
-  tabId: string; onBack: () => void; onNavigate: (panel: string) => void; onClose?: () => void;
+  tabId: string;
+  onBack: () => void;
+  onNavigate: (panel: string) => void;
+  onClose?: () => void;
 }) {
   const router = useRouter();
 
@@ -158,24 +195,26 @@ export function SettingsSubPanel({
         <div className="space-y-1">
           {list.map((mod) => (
             <SubPanelItem
-              key={mod.id} icon={mod.icon} title={mod.title} description={mod.description}
+              key={mod.id}
+              icon={mod.icon}
+              title={mod.title}
+              description={mod.description}
               onClick={() => handleModuleClick(mod.id)}
             />
           ))}
         </div>
       ) : (
-        <div className="text-center py-8 text-[var(--color-ink-muted)]"><p className="text-sm">This section is coming soon.</p></div>
+        <div className="text-center py-8 text-[var(--color-ink-muted)]">
+          <p className="text-sm">This section is coming soon.</p>
+        </div>
       )}
     </ParentPanel>
   );
 }
 
-export function SettingsLeaf({ moduleId, onBack }: { moduleId: string; onBack: () => void; }) {
+export function SettingsLeaf({ moduleId, onBack }: { moduleId: string; onBack: () => void }) {
   return (
-    <ParentPanel
-      title={moduleId.charAt(0).toUpperCase() + moduleId.slice(1).replace(/-/g, " ")}
-      onBack={onBack}
-    >
+    <ParentPanel title={moduleId.charAt(0).toUpperCase() + moduleId.slice(1).replace(/-/g, " ")} onBack={onBack}>
       <div className="text-center py-8 text-[var(--color-ink-muted)]">
         <p className="text-sm">This module is coming soon.</p>
       </div>
@@ -183,7 +222,7 @@ export function SettingsLeaf({ moduleId, onBack }: { moduleId: string; onBack: (
   );
 }
 
-export function FinancialsPanel({ onBack, onNavigate }: { onBack: () => void; onNavigate: (panel: string) => void; }) {
+export function FinancialsPanel({ onBack, onNavigate }: { onBack: () => void; onNavigate: (panel: string) => void }) {
   const FINANCIAL_TABS = [
     { id: "overview", label: "Overview", description: "Financial health", icon: LayoutDashboard },
     { id: "invoices", label: "Invoices", description: "Track and send bills", icon: FileText },
@@ -195,7 +234,10 @@ export function FinancialsPanel({ onBack, onNavigate }: { onBack: () => void; on
       <div className="space-y-1">
         {FINANCIAL_TABS.map((tab) => (
           <SubPanelItem
-            key={tab.id} icon={tab.icon} title={tab.label} description={tab.description}
+            key={tab.id}
+            icon={tab.icon}
+            title={tab.label}
+            description={tab.description}
             onClick={() => onNavigate(`financials:${tab.id}`)}
           />
         ))}
@@ -204,7 +246,7 @@ export function FinancialsPanel({ onBack, onNavigate }: { onBack: () => void; on
   );
 }
 
-export function FinancialsLeaf({ tabId, onClose }: { tabId: string; onClose: () => void; }) {
+export function FinancialsLeaf({ tabId, onClose }: { tabId: string; onClose: () => void }) {
   const router = useRouter();
 
   useEffect(() => {

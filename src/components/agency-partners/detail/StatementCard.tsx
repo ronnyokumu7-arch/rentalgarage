@@ -62,7 +62,7 @@ export default function StatementCard({ statement, dialogs }: StatementCardProps
             onClick={() => dialogs.open({ kind: "deduction" })}
             aria-label="Record a deduction"
             title="Record a deduction"
-            className="btn-ghost rounded-lg px-2 sm:px-3 py-1.5 text-xs font-semibold flex items-center gap-1"
+            className="btn-ghost rounded-ui px-2 sm:px-3 py-1.5 text-xs font-semibold flex items-center gap-1"
           >
             <Minus size={14} weight="bold" aria-hidden="true" />
             <span className="hidden sm:inline">Deduction</span>
@@ -72,7 +72,7 @@ export default function StatementCard({ statement, dialogs }: StatementCardProps
             onClick={() => dialogs.open({ kind: "payout" })}
             aria-label="Record a payout"
             title="Record a payout"
-            className="btn-primary rounded-lg px-2 sm:px-3 py-1.5 text-xs font-semibold flex items-center gap-1"
+            className="btn-primary rounded-ui px-2 sm:px-3 py-1.5 text-xs font-semibold flex items-center gap-1"
           >
             <Plus size={14} weight="bold" aria-hidden="true" />
             <span className="hidden sm:inline">Payout</span>
@@ -81,16 +81,14 @@ export default function StatementCard({ statement, dialogs }: StatementCardProps
       }
     >
       <div className="space-y-4">
-        <div className="rounded-xl border border-primary/20 bg-primary-subtle p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+        <div className="rounded-ui border border-primary/20 bg-primary-subtle p-4">
+          <p className="text-2xs font-semibold uppercase tracking-wider text-ink-muted">
             Expected payout on {formatDay(statement.cycle_end)}
           </p>
           <p className={`mt-1 text-3xl font-bold tabular-nums ${expected < 0 ? "text-danger" : "text-ink-primary"}`}>
             {money(statement.expected_payout)}
           </p>
-          {expected < 0 && (
-            <p className="mt-1 text-xs text-danger">Overpaid. This is taken off the next cycle.</p>
-          )}
+          {expected < 0 && <p className="mt-1 text-xs text-danger">Overpaid. This is taken off the next cycle.</p>}
         </div>
 
         <div className="divide-y divide-surface-border">
@@ -124,7 +122,9 @@ export default function StatementCard({ statement, dialogs }: StatementCardProps
         {runningText(statement) && <FormAlert tone="info">{runningText(statement)}</FormAlert>}
         {statement.trips_without_rate.length > 0 && (
           <FormAlert tone="error">
-            {statement.trips_without_rate.length === 1 ? "A trip has" : `${statement.trips_without_rate.length} trips have`}{" "}
+            {statement.trips_without_rate.length === 1
+              ? "A trip has"
+              : `${statement.trips_without_rate.length} trips have`}{" "}
             no daily rate, so it isn&apos;t counted yet. Check the car&apos;s rate.
           </FormAlert>
         )}

@@ -395,9 +395,5 @@ export function statusesForEntity(entity: StatusEntity): StatusDefinition[] {
 export function isPureStatusQuery(text: string): boolean {
   const q = text.toLowerCase().trim();
   if (!q) return false;
-  return STATUS_REGISTRY.some(
-    (d) =>
-      d.value.toLowerCase() === q ||
-      d.aliases.some((a) => a.toLowerCase() === q),
-  );
+  return STATUS_REGISTRY.some((d) => d.value.toLowerCase() === q || d.aliases.some((a) => a.toLowerCase() === q));
 }

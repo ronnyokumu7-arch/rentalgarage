@@ -33,7 +33,7 @@ export default function ActivityFeed({ items }: ActivityFeedProps) {
         const Icon = item.icon;
         return (
           <div key={item.id} className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-            <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${item.iconBg}`}>
+            <div className={`w-9 h-9 rounded-ui flex items-center justify-center flex-shrink-0 ${item.iconBg}`}>
               <Icon size={16} className={item.iconColor} weight="regular" aria-hidden="true" />
             </div>
             <div className="flex-1 min-w-0">

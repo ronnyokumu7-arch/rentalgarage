@@ -38,7 +38,7 @@ export default function InvitePartnerModal({ open, onClose }: { open: boolean; o
         full_name: values.full_name.trim(),
         email: values.email.trim(),
         phone_number: values.phone_number.trim() || undefined,
-      }),
+      })
     );
     if (result) setInvited(result);
   };
@@ -55,14 +55,14 @@ export default function InvitePartnerModal({ open, onClose }: { open: boolean; o
             <button
               type="button"
               onClick={close}
-              className="rounded-xl border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+              className="rounded-ui border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
             >
               Done
             </button>
             <button
               type="button"
               onClick={() => router.push(partnerPath(invited.partner.id))}
-              className="btn-primary rounded-xl px-5 py-2.5 text-sm font-semibold"
+              className="btn-primary rounded-ui px-5 py-2.5 text-sm font-semibold"
             >
               Set up agreement
             </button>

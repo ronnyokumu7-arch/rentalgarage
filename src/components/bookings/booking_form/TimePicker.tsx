@@ -33,12 +33,8 @@ export default function TimePicker({ value, onChange, minTime }: TimePickerProps
   };
 
   return (
-    <div
-      className="relative w-[104px] shrink-0 cursor-pointer"
-      onClick={openPicker}
-      role="presentation"
-    >
-      <div className="w-full flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus-within:ring-2 focus-within:ring-[var(--color-primary)]/30 focus-within:border-[var(--color-primary)] transition-all text-sm font-semibold tabular-nums">
+    <div className="relative w-[104px] shrink-0 cursor-pointer" onClick={openPicker} role="presentation">
+      <div className="w-full flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus-within:ring-2 focus-within:ring-[var(--color-primary)]/30 focus-within:border-[var(--color-primary)] transition-all text-sm font-semibold tabular-nums">
         <Clock size={14} className="text-[var(--color-ink-subtle)] shrink-0" aria-hidden="true" />
         <input
           ref={inputRef}

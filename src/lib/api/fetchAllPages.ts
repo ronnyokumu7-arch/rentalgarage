@@ -13,10 +13,7 @@ const MAX_PAGES = 500;
  * Lists that must be complete (an agency's clients, pickers, search) use this
  * instead of reading only the first page.
  */
-export async function fetchAllPages<T>(
-  path: string,
-  params: Record<string, unknown> = {},
-): Promise<T[]> {
+export async function fetchAllPages<T>(path: string, params: Record<string, unknown> = {}): Promise<T[]> {
   const items: T[] = [];
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const { data } = await apiClient.get<PaginatedResponse<T>>(path, {

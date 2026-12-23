@@ -29,12 +29,14 @@ import {
   type PortalVerificationLink,
 } from "@/lib/api/clients";
 import Modal from "@/components/ui/Modal";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { AVATAR_TONE, type StatusInfo } from "@/lib/status";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 // ─── Shared styles ───────────────────────────────────────────────────────────
 const inputClass =
-  "w-full px-3 py-2.5 rounded-lg border border-surface-border bg-bg text-ink placeholder-ink-faint focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all text-sm disabled:opacity-60 disabled:cursor-not-allowed";
-const labelClass =
-  "block text-[10px] font-semibold uppercase tracking-wider text-ink-muted mb-1.5";
+  "w-full px-3 py-2.5 rounded-ui border border-surface-border bg-bg text-ink placeholder-ink-faint focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all text-sm disabled:opacity-60 disabled:cursor-not-allowed";
+const labelClass = "block text-2xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5";
 
 const errorMessage = (err: any, fallback: string): string => {
   const message = err?.response?.data?.message;
@@ -93,22 +95,31 @@ export default function ClientDriversPage() {
   const [removing, setRemoving] = useState(false);
   const [removeError, setRemoveError] = useState("");
 
-  const loadDrivers = useCallback(() => {
-    setLoading(true);
-    setLoadError("");
+  // `silent` re-reads (live changes, returning to the tab) keep the page as it is.
+  const loadDrivers = useCallback((silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setLoadError("");
+    }
     clientsApi
       .getMyDrivers()
       .then(setDrivers)
       .catch((err) => {
         console.error("Failed to load drivers:", err);
-        setLoadError(errorMessage(err, "We couldn't load your drivers. Please try again."));
+        if (!silent) setLoadError(errorMessage(err, "We couldn't load your drivers. Please try again."));
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
     if (client) loadDrivers();
-  }, [client, loadDrivers]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [client?.id, loadDrivers]);
+
+  // Paused while the add/edit form is open.
+  useLiveRefresh(loadDrivers, Boolean(client) && !formOpen, ["drivers"]);
 
   // ── Add / edit ─────────────────────────────────────────────────────────────
   const openAdd = () => {
@@ -145,8 +156,7 @@ export default function ClientDriversPage() {
   };
 
   const isLocked =
-    !!editing &&
-    (editing.verification_status === "under_review" || editing.verification_status === "verified");
+    !!editing && (editing.verification_status === "under_review" || editing.verification_status === "verified");
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -207,9 +217,7 @@ export default function ClientDriversPage() {
       setLinkInfo({ driver, link });
       // Status is now "sent": reflect it without a full reload.
       setDrivers((list) =>
-        list.map((d) =>
-          d.id === driver.id ? { ...d, verification_status: "sent", rejection_notes: null } : d
-        )
+        list.map((d) => (d.id === driver.id ? { ...d, verification_status: "sent", rejection_notes: null } : d))
       );
     } catch (err: any) {
       setActionError(errorMessage(err, "We couldn't create the verification link. Please try again."));
@@ -265,16 +273,14 @@ export default function ClientDriversPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight">
-            My Drivers
-          </h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight">My Drivers</h1>
           <p className="text-sm text-ink-muted mt-1">
             Add your own drivers. Your agency verifies each one before they can drive.
           </p>
         </div>
         <button
           onClick={openAdd}
-          className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold"
+          className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-sm font-semibold"
         >
           <Plus size={18} weight="bold" />
           Add Driver
@@ -283,20 +289,20 @@ export default function ClientDriversPage() {
 
       {/* Errors */}
       {loadError && (
-        <div className="p-4 rounded-xl bg-danger-bg border border-danger-border text-danger-text text-sm flex items-center justify-between gap-3">
+        <div className="p-4 rounded-ui bg-danger-bg border border-danger-border text-danger-text text-sm flex items-center justify-between gap-3">
           <span className="flex items-center gap-2">
             <WarningCircle size={18} weight="fill" /> {loadError}
           </span>
           <button
-            onClick={loadDrivers}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface border border-surface-border hover:bg-surface-hover transition-colors"
+            onClick={() => loadDrivers()}
+            className="px-3 py-1.5 rounded-ui text-xs font-semibold bg-surface border border-surface-border hover:bg-surface-hover transition-colors"
           >
             Retry
           </button>
         </div>
       )}
       {actionError && (
-        <div className="p-3 rounded-xl bg-danger-bg border border-danger-border text-danger-text text-sm flex items-center gap-2">
+        <div className="p-3 rounded-ui bg-danger-bg border border-danger-border text-danger-text text-sm flex items-center gap-2">
           <WarningCircle size={18} weight="fill" /> {actionError}
         </div>
       )}
@@ -306,19 +312,19 @@ export default function ClientDriversPage() {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-surface rounded-2xl border border-surface-border shadow-card p-12 flex flex-col items-center justify-center text-center"
+          className="bg-surface rounded-ui border border-surface-border shadow-card p-12 flex flex-col items-center justify-center text-center"
         >
-          <div className="w-16 h-16 rounded-2xl bg-primary-muted flex items-center justify-center mb-4">
+          <div className="w-16 h-16 rounded-ui bg-primary-muted flex items-center justify-center mb-4">
             <Users size={32} className="text-primary" aria-hidden="true" />
           </div>
           <h3 className="text-lg font-bold text-ink font-display mb-2">No drivers yet</h3>
           <p className="text-sm text-ink-muted max-w-md mb-6">
-            Add the people who will drive for you. Once your agency verifies them, you can book
-            vehicles with them as the driver.
+            Add the people who will drive for you. Once your agency verifies them, you can book vehicles with them as
+            the driver.
           </p>
           <button
             onClick={openAdd}
-            className="btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"
+            className="btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-ui text-sm font-semibold"
           >
             <Plus size={16} weight="bold" /> Add Your First Driver
           </button>
@@ -357,20 +363,22 @@ export default function ClientDriversPage() {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {isLocked && (
-            <div className="p-3 rounded-lg bg-bg border border-surface-border text-xs text-ink-muted">
-              This driver is {editing?.verification_status === "verified" ? "verified" : "under review"}.
-              Only the email can be changed here. Contact your agency to change anything else.
+            <div className="p-3 rounded-ui bg-bg border border-surface-border text-xs text-ink-muted">
+              This driver is {editing?.verification_status === "verified" ? "verified" : "under review"}. Only the email
+              can be changed here. Contact your agency to change anything else.
             </div>
           )}
           {editing && !isLocked && (
-            <div className="p-3 rounded-lg bg-bg border border-surface-border text-xs text-ink-muted">
-              Changing the name, ID number or licence number clears this driver's documents and
-              verification, and they will need to be verified again.
+            <div className="p-3 rounded-ui bg-bg border border-surface-border text-xs text-ink-muted">
+              Changing the name, ID number or licence number clears this driver's documents and verification, and they
+              will need to be verified again.
             </div>
           )}
 
           <div>
-            <label className={labelClass} htmlFor="d_full_name">Full Name</label>
+            <label className={labelClass} htmlFor="d_full_name">
+              Full Name
+            </label>
             <input
               id="d_full_name"
               type="text"
@@ -386,7 +394,9 @@ export default function ClientDriversPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass} htmlFor="d_phone">Phone</label>
+              <label className={labelClass} htmlFor="d_phone">
+                Phone
+              </label>
               <input
                 id="d_phone"
                 type="tel"
@@ -401,7 +411,9 @@ export default function ClientDriversPage() {
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="d_email">Email (optional)</label>
+              <label className={labelClass} htmlFor="d_email">
+                Email (optional)
+              </label>
               <input
                 id="d_email"
                 type="email"
@@ -415,7 +427,9 @@ export default function ClientDriversPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass} htmlFor="d_id_number">ID Number</label>
+              <label className={labelClass} htmlFor="d_id_number">
+                ID Number
+              </label>
               <input
                 id="d_id_number"
                 type="text"
@@ -430,7 +444,9 @@ export default function ClientDriversPage() {
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="d_dl_number">Licence Number</label>
+              <label className={labelClass} htmlFor="d_dl_number">
+                Licence Number
+              </label>
               <input
                 id="d_dl_number"
                 type="text"
@@ -448,7 +464,9 @@ export default function ClientDriversPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass} htmlFor="d_dl_issued">Licence Issued (optional)</label>
+              <label className={labelClass} htmlFor="d_dl_issued">
+                Licence Issued (optional)
+              </label>
               <input
                 id="d_dl_issued"
                 type="date"
@@ -460,7 +478,9 @@ export default function ClientDriversPage() {
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="d_dl_expiry">Licence Expires (optional)</label>
+              <label className={labelClass} htmlFor="d_dl_expiry">
+                Licence Expires (optional)
+              </label>
               <input
                 id="d_dl_expiry"
                 type="date"
@@ -474,7 +494,7 @@ export default function ClientDriversPage() {
           </div>
 
           {formError && (
-            <div className="p-3 rounded-lg bg-danger-bg border border-danger-border text-danger-text text-xs font-medium flex items-center gap-2">
+            <div className="p-3 rounded-ui bg-danger-bg border border-danger-border text-danger-text text-xs font-medium flex items-center gap-2">
               <WarningCircle size={16} weight="fill" /> {formError}
             </div>
           )}
@@ -483,14 +503,14 @@ export default function ClientDriversPage() {
             <button
               type="button"
               onClick={closeForm}
-              className="px-4 py-2 rounded-lg text-sm font-semibold text-ink-muted hover:bg-surface-hover transition-colors"
+              className="px-4 py-2 rounded-ui text-sm font-semibold text-ink-muted hover:bg-surface-hover transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50"
+              className="btn-primary px-4 py-2 rounded-ui text-sm font-semibold disabled:opacity-50"
             >
               {saving ? "Saving..." : editing ? "Save Changes" : "Add Driver"}
             </button>
@@ -509,26 +529,23 @@ export default function ClientDriversPage() {
         {linkInfo && (
           <div className="space-y-4">
             <p className="text-sm text-ink-muted">
-              Your driver opens this link on their phone, takes a photo of themselves holding their
-              ID, and submits. Your agency then reviews it.
+              Your driver opens this link on their phone, takes a photo of themselves holding their ID, and submits.
+              Your agency then reviews it.
             </p>
 
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-bg border border-surface-border">
+            <div className="flex items-center gap-2 p-3 rounded-ui bg-bg border border-surface-border">
               <LinkSimple size={18} className="text-ink-muted shrink-0" weight="bold" />
-              <p className="text-xs text-ink font-mono break-all flex-1">
-                {linkInfo.link.verification_link}
-              </p>
+              <p className="text-xs text-ink font-mono break-all flex-1">{linkInfo.link.verification_link}</p>
             </div>
 
             <p className="text-xs text-ink-muted">
-              Expires {new Date(linkInfo.link.expires_at).toLocaleString()}. Creating a new link
-              replaces this one.
+              Expires {new Date(linkInfo.link.expires_at).toLocaleString()}. Creating a new link replaces this one.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3">
               <button
                 onClick={copyLink}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold border border-surface-border bg-surface hover:bg-surface-hover transition-colors"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-sm font-semibold border border-surface-border bg-surface hover:bg-surface-hover transition-colors"
               >
                 {copied ? <Check size={16} weight="bold" /> : <Copy size={16} weight="bold" />}
                 {copied ? "Copied" : "Copy Link"}
@@ -537,7 +554,7 @@ export default function ClientDriversPage() {
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold btn-primary"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-sm font-semibold btn-primary"
               >
                 <WhatsappLogo size={16} weight="bold" />
                 Send via WhatsApp
@@ -560,21 +577,21 @@ export default function ClientDriversPage() {
             They will no longer appear in your list. Your agency keeps its records of past bookings.
           </p>
           {removeError && (
-            <div className="p-3 rounded-lg bg-danger-bg border border-danger-border text-danger-text text-xs font-medium flex items-center gap-2">
+            <div className="p-3 rounded-ui bg-danger-bg border border-danger-border text-danger-text text-xs font-medium flex items-center gap-2">
               <WarningCircle size={16} weight="fill" /> {removeError}
             </div>
           )}
           <div className="flex items-center justify-end gap-3">
             <button
               onClick={() => setRemoveTarget(null)}
-              className="px-4 py-2 rounded-lg text-sm font-semibold text-ink-muted hover:bg-surface-hover transition-colors"
+              className="px-4 py-2 rounded-ui text-sm font-semibold text-ink-muted hover:bg-surface-hover transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleRemove}
               disabled={removing}
-              className="px-4 py-2 rounded-lg text-sm font-semibold bg-danger text-white hover:opacity-90 transition-opacity disabled:opacity-50"
+              className="px-4 py-2 rounded-ui text-sm font-semibold bg-danger text-white hover:opacity-90 transition-opacity disabled:opacity-50"
             >
               {removing ? "Removing..." : "Remove Driver"}
             </button>
@@ -608,8 +625,8 @@ function DriverCard({
     driver.verification_status === "sent"
       ? "Resend Link"
       : driver.verification_status === "rejected"
-      ? "Request Again"
-      : "Send Verification Link";
+        ? "Request Again"
+        : "Send Verification Link";
 
   return (
     <motion.div
@@ -617,23 +634,19 @@ function DriverCard({
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="bg-surface rounded-2xl border border-surface-border shadow-card p-5 flex flex-col h-full"
+      className="bg-surface rounded-ui border border-surface-border shadow-card p-5 flex flex-col h-full"
     >
       {/* Header */}
       <div className="flex items-start gap-3 mb-4">
-        <div className="w-12 h-12 rounded-full bg-gradient-brand flex items-center justify-center text-white font-bold text-lg shadow-md shrink-0">
+        <div
+          className={`w-12 h-12 rounded-full border flex items-center justify-center font-bold text-lg shrink-0 ${AVATAR_TONE[badge.tone]}`}
+          title={badge.label}
+        >
           {driver.full_name.charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0">
-          <h3 className="font-bold text-ink font-display text-base leading-tight truncate">
-            {driver.full_name}
-          </h3>
-          <span
-            className={`inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${badge.className}`}
-          >
-            {badge.icon}
-            {badge.label}
-          </span>
+          <h3 className="font-bold text-ink font-display text-base leading-tight truncate">{driver.full_name}</h3>
+          <StatusBadge {...badge} size="sm" className="mt-1" />
         </div>
       </div>
 
@@ -651,25 +664,23 @@ function DriverCard({
         )}
         <div className="flex items-center gap-2.5 text-sm text-ink-muted">
           <IdentificationCard size={16} className="text-ink-subtle shrink-0" weight="bold" />
-          <span className="font-mono text-xs bg-bg px-2 py-0.5 rounded border border-surface-border">
+          <span className="font-mono text-xs bg-bg px-2 py-0.5 rounded-ui border border-surface-border">
             ID {driver.id_number_masked || "on file"}
           </span>
-          <span className="font-mono text-xs bg-bg px-2 py-0.5 rounded border border-surface-border">
+          <span className="font-mono text-xs bg-bg px-2 py-0.5 rounded-ui border border-surface-border">
             DL {driver.dl_number_masked || "on file"}
           </span>
         </div>
         {driver.dl_expiry && (
-          <p className="text-xs text-ink-muted">
-            Licence expires {new Date(driver.dl_expiry).toLocaleDateString()}
-          </p>
+          <p className="text-xs text-ink-muted">Licence expires {new Date(driver.dl_expiry).toLocaleDateString()}</p>
         )}
 
-        <p className="text-xs text-ink-muted bg-bg/50 border border-surface-border-subtle rounded-lg px-3 py-2">
+        <p className="text-xs text-ink-muted bg-bg/50 border border-surface-border-subtle rounded-ui px-3 py-2">
           {badge.hint}
         </p>
 
         {driver.verification_status === "rejected" && driver.rejection_notes && (
-          <p className="text-xs text-danger-text bg-danger-bg border border-danger-border rounded-lg px-3 py-2">
+          <p className="text-xs text-danger-text bg-danger-bg border border-danger-border rounded-ui px-3 py-2">
             Agency note: {driver.rejection_notes}
           </p>
         )}
@@ -681,7 +692,7 @@ function DriverCard({
           <button
             onClick={onRequestVerification}
             disabled={isRequesting}
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold btn-primary disabled:opacity-50"
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-ui text-sm font-semibold btn-primary disabled:opacity-50"
           >
             <LinkSimple size={16} weight="bold" />
             {isRequesting ? "Creating link..." : requestLabel}
@@ -690,14 +701,14 @@ function DriverCard({
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={onEdit}
-            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-ink border border-surface-border hover:bg-surface-hover transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-ui text-sm font-medium text-ink border border-surface-border hover:bg-surface-hover transition-colors"
           >
             <PencilSimple size={16} weight="bold" />
             Edit
           </button>
           <button
             onClick={onRemove}
-            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-danger border border-danger-border hover:bg-danger-bg transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-ui text-sm font-medium text-danger border border-danger-border hover:bg-danger-bg transition-colors"
           >
             <Trash size={16} weight="bold" />
             Remove
@@ -709,41 +720,41 @@ function DriverCard({
 }
 
 // ─── Status presentation ─────────────────────────────────────────────────────
-function getStatusBadge(status: PortalDriver["verification_status"]) {
+function getStatusBadge(status: PortalDriver["verification_status"]): StatusInfo {
   switch (status) {
     case "verified":
       return {
         label: "Verified",
-        className: "bg-status-active text-status-active border-status-active-border",
-        icon: <CheckCircle size={10} weight="fill" />,
+        tone: "success",
+        icon: CheckCircle,
         hint: "Verified by your agency. Ready to drive.",
       };
     case "under_review":
       return {
         label: "Under review",
-        className: "bg-status-confirmed text-status-confirmed border-status-confirmed-border",
-        icon: <Clock size={10} weight="fill" />,
+        tone: "info",
+        icon: Clock,
         hint: "Submitted. Your agency is reviewing this driver.",
       };
     case "sent":
       return {
         label: "Awaiting driver",
-        className: "bg-status-pending text-status-pending border-status-pending-border",
-        icon: <Clock size={10} weight="fill" />,
+        tone: "info",
+        icon: Clock,
         hint: "Waiting for your driver to complete the selfie check from their link.",
       };
     case "rejected":
       return {
         label: "Rejected",
-        className: "bg-status-cancelled text-status-cancelled border-status-cancelled-border",
-        icon: <WarningCircle size={10} weight="fill" />,
+        tone: "danger",
+        icon: WarningCircle,
         hint: "Verification was rejected. Fix the details if needed, then request a new link.",
       };
     default:
       return {
         label: "Not verified",
-        className: "bg-surface-hover text-ink-muted border-surface-border",
-        icon: <WarningCircle size={10} weight="fill" />,
+        tone: "neutral",
+        icon: WarningCircle,
         hint: "Send the verification link to your driver to start.",
       };
   }

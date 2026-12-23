@@ -19,7 +19,14 @@ export interface DraftClause extends TemplateClauseInput {
 let next = 0;
 const uid = () => `c${++next}`;
 const toDraft = (t: ContractTemplate): DraftClause[] =>
-  t.clauses.map(({ key, title, content, is_active, applies_to }) => ({ uid: uid(), key, title, content, is_active, applies_to }));
+  t.clauses.map(({ key, title, content, is_active, applies_to }) => ({
+    uid: uid(),
+    key,
+    title,
+    content,
+    is_active,
+    applies_to,
+  }));
 const strip = (rows: DraftClause[]): TemplateClauseInput[] =>
   rows.map(({ key, title, content, is_active }) => ({ key, title: title.trim(), content: content.trim(), is_active }));
 
@@ -91,12 +98,17 @@ export function useContractWording() {
         });
         const copy = [...rows];
         copy.splice(after + 1, 0, {
-          uid: uid(), key, title: d.title, content: d.content, is_active: true, applies_to: d.applies_to,
+          uid: uid(),
+          key,
+          title: d.title,
+          content: d.content,
+          is_active: true,
+          applies_to: d.applies_to,
         });
         return copy;
       });
     },
-    [defaults, query.data],
+    [defaults, query.data]
   );
 
   const restore = useCallback(
@@ -104,7 +116,7 @@ export function useContractWording() {
       const d = defaults.get(key);
       if (d) patch(id, { title: d.title, content: d.content });
     },
-    [defaults, patch],
+    [defaults, patch]
   );
 
   const settle = (t: ContractTemplate) => {

@@ -7,7 +7,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Signature } from "@phosphor-icons/react";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import EmptyState from "@/components/ui/EmptyState";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import AddSectionFooter from "@/components/partner-contract/AddSectionFooter";
@@ -63,7 +63,12 @@ export default function PartnerContractPage() {
         href="/partner/contract"
         className="group inline-flex items-center gap-2 text-sm font-semibold text-ink-muted transition-colors hover:text-primary"
       >
-        <ArrowLeft size={16} weight="bold" aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5" />
+        <ArrowLeft
+          size={16}
+          weight="bold"
+          aria-hidden="true"
+          className="transition-transform group-hover:-translate-x-0.5"
+        />
         Contract
       </Link>
 
@@ -73,11 +78,15 @@ export default function PartnerContractPage() {
           <SkeletonCard variant="card" rows={4} />
         </div>
       ) : notFound || (data && !data.terms) ? (
-        <div className="rounded-2xl border border-surface-border bg-surface">
+        <div className="rounded-ui border border-surface-border bg-surface">
           <EmptyState
             icon={Signature}
             title={notFound ? "Contract not found" : "This contract was signed on paper"}
-            description={notFound ? "We couldn't find this contract on your account." : "Open the signed copy from your Contract page."}
+            description={
+              notFound
+                ? "We couldn't find this contract on your account."
+                : "Open the signed copy from your Contract page."
+            }
           />
         </div>
       ) : contract.isError || !data || !data.terms ? (
@@ -107,7 +116,13 @@ export default function PartnerContractPage() {
             <ContractDocument
               terms={data.terms}
               contract={data}
-              badge={<Badge variant={PARTNER_CONTRACT_STATUS[data.status].variant}>{PARTNER_CONTRACT_STATUS[data.status].label}</Badge>}
+              badge={
+                <StatusBadge
+                  label={PARTNER_CONTRACT_STATUS[data.status].label}
+                  tone={PARTNER_CONTRACT_STATUS[data.status].tone}
+                  dot={false}
+                />
+              }
               clauses={suggestClauses}
               clausesNote={
                 suggesting ? (
@@ -117,7 +132,9 @@ export default function PartnerContractPage() {
                       : "Suggest new wording, take a section out, or add one. Nothing is sent until you press Send."}
                   </FormAlert>
                 ) : wording.signedWording?.changed_since_signing ? (
-                  <FormAlert tone="info">Some sections have changed since signing. The add-ons you signed list each change.</FormAlert>
+                  <FormAlert tone="info">
+                    Some sections have changed since signing. The add-ons you signed list each change.
+                  </FormAlert>
                 ) : undefined
               }
               clauseSlot={
@@ -188,18 +205,18 @@ export default function PartnerContractPage() {
                 onStop={stop}
               />
             ) : (
-            <PartnerContractPanel
-              contract={data}
-              partnerName={partner?.full_name ?? ""}
-              agencyName={data.terms.agency.name}
-              signing={care.signing}
-              asking={care.asking}
-              pdfBusy={files.isBusy("pdf", data.id)}
-              onSign={care.sign}
-              onAsk={care.askForChanges}
-              onSuggest={beforeSigning || afterSigning ? () => setSuggesting(true) : undefined}
-              onDownload={() => void files.downloadPdf(data)}
-            />
+              <PartnerContractPanel
+                contract={data}
+                partnerName={partner?.full_name ?? ""}
+                agencyName={data.terms.agency.name}
+                signing={care.signing}
+                asking={care.asking}
+                pdfBusy={files.isBusy("pdf", data.id)}
+                onSign={care.sign}
+                onAsk={care.askForChanges}
+                onSuggest={beforeSigning || afterSigning ? () => setSuggesting(true) : undefined}
+                onDownload={() => void files.downloadPdf(data)}
+              />
             )}
           </div>
         </div>

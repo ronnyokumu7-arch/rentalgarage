@@ -54,14 +54,21 @@ export default function SendAddendumPanel(props: Props) {
             "This partnership has no lease end date yet. A renewal sets one."
           )}
         </p>
-        <LeaseField label="Renew the lease" optional value={props.renew} onChange={props.onRenew} firstDay={props.renewalStart} />
+        <LeaseField
+          label="Renew the lease"
+          optional
+          value={props.renew}
+          onChange={props.onRenew}
+          firstDay={props.renewalStart}
+        />
         <p className="text-sm text-ink-secondary">
           {parts.length > 0 ? (
             <>
               This add-on lists <span className="font-semibold text-ink-primary">{parts.join(" and ")}</span>.{" "}
             </>
           ) : null}
-          Everything else in the signed contract stays the same. Until it&apos;s signed, cars keep earning at their current rates.
+          Everything else in the signed contract stays the same. Until it&apos;s signed, cars keep earning at their
+          current rates.
         </p>
         <ol className="space-y-3">
           {STEPS.map((step, i) => (

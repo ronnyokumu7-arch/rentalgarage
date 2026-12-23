@@ -48,16 +48,18 @@ export function usePublicContract(token: string): UsePublicContractReturn {
   const [signingError, setSigningError] = useState<string | null>(null);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
-  const fetchContract = useCallback(async () => {
+  // `silent` re-reads keep the contract on screen: no loading page, and a
+  // failed re-read leaves the last good copy in place.
+  const fetchContract = useCallback(async (silent = false) => {
     const currentRequestId = ++requestId.current;
-    setRequestState({ token, loading: true, error: null });
+    if (!silent) setRequestState({ token, loading: true, error: null });
     try {
       const data = await contractsApi.publicView(token, { skipToast: true });
       if (currentRequestId !== requestId.current) return;
       setContractState({ token, contract: data });
       setRequestState({ token, loading: false, error: null });
     } catch (err: unknown) {
-      if (currentRequestId !== requestId.current) return;
+      if (currentRequestId !== requestId.current || silent) return;
       const msg = getApiErrorMessage(err, "This contract link is invalid or has expired.");
       setRequestState({ token, loading: false, error: msg });
     }
@@ -203,9 +205,9 @@ export function usePublicContract(token: string): UsePublicContractReturn {
     }
   }, [token, fetchContract]);
 
-  // This is the hook used by /contracts/view/[token]. Keep it current when
-  // the client or agency signs in another tab or from another portal.
-  useLiveRefresh(fetchContract, Boolean(token), 30_000);
+  // Keep it current when the client or agency signs elsewhere. Not while a
+  // signature is being sent, so the screen can't change under the signer.
+  useLiveRefresh(fetchContract, Boolean(token) && !isSigning, ["contracts"]);
 
   return {
     contract,
@@ -218,6 +220,6 @@ export function usePublicContract(token: string): UsePublicContractReturn {
     signed: contract?.signed_by_client ?? false,
     signingError,
     isDownloadingPdf,
-    refetch: fetchContract
+    refetch: () => fetchContract(true)
   };
 }

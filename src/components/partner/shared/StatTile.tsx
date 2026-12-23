@@ -11,8 +11,8 @@ interface Props {
 
 export default function StatTile({ label, value, hint, icon: TileIcon }: Props) {
   return (
-    <div className="flex min-w-0 items-start gap-4 rounded-2xl border border-surface-border bg-surface p-5 shadow-card">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary">
+    <div className="flex min-w-0 items-start gap-4 rounded-ui border border-surface-border bg-surface p-5 shadow-card">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-ui bg-primary-subtle text-primary">
         <TileIcon size={20} weight="duotone" aria-hidden="true" />
       </div>
       <div className="min-w-0">

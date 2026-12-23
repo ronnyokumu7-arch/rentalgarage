@@ -1,18 +1,18 @@
 "use client";
 
 import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
-import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import toast from "@/lib/notifications";
-import { bookingsApi } from '@/lib/api/bookings';
-import { clientsApi } from '@/lib/api/clients';
-import { vehiclesApi } from '@/lib/api/vehicles';
-import { servicesApi } from '@/lib/api/services';
-import { driversApi } from '@/lib/api/drivers';
-import { getApiErrorMessage } from '@/lib/api-error';
-import { useAuth } from '@/context/auth-context';
-import { useSessionDraft } from '@/hooks/useSessionDraft';
-import type { Client, Vehicle, ServiceType, PricingResult, ServiceDefinition, DriverListItem } from '@/lib/types';
+import { bookingsApi } from "@/lib/api/bookings";
+import { clientsApi } from "@/lib/api/clients";
+import { vehiclesApi } from "@/lib/api/vehicles";
+import { servicesApi } from "@/lib/api/services";
+import { driversApi } from "@/lib/api/drivers";
+import { getApiErrorMessage } from "@/lib/api-error";
+import { useAuth } from "@/context/auth-context";
+import { useSessionDraft } from "@/hooks/useSessionDraft";
+import type { Client, Vehicle, ServiceType, PricingResult, ServiceDefinition, DriverListItem } from "@/lib/types";
 import { phoneMatches } from "@/lib/phone";
 
 export function useNewBooking() {
@@ -23,42 +23,51 @@ export function useNewBooking() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [services, setServices] = useState<ServiceDefinition[]>([]);
   const [drivers, setDrivers] = useState<DriverListItem[]>([]);
-  const [clientSearch, setClientSearch] = useState('');
-  const [vehicleSearch, setVehicleSearch] = useState('');
-  const [driverSearch, setDriverSearch] = useState('');
+  const [clientSearch, setClientSearch] = useState("");
+  const [vehicleSearch, setVehicleSearch] = useState("");
+  const [driverSearch, setDriverSearch] = useState("");
 
   const [formData, setFormData] = useState({
-    client_id: '',
-    vehicle_id: '',
-    driver_id: '',
-    service_type: 'selfdrive' as ServiceType,
+    client_id: "",
+    vehicle_id: "",
+    driver_id: "",
+    service_type: "selfdrive" as ServiceType,
     is_past_booking: false,
     historical_is_returned: false,
-    pickup_at: '',
-    scheduled_return_at: '',
-    actual_return_at: '',
-    pickup_location: '',
-    return_location: '',
-    destination: '',
+    pickup_at: "",
+    scheduled_return_at: "",
+    actual_return_at: "",
+    pickup_location: "",
+    return_location: "",
+    destination: "",
     service_details: {} as Record<string, any>,
     toll_fees: 0,
     parking_fees: 0,
     delivery_fee: 0, // ✅ NEW: Delivery fee state
   });
-  const bookingDraftKey = user?.id && user.tenant_id
-    ? `rg:draft:booking:${user.tenant_id}:${user.id}`
-    : null;
+  const bookingDraftKey = user?.id && user.tenant_id ? `rg:draft:booking:${user.tenant_id}:${user.id}` : null;
   const bookingDraft = useSessionDraft(bookingDraftKey, formData, (saved) => {
     setFormData((current) => ({ ...current, ...saved }));
   });
   const clearDraft = () => {
     bookingDraft.clear();
     setFormData({
-      client_id: "", vehicle_id: "", driver_id: "", service_type: "selfdrive",
+      client_id: "",
+      vehicle_id: "",
+      driver_id: "",
+      service_type: "selfdrive",
       is_past_booking: false,
       historical_is_returned: false,
-      pickup_at: "", scheduled_return_at: "", actual_return_at: "", pickup_location: "", return_location: "",
-      destination: "", service_details: {}, toll_fees: 0, parking_fees: 0, delivery_fee: 0,
+      pickup_at: "",
+      scheduled_return_at: "",
+      actual_return_at: "",
+      pickup_location: "",
+      return_location: "",
+      destination: "",
+      service_details: {},
+      toll_fees: 0,
+      parking_fees: 0,
+      delivery_fee: 0,
     });
   };
 
@@ -91,48 +100,49 @@ export function useNewBooking() {
   const filteredClients = useMemo(() => {
     if (!clientSearch.trim()) return clients;
     const search = clientSearch.toLowerCase();
-    return clients.filter(client =>
-      client.full_name.toLowerCase().includes(search) ||
-      client.id_number?.toLowerCase().includes(search) ||
-      client.dl_number?.toLowerCase().includes(search) ||
-      phoneMatches(client.phone, search)
+    return clients.filter(
+      (client) =>
+        client.full_name.toLowerCase().includes(search) ||
+        client.id_number?.toLowerCase().includes(search) ||
+        client.dl_number?.toLowerCase().includes(search) ||
+        phoneMatches(client.phone, search)
     );
   }, [clients, clientSearch]);
 
   // ─── Vehicle filtering ──────────────────────────────────────────────────
   const filteredVehicles = useMemo(() => {
     const bookable = vehicles.filter((vehicle) => {
-      if (!formData.is_past_booking) return vehicle.status === 'available' && !vehicle.is_archived;
+      if (!formData.is_past_booking) return vehicle.status === "available" && !vehicle.is_archived;
       if (formData.historical_is_returned) return true;
-      return !vehicle.is_archived && (vehicle.status === 'available' || vehicle.status === 'rented');
+      return !vehicle.is_archived && (vehicle.status === "available" || vehicle.status === "rented");
     });
     if (!vehicleSearch.trim()) return bookable;
     const search = vehicleSearch.toLowerCase();
-    return bookable.filter(vehicle =>
-      vehicle.make.toLowerCase().includes(search) ||
-      vehicle.model.toLowerCase().includes(search) ||
-      vehicle.plate_number.toLowerCase().includes(search)
+    return bookable.filter(
+      (vehicle) =>
+        vehicle.make.toLowerCase().includes(search) ||
+        vehicle.model.toLowerCase().includes(search) ||
+        vehicle.plate_number.toLowerCase().includes(search)
     );
   }, [vehicles, vehicleSearch, formData.is_past_booking, formData.historical_is_returned]);
 
   // ─── Driver filtering ────────────────────────────────────────────────────
   const filteredDrivers = useMemo(() => {
-    const assignable = drivers.filter(d =>
-      !d.is_archived && (d.status === 'available' || d.status === 'on_trip')
-    );
+    const assignable = drivers.filter((d) => !d.is_archived && (d.status === "available" || d.status === "on_trip"));
     if (!driverSearch.trim()) return assignable;
     const search = driverSearch.toLowerCase();
-    return assignable.filter(driver =>
-      driver.full_name.toLowerCase().includes(search) ||
-      phoneMatches(driver.phone, search) ||
-      driver.id_number_masked?.toLowerCase().includes(search) ||
-      driver.dl_number_masked?.toLowerCase().includes(search)
+    return assignable.filter(
+      (driver) =>
+        driver.full_name.toLowerCase().includes(search) ||
+        phoneMatches(driver.phone, search) ||
+        driver.id_number_masked?.toLowerCase().includes(search) ||
+        driver.dl_number_masked?.toLowerCase().includes(search)
     );
   }, [drivers, driverSearch]);
 
   const servicesByCategory = useMemo(() => {
     const grouped: Record<string, ServiceDefinition[]> = {};
-    services.forEach(svc => {
+    services.forEach((svc) => {
       if (!grouped[svc.category]) grouped[svc.category] = [];
       grouped[svc.category].push(svc);
     });
@@ -141,9 +151,9 @@ export function useNewBooking() {
 
   // ✅ Serialize local datetime → ISO for backend
   const toISO = (localDatetime: string): string => {
-    if (!localDatetime) return '';
+    if (!localDatetime) return "";
     const d = new Date(localDatetime);
-    if (isNaN(d.getTime())) return '';
+    if (isNaN(d.getTime())) return "";
     return d.toISOString();
   };
 
@@ -172,18 +182,15 @@ export function useNewBooking() {
         vehicle_id: parseInt(formData.vehicle_id),
         service_type: formData.service_type,
         is_historical: formData.is_past_booking,
-        actual_return_at: formData.is_past_booking && formData.historical_is_returned
-          ? toISO(formData.actual_return_at)
-          : undefined,
+        actual_return_at:
+          formData.is_past_booking && formData.historical_is_returned ? toISO(formData.actual_return_at) : undefined,
         pickup_at: pickupISO,
         return_at: returnISO,
         driver_id: formData.driver_id ? parseInt(formData.driver_id) : undefined,
         toll_fees: formData.toll_fees || undefined,
         parking_fees: formData.parking_fees || undefined,
         delivery_fee: formData.delivery_fee || undefined, // ✅ NEW: Send delivery fee to quote API
-        service_details: Object.keys(formData.service_details).length > 0
-          ? formData.service_details
-          : undefined,
+        service_details: Object.keys(formData.service_details).length > 0 ? formData.service_details : undefined,
       };
 
       try {
@@ -198,19 +205,19 @@ export function useNewBooking() {
         const detail = data?.detail;
 
         if (!err.response) {
-          setQuoteError(`Network error: ${err.message || 'Cannot reach server'}`);
-        } else if (typeof data?.message === 'string') {
+          setQuoteError(`Network error: ${err.message || "Cannot reach server"}`);
+        } else if (typeof data?.message === "string") {
           setQuoteError(data.message);
-        } else if (typeof detail === 'string') {
+        } else if (typeof detail === "string") {
           setQuoteError(detail);
         } else if (Array.isArray(detail) && detail.length > 0) {
           const msgs = detail.map((d: any) => {
-            const loc = d.loc ? d.loc.join(' → ') : '';
-            const msg = String(d.msg || '').replace(/^Value error,?\s*/i, '');
+            const loc = d.loc ? d.loc.join(" → ") : "";
+            const msg = String(d.msg || "").replace(/^Value error,?\s*/i, "");
             return loc ? `${loc}: ${msg}` : msg;
           });
-          setQuoteError(msgs.join('; '));
-        } else if (typeof data === 'string') {
+          setQuoteError(msgs.join("; "));
+        } else if (typeof data === "string") {
           setQuoteError(data.slice(0, 300));
         } else if (data) {
           setQuoteError(JSON.stringify(data).slice(0, 300));
@@ -240,13 +247,13 @@ export function useNewBooking() {
   ]);
 
   const updateField = (field: string, value: string | number | boolean | Record<string, any>) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   // ✅ Selection lookups resolve against the FULL source arrays
-  const getSelectedClient = () => clients.find(c => c.id.toString() === formData.client_id);
-  const getSelectedVehicle = () => vehicles.find(v => v.id.toString() === formData.vehicle_id);
-  const getSelectedDriver = () => drivers.find(d => d.id.toString() === formData.driver_id);
+  const getSelectedClient = () => clients.find((c) => c.id.toString() === formData.client_id);
+  const getSelectedVehicle = () => vehicles.find((v) => v.id.toString() === formData.vehicle_id);
+  const getSelectedDriver = () => drivers.find((d) => d.id.toString() === formData.driver_id);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -274,15 +281,14 @@ export function useNewBooking() {
         vehicle_id: Number(formData.vehicle_id),
         service_type: formData.service_type,
         is_historical: formData.is_past_booking,
-        actual_return_at: formData.is_past_booking && formData.historical_is_returned
-          ? toISO(formData.actual_return_at)
-          : undefined,
+        actual_return_at:
+          formData.is_past_booking && formData.historical_is_returned ? toISO(formData.actual_return_at) : undefined,
         pickup_at: toISO(formData.pickup_at),
         scheduled_return_at: toISO(formData.scheduled_return_at),
         pickup_location: formData.pickup_location || undefined,
         return_location: formData.return_location || undefined,
         destination: formData.destination || undefined,
-        currency_code: 'KES',
+        currency_code: "KES",
         toll_fees: formData.toll_fees || undefined,
         parking_fees: formData.parking_fees || undefined,
         delivery_fee: formData.delivery_fee || undefined, // ✅ NEW: Include delivery fee in create payload
@@ -295,18 +301,29 @@ export function useNewBooking() {
       await bookingsApi.create(payload);
       bookingDraft.clear();
       setFormData({
-        client_id: "", vehicle_id: "", driver_id: "", service_type: "selfdrive",
+        client_id: "",
+        vehicle_id: "",
+        driver_id: "",
+        service_type: "selfdrive",
         is_past_booking: false,
         historical_is_returned: false,
-        pickup_at: "", scheduled_return_at: "", actual_return_at: "", pickup_location: "", return_location: "",
-        destination: "", service_details: {}, toll_fees: 0, parking_fees: 0, delivery_fee: 0,
+        pickup_at: "",
+        scheduled_return_at: "",
+        actual_return_at: "",
+        pickup_location: "",
+        return_location: "",
+        destination: "",
+        service_details: {},
+        toll_fees: 0,
+        parking_fees: 0,
+        delivery_fee: 0,
       });
       toast.success(APP_MESSAGES.toastBookingCreatedSuccessfully);
 
       // ✅ AUTO-REFRESH: notify bookings list to refetch
-      window.dispatchEvent(new CustomEvent('booking:created'));
+      window.dispatchEvent(new CustomEvent("booking:created"));
 
-      router.push('/dashboard/bookings');
+      router.push("/dashboard/bookings");
     } catch (error: any) {
       if (!error.response?.data?.message) {
         toast.error(getApiErrorMessage(error, APP_MESSAGES.toastUnableToReachTheServerPleaseTryAgain));

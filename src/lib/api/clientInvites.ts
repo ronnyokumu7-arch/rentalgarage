@@ -7,8 +7,8 @@ export interface ClientInvite {
   token: string;
   status: "pending" | "accepted" | "revoked";
   expires_at: string;
-  expected_name: string | null;   // ✅ who we're expecting (optional)
-  expected_phone: string | null;  // ✅ who we're expecting (optional)
+  expected_name: string | null; // ✅ who we're expecting (optional)
+  expected_phone: string | null; // ✅ who we're expecting (optional)
   accepted_client_id: number | null;
   created_at: string;
   is_expired: boolean;
@@ -25,10 +25,8 @@ export const clientInvitesApi = {
     }),
 
   /** List this Tenant&apos;s invites (newest first) */
-  list: (limit: number = 50) =>
-    apiClient.get<ClientInvite[]>("/clients/invites", { params: { limit } }),
+  list: (limit: number = 50) => apiClient.get<ClientInvite[]>("/clients/invites", { params: { limit } }),
 
   /** Kill a live link */
-  revoke: (inviteId: number) =>
-    apiClient.delete(`/clients/invites/${inviteId}`),
+  revoke: (inviteId: number) => apiClient.delete(`/clients/invites/${inviteId}`),
 };

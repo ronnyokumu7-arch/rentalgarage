@@ -4,20 +4,13 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import {
-  Car,
-  CalendarCheck,
-  Users,
-  Plus,
-  ArrowRight,
-  Clock,
-  CheckCircle,
-  XCircle,
-  WarningCircle,
-} from "@phosphor-icons/react";
+import { Car, CalendarCheck, Users, Plus, ArrowRight, WarningCircle } from "@phosphor-icons/react";
 
 import { useClientAuth } from "@/context/ClientAuthProvider";
 import { clientsApi, type PortalBooking } from "@/lib/api/clients";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { AVATAR_TONE, BOOKING_STATUS, statusOf } from "@/lib/status";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 // Flip to true once /client/bookings/new exists.
 const NEW_BOOKING_ENABLED = false;
@@ -28,19 +21,22 @@ export default function ClientDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadBookings = useCallback(() => {
-    setLoading(true);
-    setError("");
+  // `silent` re-reads (live changes, returning to the tab) keep the page as it is.
+  const loadBookings = useCallback((silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError("");
+    }
     clientsApi
       .getMyBookings()
       .then((data) => setBookings(data))
       .catch((err) => {
         console.error("Failed to fetch bookings:", err);
-        setError(
-          err?.response?.data?.message || "We couldn't load your bookings. Please try again."
-        );
+        if (!silent) setError(err?.response?.data?.message || "We couldn't load your bookings. Please try again.");
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -50,7 +46,10 @@ export default function ClientDashboardPage() {
       return;
     }
     loadBookings();
-  }, [authLoading, client, loadBookings]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, client?.id, loadBookings]);
+
+  useLiveRefresh(loadBookings, Boolean(client), ["bookings", "invoices", "contracts"]);
 
   if (authLoading || loading) {
     return (
@@ -60,37 +59,7 @@ export default function ClientDashboardPage() {
     );
   }
 
-  const activeBookings = bookings.filter(
-    (b) => b.status === "active" || b.status === "confirmed"
-  );
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "active":
-      case "confirmed":
-        return <CheckCircle size={16} className="text-status-active" weight="fill" />;
-      case "pending":
-        return <Clock size={16} className="text-status-pending" weight="fill" />;
-      case "cancelled":
-        return <XCircle size={16} className="text-status-cancelled" weight="fill" />;
-      default:
-        return <CheckCircle size={16} className="text-status-completed" weight="fill" />;
-    }
-  };
-
-  const getStatusBadgeClass = (status: string) => {
-    switch (status) {
-      case "active":
-      case "confirmed":
-        return "bg-status-active text-status-active border-status-active-border";
-      case "pending":
-        return "bg-status-pending text-status-pending border-status-pending-border";
-      case "cancelled":
-        return "bg-status-cancelled text-status-cancelled border-status-cancelled-border";
-      default:
-        return "bg-status-completed text-status-completed border-status-completed-border";
-    }
-  };
+  const activeBookings = bookings.filter((b) => b.status === "active" || b.status === "confirmed");
 
   return (
     <div className="space-y-6 pb-6">
@@ -104,14 +73,12 @@ export default function ClientDashboardPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight">
             Welcome back, {client?.full_name?.split(" ")[0] || "Client"}
           </h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Here's what's happening with your rentals and drivers.
-          </p>
+          <p className="text-sm text-ink-muted mt-1">Here's what's happening with your rentals and drivers.</p>
         </div>
         {NEW_BOOKING_ENABLED && (
           <Link
             href="/client/bookings/new"
-            className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold"
+            className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-sm font-semibold"
           >
             <Plus size={18} weight="bold" />
             New Booking
@@ -121,13 +88,13 @@ export default function ClientDashboardPage() {
 
       {/* Load error */}
       {error && (
-        <div className="p-4 rounded-xl bg-danger-bg border border-danger-border text-danger-text text-sm flex items-center justify-between gap-3">
+        <div className="p-4 rounded-ui bg-danger-bg border border-danger-border text-danger-text text-sm flex items-center justify-between gap-3">
           <span className="flex items-center gap-2">
             <WarningCircle size={18} weight="fill" /> {error}
           </span>
           <button
-            onClick={loadBookings}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface border border-surface-border hover:bg-surface-hover transition-colors"
+            onClick={() => loadBookings()}
+            className="px-3 py-1.5 rounded-ui text-xs font-semibold bg-surface border border-surface-border hover:bg-surface-hover transition-colors"
           >
             Retry
           </button>
@@ -162,9 +129,9 @@ export default function ClientDashboardPage() {
       {/* Quick Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Link href="/client/drivers" className="group block">
-          <div className="h-full bg-surface rounded-2xl border border-surface-border shadow-card hover:shadow-card-hover hover:border-primary/40 transition-all duration-300 p-5 flex items-center justify-between">
+          <div className="h-full bg-surface rounded-ui border border-surface-border shadow-card hover:shadow-card-hover hover:border-primary/40 transition-all duration-300 p-5 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-xl bg-primary-muted flex items-center justify-center">
+              <div className="w-10 h-10 rounded-ui bg-primary-muted flex items-center justify-center">
                 <Users size={20} className="text-primary" weight="bold" />
               </div>
               <div>
@@ -172,14 +139,17 @@ export default function ClientDashboardPage() {
                 <p className="text-xs text-ink-muted">Add or update your personal drivers</p>
               </div>
             </div>
-            <ArrowRight size={20} className="text-ink-muted group-hover:text-primary group-hover:translate-x-1 transition-all" />
+            <ArrowRight
+              size={20}
+              className="text-ink-muted group-hover:text-primary group-hover:translate-x-1 transition-all"
+            />
           </div>
         </Link>
 
         <Link href="/client/profile" className="group block">
-          <div className="h-full bg-surface rounded-2xl border border-surface-border shadow-card hover:shadow-card-hover hover:border-primary/40 transition-all duration-300 p-5 flex items-center justify-between">
+          <div className="h-full bg-surface rounded-ui border border-surface-border shadow-card hover:shadow-card-hover hover:border-primary/40 transition-all duration-300 p-5 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-xl bg-secondary-muted flex items-center justify-center">
+              <div className="w-10 h-10 rounded-ui bg-secondary-muted flex items-center justify-center">
                 <Users size={20} className="text-secondary" weight="bold" />
               </div>
               <div>
@@ -187,7 +157,10 @@ export default function ClientDashboardPage() {
                 <p className="text-xs text-ink-muted">Update your details and password</p>
               </div>
             </div>
-            <ArrowRight size={20} className="text-ink-muted group-hover:text-secondary group-hover:translate-x-1 transition-all" />
+            <ArrowRight
+              size={20}
+              className="text-ink-muted group-hover:text-secondary group-hover:translate-x-1 transition-all"
+            />
           </div>
         </Link>
       </div>
@@ -197,18 +170,21 @@ export default function ClientDashboardPage() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="bg-surface rounded-2xl border border-surface-border shadow-card overflow-hidden"
+        className="bg-surface rounded-ui border border-surface-border shadow-card overflow-hidden"
       >
         <div className="flex items-center justify-between p-5 border-b border-surface-border">
           <h2 className="font-bold text-ink font-display text-lg">Recent Bookings</h2>
-          <Link href="/client/bookings" className="text-xs font-semibold text-primary hover:underline flex items-center gap-1">
+          <Link
+            href="/client/bookings"
+            className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+          >
             View All <ArrowRight size={14} />
           </Link>
         </div>
 
         {bookings.length === 0 && !error ? (
           <div className="p-12 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-primary-muted flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 rounded-ui bg-primary-muted flex items-center justify-center mx-auto mb-4">
               <Car size={32} className="text-primary" />
             </div>
             <h3 className="text-base font-bold text-ink mb-2">No bookings yet</h3>
@@ -218,7 +194,7 @@ export default function ClientDashboardPage() {
             {NEW_BOOKING_ENABLED && (
               <Link
                 href="/client/bookings/new"
-                className="btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold mt-6"
+                className="btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-ui text-sm font-semibold mt-6"
               >
                 <Plus size={16} weight="bold" /> Make a Booking
               </Link>
@@ -234,7 +210,12 @@ export default function ClientDashboardPage() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="mt-1 shrink-0">{getStatusIcon(booking.status)}</div>
+                    <div
+                      className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 ${AVATAR_TONE[statusOf(BOOKING_STATUS, booking.status).tone]}`}
+                      title={statusOf(BOOKING_STATUS, booking.status).label}
+                    >
+                      <Car size={16} aria-hidden="true" />
+                    </div>
                     <div className="min-w-0">
                       <p className="font-semibold text-ink text-sm truncate">
                         {booking.vehicle_name || booking.vehicle_plate || "Vehicle"}
@@ -245,13 +226,7 @@ export default function ClientDashboardPage() {
                       </p>
                     </div>
                   </div>
-                  <span
-                    className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${getStatusBadgeClass(
-                      booking.status
-                    )}`}
-                  >
-                    {booking.status}
-                  </span>
+                  <StatusBadge {...statusOf(BOOKING_STATUS, booking.status)} className="shrink-0" />
                 </div>
               </Link>
             ))}
@@ -280,20 +255,18 @@ function StatCard({
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-surface rounded-2xl border border-surface-border shadow-card p-5 flex flex-col justify-between h-full"
+      className="bg-surface rounded-ui border border-surface-border shadow-card p-5 flex flex-col justify-between h-full"
     >
       <div className="flex items-start justify-between mb-4">
-        <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center shadow-lg`}>
+        <div
+          className={`w-10 h-10 rounded-ui bg-gradient-to-br ${gradient} flex items-center justify-center shadow-lg`}
+        >
           <Icon size={20} className="text-white" weight="bold" />
         </div>
       </div>
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-1">
-          {label}
-        </p>
-        <p className="text-2xl font-bold text-ink font-display tracking-tight">
-          {value}
-        </p>
+        <p className="text-2xs font-bold uppercase tracking-wider text-ink-muted mb-1">{label}</p>
+        <p className="text-2xl font-bold text-ink font-display tracking-tight">{value}</p>
         <p className="text-xs text-ink-subtle mt-1">{subtext}</p>
       </div>
     </motion.div>

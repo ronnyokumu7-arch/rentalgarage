@@ -28,15 +28,11 @@ export interface PartnerNotice {
 export const partnerAuthApi = {
   /** Signs in straight away on a remembered device; otherwise emails a code. */
   login: (input: PartnerLoginInput) =>
-    partnerApi
-      .post<PartnerTokens | PartnerCodeChallenge>("/partner/auth/login", input, quiet)
-      .then((r) => r.data),
+    partnerApi.post<PartnerTokens | PartnerCodeChallenge>("/partner/auth/login", input, quiet).then((r) => r.data),
 
   /** Second step: the code from the email. */
   verifyCode: (input: PartnerVerifyCodeInput) =>
-    partnerApi
-      .post<PartnerTokens | DeviceLimit>("/partner/auth/verify-code", input, quiet)
-      .then((r) => r.data),
+    partnerApi.post<PartnerTokens | DeviceLimit>("/partner/auth/verify-code", input, quiet).then((r) => r.data),
 
   /** Accept an invite: choose a password and sign in. */
   acceptInvite: (input: PartnerSetupInput) =>
@@ -48,14 +44,10 @@ export const partnerAuthApi = {
   },
 
   forgotPassword: (email: string) =>
-    partnerApi
-      .post<PartnerNotice>("/partner/auth/forgot-password", { email }, quiet)
-      .then((r) => r.data),
+    partnerApi.post<PartnerNotice>("/partner/auth/forgot-password", { email }, quiet).then((r) => r.data),
 
   resetPassword: (input: PartnerResetPasswordInput) =>
-    partnerApi
-      .post<PartnerNotice>("/partner/auth/reset-password", input, quiet)
-      .then((r) => r.data),
+    partnerApi.post<PartnerNotice>("/partner/auth/reset-password", input, quiet).then((r) => r.data),
 
   /** Signs out every other device; returns fresh tokens for this one. */
   // Sends this browser's device secret so a remembered device stays remembered.
@@ -65,7 +57,7 @@ export const partnerAuthApi = {
       .post<PartnerTokens>(
         "/partner/auth/change-password",
         input,
-        device ? { ...quiet, headers: { "X-Device-Token": device } } : quiet,
+        device ? { ...quiet, headers: { "X-Device-Token": device } } : quiet
       )
       .then((r) => r.data);
   },

@@ -23,7 +23,7 @@ export function Toaster() {
           fontSize: "0.875rem",
           fontWeight: 500,
           padding: "0.875rem 1rem",
-          borderRadius: "0.75rem",
+          borderRadius: "var(--radius-ui)",
           border: "1px solid var(--color-surface-border)",
           boxShadow: "var(--shadow-dropdown)",
           background: "var(--color-surface-card)",
@@ -63,13 +63,11 @@ export function Toaster() {
           {({ icon, message }) => (
             <div className="flex items-start gap-3 w-full">
               <div className="flex-shrink-0 mt-0.5">{icon}</div>
-              <div className="flex-1 min-w-0 text-sm leading-snug">
-                {message}
-              </div>
+              <div className="flex-1 min-w-0 text-sm leading-snug">{message}</div>
               {t.type !== "loading" && (
                 <button
                   onClick={() => toast.dismiss(t.id)}
-                  className="flex-shrink-0 w-6 h-6 rounded-md flex items-center justify-center
+                  className="flex-shrink-0 w-6 h-6 rounded-ui flex items-center justify-center
                     text-ink-subtle hover:bg-surface-hover hover:text-ink transition-colors"
                   aria-label="Dismiss"
                 >

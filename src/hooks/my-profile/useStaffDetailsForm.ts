@@ -15,9 +15,7 @@ export function useStaffDetailsForm(user: User, onSaved: () => void) {
   const [fullName, setFullName] = useState(user.full_name ?? "");
   const [phone, setPhone] = useState(user.phone_number ?? "");
 
-  const changed =
-    fullName.trim() !== (user.full_name ?? "") ||
-    phone.trim() !== (user.phone_number ?? "");
+  const changed = fullName.trim() !== (user.full_name ?? "") || phone.trim() !== (user.phone_number ?? "");
 
   const save = () =>
     void submission
@@ -26,7 +24,7 @@ export function useStaffDetailsForm(user: User, onSaved: () => void) {
           await profileApi.update({
             full_name: fullName.trim(),
             phone_number: phone.trim() || null,
-          }),
+          })
         );
       })
       .then((ok) => {
@@ -35,8 +33,10 @@ export function useStaffDetailsForm(user: User, onSaved: () => void) {
 
   return {
     ...submission,
-    fullName, setFullName,
-    phone, setPhone,
+    fullName,
+    setFullName,
+    phone,
+    setPhone,
     canSave: changed && Boolean(fullName.trim()),
     save,
   };

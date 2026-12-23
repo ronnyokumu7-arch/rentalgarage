@@ -20,10 +20,7 @@ interface ConfirmDialogProps {
   icon?: Icon;
 }
 
-const variantConfig: Record<
-  ConfirmVariant,
-  { icon: Icon; iconBg: string; iconColor: string; confirmClass: string }
-> = {
+const variantConfig: Record<ConfirmVariant, { icon: Icon; iconBg: string; iconColor: string; confirmClass: string }> = {
   danger: {
     icon: AlertTriangle,
     iconBg: "bg-danger-bg",
@@ -53,7 +50,7 @@ const variantConfig: Record<
     iconBg: "bg-success-bg",
     iconColor: "text-success",
     confirmClass: "btn btn-success",
-  }
+  },
 };
 
 export default function ConfirmDialog({
@@ -72,16 +69,10 @@ export default function ConfirmDialog({
   const Icon = CustomIcon || config.icon;
 
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      size="sm"
-    >
+    <Modal open={open} onClose={onClose} size="sm">
       <div className="flex flex-col items-center text-center py-2">
         {/* Icon */}
-        <div
-          className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${config.iconBg}`}
-        >
+        <div className={`w-14 h-14 rounded-ui flex items-center justify-center mb-4 ${config.iconBg}`}>
           <Icon size={28} weight="light" className={config.iconColor} aria-hidden="true" />
         </div>
 
@@ -89,9 +80,7 @@ export default function ConfirmDialog({
         <h3 className="text-lg font-semibold text-ink mb-2">{title}</h3>
 
         {/* Message */}
-        <p className="text-sm text-ink-muted leading-relaxed max-w-sm">
-          {message}
-        </p>
+        <p className="text-sm text-ink-muted leading-relaxed max-w-sm">{message}</p>
       </div>
 
       {/* Actions */}
@@ -104,12 +93,7 @@ export default function ConfirmDialog({
         >
           {cancelLabel}
         </button>
-        <button
-          type="button"
-          onClick={onConfirm}
-          disabled={loading}
-          className={config.confirmClass}
-        >
+        <button type="button" onClick={onConfirm} disabled={loading} className={config.confirmClass}>
           {loading ? (
             <>
               <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />

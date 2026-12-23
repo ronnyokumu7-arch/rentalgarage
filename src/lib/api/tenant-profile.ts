@@ -8,10 +8,10 @@ export interface TenantProfilePayload {
   phone?: string;
   email?: string;
   website?: string;
-  kra_pin?: string;           // Maps to DB 'tax_number'
+  kra_pin?: string; // Maps to DB 'tax_number'
   logo_url?: string;
-  contract_terms?: string;    // Maps to DB 'contract_terms'
-  contract_footer?: string;   // Maps to DB 'contract_footer'
+  contract_terms?: string; // Maps to DB 'contract_terms'
+  contract_footer?: string; // Maps to DB 'contract_footer'
   company_signature_path?: string; // ✅ NEW: Direct mapping. Data URL or storage URL (same pattern as logo_url)
 }
 

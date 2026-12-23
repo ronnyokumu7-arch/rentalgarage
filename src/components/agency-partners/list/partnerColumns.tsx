@@ -3,7 +3,8 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import type { ColumnMeta } from "@/components/ui/DataTable";
 import PartnerAvatar from "@/components/agency-partners/shared/PartnerAvatar";
-import PartnerStatusBadge from "@/components/agency-partners/shared/PartnerStatusBadge";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { statusOf, PARTNER_ACCOUNT_STATUS } from "@/lib/status";
 import { formatDay } from "@/lib/agency-partners/format";
 import type { PartnerListItem } from "@/lib/agency-partners/types";
 
@@ -20,7 +21,11 @@ export const partnerColumns: ColumnDef<PartnerListItem, unknown>[] = [
     meta: { width: 280 } as ColumnMeta,
     cell: ({ row }) => (
       <div className="flex items-center gap-3 min-w-0">
-        <PartnerAvatar name={row.original.full_name} size="sm" />
+        <PartnerAvatar
+          name={row.original.full_name}
+          size="sm"
+          status={statusOf(PARTNER_ACCOUNT_STATUS, row.original.account_status)}
+        />
         <div className="min-w-0">
           <p className="text-sm font-semibold text-ink-primary truncate">{row.original.full_name}</p>
           <p className="text-xs text-ink-muted truncate">{row.original.email}</p>
@@ -31,8 +36,8 @@ export const partnerColumns: ColumnDef<PartnerListItem, unknown>[] = [
   {
     header: "Account",
     accessorKey: "account_status",
-    meta: { width: 140 } as ColumnMeta,
-    cell: ({ row }) => <PartnerStatusBadge status={row.original.account_status} />,
+    meta: { width: 150 } as ColumnMeta,
+    cell: ({ row }) => <StatusBadge {...statusOf(PARTNER_ACCOUNT_STATUS, row.original.account_status)} />,
   },
   {
     header: "Agreement",

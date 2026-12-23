@@ -35,9 +35,7 @@ export default function LoginCodeStep({
 }: LoginCodeStepProps) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <FormAlert tone="info">
-        {sentMessage} Check your spam folder if it doesn&apos;t arrive.
-      </FormAlert>
+      <FormAlert tone="info">{sentMessage} Check your spam folder if it doesn&apos;t arrive.</FormAlert>
 
       <AuthTextField
         label="Sign-in Code"
@@ -59,7 +57,7 @@ export default function LoginCodeStep({
           type="checkbox"
           checked={remember}
           onChange={(e) => onRememberChange(e.target.checked)}
-          className="w-4 h-4 rounded accent-primary"
+          className="w-4 h-4 rounded-ui accent-primary"
         />
         Remember this device for 30 days
       </label>

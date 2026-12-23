@@ -2,14 +2,27 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { 
-  Users, User as UserIcon, Envelope as Mail, Phone, Buildings as Building2, Shield, ShieldWarning as ShieldAlert,
-  Briefcase, Key as KeyRound, CircleNotch as Loader2, CheckCircle, Trash as Trash2, PaperPlaneTilt as Send, Star,
-  CaretRight as ChevronRight
+import {
+  Users,
+  User as UserIcon,
+  Envelope as Mail,
+  Phone,
+  Buildings as Building2,
+  Shield,
+  ShieldWarning as ShieldAlert,
+  Briefcase,
+  Key as KeyRound,
+  CircleNotch as Loader2,
+  CheckCircle,
+  Trash as Trash2,
+  PaperPlaneTilt as Send,
+  Star,
+  CaretRight as ChevronRight,
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
-import UserStatusPill from "@/components/users/UserStatusPill";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { AVATAR_TONE, userStatus } from "@/lib/status";
 import type { User } from "@/lib/types";
 
 // Helpers
@@ -37,23 +50,6 @@ const formatDate = (dateStr?: string | null) => {
   return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 };
 
-const getAvatarColor = (user: User): string => {
-  if (user.is_tenant_owner === true)
-    return "bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400";
-  if (user.is_suspended === true)
-    return "bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400";
-  if (user.is_active === false)
-    return "bg-[var(--color-surface-hover)] border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]";
-  if (user.is_onboarded === false)
-    return "bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400";
-  const emailV = user.email_verified === true;
-  const phoneV = user.phone_verified === true;
-  if (!(emailV && phoneV))
-    return "bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400";
-  // ✅ Fully verified + active → default grey (no color — the "everything's fine" state)
-  return "bg-[var(--color-surface-hover)] border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]";
-};
-
 interface UsersTableProps {
   users: User[];
   allUsers?: User[];
@@ -75,10 +71,23 @@ interface UsersTableProps {
 }
 
 export default function UsersTable({
-  users, allUsers, loading, currentPage, totalPages, setCurrentPage, totalItems, pageSize,
-  actionLoadingId, openDropdownId: _openDropdownId, setOpenDropdownId: _setOpenDropdownId,
-  onSuspend, onVerify: _onVerify, onDelete, onResetLink, onSendVerification,
-  currentUserRole
+  users,
+  allUsers,
+  loading,
+  currentPage,
+  totalPages,
+  setCurrentPage,
+  totalItems,
+  pageSize,
+  actionLoadingId,
+  openDropdownId: _openDropdownId,
+  setOpenDropdownId: _setOpenDropdownId,
+  onSuspend,
+  onVerify: _onVerify,
+  onDelete,
+  onResetLink,
+  onSendVerification,
+  currentUserRole,
 }: UsersTableProps) {
   const router = useRouter();
 
@@ -159,12 +168,10 @@ export default function UsersTable({
   if (users.length === 0 && mobileList.length === 0) {
     return (
       <div className="p-12 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+        <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
           <Users size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
         </div>
-        <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">
-          No team members found
-        </h3>
+        <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No team members found</h3>
         <p className="text-sm text-[var(--color-ink-muted)]">Try adjusting your search or filters.</p>
       </div>
     );
@@ -180,59 +187,55 @@ export default function UsersTable({
           compact={true}
           cardClassName="!p-2.5 hover:!border-[var(--color-primary)]/30 hover:shadow-md transition-all duration-200"
           containerClassName="px-2 pb-2"
-          maxHeight="calc(100vh - 160px)"
-          
+
           renderCardHeader={({ item }) => {
             const isAgencyOwner = item.is_tenant_owner === true;
-            const emailVerified = item.email_verified === true;
-            const phoneVerified = item.phone_verified === true;
-            const bothVerified = emailVerified && phoneVerified;
-            const partiallyVerified = emailVerified || phoneVerified;
+            // The avatar takes the member's status colour, the same as the desktop list.
+            const status = userStatus(item);
             return (
-              <div 
+              <div
                 className="flex items-center justify-between w-full cursor-pointer"
                 onClick={() => router.push(`/dashboard/users/${item.id}`)}
               >
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <div className="relative flex-shrink-0">
-                    <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 flex items-center justify-center">
-                      <UserIcon size={14} className="text-[var(--color-primary)]" aria-hidden="true" />
+                    <div
+                      className={`w-8 h-8 rounded-ui border flex items-center justify-center ${AVATAR_TONE[status.tone]}`}
+                      title={status.label}
+                    >
+                      <UserIcon size={14} aria-hidden="true" />
                     </div>
-                    <div className="absolute -top-0.5 -right-0.5">
-                      {isAgencyOwner ? (
-                        <div className="w-3 h-3 rounded-full bg-amber-500/20 flex items-center justify-center ring-1 ring-[var(--color-surface)]">
-                          <Star size={8} className="text-amber-500 fill-amber-500" aria-hidden="true" />
+                    {isAgencyOwner && (
+                      <div className="absolute -top-0.5 -right-0.5" title="Agency owner">
+                        <div className="w-3 h-3 rounded-full bg-warning-bg flex items-center justify-center ring-1 ring-[var(--color-surface)]">
+                          <Star size={8} weight="fill" className="text-warning-text" aria-hidden="true" />
                         </div>
-                      ) : bothVerified ? (
-                        <div className="w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-[var(--color-surface)]" />
-                      ) : partiallyVerified ? (
-                        <div className="w-2 h-2 rounded-full bg-amber-500 ring-1 ring-[var(--color-surface)]" />
-                      ) : (
-                        <div className="w-2 h-2 rounded-full bg-gray-400 ring-1 ring-[var(--color-surface)]" />
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
-                  
+
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold text-[var(--color-ink)] truncate">
-                        {item.full_name}
-                      </span>
+                      <span className="text-xs font-bold text-[var(--color-ink)] truncate">{item.full_name}</span>
                     </div>
                     <div className="flex items-center gap-0.5 mt-0.5">
                       <Building2 size={9} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                      <span className="text-[9px] text-[var(--color-ink-muted)] truncate">
+                      <span className="text-3xs text-[var(--color-ink-muted)] truncate">
                         {item.department || "Unassigned"}
                       </span>
                     </div>
                   </div>
                 </div>
-                
-                <ChevronRight size={14} className="text-[var(--color-ink-subtle)] flex-shrink-0 ml-1" aria-hidden="true" />
+
+                <ChevronRight
+                  size={14}
+                  className="text-[var(--color-ink-subtle)] flex-shrink-0 ml-1"
+                  aria-hidden="true"
+                />
               </div>
             );
           }}
-          
+
           renderCardBody={({ item }) => {
             const emailVerified = item.email_verified === true;
             const phoneVerified = item.phone_verified === true;
@@ -247,11 +250,11 @@ export default function UsersTable({
                   <div className="flex items-center gap-1.5 min-w-0 flex-1">
                     <Mail size={10} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold text-[var(--color-ink)] truncate leading-tight">
+                      <p className="text-xs font-semibold text-[var(--color-ink)] truncate leading-tight">
                         {item.email}
                       </p>
-                      <span className="text-[8px] text-[var(--color-ink-muted)] font-medium">
-                        {emailVerified ? '✓ Verified' : 'Pending'}
+                      <span className="text-3xs text-[var(--color-ink-muted)] font-medium">
+                        {emailVerified ? "✓ Verified" : "Pending"}
                       </span>
                     </div>
                   </div>
@@ -259,30 +262,34 @@ export default function UsersTable({
                   <div className="flex items-center gap-1.5 min-w-0 flex-1">
                     <Phone size={10} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold text-[var(--color-ink)] truncate leading-tight">
+                      <p className="text-xs font-semibold text-[var(--color-ink)] truncate leading-tight">
                         {item.phone_number || "No phone"}
                       </p>
-                      <span className="text-[8px] text-[var(--color-ink-muted)] font-medium">
-                        {phoneVerified ? '✓ Verified' : 'Pending'}
+                      <span className="text-3xs text-[var(--color-ink-muted)] font-medium">
+                        {phoneVerified ? "✓ Verified" : "Pending"}
                       </span>
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-1.5 pt-1.5 border-t border-[var(--color-surface-border)]/50 flex items-center justify-between">
-                  <UserStatusPill user={item} />
+                  <StatusBadge look="label" {...userStatus(item)} />
                   {showMainAction && (
                     <button
-                      onClick={(e) => { 
-                        e.stopPropagation(); 
-                        onSuspend(item); 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSuspend(item);
                       }}
                       disabled={actionLoadingId === item.id}
-                      className={`text-[10px] font-semibold flex items-center gap-1 transition-all disabled:opacity-50 ${
+                      className={`text-2xs font-semibold flex items-center gap-1 transition-all disabled:opacity-50 ${
                         isSuspended ? "text-emerald-600" : "text-amber-600"
                       }`}
                     >
-                      {actionLoadingId === item.id ? <Loader2 size={11} className="animate-spin" aria-hidden="true" /> : <ShieldAlert size={11} aria-hidden="true" />}
+                      {actionLoadingId === item.id ? (
+                        <Loader2 size={11} className="animate-spin" aria-hidden="true" />
+                      ) : (
+                        <ShieldAlert size={11} aria-hidden="true" />
+                      )}
                       {isSuspended ? "Reactivate" : "Suspend"}
                     </button>
                   )}
@@ -290,7 +297,7 @@ export default function UsersTable({
               </div>
             );
           }}
-          
+
           rowActions={getUserActions}
         />
       </div>
@@ -307,10 +314,14 @@ export default function UsersTable({
               meta: { width: 240 } as ColumnMeta,
               cell: ({ row }) => {
                 const user = row.original;
-                const avatarCls = getAvatarColor(user);
+                // The avatar takes the member's status colour, the same as their Status pill.
+                const status = userStatus(user);
                 return (
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 ${avatarCls}`}>
+                    <div
+                      className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 ${AVATAR_TONE[status.tone]}`}
+                      title={status.label}
+                    >
                       <UserIcon size={16} aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
@@ -338,9 +349,8 @@ export default function UsersTable({
                 const user = row.original;
                 if (!user.email) {
                   return (
-                    <span className="flex items-center gap-1.5 text-[13px] text-[var(--color-ink-subtle)] italic">
-                      <Mail size={12} className="flex-shrink-0" aria-hidden="true" />
-                      —
+                    <span className="flex items-center gap-1.5 text-sm text-[var(--color-ink-subtle)] italic">
+                      <Mail size={12} className="flex-shrink-0" aria-hidden="true" />—
                     </span>
                   );
                 }
@@ -348,7 +358,7 @@ export default function UsersTable({
                   <a
                     href={`mailto:${user.email}`}
                     onClick={(e) => e.stopPropagation()}
-                    className="flex items-center gap-1.5 text-[13px] text-[var(--color-ink)] hover:text-[var(--color-primary)] transition-colors truncate"
+                    className="flex items-center gap-1.5 text-sm text-[var(--color-ink)] hover:text-[var(--color-primary)] transition-colors truncate"
                   >
                     <Mail size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
                     <span className="truncate">{user.email}</span>
@@ -364,12 +374,8 @@ export default function UsersTable({
               cell: ({ row }) => {
                 const user = row.original;
                 return (
-                  <div className="flex items-center gap-2 text-[13px]">
-                    <Phone
-                      size={12}
-                      className="text-[var(--color-ink-subtle)] flex-shrink-0"
-                      aria-hidden="true"
-                    />
+                  <div className="flex items-center gap-2 text-sm">
+                    <Phone size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
                     {user.phone_number ? (
                       <span className="font-medium text-[var(--color-ink)]">{user.phone_number}</span>
                     ) : (
@@ -389,7 +395,7 @@ export default function UsersTable({
                 const displayRole = getRoleDisplay(user.role, user.department, user.job_title);
                 const { color, Icon } = getRoleStyle(user.role, user.job_title);
                 return (
-                  <div className={`flex items-center gap-2 text-[13px] font-medium ${color}`}>
+                  <div className={`flex items-center gap-2 text-sm font-medium ${color}`}>
                     <Icon size={14} weight="regular" aria-hidden="true" />
                     <span className="truncate">{displayRole}</span>
                   </div>
@@ -404,12 +410,8 @@ export default function UsersTable({
               cell: ({ row }) => {
                 const user = row.original;
                 return (
-                  <div className="flex items-center gap-2 text-[13px]">
-                    <Building2
-                      size={14}
-                      className="text-[var(--color-ink-subtle)] flex-shrink-0"
-                      aria-hidden="true"
-                    />
+                  <div className="flex items-center gap-2 text-sm">
+                    <Building2 size={14} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
                     {user.department ? (
                       <span className="font-medium text-[var(--color-ink)] truncate">{user.department}</span>
                     ) : (
@@ -423,8 +425,8 @@ export default function UsersTable({
             {
               header: "Status",
               accessorKey: "status",
-              meta: { width: 130 } as ColumnMeta,
-              cell: ({ row }) => <UserStatusPill user={row.original} />,
+              meta: { width: 150 } as ColumnMeta,
+              cell: ({ row }) => <StatusBadge look="label" {...userStatus(row.original)} />,
             },
             /* 7. Date Joined — 130px */
             {
@@ -432,7 +434,7 @@ export default function UsersTable({
               accessorKey: "created_at",
               meta: { width: 130 } as ColumnMeta,
               cell: ({ row }) => (
-                <span className="text-[13px] text-[var(--color-ink-muted)] whitespace-nowrap">
+                <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">
                   {formatDate(row.original.created_at)}
                 </span>
               ),

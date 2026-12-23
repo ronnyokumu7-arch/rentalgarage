@@ -1,10 +1,19 @@
 "use client";
 
-import { 
-  CheckCircle as CheckCircle2, Clock, Tag, Calendar, Eye, Briefcase, CurrencyDollar as DollarSign, Car,
-  Shield, Users
+import {
+  CheckCircle as CheckCircle2,
+  Clock,
+  Tag,
+  Calendar,
+  Eye,
+  Briefcase,
+  CurrencyDollar as DollarSign,
+  Car,
+  Shield,
+  Users,
 } from "@phosphor-icons/react/ssr";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { statusOf, TASK_PRIORITY } from "@/lib/status";
 import type { Task } from "@/lib/types";
 
 interface ActionCenterListProps {
@@ -37,17 +46,22 @@ const PRIORITY_DOT_COLORS: Record<string, string> = {
 };
 
 export default function ActionCenterList({
-  tasks, selectedTask, onSelectTask,
-  activeTab, onTabChange, loading, updatingId,
-  onToggleComplete
+  tasks,
+  selectedTask,
+  onSelectTask,
+  activeTab,
+  onTabChange,
+  loading,
+  updatingId,
+  onToggleComplete,
 }: ActionCenterListProps) {
+  const displayTasks =
+    activeTab === "done"
+      ? tasks.filter((t) => t.status === "completed")
+      : tasks.filter((t) => t.status !== "completed" && t.status !== "unassigned");
 
-  const displayTasks = activeTab === "done" 
-    ? tasks.filter(t => t.status === "completed")
-    : tasks.filter(t => t.status !== "completed" && t.status !== "unassigned");
-
-  const pendingCount = tasks.filter(t => t.status !== "completed" && t.status !== "unassigned").length;
-  const completedCount = tasks.filter(t => t.status === "completed").length;
+  const pendingCount = tasks.filter((t) => t.status !== "completed" && t.status !== "unassigned").length;
+  const completedCount = tasks.filter((t) => t.status === "completed").length;
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return { text: "No due date", isOverdue: false };
@@ -55,13 +69,12 @@ export default function ActionCenterList({
     const isOverdue = date < new Date();
     return {
       text: date.toLocaleDateString("en-US", { day: "numeric", month: "short" }),
-      isOverdue
+      isOverdue,
     };
   };
 
   return (
     <div className="flex flex-col h-full bg-[var(--color-surface)]">
-      
       {/* ✅ HEADER: Title + description stacked, tab switcher moved below */}
       <div className="px-3 py-3 sm:px-5 sm:py-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/20 shrink-0">
         <div className="mb-2.5">
@@ -72,39 +85,43 @@ export default function ActionCenterList({
         </div>
 
         {/* ✅ Tabs now sit below the title, left-aligned, still scrollable on tiny screens */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/10 overflow-x-auto w-fit max-w-full">
+        <div className="flex items-center gap-1 p-1 rounded-ui bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/10 overflow-x-auto w-fit max-w-full">
           <button
             onClick={() => onTabChange("pending")}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-ui text-xs font-bold transition-all whitespace-nowrap ${
               activeTab === "pending"
                 ? "bg-[var(--color-primary)] text-white shadow-sm shadow-[var(--color-primary)]/30"
                 : "text-[var(--color-ink-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5"
             }`}
           >
             Pending
-            <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-              activeTab === "pending" 
-                ? "bg-white/20 text-white" 
-                : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]"
-            }`}>
+            <span
+              className={`px-1.5 py-0.5 rounded-full text-2xs font-bold ${
+                activeTab === "pending"
+                  ? "bg-white/20 text-white"
+                  : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]"
+              }`}
+            >
               {pendingCount}
             </span>
           </button>
-          
+
           <button
             onClick={() => onTabChange("done")}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-ui text-xs font-bold transition-all whitespace-nowrap ${
               activeTab === "done"
                 ? "bg-[var(--color-primary)] text-white shadow-sm shadow-[var(--color-primary)]/30"
                 : "text-[var(--color-ink-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5"
             }`}
           >
             Completed
-            <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-              activeTab === "done" 
-                ? "bg-white/20 text-white" 
-                : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]"
-            }`}>
+            <span
+              className={`px-1.5 py-0.5 rounded-full text-2xs font-bold ${
+                activeTab === "done"
+                  ? "bg-white/20 text-white"
+                  : "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]"
+              }`}
+            >
               {completedCount}
             </span>
           </button>
@@ -120,7 +137,7 @@ export default function ActionCenterList({
           </div>
         ) : displayTasks.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center p-8">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mb-4">
+            <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mb-4">
               <CheckCircle2 size={28} className="text-emerald-500" aria-hidden="true" />
             </div>
             <p className="text-sm font-bold text-[var(--color-ink)] mb-1">All Caught Up!</p>
@@ -141,18 +158,19 @@ export default function ActionCenterList({
               <div
                 key={task.id}
                 onClick={() => onSelectTask(task)}
-                className={`group relative p-2.5 sm:p-3.5 rounded-xl border cursor-pointer transition-all duration-200 ${
+                className={`group relative p-2.5 sm:p-3.5 rounded-ui border cursor-pointer transition-all duration-200 ${
                   isSelected
                     ? "bg-[var(--color-primary)]/5 border-[var(--color-primary)]/20 ring-1 ring-[var(--color-primary)]/10"
                     : "bg-[var(--color-surface)] border-[var(--color-surface-border)] hover:border-[var(--color-surface-border)]/80 hover:shadow-sm"
                 } ${isCompleted ? "opacity-70" : ""}`}
               >
                 <div className="flex items-start gap-2 sm:gap-3">
-                  
                   {/* Left: Priority Dot */}
                   <div className="mt-1 flex-shrink-0">
                     {!isCompleted ? (
-                      <div className={`w-2.5 h-2.5 rounded-full ring-2 ring-[var(--color-surface)] ${priorityDotColor}`} />
+                      <div
+                        className={`w-2.5 h-2.5 rounded-full ring-2 ring-[var(--color-surface)] ${priorityDotColor}`}
+                      />
                     ) : (
                       <CheckCircle2 size={16} className="text-emerald-500" aria-hidden="true" />
                     )}
@@ -161,23 +179,16 @@ export default function ActionCenterList({
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2 mb-1">
-                      <p className={`text-sm font-semibold leading-tight ${
-                        isCompleted 
-                          ? "text-[var(--color-ink-subtle)] line-through decoration-[var(--color-ink-subtle)]/50" 
-                          : "text-[var(--color-ink)]"
-                      }`}>
+                      <p
+                        className={`text-sm font-semibold leading-tight ${
+                          isCompleted
+                            ? "text-[var(--color-ink-subtle)] line-through decoration-[var(--color-ink-subtle)]/50"
+                            : "text-[var(--color-ink)]"
+                        }`}
+                      >
                         {task.title}
                       </p>
-                      <Badge 
-                        variant={
-                          task.priority === "urgent" ? "danger" : 
-                          task.priority === "high" ? "warning" : 
-                          task.priority === "medium" ? "accent" : "default"
-                        } 
-                        size="sm"
-                      >
-                        {task.priority}
-                      </Badge>
+                      <StatusBadge {...statusOf(TASK_PRIORITY, task.priority)} size="sm" />
                     </div>
 
                     {task.description && (
@@ -186,15 +197,15 @@ export default function ActionCenterList({
                       </p>
                     )}
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-subtle)]">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-subtle)]">
                       <span className="flex items-center gap-1">
                         <CategoryIcon size={11} aria-hidden="true" />
                         <span className="capitalize">{task.category}</span>
                       </span>
-                      <span className={`flex items-center gap-1 ${isOverdue ? "text-rose-500" : ""}`}>
+                      <span className={`flex items-center gap-1 ${isOverdue ? "text-danger-text" : ""}`}>
                         <Calendar size={11} aria-hidden="true" />
                         {dateInfo.text}
-                        {isOverdue && <span className="ml-1 px-1 py-0.5 rounded bg-rose-500/10 text-[9px] font-extrabold">OVERDUE</span>}
+                        {isOverdue && <StatusBadge label="Overdue" tone="danger" size="sm" className="ml-1" />}
                       </span>
                     </div>
                   </div>
@@ -202,9 +213,12 @@ export default function ActionCenterList({
                   {/* Done button - icon only on mobile, full text on desktop */}
                   {!isCompleted && (
                     <button
-                      onClick={(e) => { e.stopPropagation(); onToggleComplete(task.id); }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleComplete(task.id);
+                      }}
                       disabled={updatingId === task.id}
-                      className="flex items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-lg text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500/10 border border-emerald-500/20 transition-all active:scale-95 disabled:opacity-50 flex-shrink-0"
+                      className="flex items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-ui text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500/10 border border-emerald-500/20 transition-all active:scale-95 disabled:opacity-50 flex-shrink-0"
                     >
                       {updatingId === task.id ? (
                         <Clock size={12} className="animate-spin" aria-hidden="true" />
@@ -217,8 +231,11 @@ export default function ActionCenterList({
 
                   {isCompleted && (
                     <button
-                      onClick={(e) => { e.stopPropagation(); onSelectTask(task); }}
-                      className="p-2 rounded-lg text-[var(--color-ink-subtle)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-primary)] transition-colors flex-shrink-0"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectTask(task);
+                      }}
+                      className="p-2 rounded-ui text-[var(--color-ink-subtle)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-primary)] transition-colors flex-shrink-0"
                       title="View details"
                     >
                       <Eye size={14} aria-hidden="true" />

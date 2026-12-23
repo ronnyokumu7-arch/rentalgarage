@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { FilterOption } from "@/components/ui/FilterDropdown";
-import { ACCOUNT_STATUS } from "@/lib/agency-partners/format";
+import { PARTNER_ACCOUNT_STATUS } from "@/lib/status";
 import type { PartnerAccountStatus, PartnerListItem } from "@/lib/agency-partners/types";
 import { phoneMatches } from "@/lib/phone";
 
@@ -27,7 +27,7 @@ export function usePartnerListView(partners: PartnerListItem[]) {
         (!q ||
           p.full_name.toLowerCase().includes(q) ||
           p.email.toLowerCase().includes(q) ||
-          phoneMatches(p.phone_number, q)),
+          phoneMatches(p.phone_number, q))
     );
   }, [partners, search, status]);
 
@@ -35,7 +35,7 @@ export function usePartnerListView(partners: PartnerListItem[]) {
   const currentPage = Math.min(page, totalPages);
   const pageItems = useMemo(
     () => filtered.slice((currentPage - 1) * PARTNERS_PAGE_SIZE, currentPage * PARTNERS_PAGE_SIZE),
-    [filtered, currentPage],
+    [filtered, currentPage]
   );
 
   const counts = useMemo(() => {
@@ -50,7 +50,7 @@ export function usePartnerListView(partners: PartnerListItem[]) {
 
   const statusOptions: FilterOption[] = STATUS_ORDER.map((s) => ({
     value: s,
-    label: ACCOUNT_STATUS[s].label,
+    label: PARTNER_ACCOUNT_STATUS[s].label,
     count: counts.byStatus[s],
   }));
 

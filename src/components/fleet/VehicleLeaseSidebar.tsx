@@ -14,7 +14,7 @@ export default function VehicleLeaseSidebar({ stats }: VehicleLeaseSidebarProps)
   return (
     <div className="space-y-4">
       {/* Activity — always shown for all vehicles */}
-      <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] p-4 sm:p-5">
+      <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-4 sm:p-5">
         <div className="flex items-center gap-2 mb-3">
           <Activity size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
           <h2 className="text-sm font-bold text-[var(--color-ink)] tracking-tight">Activity</h2>
@@ -63,9 +63,7 @@ function ActivityRow({
 
   return (
     <div className="flex items-center gap-3">
-      <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${colors[tone]}`}>
-        {icon}
-      </div>
+      <div className={`w-7 h-7 rounded-ui flex items-center justify-center flex-shrink-0 ${colors[tone]}`}>{icon}</div>
       <span className="text-xs text-[var(--color-ink-muted)] flex-1">{label}</span>
       <span className="text-xs font-bold text-[var(--color-ink)] tabular-nums">{value}</span>
     </div>

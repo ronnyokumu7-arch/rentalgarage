@@ -1,6 +1,6 @@
 // src/lib/partner-contract/changes.ts
 // Suggested wording changes: how sections are found, what changed between versions, and how a change reads.
-import type { BadgeVariant } from "@/components/ui/Badge";
+import type { StatusTone } from "@/lib/status";
 import type { ClauseChange, ClauseChangeAction, ContractClause } from "./types";
 
 export type RefClause = Required<ContractClause>;
@@ -31,7 +31,8 @@ export function versionDiff(beforeClauses: ContractClause[], afterClauses: Contr
     const prev = old.get(key) ?? null;
     seen.add(key);
     if (!prev) items.push({ kind: "added", key, before: null, after: c });
-    else if (prev.title !== c.title || prev.content !== c.content) items.push({ kind: "changed", key, before: prev, after: c });
+    else if (prev.title !== c.title || prev.content !== c.content)
+      items.push({ kind: "changed", key, before: prev, after: c });
   }
   for (const c of before) {
     if (!seen.has(keyOf(c))) items.push({ kind: "removed", key: keyOf(c), before: c, after: null });
@@ -49,26 +50,28 @@ export const ACTION_LABEL: Record<ClauseChangeAction, string> = {
 export const changeSubject = (c: Pick<ClauseChange, "action" | "old_title" | "new_title">) =>
   (c.action === "add" ? c.new_title : c.old_title) ?? "";
 
-type Label = { label: string; variant: BadgeVariant };
+type Label = { label: string; tone: StatusTone };
 
 /** How a change's state reads. `side` is who is looking. */
 export function changeStatus(c: ClauseChange, side: "agency" | "partner"): Label {
-  if (c.applied_in_reference) return { label: `Signed in ${c.applied_in_reference}`, variant: "success" };
-  if (c.waiting_for_addendum) return { label: "Waiting for an add-on", variant: "info" };
-  if (c.applied_version) return { label: `In version ${c.applied_version}`, variant: "success" };
+  if (c.applied_in_reference) return { label: `Signed in ${c.applied_in_reference}`, tone: "success" };
+  if (c.waiting_for_addendum) return { label: "Waiting for an add-on", tone: "info" };
+  if (c.applied_version) return { label: `In version ${c.applied_version}`, tone: "success" };
   switch (c.status) {
     case "open":
-      return side === "agency" ? { label: "Needs your answer", variant: "warning" } : { label: "Waiting for an answer", variant: "warning" };
+      return side === "agency"
+        ? { label: "Needs your answer", tone: "warning" }
+        : { label: "Waiting for an answer", tone: "warning" };
     case "accepted":
       return c.proposed_by === "agency" && side === "agency"
-        ? { label: "Goes in the next version", variant: "info" }
-        : { label: "Accepted", variant: "success" };
+        ? { label: "Goes in the next version", tone: "info" }
+        : { label: "Accepted", tone: "success" };
     case "declined":
-      return { label: "Declined", variant: "danger" };
+      return { label: "Declined", tone: "danger" };
     case "countered":
-      return { label: side === "agency" ? "You replied" : "Agency replied", variant: "info" };
+      return { label: side === "agency" ? "You replied" : "Agency replied", tone: "info" };
     default:
-      return { label: "Withdrawn", variant: "neutral" };
+      return { label: "Withdrawn", tone: "neutral" };
   }
 }
 

@@ -20,12 +20,10 @@ export interface RoleTemplate {
 
 export const roleTemplatesApi = {
   // ✅ FIXED: Unwrap .items from PaginatedResponse
-  list: () =>
-    apiClient.get<PaginatedResponse<RoleTemplate>>("/role-templates/").then((r) => r.data.items),
+  list: () => apiClient.get<PaginatedResponse<RoleTemplate>>("/role-templates/").then((r) => r.data.items),
 
   // ✅ Backend returns the raw matrix dict (no wrapper) — no change needed
-  getMatrix: () =>
-    apiClient.get<PermissionMatrix>("/role-templates/matrix").then((r) => r.data),
+  getMatrix: () => apiClient.get<PermissionMatrix>("/role-templates/matrix").then((r) => r.data),
 
   update: (id: number, data: { permissions: string[] }) =>
     apiClient.patch<RoleTemplate>(`/role-templates/${id}`, data).then((r) => r.data),

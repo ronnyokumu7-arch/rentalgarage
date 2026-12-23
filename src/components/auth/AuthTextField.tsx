@@ -14,7 +14,7 @@ export interface AuthTextFieldProps extends InputHTMLAttributes<HTMLInputElement
 
 const AuthTextField = forwardRef<HTMLInputElement, AuthTextFieldProps>(function AuthTextField(
   { label, icon: IconCmp, error, trailing, hint, id, className = "", ...inputProps },
-  ref,
+  ref
 ) {
   const autoId = useId();
   const inputId = id ?? autoId;
@@ -22,10 +22,7 @@ const AuthTextField = forwardRef<HTMLInputElement, AuthTextFieldProps>(function 
 
   return (
     <div>
-      <label
-        htmlFor={inputId}
-        className="block text-[10px] font-semibold uppercase tracking-wider text-ink-muted mb-1.5"
-      >
+      <label htmlFor={inputId} className="block text-2xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
         {label}
       </label>
       <div className="relative">
@@ -40,7 +37,7 @@ const AuthTextField = forwardRef<HTMLInputElement, AuthTextFieldProps>(function 
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? messageId : undefined}
-          className={`w-full pl-10 ${trailing ? "pr-11" : "pr-3"} py-2.5 rounded-lg border bg-surface text-ink-primary placeholder-ink-faint outline-none transition-all text-sm focus:ring-2 ${
+          className={`w-full pl-10 ${trailing ? "pr-11" : "pr-3"} py-2.5 rounded-ui border bg-surface text-ink-primary placeholder-ink-faint outline-none transition-all text-sm focus:ring-2 ${
             error
               ? "border-danger focus:ring-danger/20 focus:border-danger"
               : "border-surface-border focus:ring-primary/30 focus:border-primary"

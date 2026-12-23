@@ -25,15 +25,11 @@ export default function ThemeColorSync() {
 
     // Remove any stale media-scoped tags (left over from a previous render
     // before this fix was in place, or from any other source injecting them).
-    const stale = document.querySelectorAll<HTMLMetaElement>(
-      'meta[name="theme-color"][media]'
-    );
+    const stale = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"][media]');
     stale.forEach((m) => m.remove());
 
     // Find or create the single authoritative tag.
-    let meta = document.querySelector<HTMLMetaElement>(
-      'meta[name="theme-color"]'
-    );
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (!meta) {
       meta = document.createElement("meta");
       meta.name = "theme-color";

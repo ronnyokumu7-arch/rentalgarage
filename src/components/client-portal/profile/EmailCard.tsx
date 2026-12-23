@@ -22,10 +22,10 @@ export default function EmailCard({ email }: { email: string | null }) {
   return (
     <section
       id="email"
-      className="bg-surface rounded-2xl border border-surface-border shadow-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 scroll-mt-6"
+      className="bg-surface rounded-ui border border-surface-border shadow-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 scroll-mt-6"
     >
       <div className="flex items-center gap-4 min-w-0">
-        <div className="w-10 h-10 rounded-xl bg-primary-muted flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-ui bg-primary-muted flex items-center justify-center shrink-0">
           <Envelope size={20} className="text-primary" weight="bold" aria-hidden="true" />
         </div>
         <div className="min-w-0">
@@ -41,7 +41,7 @@ export default function EmailCard({ email }: { email: string | null }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="btn-outline px-4 py-2 rounded-lg text-sm font-semibold shrink-0"
+        className="btn-outline px-4 py-2 rounded-ui text-sm font-semibold shrink-0"
       >
         {email ? "Change Email" : "Add Email"}
       </button>
@@ -57,7 +57,7 @@ export default function EmailCard({ email }: { email: string | null }) {
           <div className="space-y-4">
             <FormAlert tone="success">Your email is confirmed and saved.</FormAlert>
             <div className="flex justify-end">
-              <button type="button" onClick={close} className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold">
+              <button type="button" onClick={close} className="btn-primary px-4 py-2 rounded-ui text-sm font-semibold">
                 Done
               </button>
             </div>
@@ -84,7 +84,11 @@ export default function EmailCard({ email }: { email: string | null }) {
               Confirm Email
             </SubmitButton>
             <div className="flex items-center justify-between text-xs">
-              <button type="button" onClick={change.backToEmail} className="text-ink-muted hover:text-ink-primary font-semibold">
+              <button
+                type="button"
+                onClick={change.backToEmail}
+                className="text-ink-muted hover:text-ink-primary font-semibold"
+              >
                 Use a different email
               </button>
               <button

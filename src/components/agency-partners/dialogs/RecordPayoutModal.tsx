@@ -34,7 +34,7 @@ export default function RecordPayoutModal({ detail, onClose }: { detail: Partner
         method,
         reference: reference.trim() || undefined,
         note: note.trim() || undefined,
-      }),
+      })
     );
     if (ok) onClose();
   };
@@ -53,7 +53,8 @@ export default function RecordPayoutModal({ detail, onClose }: { detail: Partner
       onSubmit={submit}
     >
       <p className="text-sm text-ink-secondary">
-        Record money you&apos;ve already sent. This doesn&apos;t send money. It can&apos;t be edited later, only reversed.
+        Record money you&apos;ve already sent. This doesn&apos;t send money. It can&apos;t be edited later, only
+        reversed.
       </p>
       <TextField
         label="Amount paid (KES)"
@@ -65,7 +66,9 @@ export default function RecordPayoutModal({ detail, onClose }: { detail: Partner
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
         error={action.fieldErrors.amount}
-        hint={over ? "That's more than this cycle's expected payout. The extra is carried into the next cycle." : undefined}
+        hint={
+          over ? "That's more than this cycle's expected payout. The extra is carried into the next cycle." : undefined
+        }
       />
       <div className="grid gap-4 sm:grid-cols-2">
         <SelectField

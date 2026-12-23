@@ -2,50 +2,31 @@
 "use client";
 
 import { Car, User, Briefcase } from "@phosphor-icons/react/ssr";
-import type { Icon } from "@phosphor-icons/react";
+import StatusBadge from "@/components/ui/StatusBadge";
+import type { StatusInfo } from "@/lib/status";
 
 type Arrangement = "self_drive" | "own_driver" | "chauffeur" | "pending" | string;
 
-const arrangementConfig: Record<string, { icon: Icon; label: string; textClass: string }> = {
-  self_drive: {
-    icon: Car,
-    label: "Self Drive",
-    textClass: "text-blue-600 dark:text-blue-400",
-  },
-  own_driver: {
-    icon: User,
-    label: "Own Driver",
-    textClass: "text-purple-600 dark:text-purple-400",
-  },
-  chauffeur: {
-    icon: Briefcase,
-    label: "Chauffeur",
-    textClass: "text-emerald-600 dark:text-emerald-400",
-  },
+export const DRIVING_ARRANGEMENT: Record<"self_drive" | "own_driver" | "chauffeur", StatusInfo> = {
+  self_drive: { label: "Self drive", tone: "neutral", icon: Car },
+  own_driver: { label: "Own driver", tone: "brand", icon: User },
+  chauffeur: { label: "Chauffeur", tone: "info", icon: Briefcase },
 };
 
-export default function DrivingArrangementPill({
-  arrangement,
-}: {
-  arrangement?: Arrangement | null;
-}) {
-  // ✅ Pending or missing → "Waiting…" placeholder (italic, muted — same treatment as "Not provided")
+/** How the client drives: self drive, their own driver, or one of ours. */
+export default function DrivingArrangementPill({ arrangement }: { arrangement?: Arrangement | null }) {
+  // Pending or missing → "Waiting…" placeholder (italic, muted — same treatment as "Not provided")
   if (!arrangement || arrangement === "pending") {
-    return (
-      <span className="italic text-[13px] text-[var(--color-ink-subtle)]">Waiting…</span>
-    );
+    return <span className="italic text-sm text-[var(--color-ink-subtle)]">Waiting…</span>;
   }
 
-  const config = arrangementConfig[arrangement] || {
-    icon: Car,
-    label: arrangement.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
-    textClass: "text-[var(--color-ink-muted)]",
-  };
+  const info =
+    DRIVING_ARRANGEMENT[arrangement as keyof typeof DRIVING_ARRANGEMENT] ??
+    ({
+      label: arrangement.replace(/_/g, " ").replace(/^\w/, (l) => l.toUpperCase()),
+      tone: "neutral",
+      icon: Car,
+    } as StatusInfo);
 
-  return (
-    <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${config.textClass}`}>
-      <config.icon size={12} weight="bold" aria-hidden="true" />
-      {config.label}
-    </span>
-  );
+  return <StatusBadge {...info} look="label" />;
 }

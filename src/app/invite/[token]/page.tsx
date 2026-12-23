@@ -3,7 +3,13 @@
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { CheckCircle as CheckCircle2, WarningCircle as AlertCircle, CircleNotch as Loader2, Clock, ShieldCheck } from "@phosphor-icons/react/ssr";
+import {
+  CheckCircle as CheckCircle2,
+  WarningCircle as AlertCircle,
+  CircleNotch as Loader2,
+  Clock,
+  ShieldCheck,
+} from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import NewClientForm from "@/components/client/NewClientForm";
 import { env } from "@/lib/env";
@@ -40,7 +46,11 @@ export default function PublicInvitePage() {
     next_of_kin_name: "",
     next_of_kin_phone: "",
   });
-  const intakeDraft = useSessionDraft(token && status !== "success" ? `rg:draft:public-intake:${token}` : null, formData, setFormData);
+  const intakeDraft = useSessionDraft(
+    token && status !== "success" ? `rg:draft:public-intake:${token}` : null,
+    formData,
+    setFormData
+  );
   const clearIntakeDraft = intakeDraft.clear;
 
   useEffect(() => {
@@ -106,16 +116,15 @@ export default function PublicInvitePage() {
         work_address: formData.work_address?.trim() || undefined,
         next_of_kin_name: formData.next_of_kin_name?.trim() || undefined,
         next_of_kin_phone: formData.next_of_kin_phone?.trim() || undefined,
-
       };
 
       if (idFrontFile) {
         const formData = new FormData();
         formData.append("file", idFrontFile);
-        const uploadResponse = await fetch(
-          `${env.NEXT_PUBLIC_API_URL}/clients/invite/${token}/upload?field=id_front`,
-          { method: "POST", body: formData }
-        );
+        const uploadResponse = await fetch(`${env.NEXT_PUBLIC_API_URL}/clients/invite/${token}/upload?field=id_front`, {
+          method: "POST",
+          body: formData,
+        });
         if (!uploadResponse.ok) {
           const errorData = await uploadResponse.json().catch(() => null);
           toast.error(
@@ -141,17 +150,13 @@ export default function PublicInvitePage() {
       if (res.status === 410) {
         setStatus("expired");
         const errorData = await res.json();
-        toast.error(
-          getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastThisInviteLinkIsNoLongerValid)
-        );
+        toast.error(getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastThisInviteLinkIsNoLongerValid));
         return;
       }
 
       if (res.status === 409) {
         const errorData = await res.json();
-        toast.error(
-          getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastTheseDetailsAreAlreadyRegistered)
-        );
+        toast.error(getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastTheseDetailsAreAlreadyRegistered));
         setStatus("ready");
         return;
       }
@@ -159,9 +164,7 @@ export default function PublicInvitePage() {
       if (res.status === 422) {
         const errorData = await res.json();
         console.error("422 Validation Error:", errorData);
-        toast.error(
-          getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastPleaseCheckYourInputAndTryAgain)
-        );
+        toast.error(getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastPleaseCheckYourInputAndTryAgain));
         setStatus("ready");
         return;
       }
@@ -169,9 +172,7 @@ export default function PublicInvitePage() {
       // Any other answer (too many attempts, server error): show the server's
       // own message when it sent one. The form and its draft stay in place.
       const errorData = await res.json().catch(() => null);
-      toast.error(
-        getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastFailedToSubmitApplication)
-      );
+      toast.error(getApiErrorMessageFromBody(errorData, APP_MESSAGES.toastFailedToSubmitApplication));
       setStatus("ready");
     } catch (err) {
       console.error("Submission error:", err);
@@ -197,7 +198,7 @@ export default function PublicInvitePage() {
   if (status === "invalid") {
     return (
       <div className="public-root min-h-screen flex items-center justify-center p-4 sm:p-6">
-        <div className="max-w-md w-full rounded-xl p-8 text-center bg-white shadow-lg border border-stone-200">
+        <div className="max-w-md w-full rounded-ui p-8 text-center bg-white shadow-lg border border-stone-200">
           <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-red-100">
             <AlertCircle className="h-8 w-8 text-red-700" aria-hidden="true" />
           </div>
@@ -213,7 +214,7 @@ export default function PublicInvitePage() {
   if (status === "expired") {
     return (
       <div className="public-root min-h-screen flex items-center justify-center p-4 sm:p-6">
-        <div className="max-w-md w-full rounded-xl p-8 text-center bg-white shadow-lg border border-stone-200">
+        <div className="max-w-md w-full rounded-ui p-8 text-center bg-white shadow-lg border border-stone-200">
           <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-amber-100">
             <Clock className="h-8 w-8 text-amber-700" aria-hidden="true" />
           </div>
@@ -229,22 +230,19 @@ export default function PublicInvitePage() {
   if (status === "success") {
     return (
       <div className="public-root min-h-screen flex items-center justify-center p-4 sm:p-6">
-        <div className="max-w-lg w-full rounded-2xl p-8 text-center bg-white shadow-xl border border-stone-200">
+        <div className="max-w-lg w-full rounded-ui p-8 text-center bg-white shadow-xl border border-stone-200">
           <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-5 bg-emerald-100">
             <CheckCircle2 className="h-10 w-10 text-emerald-700" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-extrabold mb-3 text-stone-900">
-            Application Submitted!
-          </h1>
+          <h1 className="text-2xl font-extrabold mb-3 text-stone-900">Application Submitted!</h1>
           <p className="text-sm leading-relaxed mb-6 text-stone-600">
             Thank you,{" "}
             <span className="font-bold text-stone-900">
               {formData.first_name} {formData.last_name}
             </span>
-            . Your profile has been submitted to{" "}
-            <span className="font-bold text-stone-900">{branding?.name}</span>.
+            . Your profile has been submitted to <span className="font-bold text-stone-900">{branding?.name}</span>.
           </p>
-          <div className="rounded-xl p-4 text-left space-y-3 mb-6 bg-blue-50 border border-blue-200">
+          <div className="rounded-ui p-4 text-left space-y-3 mb-6 bg-blue-50 border border-blue-200">
             <h3 className="text-sm font-bold flex items-center gap-2 text-blue-800">
               <ShieldCheck size={16} aria-hidden="true" /> What happens next?
             </h3>
@@ -253,29 +251,35 @@ export default function PublicInvitePage() {
                 <span className="font-bold">1.</span> The agency will review your basic details.
               </li>
               <li className="flex items-start gap-2">
-                <span className="font-bold">2.</span> You will be invited to submit required documents and details for verification.
+                <span className="font-bold">2.</span> You will be invited to submit required documents and details for
+                verification.
               </li>
               <li className="flex items-start gap-2">
                 <span className="font-bold">3.</span> Your account will be activated after verification is approved.
               </li>
             </ul>
           </div>
-          <p className="text-[10px] text-stone-500">
+          <p className="text-2xs text-stone-500">
             You can safely close this window.{" "}
             {branding?.phone && (
               <>
                 Questions? Call{" "}
-                <a
-                  href={`tel:${branding.phone}`}
-                  className="font-bold hover:underline text-purple-700"
-                >
+                <a href={`tel:${branding.phone}`} className="font-bold hover:underline text-purple-700">
                   {branding.phone}
                 </a>
                 .
               </>
             )}
           </p>
-          {fromPortal && <a href={`/portal/${token}`} className="mt-5 inline-flex rounded-xl px-4 py-3 text-sm font-bold text-white" style={{ background: "#6D28D9" }}>Return to your client portal</a>}
+          {fromPortal && (
+            <a
+              href={`/portal/${token}`}
+              className="mt-5 inline-flex rounded-ui px-4 py-3 text-sm font-bold text-white"
+              style={{ background: "#6D28D9" }}
+            >
+              Return to your client portal
+            </a>
+          )}
         </div>
       </div>
     );
@@ -285,7 +289,13 @@ export default function PublicInvitePage() {
   return (
     <div className="public-root min-h-screen bg-[var(--public-bg-elevated)]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {intakeDraft.ready && <p className="mb-4 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-stone-600">{intakeDraft.storageAvailable ? "Your form progress is saved on this device for 24 hours. If you leave, select your ID image again before submitting." : "Your browser could not save this form. Keep this page open and select your ID image again if needed."}</p>}
+        {intakeDraft.ready && (
+          <p className="mb-4 rounded-ui border border-stone-200 bg-white px-3 py-2 text-xs text-stone-600">
+            {intakeDraft.storageAvailable
+              ? "Your form progress is saved on this device for 24 hours. If you leave, select your ID image again before submitting."
+              : "Your browser could not save this form. Keep this page open and select your ID image again if needed."}
+          </p>
+        )}
         <NewClientForm
           loading={status === "submitting"}
           formData={formData}

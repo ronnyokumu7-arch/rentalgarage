@@ -11,8 +11,8 @@ import {
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
-import DriverStatusPill from "@/components/drivers/DriverStatusPill";
-import VerifiedBadge from "@/components/ui/VerifiedBadge";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { statusOf, DRIVER_STATUS, AVATAR_TONE } from "@/lib/status";
 import type { DriverListItem, DriverStatus } from "@/lib/types";
 
 /* — same helpers — */
@@ -20,51 +20,6 @@ const PAY_LABELS: Record<string, string> = {
   commission: "Commission",
   fixed_per_job: "Fixed / Job",
   payroll: "Payroll",
-};
-
-const getVerificationAvatarStyle = (vStatus: string) => {
-  switch (vStatus) {
-    case "verified":
-      return {
-        bg: "bg-[var(--color-surface-hover)]",
-        border: "border-[var(--color-surface-border)]",
-        text: "text-[var(--color-ink-subtle)]",
-        tooltip: "Verified Driver",
-        showBadge: true,
-      };
-    case "under_review":
-      return {
-        bg: "bg-violet-500/10",
-        border: "border-violet-500/20",
-        text: "text-violet-600 dark:text-violet-400",
-        tooltip: "Verification Under Review",
-        showBadge: false,
-      };
-    case "sent":
-      return {
-        bg: "bg-blue-500/10",
-        border: "border-blue-500/20",
-        text: "text-blue-600 dark:text-blue-400",
-        tooltip: "Verification Link Sent",
-        showBadge: false,
-      };
-    case "rejected":
-      return {
-        bg: "bg-amber-500/10",
-        border: "border-amber-500/20",
-        text: "text-amber-600 dark:text-amber-400",
-        tooltip: "Verification Rejected - Action Required",
-        showBadge: false,
-      };
-    default:
-      return {
-        bg: "bg-amber-500/10",
-        border: "border-amber-500/20",
-        text: "text-amber-600 dark:text-amber-400",
-        tooltip: "Unverified - Action Required",
-        showBadge: false,
-      };
-  }
 };
 
 const dlState = (expiry?: string | null) => {
@@ -87,9 +42,7 @@ const formatDate = (dateStr?: string | null) => {
 const getRate = (d: DriverListItem): number | null => {
   const daily = d.daily_fee !== null && d.daily_fee !== undefined ? Number(d.daily_fee) : null;
   const commission =
-    d.delivery_commission !== null && d.delivery_commission !== undefined
-      ? Number(d.delivery_commission)
-      : null;
+    d.delivery_commission !== null && d.delivery_commission !== undefined ? Number(d.delivery_commission) : null;
   if (d.pay_mode === "commission") return commission ?? daily;
   return daily ?? commission;
 };
@@ -140,7 +93,7 @@ export default function DesktopDriversList({
   ];
 
   return (
-    <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
+    <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
       <ListToolbar
         metrics={metrics}
         search={search}
@@ -154,7 +107,7 @@ export default function DesktopDriversList({
         action={
           <button
             onClick={onAddDriver}
-            className="h-10 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm flex-shrink-0 active:scale-[0.98]"
+            className="h-10 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm flex-shrink-0 active:scale-[0.98]"
           >
             <UserPlus size={16} weight="bold" aria-hidden="true" />
             <span className="hidden sm:inline">Add Driver</span>
@@ -168,7 +121,7 @@ export default function DesktopDriversList({
         </div>
       ) : paginatedDrivers.length === 0 ? (
         <div className="p-12 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
             {isFiltering ? (
               <Search size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
             ) : (
@@ -186,7 +139,7 @@ export default function DesktopDriversList({
           {!isFiltering && (
             <button
               onClick={onAddDriver}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold transition-all shadow-sm active:scale-[0.98]"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold transition-all shadow-sm active:scale-[0.98]"
             >
               <UserPlus size={16} weight="bold" aria-hidden="true" />
               Add Driver
@@ -194,24 +147,24 @@ export default function DesktopDriversList({
           )}
         </div>
       ) : (
-        <div className="rounded-b-2xl overflow-hidden">
+        <div className="rounded-b-ui overflow-hidden">
           <DataTable
             data={paginatedDrivers}
             columns={[
-              /* 1. Driver — flex — avatar + name link + VerifiedBadge */
+              /* 1. Driver — flex — avatar + name link */
               {
                 header: "Driver",
                 accessorKey: "full_name",
                 meta: { flex: true, minWidth: 220 } as ColumnMeta,
                 cell: ({ row }) => {
                   const driver = row.original;
-                  const vStatus = driver.verification_status || "unverified";
-                  const avatarStyle = getVerificationAvatarStyle(vStatus);
+                  // The avatar takes the driver's status colour, the same as their Status pill.
+                  const status = statusOf(DRIVER_STATUS, driver.status);
                   return (
                     <div className="flex items-center gap-3 min-w-0">
                       <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border ${avatarStyle.bg} ${avatarStyle.border} ${avatarStyle.text}`}
-                        title={avatarStyle.tooltip}
+                        className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border ${AVATAR_TONE[status.tone]}`}
+                        title={status.label}
                       >
                         <User size={16} weight="regular" aria-hidden="true" />
                       </div>
@@ -227,7 +180,6 @@ export default function DesktopDriversList({
                           >
                             {driver.full_name}
                           </button>
-                          {avatarStyle.showBadge && <VerifiedBadge />}
                         </div>
                       </div>
                     </div>
@@ -240,7 +192,7 @@ export default function DesktopDriversList({
                 accessorKey: "phone",
                 meta: { width: 150 } as ColumnMeta,
                 cell: ({ row }) => (
-                  <div className="flex items-center gap-2 text-[13px] text-[var(--color-ink)]">
+                  <div className="flex items-center gap-2 text-sm text-[var(--color-ink)]">
                     <Phone size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
                     <span className="font-medium">{row.original.phone || "—"}</span>
                   </div>
@@ -253,11 +205,7 @@ export default function DesktopDriversList({
                 meta: { width: 130 } as ColumnMeta,
                 cell: ({ row }) => {
                   const dl = dlState(row.original.dl_expiry);
-                  return (
-                    <span className={`text-[13px] font-semibold ${dl.cls}`}>
-                      {dl.label}
-                    </span>
-                  );
+                  return <span className={`text-sm font-semibold ${dl.cls}`}>{dl.label}</span>;
                 },
               },
               /* 4. National ID — 140px — masked, dash when absent */
@@ -267,11 +215,11 @@ export default function DesktopDriversList({
                 meta: { width: 140 } as ColumnMeta,
                 cell: ({ row }) =>
                   row.original.id_number_masked ? (
-                    <span className="text-[13px] font-semibold text-[var(--color-ink)] tracking-wide font-mono">
+                    <span className="text-sm font-semibold text-[var(--color-ink)] tracking-wide font-mono">
                       {row.original.id_number_masked}
                     </span>
                   ) : (
-                    <span className="text-[13px] text-[var(--color-ink-subtle)]">—</span>
+                    <span className="text-sm text-[var(--color-ink-subtle)]">—</span>
                   ),
               },
               /* 5. Rate — 130px — right-aligned */
@@ -284,13 +232,13 @@ export default function DesktopDriversList({
                   if (rate === null || isNaN(rate)) {
                     return (
                       <div className="flex justify-end">
-                        <span className="text-[13px] text-[var(--color-ink-subtle)]">—</span>
+                        <span className="text-sm text-[var(--color-ink-subtle)]">—</span>
                       </div>
                     );
                   }
                   return (
                     <div className="flex justify-end">
-                      <span className="text-[13px] font-semibold text-[var(--color-ink)] tabular-nums whitespace-nowrap">
+                      <span className="text-sm font-semibold text-[var(--color-ink)] tabular-nums whitespace-nowrap">
                         KES {rate.toLocaleString()}
                       </span>
                     </div>
@@ -303,17 +251,17 @@ export default function DesktopDriversList({
                 accessorKey: "pay_mode",
                 meta: { width: 130 } as ColumnMeta,
                 cell: ({ row }) => (
-                  <span className="text-[13px] text-[var(--color-ink-muted)]">
+                  <span className="text-sm text-[var(--color-ink-muted)]">
                     {PAY_LABELS[row.original.pay_mode] || "—"}
                   </span>
                 ),
               },
-              /* 7. Status — 120px — DriverStatusPill (icon + text) */
+              /* 7. Status — 120px — StatusBadge (icon + text) */
               {
                 header: "Status",
                 accessorKey: "status",
-                meta: { width: 120 } as ColumnMeta,
-                cell: ({ row }) => <DriverStatusPill status={row.original.status} />,
+                meta: { width: 130 } as ColumnMeta,
+                cell: ({ row }) => <StatusBadge look="label" {...statusOf(DRIVER_STATUS, row.original.status)} />,
               },
               /* 8. Date Joined — 130px */
               {
@@ -321,7 +269,7 @@ export default function DesktopDriversList({
                 accessorKey: "created_at",
                 meta: { width: 130 } as ColumnMeta,
                 cell: ({ row }) => (
-                  <span className="text-[13px] text-[var(--color-ink-muted)] whitespace-nowrap">
+                  <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">
                     {formatDate(row.original.created_at)}
                   </span>
                 ),

@@ -41,6 +41,6 @@ export function usePortalTimeOff(vehicleId: number) {
     ask: ask.mutateAsync,
     asking: ask.isPending,
     cancel: (id: number) => cancel.mutate(id),
-    cancelling: cancel.isPending ? cancel.variables ?? null : null,
+    cancelling: cancel.isPending ? (cancel.variables ?? null) : null,
   };
 }

@@ -56,9 +56,7 @@ export const clientPortalLoginApi = {
 
   /** Step 3. Open the chosen agency's account with the pass. */
   complete: (ticket: string, tenant_id: number) =>
-    apiClient
-      .post<PortalLoginResult>("/clients/login/complete", { ticket, tenant_id }, quiet)
-      .then((r) => r.data),
+    apiClient.post<PortalLoginResult>("/clients/login/complete", { ticket, tenant_id }, quiet).then((r) => r.data),
 
   /** Name and logo for an agency's own login link. */
   agencyBrand: (tenantId: number) =>
@@ -70,9 +68,7 @@ export const clientPortalLoginApi = {
 export const clientEmailApi = {
   /** Email a 6-digit code to the new address. Nothing is saved yet. */
   sendCode: (email: string) =>
-    apiClient
-      .post<{ message: string; email: string }>("/clients/me/email/code", { email }, quiet)
-      .then((r) => r.data),
+    apiClient.post<{ message: string; email: string }>("/clients/me/email/code", { email }, quiet).then((r) => r.data),
 
   /** Save the new address once its code is entered. Returns the updated profile. */
   confirm: (code: string) =>

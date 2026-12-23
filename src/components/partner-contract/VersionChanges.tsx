@@ -11,15 +11,17 @@ export default function VersionChanges(props: VersionChangeListProps) {
   const changed = explainVersion(previous, current, changes, version).length;
   const declined = declinedBefore(changes, version).length;
   const summary = [
-    changed === 0 ? `The wording is the same as version ${version - 1}` : `${plural(changed, "section", "sections")} changed`,
+    changed === 0
+      ? `The wording is the same as version ${version - 1}`
+      : `${plural(changed, "section", "sections")} changed`,
     declined > 0 ? `${plural(declined, "suggestion", "suggestions")} not taken` : null,
   ]
     .filter(Boolean)
     .join(" · ");
   return (
-    <section className="min-w-0 space-y-4 rounded-3xl border border-surface-border bg-surface p-6 shadow-card sm:p-8">
+    <section className="min-w-0 space-y-4 rounded-ui border border-surface-border bg-surface p-6 shadow-card sm:p-8">
       <header className="flex items-start gap-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-ui bg-primary-subtle text-primary">
           <ClockCounterClockwise size={20} weight="duotone" aria-hidden="true" />
         </div>
         <div className="min-w-0">

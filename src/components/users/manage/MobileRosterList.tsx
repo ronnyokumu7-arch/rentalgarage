@@ -56,53 +56,50 @@ export default function MobileRosterList({
   departmentOptions,
   primaryAction,
 }: MobileRosterListProps) {
-  const categoryOptions = [
-    { value: "executive", label: "Executive" },
-    ...departmentOptions,
-  ];
+  const categoryOptions = [{ value: "executive", label: "Executive" }, ...departmentOptions];
 
   return (
-    <div className="md:hidden bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
-      <div className="p-3 border-b border-[var(--color-surface-border)]">
-        <MobilePageToolbar
-          search={search}
-          onSearchChange={onSearchChange}
-          searchPlaceholder="Search users..."
-          filters={
-            categoryOptions.length > 0
-              ? [
-                  {
-                    id: "user-category",
-                    label: "Category",
-                    options: categoryOptions,
-                    value: departmentFilter,
-                    onChange: onDepartmentFilterChange,
-                    icon: Filter,
-                  },
-                ]
-              : []
-          }
-          primaryAction={primaryAction}
+    <div className="md:hidden space-y-3 animate-in fade-in duration-300">
+      <MobilePageToolbar
+        search={search}
+        onSearchChange={onSearchChange}
+        searchPlaceholder="Search users..."
+        filters={
+          categoryOptions.length > 0
+            ? [
+                {
+                  id: "user-category",
+                  label: "Category",
+                  options: categoryOptions,
+                  value: departmentFilter,
+                  onChange: onDepartmentFilterChange,
+                  icon: Filter,
+                },
+              ]
+            : []
+        }
+        primaryAction={primaryAction}
+      />
+      <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+        <UsersTable
+          users={users}
+          loading={loading}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          setCurrentPage={setCurrentPage}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          actionLoadingId={actionLoadingId}
+          openDropdownId={openDropdownId}
+          setOpenDropdownId={setOpenDropdownId}
+          onSuspend={onSuspend}
+          onVerify={onVerify}
+          onResetLink={onResetLink}
+          onSendVerification={onSendVerification}
+          onDelete={onDelete}
+          currentUserRole={currentUserRole}
         />
       </div>
-      <UsersTable
-        users={users}
-        loading={loading}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        setCurrentPage={setCurrentPage}
-        totalItems={totalItems}
-        pageSize={pageSize}
-        actionLoadingId={actionLoadingId}
-        openDropdownId={openDropdownId}
-        setOpenDropdownId={setOpenDropdownId}
-        onSuspend={onSuspend}
-        onVerify={onVerify}
-        onResetLink={onResetLink}
-        onSendVerification={onSendVerification}
-        onDelete={onDelete}
-        currentUserRole={currentUserRole}
-      />
     </div>
   );
 }

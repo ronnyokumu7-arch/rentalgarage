@@ -1,14 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  Bell,
-  FileText,
-  CreditCard,
-  User,
-  Car,
-  Warning,
-  Info,
-  ArrowRight,
-} from "@phosphor-icons/react";
+import { Bell, FileText, CreditCard, User, Car, Warning, Info, ArrowRight } from "@phosphor-icons/react";
 import type { Notification } from "@/lib/types";
 
 /**
@@ -103,23 +94,18 @@ export const getNotificationIcon = (type: string, size = 20): ReactNode => {
  * Order matters: the super-admin commission URL also contains "commission",
  * so it is checked before the generic commission branch.
  */
-export const getContextualActionLabel = (
-  notification: Notification,
-): { label: string; icon: ReactNode } => {
+export const getContextualActionLabel = (notification: Notification): { label: string; icon: ReactNode } => {
   const url = notification.action_url || "";
   const trailing = <ArrowRight size={16} weight="bold" />;
 
   // --- URL-driven (most specific → most general) ---
-  if (url.includes("/super-admin/commission"))
-    return { label: "Verify Commission", icon: trailing };
-  if (url.includes("/financials/payments"))
-    return { label: "Manage Payment", icon: trailing };
+  if (url.includes("/super-admin/commission")) return { label: "Verify Commission", icon: trailing };
+  if (url.includes("/financials/payments")) return { label: "Manage Payment", icon: trailing };
   if (url.includes("/financials/commission") || url.includes("/commission"))
     return { label: "Manage Commission", icon: trailing };
   if (url.includes("/bookings/")) return { label: "Manage Booking", icon: trailing };
   if (url.includes("/clients/")) return { label: "Manage Client", icon: trailing };
-  if (url.includes("/fleet/") || url.includes("/vehicles/"))
-    return { label: "Manage Vehicle", icon: trailing };
+  if (url.includes("/fleet/") || url.includes("/vehicles/")) return { label: "Manage Vehicle", icon: trailing };
 
   // --- Type fallback (when no deep link, or link doesn't match a pattern) ---
   switch (notification.type) {

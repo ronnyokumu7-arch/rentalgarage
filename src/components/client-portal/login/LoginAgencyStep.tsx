@@ -29,7 +29,7 @@ export default function LoginAgencyStep({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <fieldset className="space-y-2">
-        <legend className="block text-[10px] font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+        <legend className="block text-2xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
           Choose your agency
         </legend>
         {agencies.map((agency) => {
@@ -37,10 +37,8 @@ export default function LoginAgencyStep({
           return (
             <label
               key={agency.tenant_id}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl border cursor-pointer transition-colors ${
-                selected
-                  ? "border-primary bg-primary-muted"
-                  : "border-surface-border bg-surface hover:bg-surface-hover"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-ui border cursor-pointer transition-colors ${
+                selected ? "border-primary bg-primary-muted" : "border-surface-border bg-surface hover:bg-surface-hover"
               }`}
             >
               <input

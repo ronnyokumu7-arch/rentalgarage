@@ -26,12 +26,12 @@ export function usePartnerContracts(partnerId: number) {
       setBusy(`paper:${contract.id}`);
       const ok = await openDocumentInNewTab(
         () => agencyPartnersApi.contractDocumentLink(partnerId, contract.id),
-        () => agencyPartnersApi.contractDocumentFile(partnerId, contract.id),
+        () => agencyPartnersApi.contractDocumentFile(partnerId, contract.id)
       );
       setBusy(null);
       if (!ok) toast.error("We couldn't open the signed copy. Please try again.");
     },
-    [partnerId],
+    [partnerId]
   );
 
   const downloadPdf = useCallback(
@@ -45,7 +45,7 @@ export function usePartnerContracts(partnerId: number) {
         setBusy(null);
       }
     },
-    [partnerId],
+    [partnerId]
   );
 
   const contracts = query.data ?? [];

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
-import apiClient from "@/lib/api-client"; 
-import { activityLogsApi, type ActivityLog } from "@/lib/api/activityLogs"; 
+import apiClient from "@/lib/api-client";
+import { activityLogsApi, type ActivityLog } from "@/lib/api/activityLogs";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 // =====================================================
 // 1. TYPE DEFINITIONS
@@ -68,12 +69,15 @@ export function useFinancialOverview() {
       const overviewData = response.data;
 
       // ✅ 2. Fetch recent activity from our new activityLogsApi
-      const activityResponse = await activityLogsApi.list({
-        recent_activity_only: true,
-        page: 1,
-        page_size: 10,
-        sort_by_priority: false,
-      }, { skipToast: true });
+      const activityResponse = await activityLogsApi.list(
+        {
+          recent_activity_only: true,
+          page: 1,
+          page_size: 10,
+          sort_by_priority: false,
+        },
+        { skipToast: true }
+      );
 
       // ✅ 3. Set RAW ActivityLog objects (ActivityFeed will map them)
       setData({
@@ -97,6 +101,9 @@ export function useFinancialOverview() {
   useEffect(() => {
     fetchData(false);
   }, [fetchData]);
+
+  // Quiet re-read whenever money or bookings change.
+  useLiveRefresh(fetchData, true, ["invoices", "payments", "bookings", "activity"]);
 
   return {
     data,

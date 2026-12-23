@@ -38,7 +38,7 @@ export default function AddUserButton({ onQuickAdd, onInvite }: AddUserButtonPro
     <div className="relative w-full md:w-auto" ref={menuRef}>
       <button
         onClick={() => setMenuOpen(!menuOpen)}
-        className="w-full md:w-auto h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99] shrink-0"
+        className="w-full md:w-auto h-9 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99] shrink-0"
       >
         <UserPlus size={16} weight="bold" aria-hidden="true" />
         Add Member
@@ -46,17 +46,17 @@ export default function AddUserButton({ onQuickAdd, onInvite }: AddUserButtonPro
       </button>
 
       {menuOpen && (
-        <div className="absolute right-0 top-full mt-2 w-full md:w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-lg z-40 animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 top-full mt-2 w-full md:w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-lg z-40 animate-in fade-in zoom-in-95 duration-150">
           <button
             onClick={handleAddManually}
-            className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] transition-colors first:rounded-t-xl"
+            className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] transition-colors first:rounded-t-ui"
           >
-            <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-ui bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center">
               <UserPlus size={16} aria-hidden="true" />
             </div>
             <div className="text-left">
               <div className="text-sm">Add Manually</div>
-              <div className="text-[10px] text-[var(--color-ink-muted)] font-normal">
+              <div className="text-2xs text-[var(--color-ink-muted)] font-normal">
                 You provide all details & password
               </div>
             </div>
@@ -64,14 +64,14 @@ export default function AddUserButton({ onQuickAdd, onInvite }: AddUserButtonPro
           <div className="border-t border-[var(--color-surface-border)]" />
           <button
             onClick={handleInvite}
-            className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] transition-colors last:rounded-b-xl"
+            className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] transition-colors last:rounded-b-ui"
           >
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-ui bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
               <Link2 size={16} aria-hidden="true" />
             </div>
             <div className="text-left">
               <div className="text-sm">Invite User</div>
-              <div className="text-[10px] text-[var(--color-ink-muted)] font-normal">
+              <div className="text-2xs text-[var(--color-ink-muted)] font-normal">
                 Send link — they complete their setup
               </div>
             </div>

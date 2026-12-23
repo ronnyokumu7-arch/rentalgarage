@@ -18,7 +18,7 @@ export default function RecentActivity({ plateFor }: { plateFor: (id: number | n
   if (ledger.failed) return <PortalRetry what="your recent activity" onRetry={() => ledger.retry()} />;
   if (ledger.entries.length === 0) {
     return (
-      <div className="rounded-2xl border border-surface-border bg-surface">
+      <div className="rounded-ui border border-surface-border bg-surface">
         <EmptyState
           compact
           icon={Receipt}
@@ -29,7 +29,7 @@ export default function RecentActivity({ plateFor }: { plateFor: (id: number | n
     );
   }
   return (
-    <div className="rounded-2xl border border-surface-border bg-surface px-5 shadow-card sm:px-6">
+    <div className="rounded-ui border border-surface-border bg-surface px-5 shadow-card sm:px-6">
       <TransactionList entries={ledger.entries} plateFor={plateFor} showCycle limit={5} />
     </div>
   );

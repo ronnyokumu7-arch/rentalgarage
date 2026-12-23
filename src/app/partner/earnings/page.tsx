@@ -35,7 +35,10 @@ export default function PartnerEarningsPage() {
 
   return (
     <div className="space-y-8 pb-10">
-      <PortalPageHeader title="Earnings & payouts" description="What you've earned, what's been paid, and what's coming.">
+      <PortalPageHeader
+        title="Earnings & payouts"
+        description="What you've earned, what's been paid, and what's coming."
+      >
         <TransactionFiltersBar filters={filters} />
       </PortalPageHeader>
 
@@ -48,11 +51,17 @@ export default function PartnerEarningsPage() {
             {!filters.ready || (allTime ? summary.isPending : statement.isPending) ? (
               <SkeletonCard variant="card" rows={4} />
             ) : allTime ? (
-              summary.data ? <AllTimePanel summary={summary.data} /> : null
+              summary.data ? (
+                <AllTimePanel summary={summary.data} />
+              ) : null
             ) : statement.isError ? (
               <PortalRetry what="this cycle" onRetry={() => void statement.refetch()} />
             ) : statement.data ? (
-              <StatementPanel statement={statement.data} current={chosen?.current ?? false} mix={payMix(summary.data)} />
+              <StatementPanel
+                statement={statement.data}
+                current={chosen?.current ?? false}
+                mix={payMix(summary.data)}
+              />
             ) : null}
           </PortalSection>
         </div>
@@ -66,7 +75,7 @@ export default function PartnerEarningsPage() {
             ) : ledger.failed ? (
               <PortalRetry what="your transactions" onRetry={() => void ledger.retry()} />
             ) : ledger.entries.length === 0 ? (
-              <div className="rounded-2xl border border-surface-border bg-surface">
+              <div className="rounded-ui border border-surface-border bg-surface">
                 <EmptyState
                   compact
                   icon={Receipt}
@@ -80,7 +89,7 @@ export default function PartnerEarningsPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="rounded-2xl border border-surface-border bg-surface px-5 shadow-card sm:px-6">
+                <div className="rounded-ui border border-surface-border bg-surface px-5 shadow-card sm:px-6">
                   <TransactionList entries={ledger.entries} plateFor={filters.plateFor} showCycle={allTime} />
                 </div>
                 {ledger.hasMore && (
@@ -88,7 +97,7 @@ export default function PartnerEarningsPage() {
                     type="button"
                     onClick={() => void ledger.loadMore()}
                     disabled={ledger.loadingMore}
-                    className="btn-outline w-full rounded-xl py-3 text-sm font-semibold disabled:opacity-50"
+                    className="btn-outline w-full rounded-ui py-3 text-sm font-semibold disabled:opacity-50"
                   >
                     {ledger.loadingMore ? "Loading…" : "Show older transactions"}
                   </button>

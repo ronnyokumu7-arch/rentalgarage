@@ -15,10 +15,7 @@ export type DueDateState = {
  *   - completed     → muted, tooltip "Due <date>" (no urgency coloring)
  *   - missing       → "—", no tooltip
  */
-export function getDueDateState(
-  dueISO: string | null | undefined,
-  isCompleted = false
-): DueDateState {
+export function getDueDateState(dueISO: string | null | undefined, isCompleted = false): DueDateState {
   if (!dueISO) {
     return { text: "—", cls: "text-[var(--color-ink-subtle)]", tooltip: "No due date" };
   }

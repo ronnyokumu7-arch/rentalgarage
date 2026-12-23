@@ -12,55 +12,58 @@ export function useContracts() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ContractStatus | "all">("all");
   const [currentPage, setCurrentPage] = useState(1);
-  
-  const pageSize = 10; 
+
+  const pageSize = 10;
 
   // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
-  const fetchContracts = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const params = {
-        page_size: 200,
-        ...(statusFilter !== "all" && { contract_status: statusFilter })
-      };
-      
-      const data = await contractsApi.list(params);
-      
-      // ✅ DATA NORMALIZATION: Heal historical data inconsistencies
-      const normalizedData = (data || []).map((c: any) => { 
-        if (c.client_signed_at || c.signed_at) {
-          return { ...c, status: "signed" as ContractStatus };
+  const fetchContracts = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const params = {
+          page_size: 200,
+          ...(statusFilter !== "all" && { contract_status: statusFilter }),
+        };
+
+        const data = await contractsApi.list(params);
+
+        // ✅ DATA NORMALIZATION: Heal historical data inconsistencies
+        const normalizedData = (data || []).map((c: any) => {
+          if (c.client_signed_at || c.signed_at) {
+            return { ...c, status: "signed" as ContractStatus };
+          }
+          return c;
+        });
+
+        setContracts(normalizedData);
+      } catch {
+        // Only show error toasts on manual fetches, not silent background polls
+        if (!silent) {
+          toast.error(APP_MESSAGES.contractsLoadFailed);
         }
-        return c;
-      });
-      
-      setContracts(normalizedData);
-    } catch {
-      // Only show error toasts on manual fetches, not silent background polls
-      if (!silent) {
-        toast.error(APP_MESSAGES.contractsLoadFailed);
+      } finally {
+        if (!silent) setLoading(false);
       }
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [statusFilter]);
+    },
+    [statusFilter]
+  );
 
   // Initial load (LOUD)
   useEffect(() => {
     fetchContracts(false);
   }, [fetchContracts]);
 
-  // ✅ Background polling (SILENT) - useLiveRefresh passes silent=true
-  useLiveRefresh(fetchContracts, true, 60_000);
+  // Re-reads quietly when contracts change anywhere.
+  useLiveRefresh(fetchContracts, true, ["contracts"]);
 
   // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
   const filteredContracts = useMemo(() => {
     let result = contracts;
-    
+
     if (statusFilter !== "all") {
-      result = result.filter(c => c.status === statusFilter);
+      result = result.filter((c) => c.status === statusFilter);
     }
-    
+
     if (search) {
       const q = search.toLowerCase();
       result = result.filter(
@@ -68,10 +71,13 @@ export function useContracts() {
           c.contract_number.toLowerCase().includes(q) ||
           (c.booking_number && c.booking_number.toLowerCase().includes(q)) ||
           c.booking_id?.toString().includes(q) ||
-          ('booking_ref' in c && String((c as any).booking_ref).toLowerCase().includes(q))
+          ("booking_ref" in c &&
+            String((c as any).booking_ref)
+              .toLowerCase()
+              .includes(q))
       );
     }
-    
+
     return result;
   }, [contracts, search, statusFilter]);
 
@@ -83,8 +89,8 @@ export function useContracts() {
   }, [filteredContracts, currentPage, pageSize]);
 
   // Reset to page 1 when filters change
-  useEffect(() => { 
-    setCurrentPage(1); 
+  useEffect(() => {
+    setCurrentPage(1);
   }, [search, statusFilter]);
 
   // Actions
@@ -93,7 +99,7 @@ export function useContracts() {
     try {
       loadingToastId = toast.loading("Generating PDF...");
       const res = await contractsApi.downloadPdf(id);
-      
+
       if (res.data.type === "application/json") {
         const text = await res.data.text();
         const errorData = JSON.parse(text);
@@ -104,7 +110,7 @@ export function useContracts() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `Contract-${id}.pdf`; 
+      link.download = `Contract-${id}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -119,7 +125,9 @@ export function useContracts() {
         try {
           const parsed = JSON.parse(await blob.text());
           message = parsed.detail || message;
-        } catch { /* keep default message */ }
+        } catch {
+          /* keep default message */
+        }
       } else if (error?.message) {
         message = error.message;
       }
@@ -131,16 +139,18 @@ export function useContracts() {
     try {
       const res = await contractsApi.generateShareLink(id, { skipToast: true });
       const fullUrl = `${window.location.origin}/contracts/view/${res.share_token}`;
-      await navigator.clipboard.writeText(fullUrl); 
-      
-      setContracts(prev => prev.map(c => {
-        if (c.id === id) {
-          const newStatus = c.status === "draft" ? "sent" : c.status;
-          return { ...c, status: newStatus, share_token: res.share_token };
-        }
-        return c;
-      }));
-      
+      await navigator.clipboard.writeText(fullUrl);
+
+      setContracts((prev) =>
+        prev.map((c) => {
+          if (c.id === id) {
+            const newStatus = c.status === "draft" ? "sent" : c.status;
+            return { ...c, status: newStatus, share_token: res.share_token };
+          }
+          return c;
+        })
+      );
+
       toast.success(APP_MESSAGES.toastContractShareLinkCopiedToClipboard);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToGenerateLink);
@@ -152,11 +162,9 @@ export function useContracts() {
     try {
       loadingToastId = toast.loading("Sending to client...");
       await contractsApi.sendToClient(id);
-      
-      setContracts(prev => prev.map(c => 
-        c.id === id ? { ...c, status: "sent" as ContractStatus } : c
-      ));
-      
+
+      setContracts((prev) => prev.map((c) => (c.id === id ? { ...c, status: "sent" as ContractStatus } : c)));
+
       toast.dismiss(loadingToastId);
       toast.success(APP_MESSAGES.toastContractSentToClientEmailSuccessfully);
     } catch (error: any) {
@@ -169,7 +177,7 @@ export function useContracts() {
     if (!confirmAction("Are you sure you want to void this contract? This action cannot be undone.")) return;
     try {
       const updated = await contractsApi.void(id);
-      setContracts(prev => prev.map(c => c.id === id ? updated : c));
+      setContracts((prev) => prev.map((c) => (c.id === id ? updated : c)));
       toast.success(APP_MESSAGES.toastContractVoidedSuccessfully);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToVoidContract);
@@ -181,16 +189,16 @@ export function useContracts() {
     try {
       loadingToastId = toast.loading("Generating contract...");
       const newContract = await contractsApi.regenerate(bookingId);
-      
-      setContracts(prev => {
-        const filtered = prev.filter(c => c.booking_id !== bookingId);
+
+      setContracts((prev) => {
+        const filtered = prev.filter((c) => c.booking_id !== bookingId);
         return [newContract, ...filtered];
       });
-      
+
       toast.dismiss(loadingToastId);
       toast.success(APP_MESSAGES.contractGenerated);
       // Manual action -> Loud refetch is fine here
-      await fetchContracts(false); 
+      await fetchContracts(false);
       return true;
     } catch (error: any) {
       if (loadingToastId) toast.dismiss(loadingToastId);
@@ -203,11 +211,11 @@ export function useContracts() {
     filteredContracts,
     paginatedContracts,
     loading,
-    search, 
+    search,
     setSearch,
-    statusFilter, 
+    statusFilter,
     setStatusFilter,
-    currentPage, 
+    currentPage,
     setCurrentPage,
     totalPages,
     totalItems: filteredContracts.length,

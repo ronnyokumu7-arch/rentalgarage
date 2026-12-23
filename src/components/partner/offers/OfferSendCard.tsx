@@ -35,13 +35,18 @@ export default function OfferSendCard({ offer, sending, withdrawing, onSend, onW
     <PortalCard
       icon={PaperPlaneTilt}
       title={again ? "Send it again" : "Send for review"}
-      description={ready ? "Everything's in. Your agency will take it from here." : "A few things before you can send it."}
+      description={
+        ready ? "Everything's in. Your agency will take it from here." : "A few things before you can send it."
+      }
     >
       <ul className="space-y-2.5">
         {ALL.map((item) => {
           const done = !missing.has(item) && !(item === "Insurance expiry date" && expired);
           return (
-            <li key={item} className={`flex items-center gap-2.5 text-sm ${done ? "text-ink-primary" : "text-ink-muted"}`}>
+            <li
+              key={item}
+              className={`flex items-center gap-2.5 text-sm ${done ? "text-ink-primary" : "text-ink-muted"}`}
+            >
               {done ? (
                 <CheckCircle size={18} weight="fill" aria-hidden="true" className="shrink-0 text-success" />
               ) : (
@@ -66,16 +71,20 @@ export default function OfferSendCard({ offer, sending, withdrawing, onSend, onW
           type="button"
           onClick={onSend}
           disabled={!ready || sending}
-          className="btn-primary flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-primary flex w-full items-center justify-center gap-2 rounded-ui py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {sending ? <Spinner size="sm" color="white" /> : <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" />}
+          {sending ? (
+            <Spinner size="sm" color="white" />
+          ) : (
+            <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" />
+          )}
           {sending ? "Sending..." : again ? "Send again" : "Send to my agency"}
         </button>
         <button
           type="button"
           onClick={onWithdraw}
           disabled={withdrawing}
-          className="w-full rounded-xl py-2 text-xs font-semibold text-ink-muted transition-colors hover:text-danger-text disabled:opacity-50"
+          className="w-full rounded-ui py-2 text-xs font-semibold text-ink-muted transition-colors hover:text-danger-text disabled:opacity-50"
         >
           {withdrawing ? "Withdrawing..." : "Withdraw this car"}
         </button>

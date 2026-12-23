@@ -18,10 +18,8 @@ export default function PartnerNavLinks({ onNavigate }: { onNavigate?: () => voi
             href={href}
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-              active
-                ? "bg-primary-muted text-primary"
-                : "text-ink-muted hover:bg-surface-hover hover:text-ink-primary"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-ui text-sm font-medium transition-all ${
+              active ? "bg-primary-muted text-primary" : "text-ink-muted hover:bg-surface-hover hover:text-ink-primary"
             }`}
           >
             <NavIcon size={20} weight={active ? "fill" : "regular"} aria-hidden="true" />

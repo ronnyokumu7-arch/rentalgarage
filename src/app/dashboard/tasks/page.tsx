@@ -2,13 +2,20 @@
 "use client";
 
 import { useState } from "react";
-import { ListChecks, Users, ClipboardText as ClipboardList, UserSquare as UserSquare2 } from "@phosphor-icons/react/ssr";
+import {
+  ListChecks,
+  Users,
+  ClipboardText as ClipboardList,
+  UserSquare as UserSquare2,
+} from "@phosphor-icons/react/ssr";
 import { useTasksList } from "@/hooks/tasks/useTasksList";
 import type { Task } from "@/lib/types";
 import TaskProfileModal from "@/components/tasks/TaskProfileModal";
 import TasksTab from "@/components/tasks/TasksTab";
 import AssignedToTab from "@/components/tasks/AssignedTo";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
+import MobileFloatingSegment from "@/components/ui/MobileFloatingSegment";
+import { useSetPageHeader } from "@/context/page-header-context";
 
 const TABS = [
   { id: "tasks", label: "Tasks", icon: ListChecks },
@@ -21,12 +28,18 @@ export default function TasksPage() {
 
   const {
     loading,
-    activeTab, setActiveTab,
-    search, setSearch,
-    priorityFilter, setPriorityFilter,
-    categoryFilter, setCategoryFilter,
-    selectedUserId, setSelectedUserId,
-    currentPage, setCurrentPage,
+    activeTab,
+    setActiveTab,
+    search,
+    setSearch,
+    priorityFilter,
+    setPriorityFilter,
+    categoryFilter,
+    setCategoryFilter,
+    selectedUserId,
+    setSelectedUserId,
+    currentPage,
+    setCurrentPage,
     pageSize,
     filteredTasks,
     paginatedTasks,
@@ -67,10 +80,14 @@ export default function TasksPage() {
     },
   }[activeTab as "tasks" | "assigned-to"];
 
+  // Phones: the top bar carries the title, a floating switch the tab.
+  useSetPageHeader(currentTabInfo.title, currentTabInfo.description);
+  const otherTab = TABS.find((t) => t.id !== activeTab) ?? TABS[0];
+
   return (
     <div className="space-y-6">
       {/* Header & Premium Tab Switcher */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="hidden sm:flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
             <span className="hidden sm:inline-flex">{currentTabInfo.icon}</span>
@@ -91,7 +108,8 @@ export default function TasksPage() {
       </div>
 
       {/* Main Content Card */}
-      <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
+      {/* Card from md up; on phones each tab draws its own pinned bar and card. */}
+      <div className="md:bg-[var(--color-surface)] md:rounded-ui md:border md:border-[var(--color-surface-border)] md:shadow-[var(--shadow-card)] md:overflow-hidden animate-in fade-in duration-300">
         {activeTab === "tasks" && (
           <TasksTab
             tasks={paginatedTasks}
@@ -155,6 +173,20 @@ export default function TasksPage() {
         editingTask={editingTask}
         onSaveSuccess={refetch}
       />
+
+      {/* Floating tab switch — phones only, as on Financials */}
+      <div data-fab-stack className="lg:hidden fixed right-4 bottom-[108px] z-[65] pointer-events-none">
+        <div className="pointer-events-auto">
+          <MobileFloatingSegment
+            segments={TABS}
+            active={activeTab}
+            onChange={(id) => setActiveTab(id as typeof activeTab)}
+            toggleTarget={otherTab.id}
+            triggerIcon={otherTab.icon}
+            triggerAriaLabel={`Show ${otherTab.label}`}
+          />
+        </div>
+      </div>
     </div>
   );
 }

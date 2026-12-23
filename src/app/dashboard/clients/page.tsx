@@ -25,8 +25,8 @@ type ClientSegment = "individual" | "corporate" | "invites";
 
 const TABS = [
   { id: "individual" as const, label: "Individual", icon: UserIcon },
-  { id: "corporate"  as const, label: "Corporate",  icon: Building2 },
-  { id: "invites"    as const, label: "Invites",    icon: Link2, hiddenOnMobile: true },
+  { id: "corporate" as const, label: "Corporate", icon: Building2 },
+  { id: "invites" as const, label: "Invites", icon: Link2, hiddenOnMobile: true },
 ];
 
 const VALID_TABS = new Set<ClientSegment>(["individual", "corporate", "invites"]);
@@ -52,7 +52,9 @@ export default function ClientsPage() {
         setActiveBookings(items.filter((b) => b.status === "active" || b.status === "confirmed"));
       })
       .catch(() => {});
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const clientBookingStateMap = useMemo(() => {
@@ -90,8 +92,12 @@ export default function ClientsPage() {
   // ✅ Derived metrics computed ONCE from the single filtered list
   const clientMetrics = useMemo(() => {
     const total = clients.filteredClients.length;
-    const active = clients.filteredClients.filter((c) => c.status !== "suspended" && (c as any).bookingsCount > 0).length;
-    const inactive = clients.filteredClients.filter((c) => c.status === "suspended" || (c as any).bookingsCount === 0).length;
+    const active = clients.filteredClients.filter(
+      (c) => c.status !== "suspended" && (c as any).bookingsCount > 0
+    ).length;
+    const inactive = clients.filteredClients.filter(
+      (c) => c.status === "suspended" || (c as any).bookingsCount === 0
+    ).length;
     return { total, active, inactive };
   }, [clients.filteredClients]);
 
@@ -138,9 +144,13 @@ export default function ClientsPage() {
         <div>
           <div className="flex items-center gap-3">
             <span className="hidden sm:inline-flex">{currentTabInfo.icon}</span>
-            <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight">{currentTabInfo.title}</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight">
+              {currentTabInfo.title}
+            </h1>
           </div>
-          <p className="text-sm sm:text-base leading-relaxed text-[var(--color-ink-muted)] mt-1">{currentTabInfo.description}</p>
+          <p className="text-sm sm:text-base leading-relaxed text-[var(--color-ink-muted)] mt-1">
+            {currentTabInfo.description}
+          </p>
         </div>
         <div className="hidden md:block">
           <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
@@ -173,10 +183,12 @@ export default function ClientsPage() {
             onAddClient={() => setAddClientOpen(true)}
             clientBookingStateMap={clientBookingStateMap}
           />
-          <div className="hidden md:block p-12 text-center bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)]">
+          <div className="hidden md:block p-12 text-center bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)]">
             <Building2 size={48} className="mx-auto text-[var(--color-ink-subtle)] mb-4" aria-hidden="true" />
             <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">Corporate Client Hub</h3>
-            <p className="text-sm text-[var(--color-ink-muted)] max-w-md mx-auto">Commercial profiles, group company multi-driver billing, agency agreements coming soon.</p>
+            <p className="text-sm text-[var(--color-ink-muted)] max-w-md mx-auto">
+              Commercial profiles, group company multi-driver billing, agency agreements coming soon.
+            </p>
           </div>
         </>
       )}
@@ -203,6 +215,7 @@ export default function ClientsPage() {
           />
 
           <DesktopClientsList
+            clientBookingStateMap={clientBookingStateMap}
             loading={clients.loading}
             search={clients.search}
             setSearch={clients.setSearch}

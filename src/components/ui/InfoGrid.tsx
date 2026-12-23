@@ -16,12 +16,7 @@ interface InfoGridProps {
   compact?: boolean;
 }
 
-export default function InfoGrid({
-  items,
-  columns = 2,
-  className = "",
-  compact = false,
-}: InfoGridProps) {
+export default function InfoGrid({ items, columns = 2, className = "", compact = false }: InfoGridProps) {
   const colClasses = {
     1: "grid-cols-1",
     2: "grid-cols-1 md:grid-cols-2",
@@ -37,13 +32,9 @@ export default function InfoGrid({
           <div className={`${compact ? "py-2" : "py-3"}`}>
             <div className="flex items-center gap-1.5 mb-1">
               {Icon && <Icon size={13} weight="regular" className="text-ink-subtle" aria-hidden="true" />}
-              <span className="text-xs font-medium text-ink-muted uppercase tracking-wide">
-                {item.label}
-              </span>
+              <span className="text-xs font-medium text-ink-muted uppercase tracking-wide">{item.label}</span>
             </div>
-            <div className="text-sm font-medium text-ink break-words">
-              {item.value}
-            </div>
+            <div className="text-sm font-medium text-ink break-words">{item.value}</div>
           </div>
         );
 
@@ -52,7 +43,7 @@ export default function InfoGrid({
             <a
               key={i}
               href={item.href}
-              className="block hover:bg-surface-hover rounded-lg transition-colors -mx-2 px-2"
+              className="block hover:bg-surface-hover rounded-ui transition-colors -mx-2 px-2"
             >
               {content}
             </a>

@@ -8,7 +8,7 @@ import BackToPartner from "@/components/agency-partners/contract/BackToPartner";
 import SendAddendumPanel from "@/components/agency-partners/contract/SendAddendumPanel";
 import PartnersGate from "@/components/agency-partners/shared/PartnersGate";
 import ContractDocument from "@/components/partner-contract/ContractDocument";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import EmptyState from "@/components/ui/EmptyState";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import { useSetPageHeader } from "@/context/page-header-context";
@@ -35,7 +35,7 @@ export default function PrepareAddendumPage() {
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
           {prep.empty ? (
-            <div className="rounded-3xl border border-surface-border bg-surface">
+            <div className="rounded-ui border border-surface-border bg-surface">
               <EmptyState
                 icon={FilePlus}
                 title="Nothing to add yet"
@@ -43,26 +43,26 @@ export default function PrepareAddendumPage() {
               />
             </div>
           ) : terms ? (
-            <ContractDocument terms={terms} badge={<Badge variant="info" dot>Preview</Badge>} />
+            <ContractDocument terms={terms} badge={<StatusBadge label="Preview" tone="info" />} />
           ) : (
             <SkeletonCard variant="card" rows={10} />
           )}
         </div>
         <div className="min-w-0 xl:sticky xl:top-8">
           <SendAddendumPanel
-              partnerName={detail.partner.full_name}
-              newCars={prep.empty ? 0 : (terms?.cars.length ?? 0)}
-              rateChanges={prep.empty ? 0 : (terms?.rate_changes?.length ?? 0)}
-              wordingChanges={prep.empty ? 0 : (terms?.clause_changes?.length ?? 0)}
-              leaseEndsOn={detail.agreement?.lease_ends_on ?? null}
-              renew={prep.renew}
-              onRenew={prep.setRenew}
-              renewalStart={renewalFirstDay(detail.agreement?.lease_ends_on)}
-              error={prep.error}
-              canSend={prep.canSend}
-              sending={prep.sending}
-              onSend={() => void prep.send()}
-            />
+            partnerName={detail.partner.full_name}
+            newCars={prep.empty ? 0 : (terms?.cars.length ?? 0)}
+            rateChanges={prep.empty ? 0 : (terms?.rate_changes?.length ?? 0)}
+            wordingChanges={prep.empty ? 0 : (terms?.clause_changes?.length ?? 0)}
+            leaseEndsOn={detail.agreement?.lease_ends_on ?? null}
+            renew={prep.renew}
+            onRenew={prep.setRenew}
+            renewalStart={renewalFirstDay(detail.agreement?.lease_ends_on)}
+            error={prep.error}
+            canSend={prep.canSend}
+            sending={prep.sending}
+            onSend={() => void prep.send()}
+          />
         </div>
       </div>
     </div>

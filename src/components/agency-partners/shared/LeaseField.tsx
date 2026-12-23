@@ -19,7 +19,14 @@ interface Props {
   error?: string;
 }
 
-export default function LeaseField({ label = "Lease period", value, onChange, firstDay, optional = false, error }: Props) {
+export default function LeaseField({
+  label = "Lease period",
+  value,
+  onChange,
+  firstDay,
+  optional = false,
+  error,
+}: Props) {
   const months = Number(value);
   const ends = months && firstDay && /^\d{4}-\d{2}-\d{2}$/.test(firstDay) ? leaseLastDay(firstDay, months) : null;
   return (
@@ -30,7 +37,10 @@ export default function LeaseField({ label = "Lease period", value, onChange, fi
       placeholder={optional ? undefined : "Choose a lease period"}
       options={[
         ...(optional ? [{ value: "", label: "Don't renew" }] : []),
-        ...LEASE_MONTHS.map((m) => ({ value: String(m), label: optional ? `Renew for ${monthsText(m)}` : monthsText(m) })),
+        ...LEASE_MONTHS.map((m) => ({
+          value: String(m),
+          label: optional ? `Renew for ${monthsText(m)}` : monthsText(m),
+        })),
       ]}
       value={value}
       onChange={(e) => onChange(e.target.value)}

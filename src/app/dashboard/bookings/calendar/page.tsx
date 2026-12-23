@@ -10,7 +10,6 @@ export default function NewBookingPage() {
   return (
     <div className="min-h-screen bg-[var(--color-bg)] p-4 sm:p-6 flex items-start justify-center">
       <div className="w-full max-w-4xl">
-        
         {/* Compact Premium Header */}
         <div className="flex items-center justify-between mb-4">
           <button
@@ -24,7 +23,6 @@ export default function NewBookingPage() {
         </div>
 
         {/* The Wizard Container */}
-        
       </div>
     </div>
   );

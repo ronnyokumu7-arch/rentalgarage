@@ -18,10 +18,14 @@ export default function VehicleStatusStrip({ vehicle, stats }: VehicleStatusStri
       id: "status",
       label: "Status",
       value:
-        vehicle.status === "available" ? "Available"
-          : vehicle.status === "rented" ? "Rented"
-            : vehicle.status === "maintenance" ? "Maintenance"
-              : vehicle.status === "pending_activation" ? "Pending"
+        vehicle.status === "available"
+          ? "Available"
+          : vehicle.status === "rented"
+            ? "Rented"
+            : vehicle.status === "maintenance"
+              ? "Maintenance"
+              : vehicle.status === "pending_activation"
+                ? "Pending"
                 : "Retired",
       caption: "Current state",
       icon: Activity,
@@ -40,9 +44,7 @@ export default function VehicleStatusStrip({ vehicle, stats }: VehicleStatusStri
     {
       id: "service",
       label: "Next Service",
-      value: vehicle.next_service_km
-        ? `${vehicle.next_service_km} km`
-        : "—",
+      value: vehicle.next_service_km ? `${vehicle.next_service_km} km` : "—",
       caption: stats.isDueForService
         ? "Due now"
         : stats.kmToService !== null
@@ -73,22 +75,22 @@ export default function VehicleStatusStrip({ vehicle, stats }: VehicleStatusStri
             return (
               <div
                 key={tile.id}
-                className="snap-start flex-shrink-0 w-[64%] bg-[var(--color-surface)] rounded-xl border border-[var(--color-surface-border)] p-3"
+                className="snap-start flex-shrink-0 w-[64%] bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-3"
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
+                  <span className="text-3xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
                     {tile.label}
                   </span>
-                  <div className={`w-6 h-6 rounded-lg bg-gradient-to-br ${tile.color} flex items-center justify-center`}>
+                  <div
+                    className={`w-6 h-6 rounded-ui bg-gradient-to-br ${tile.color} flex items-center justify-center`}
+                  >
                     <Icon size={12} className="text-white" aria-hidden="true" />
                   </div>
                 </div>
                 <p className="text-base font-bold text-[var(--color-ink)] tabular-nums truncate leading-tight">
                   {tile.value}
                 </p>
-                <p className="text-[10px] text-[var(--color-ink-muted)] mt-0.5 truncate leading-tight">
-                  {tile.caption}
-                </p>
+                <p className="text-2xs text-[var(--color-ink-muted)] mt-0.5 truncate leading-tight">{tile.caption}</p>
               </div>
             );
           })}
@@ -102,22 +104,22 @@ export default function VehicleStatusStrip({ vehicle, stats }: VehicleStatusStri
           return (
             <div
               key={tile.id}
-              className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-surface-border)] p-3 sm:p-4"
+              className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-3 sm:p-4"
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
+                <span className="text-3xs sm:text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
                   {tile.label}
                 </span>
-                <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-gradient-to-br ${tile.color} flex items-center justify-center`}>
+                <div
+                  className={`w-6 h-6 sm:w-7 sm:h-7 rounded-ui bg-gradient-to-br ${tile.color} flex items-center justify-center`}
+                >
                   <Icon size={12} className="text-white" aria-hidden="true" />
                 </div>
               </div>
               <p className="text-sm sm:text-base font-bold text-[var(--color-ink)] tabular-nums truncate">
                 {tile.value}
               </p>
-              <p className="text-[10px] text-[var(--color-ink-muted)] mt-0.5 truncate">
-                {tile.caption}
-              </p>
+              <p className="text-2xs text-[var(--color-ink-muted)] mt-0.5 truncate">{tile.caption}</p>
             </div>
           );
         })}

@@ -20,9 +20,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         <select
           ref={ref}
           className={`
-            w-full rounded-lg border bg-surface-card text-ink
+            w-full rounded-ui border bg-surface-card text-ink
             transition-all duration-200 outline-none appearance-none cursor-pointer
-            py-2.5 pl-3.5 pr-10 text-[0.9375rem]
+            py-2.5 pl-3.5 pr-10 text-sm
             ${
               error
                 ? "border-danger focus:border-danger focus:ring-4 focus:ring-danger/10"
@@ -47,7 +47,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         </select>
         <ChevronDown
           size={16}
-          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-subtle pointer-events-none" aria-hidden="true"
+          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-subtle pointer-events-none"
+          aria-hidden="true"
         />
       </div>
     );

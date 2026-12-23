@@ -11,7 +11,15 @@ const TONE: Record<ProtectionLevel, string> = {
 const RADIUS = 28;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-export default function ProtectionRing({ score, total, level }: { score: number; total: number; level: ProtectionLevel }) {
+export default function ProtectionRing({
+  score,
+  total,
+  level,
+}: {
+  score: number;
+  total: number;
+  level: ProtectionLevel;
+}) {
   const filled = total > 0 ? (CIRCUMFERENCE * score) / total : 0;
   return (
     <div className="relative h-16 w-16 shrink-0">

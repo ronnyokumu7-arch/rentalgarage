@@ -44,11 +44,9 @@ export const agencyPartnersApi = {
 
   get: (id: number) => apiClient.get<PartnerDetail>(base(id)).then((r) => r.data),
 
-  invite: (data: PartnerInviteInput) =>
-    apiClient.post<PartnerResult>("/partners", data).then((r) => r.data),
+  invite: (data: PartnerInviteInput) => apiClient.post<PartnerResult>("/partners", data).then((r) => r.data),
 
-  update: (id: number, data: PartnerUpdateInput) =>
-    apiClient.patch<PartnerResult>(base(id), data).then((r) => r.data),
+  update: (id: number, data: PartnerUpdateInput) => apiClient.patch<PartnerResult>(base(id), data).then((r) => r.data),
 
   changeEmail: (id: number, email: string) =>
     apiClient.post<PartnerResult>(`${base(id)}/email`, { email }).then((r) => r.data),
@@ -56,12 +54,10 @@ export const agencyPartnersApi = {
   suspend: (id: number, reason: string) =>
     apiClient.post<PartnerResult>(`${base(id)}/suspend`, { reason }).then((r) => r.data),
 
-  reactivate: (id: number) =>
-    apiClient.post<PartnerResult>(`${base(id)}/reactivate`).then((r) => r.data),
+  reactivate: (id: number) => apiClient.post<PartnerResult>(`${base(id)}/reactivate`).then((r) => r.data),
 
   /** Re-sends the invite, or emails a sign-in link to a partner who lost access. */
-  sendAccessLink: (id: number) =>
-    apiClient.post<PartnerResult>(`${base(id)}/access-link`).then((r) => r.data),
+  sendAccessLink: (id: number) => apiClient.post<PartnerResult>(`${base(id)}/access-link`).then((r) => r.data),
 
   // ── Agreement ───────────────────────────────────────────────────────────
   endAgreement: (id: number, data: { ended_on: string; reason: string }) =>
@@ -92,10 +88,14 @@ export const agencyPartnersApi = {
       .then((r) => r.data),
 
   countersignContract: (id: number, contractId: number, data: ContractSignInput) =>
-    apiClient.post<{ contract: PartnerContract }>(`${base(id)}/contracts/${contractId}/countersign`, data).then((r) => r.data),
+    apiClient
+      .post<{ contract: PartnerContract }>(`${base(id)}/contracts/${contractId}/countersign`, data)
+      .then((r) => r.data),
 
   cancelContract: (id: number, contractId: number, reason: string) =>
-    apiClient.post<{ contract: PartnerContract }>(`${base(id)}/contracts/${contractId}/cancel`, { reason }).then((r) => r.data),
+    apiClient
+      .post<{ contract: PartnerContract }>(`${base(id)}/contracts/${contractId}/cancel`, { reason })
+      .then((r) => r.data),
 
   uploadPaperContract: (id: number, file: File, startsOn: string | null, leaseMonths: number) => {
     const form = new FormData();
@@ -124,13 +124,24 @@ export const agencyPartnersApi = {
   addContractChange: (id: number, contractId: number, data: ClauseChangeInput & { replaces_id?: number }) =>
     apiClient.post<{ change: ClauseChange }>(`${base(id)}/contracts/${contractId}/changes`, data).then((r) => r.data),
 
-  answerContractChange: (id: number, contractId: number, changeId: number, decision: "accept" | "decline", answer?: string) =>
+  answerContractChange: (
+    id: number,
+    contractId: number,
+    changeId: number,
+    decision: "accept" | "decline",
+    answer?: string
+  ) =>
     apiClient
-      .post<{ change: ClauseChange }>(`${base(id)}/contracts/${contractId}/changes/${changeId}/answer`, { decision, answer: answer || null })
+      .post<{ change: ClauseChange }>(`${base(id)}/contracts/${contractId}/changes/${changeId}/answer`, {
+        decision,
+        answer: answer || null,
+      })
       .then((r) => r.data),
 
   undoContractChange: (id: number, contractId: number, changeId: number) =>
-    apiClient.post<{ change: ClauseChange }>(`${base(id)}/contracts/${contractId}/changes/${changeId}/undo`).then((r) => r.data),
+    apiClient
+      .post<{ change: ClauseChange }>(`${base(id)}/contracts/${contractId}/changes/${changeId}/undo`)
+      .then((r) => r.data),
 
   // ── Add-ons: new cars and new rates after the contract is signed ─────────
   /** leaseMonths: also renew the lease for that many months. */
@@ -176,16 +187,13 @@ export const agencyPartnersApi = {
   resetContractTemplate: () => apiClient.delete<ContractTemplate>("/partners/contract-template").then((r) => r.data),
 
   // ── Cars ────────────────────────────────────────────────────────────────
-  assignableVehicles: () =>
-    apiClient.get<AssignableVehicle[]>("/partners/vehicles/assignable").then((r) => r.data),
+  assignableVehicles: () => apiClient.get<AssignableVehicle[]>("/partners/vehicles/assignable").then((r) => r.data),
 
   assignVehicle: (id: number, data: CarRateInput & { vehicle_id: number }) =>
     apiClient.post<{ vehicle: AssignedVehicle }>(`${base(id)}/vehicles`, data).then((r) => r.data),
 
   changeVehicleRate: (id: number, vehicleId: number, data: CarRateInput) =>
-    apiClient
-      .patch<{ vehicle: AssignedVehicle }>(`${base(id)}/vehicles/${vehicleId}`, data)
-      .then((r) => r.data),
+    apiClient.patch<{ vehicle: AssignedVehicle }>(`${base(id)}/vehicles/${vehicleId}`, data).then((r) => r.data),
 
   removeVehicle: (id: number, vehicleId: number) =>
     apiClient.delete<{ vehicle_id: number }>(`${base(id)}/vehicles/${vehicleId}`).then((r) => r.data),
@@ -198,8 +206,7 @@ export const agencyPartnersApi = {
       })
       .then((r) => r.data),
 
-  ledgerFilters: (id: number) =>
-    apiClient.get<LedgerFilterOptions>(`${base(id)}/ledger/filters`).then((r) => r.data),
+  ledgerFilters: (id: number) => apiClient.get<LedgerFilterOptions>(`${base(id)}/ledger/filters`).then((r) => r.data),
 
   recordPayout: (id: number, data: PayoutInput) =>
     apiClient.post<MoneyResult>(`${base(id)}/payouts`, data).then((r) => r.data),

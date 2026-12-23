@@ -18,10 +18,10 @@ export function useBookingFinancials(
 
   const math = useMemo(() => {
     if (!booking) {
-      return { 
-        days: 0, 
-        dailyRate: 0, 
-        subtotal: 0, 
+      return {
+        days: 0,
+        dailyRate: 0,
+        subtotal: 0,
         totalAmount: 0,
         formattedDailyRate: formatCurrency(0, activeCurrency),
         formattedSubtotal: formatCurrency(0, activeCurrency),
@@ -33,7 +33,7 @@ export function useBookingFinancials(
     const end = new Date(booking.end_date);
     const ms = end.getTime() - start.getTime();
     const days = Math.max(1, Math.ceil(ms / (1000 * 60 * 60 * 24)));
-    
+
     const dailyRate = Number(booking.daily_rate || booking.vehicle?.daily_rate || 0);
     const totalAmount = Number(booking.total_price || booking.total_amount || dailyRate * days);
     const subtotal = dailyRate * days;

@@ -1,15 +1,7 @@
 // src/context/PartnerAuthProvider.tsx
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { DeviceLimit } from "@/lib/types";
 import type { AxiosError } from "axios";
@@ -123,7 +115,7 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
           router.replace(PARTNER_LOGIN_PATH);
         }
       }),
-    [router, signOutLocally],
+    [router, signOutLocally]
   );
 
   const login = useCallback(
@@ -140,7 +132,7 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
       router.replace(safePartnerRedirect(redirectTo));
       return null;
     },
-    [router, signedIn],
+    [router, signedIn]
   );
 
   const verifyCode = useCallback(
@@ -152,7 +144,7 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
       router.replace(safePartnerRedirect(redirectTo));
       return null;
     },
-    [router, signedIn],
+    [router, signedIn]
   );
 
   const acceptInvite = useCallback(
@@ -160,7 +152,7 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
       signedIn(await partnerAuthApi.acceptInvite(input));
       router.replace(PARTNER_HOME_PATH);
     },
-    [router, signedIn],
+    [router, signedIn]
   );
 
   const changePassword = useCallback(
@@ -188,7 +180,7 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
         refresh_token: tokens.refresh_token,
       });
     },
-    [router, signedIn, signOutLocally],
+    [router, signedIn, signOutLocally]
   );
 
   const updateContact = useCallback(async (input: PartnerContactInput) => {
@@ -209,7 +201,7 @@ export function PartnerAuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<PartnerAuthContextValue>(
     () => ({ ...state, login, verifyCode, acceptInvite, changePassword, updateContact, logout, retry: bootstrap }),
-    [state, login, verifyCode, acceptInvite, changePassword, updateContact, logout, bootstrap],
+    [state, login, verifyCode, acceptInvite, changePassword, updateContact, logout, bootstrap]
   );
 
   return <PartnerAuthContext.Provider value={value}>{children}</PartnerAuthContext.Provider>;

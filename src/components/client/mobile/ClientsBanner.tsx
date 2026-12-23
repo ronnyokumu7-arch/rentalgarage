@@ -43,7 +43,7 @@ export default function ClientsBanner({
           <button
             type="button"
             onClick={() => setStatusFilter(null)}
-            className="text-[11px] font-bold px-2 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 transition-colors"
+            className="text-xs font-bold px-2 py-1 rounded-ui bg-blue-500/15 hover:bg-blue-500/25 transition-colors"
           >
             Clear Filter
           </button>

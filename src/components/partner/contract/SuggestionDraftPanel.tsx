@@ -21,7 +21,15 @@ interface Props {
   onStop: () => void;
 }
 
-export default function SuggestionDraftPanel({ agencyName, drafts, withNote, sending, onRemove, onSend, onStop }: Props) {
+export default function SuggestionDraftPanel({
+  agencyName,
+  drafts,
+  withNote,
+  sending,
+  onRemove,
+  onSend,
+  onStop,
+}: Props) {
   const [note, setNote] = useState("");
   const canSend = drafts.length > 0 || (withNote && note.trim().length >= 5);
   return (
@@ -32,22 +40,26 @@ export default function SuggestionDraftPanel({ agencyName, drafts, withNote, sen
     >
       <div className="space-y-5">
         {drafts.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-surface-border px-4 py-5 text-center text-sm text-ink-muted">
+          <p className="rounded-ui border border-dashed border-surface-border px-4 py-5 text-center text-sm text-ink-muted">
             Nothing suggested yet.
           </p>
         ) : (
-          <ul className="divide-y divide-surface-border overflow-hidden rounded-2xl border border-surface-border">
+          <ul className="divide-y divide-surface-border overflow-hidden rounded-ui border border-surface-border">
             {drafts.map((d) => (
               <li key={d.key} className="flex items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">{ACTION_LABEL[d.action]}</p>
-                  <p className="truncate text-sm font-semibold text-ink-primary">{d.action === "add" ? d.title : d.old_title}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
+                    {ACTION_LABEL[d.action]}
+                  </p>
+                  <p className="truncate text-sm font-semibold text-ink-primary">
+                    {d.action === "add" ? d.title : d.old_title}
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onRemove(d.key)}
                   aria-label="Remove this suggestion"
-                  className="rounded-lg p-1.5 text-ink-subtle transition-colors hover:bg-surface-hover hover:text-danger-text"
+                  className="rounded-ui p-1.5 text-ink-subtle transition-colors hover:bg-surface-hover hover:text-danger-text"
                 >
                   <X size={16} aria-hidden="true" />
                 </button>
@@ -75,7 +87,7 @@ export default function SuggestionDraftPanel({ agencyName, drafts, withNote, sen
           <button
             type="button"
             onClick={onStop}
-            className="rounded-xl border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+            className="rounded-ui border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
           >
             Cancel
           </button>
@@ -83,9 +95,13 @@ export default function SuggestionDraftPanel({ agencyName, drafts, withNote, sen
             type="button"
             disabled={!canSend || sending}
             onClick={() => void onSend(note.trim())}
-            className="btn-primary flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-primary flex items-center justify-center gap-2 rounded-ui px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {sending ? <Spinner size="sm" color="white" /> : <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" />}
+            {sending ? (
+              <Spinner size="sm" color="white" />
+            ) : (
+              <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" />
+            )}
             {drafts.length > 0 ? `Send ${plural(drafts.length, "suggestion", "suggestions")}` : "Send"}
           </button>
         </div>

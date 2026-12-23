@@ -2,7 +2,7 @@
 // One contract, add-on or notice in the partner's list. Digital ones open in the portal; paper ones open the signed copy.
 import Link from "next/link";
 import { CaretRight, FilePlus, FileText, Megaphone, Signature } from "@phosphor-icons/react";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import Spinner from "@/components/ui/Spinner";
 import { contractDay, DOC_TITLE, PARTNER_CONTRACT_STATUS } from "@/lib/partner-contract/format";
 import type { PartnerContract } from "@/lib/partner-contract/types";
@@ -27,7 +27,7 @@ export default function ContractListItem({ contract, opening, onOpenPaper }: Pro
       : `${paper ? "Signed on paper" : "Signed online"} · starts ${contractDay(contract.starts_on)}`;
   const body = (
     <>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-ui bg-primary/10 text-primary">
         <Icon size={20} weight="duotone" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
@@ -36,14 +36,27 @@ export default function ContractListItem({ contract, opening, onOpenPaper }: Pro
         </span>
         <span className="block truncate text-xs text-ink-muted">{detail}</span>
       </span>
-      {notice ? <Badge variant="neutral">For your records</Badge> : <Badge variant={status.variant}>{status.label}</Badge>}
-      {opening ? <Spinner size="sm" /> : <CaretRight size={16} aria-hidden="true" className="shrink-0 text-ink-subtle" />}
+      {notice ? (
+        <StatusBadge label="For your records" tone="neutral" dot={false} />
+      ) : (
+        <StatusBadge label={status.label} tone={status.tone} dot={false} />
+      )}
+      {opening ? (
+        <Spinner size="sm" />
+      ) : (
+        <CaretRight size={16} aria-hidden="true" className="shrink-0 text-ink-subtle" />
+      )}
     </>
   );
 
   if (paper) {
     return (
-      <button type="button" className={ROW} disabled={opening || !contract.has_document} onClick={() => onOpenPaper(contract)}>
+      <button
+        type="button"
+        className={ROW}
+        disabled={opening || !contract.has_document}
+        onClick={() => onOpenPaper(contract)}
+      >
         {body}
       </button>
     );

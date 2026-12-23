@@ -22,6 +22,7 @@ import SecureLightbox from "@/components/ui/SecureLightbox";
 import { clientsApi } from "@/lib/api/clients";
 import { driversApi } from "@/lib/api/drivers";
 import toast from "@/lib/notifications";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 interface ReviewVerificationModalProps {
   isOpen: boolean;
@@ -55,7 +56,14 @@ export default function ReviewVerificationModal({
       const data =
         personType === "client"
           ? await clientsApi.get(personId)
-          : await driversApi.get(personId);
+          : await driversApi.get(personId).then((d) => ({
+              // Drivers keep their photos under different names; show them like a client's.
+              ...d,
+              id_image_front: d.id_front_key,
+              id_image_back: d.id_back_key,
+              dl_image_front: d.dl_photo_key,
+              selfie_with_id_image: d.selfie_with_id_key,
+            }));
       setPerson(data);
     } catch (error) {
       console.error("Failed to load verification details:", error);
@@ -65,10 +73,7 @@ export default function ReviewVerificationModal({
     }
   };
 
-  const handleDecision = async (
-    decision: "approve" | "reject",
-    rejectionNotes?: string
-  ) => {
+  const handleDecision = async (decision: "approve" | "reject", rejectionNotes?: string) => {
     setSubmitting(true);
     try {
       if (personType === "client") {
@@ -89,9 +94,7 @@ export default function ReviewVerificationModal({
         onClose();
       }, 300);
     } catch (error: any) {
-      toast.error(
-        error.response?.data?.message || `Failed to ${decision} verification`
-      );
+      toast.error(error.response?.data?.message || `Failed to ${decision} verification`);
     } finally {
       setSubmitting(false);
     }
@@ -125,8 +128,7 @@ export default function ReviewVerificationModal({
   //    client without ever seeing the personal driver's documents.
   const driver = personType === "client" ? person.driver : null;
   const hasDriverDocs = !!(driver?.id_image_front || driver?.dl_image_front);
-  const showDriverSection =
-    personType === "client" && person.driving_arrangement === "own_driver";
+  const showDriverSection = personType === "client" && person.driving_arrangement === "own_driver";
 
   // ✅ Empty-state now considers driver docs too, so an own_driver client
   //    whose only files are the driver's isn't misreported as "nothing uploaded".
@@ -150,15 +152,13 @@ export default function ReviewVerificationModal({
       >
         <div className="space-y-6">
           {/* Person Info */}
-          <div className="p-4 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]">
+          <div className="p-4 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]">
             <div className="flex items-start gap-3">
               <div className="w-12 h-12 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center shrink-0">
                 <User size={20} aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-[var(--color-ink)] truncate">
-                  {person.full_name}
-                </h3>
+                <h3 className="font-bold text-[var(--color-ink)] truncate">{person.full_name}</h3>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-sm text-[var(--color-ink-muted)]">
                   {person.email && (
                     <span className="flex items-center gap-1.5 truncate">
@@ -179,16 +179,15 @@ export default function ReviewVerificationModal({
 
           {/* Previous rejection banner (read-only, informs re-review) */}
           {isRejected && person.rejection_notes && (
-            <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20">
+            <div className="flex items-start gap-2 p-3 rounded-ui bg-rose-500/10 border border-rose-500/20">
               <AlertTriangle
                 size={16}
-                className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" aria-hidden="true"
+                className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"
+                aria-hidden="true"
               />
               <div>
-                <p className="text-xs font-bold text-rose-700 dark:text-rose-400">
-                  Previously rejected
-                </p>
-                <p className="text-[11px] text-rose-600/90 dark:text-rose-400/80 mt-0.5 leading-relaxed">
+                <p className="text-xs font-bold text-rose-700 dark:text-rose-400">Previously rejected</p>
+                <p className="text-xs text-rose-600/90 dark:text-rose-400/80 mt-0.5 leading-relaxed">
                   {person.rejection_notes}
                 </p>
               </div>
@@ -197,14 +196,9 @@ export default function ReviewVerificationModal({
 
           {/* Documents Section */}
           {!hasAnyDocuments ? (
-            <div className="p-8 text-center rounded-xl bg-[var(--color-surface-hover)] border border-dashed border-[var(--color-surface-border)]">
-              <FileText
-                size={48}
-                className="mx-auto text-[var(--color-ink-subtle)] mb-3" aria-hidden="true"
-              />
-              <p className="text-sm text-[var(--color-ink-muted)]">
-                No documents or selfie uploaded for verification.
-              </p>
+            <div className="p-8 text-center rounded-ui bg-[var(--color-surface-hover)] border border-dashed border-[var(--color-surface-border)]">
+              <FileText size={48} className="mx-auto text-[var(--color-ink-subtle)] mb-3" aria-hidden="true" />
+              <p className="text-sm text-[var(--color-ink-muted)]">No documents or selfie uploaded for verification.</p>
             </div>
           ) : (
             <>
@@ -220,7 +214,7 @@ export default function ReviewVerificationModal({
                     {person.id_image_front && (
                       <button
                         onClick={() => handleOpenLightbox(person.id_image_front)}
-                        className="group relative aspect-[4/3] rounded-lg bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] hover:border-[var(--color-primary)] transition-all overflow-hidden"
+                        className="group relative aspect-[4/3] rounded-ui bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] hover:border-[var(--color-primary)] transition-all overflow-hidden"
                         title="Click to view ID Front"
                       >
                         <SecureImage
@@ -230,9 +224,7 @@ export default function ReviewVerificationModal({
                           fallback={
                             <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-ink-subtle)] p-2">
                               <CreditCard size={20} className="mb-1" aria-hidden="true" />
-                              <p className="text-[10px] text-center font-medium">
-                                ID Front
-                              </p>
+                              <p className="text-2xs text-center font-medium">ID Front</p>
                             </div>
                           }
                         />
@@ -245,7 +237,7 @@ export default function ReviewVerificationModal({
                     {person.dl_image_front && (
                       <button
                         onClick={() => handleOpenLightbox(person.dl_image_front)}
-                        className="group relative aspect-[4/3] rounded-lg bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] hover:border-[var(--color-primary)] transition-all overflow-hidden col-span-2"
+                        className="group relative aspect-[4/3] rounded-ui bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] hover:border-[var(--color-primary)] transition-all overflow-hidden col-span-2"
                         title="Click to view Driver's License"
                       >
                         <SecureImage
@@ -255,9 +247,7 @@ export default function ReviewVerificationModal({
                           fallback={
                             <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-ink-subtle)] p-2">
                               <Car size={20} className="mb-1" aria-hidden="true" />
-                              <p className="text-[10px] text-center font-medium">
-                                Driver's License
-                              </p>
+                              <p className="text-2xs text-center font-medium">Driver's License</p>
                             </div>
                           }
                         />
@@ -267,14 +257,11 @@ export default function ReviewVerificationModal({
                       </button>
                     )}
 
-                    {!person.id_image_front &&
-                      !person.dl_image_front && (
-                        <div className="col-span-2 p-4 text-center rounded-lg bg-[var(--color-surface-hover)] border border-dashed border-[var(--color-surface-border)]">
-                          <p className="text-xs text-[var(--color-ink-muted)] italic">
-                            No client ID documents uploaded
-                          </p>
-                        </div>
-                      )}
+                    {!person.id_image_front && !person.dl_image_front && (
+                      <div className="col-span-2 p-4 text-center rounded-ui bg-[var(--color-surface-hover)] border border-dashed border-[var(--color-surface-border)]">
+                        <p className="text-xs text-[var(--color-ink-muted)] italic">No client ID documents uploaded</p>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -287,10 +274,8 @@ export default function ReviewVerificationModal({
 
                   {person.selfie_with_id_image ? (
                     <button
-                      onClick={() =>
-                        handleOpenLightbox(person.selfie_with_id_image)
-                      }
-                      className="group relative w-full aspect-[3/4] sm:aspect-[4/5] rounded-xl bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] hover:border-[var(--color-primary)] transition-all overflow-hidden"
+                      onClick={() => handleOpenLightbox(person.selfie_with_id_image)}
+                      className="group relative w-full aspect-[3/4] sm:aspect-[4/5] rounded-ui bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] hover:border-[var(--color-primary)] transition-all overflow-hidden"
                       title="Click to view selfie"
                     >
                       <SecureImage
@@ -300,9 +285,7 @@ export default function ReviewVerificationModal({
                         fallback={
                           <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-ink-subtle)] p-4">
                             <User size={32} className="mb-2" aria-hidden="true" />
-                            <p className="text-xs text-center font-medium">
-                              Click to view selfie
-                            </p>
+                            <p className="text-xs text-center font-medium">Click to view selfie</p>
                           </div>
                         }
                       />
@@ -311,7 +294,7 @@ export default function ReviewVerificationModal({
                       </div>
                     </button>
                   ) : (
-                    <div className="w-full aspect-[3/4] sm:aspect-[4/5] rounded-xl bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] flex items-center justify-center">
+                    <div className="w-full aspect-[3/4] sm:aspect-[4/5] rounded-ui bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] flex items-center justify-center">
                       <div className="text-center text-[var(--color-ink-subtle)] p-4">
                         <User size={32} className="mx-auto mb-2" aria-hidden="true" />
                         <p className="text-sm font-medium">No selfie uploaded</p>
@@ -326,17 +309,10 @@ export default function ReviewVerificationModal({
                 <div className="pt-6 border-t border-[var(--color-surface-border)] space-y-3">
                   <div className="flex items-center justify-between">
                     <h4 className="text-sm font-bold text-[var(--color-ink)] flex items-center gap-2">
-                      <UserCheck
-                        size={16}
-                        className="text-[var(--color-primary)]" aria-hidden="true"
-                      />
+                      <UserCheck size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
                       Personal Driver Documents
                     </h4>
-                    {!hasDriverDocs && (
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded">
-                        Not Uploaded
-                      </span>
-                    )}
+                    {!hasDriverDocs && <StatusBadge label="Not uploaded" tone="warning" size="sm" />}
                   </div>
 
                   {hasDriverDocs ? (
@@ -344,10 +320,8 @@ export default function ReviewVerificationModal({
                       <div className="grid grid-cols-2 gap-3">
                         {driver?.id_image_front && (
                           <button
-                            onClick={() =>
-                              handleOpenLightbox(driver.id_image_front)
-                            }
-                            className="group relative aspect-[4/3] rounded-lg bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] hover:border-[var(--color-primary)] transition-all overflow-hidden"
+                            onClick={() => handleOpenLightbox(driver.id_image_front)}
+                            className="group relative aspect-[4/3] rounded-ui bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] hover:border-[var(--color-primary)] transition-all overflow-hidden"
                             title="Click to view Driver ID Front"
                           >
                             <SecureImage
@@ -357,9 +331,7 @@ export default function ReviewVerificationModal({
                               fallback={
                                 <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-ink-subtle)] p-2">
                                   <CreditCard size={20} className="mb-1" aria-hidden="true" />
-                                  <p className="text-[10px] text-center font-medium">
-                                    Driver ID Front
-                                  </p>
+                                  <p className="text-2xs text-center font-medium">Driver ID Front</p>
                                 </div>
                               }
                             />
@@ -371,10 +343,8 @@ export default function ReviewVerificationModal({
 
                         {driver?.dl_image_front && (
                           <button
-                            onClick={() =>
-                              handleOpenLightbox(driver.dl_image_front)
-                            }
-                            className="group relative aspect-[4/3] rounded-lg bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] hover:border-[var(--color-primary)] transition-all overflow-hidden"
+                            onClick={() => handleOpenLightbox(driver.dl_image_front)}
+                            className="group relative aspect-[4/3] rounded-ui bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] hover:border-[var(--color-primary)] transition-all overflow-hidden"
                             title="Click to view Driver DL Front"
                           >
                             <SecureImage
@@ -384,9 +354,7 @@ export default function ReviewVerificationModal({
                               fallback={
                                 <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-ink-subtle)] p-2">
                                   <Car size={20} className="mb-1" aria-hidden="true" />
-                                  <p className="text-[10px] text-center font-medium">
-                                    Driver DL Front
-                                  </p>
+                                  <p className="text-2xs text-center font-medium">Driver DL Front</p>
                                 </div>
                               }
                             />
@@ -400,29 +368,27 @@ export default function ReviewVerificationModal({
                       {/* Driver identity summary, so the reviewer can
                           match the driver docs against the driver record */}
                       {driver && (
-                        <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/20 text-[11px] text-[var(--color-ink-muted)] space-y-1">
+                        <div className="p-3 rounded-ui bg-blue-500/5 border border-blue-500/20 text-xs text-[var(--color-ink-muted)] space-y-1">
                           <div className="flex justify-between gap-2">
-                            <span className="font-semibold text-[var(--color-ink)]">
-                              {driver.full_name}
-                            </span>
+                            <span className="font-semibold text-[var(--color-ink)]">{driver.full_name}</span>
                             <span className="font-mono">{driver.phone}</span>
                           </div>
                           <div className="flex justify-between gap-2">
-                            <span>ID: <span className="font-mono">{driver.id_number}</span></span>
-                            <span>DL: <span className="font-mono">{driver.dl_number}</span></span>
+                            <span>
+                              ID: <span className="font-mono">{driver.id_number}</span>
+                            </span>
+                            <span>
+                              DL: <span className="font-mono">{driver.dl_number}</span>
+                            </span>
                           </div>
                         </div>
                       )}
                     </>
                   ) : (
-                    <div className="p-6 text-center rounded-lg bg-[var(--color-surface-hover)] border border-dashed border-[var(--color-surface-border)]">
-                      <UserCheck
-                        size={32}
-                        className="mx-auto text-[var(--color-ink-subtle)] mb-2" aria-hidden="true"
-                      />
+                    <div className="p-6 text-center rounded-ui bg-[var(--color-surface-hover)] border border-dashed border-[var(--color-surface-border)]">
+                      <UserCheck size={32} className="mx-auto text-[var(--color-ink-subtle)] mb-2" aria-hidden="true" />
                       <p className="text-xs text-[var(--color-ink-muted)]">
-                        This client declared a personal driver, but no driver
-                        documents have been uploaded yet.
+                        This client declared a personal driver, but no driver documents have been uploaded yet.
                       </p>
                     </div>
                   )}
@@ -436,7 +402,7 @@ export default function ReviewVerificationModal({
             <button
               onClick={() => handleDecision("approve")}
               disabled={submitting || !hasAnyDocuments}
-              className="w-full sm:flex-1 py-3.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+              className="w-full sm:flex-1 py-3.5 rounded-ui text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
             >
               {submitting ? (
                 <Loader2 size={16} className="animate-spin" aria-hidden="true" />
@@ -453,7 +419,7 @@ export default function ReviewVerificationModal({
                 }
               }}
               disabled={submitting || !hasAnyDocuments}
-              className="w-full sm:flex-1 py-3.5 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+              className="w-full sm:flex-1 py-3.5 rounded-ui text-sm font-bold text-white bg-red-600 hover:bg-red-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
             >
               {submitting ? (
                 <Loader2 size={16} className="animate-spin" aria-hidden="true" />
@@ -466,11 +432,7 @@ export default function ReviewVerificationModal({
         </div>
       </Modal>
 
-      <SecureLightbox
-        url={lightboxImage}
-        title="Document Preview"
-        onClose={handleCloseLightbox}
-      />
+      <SecureLightbox url={lightboxImage} title="Document Preview" onClose={handleCloseLightbox} />
     </>
   );
 }

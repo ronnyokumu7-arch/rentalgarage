@@ -4,12 +4,18 @@
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import {
-  Car, Archive, Shield,
-  Funnel as Filter, Prohibit as Ban, Wrench, CarProfile as CarFront,
+  Car,
+  Archive,
+  Shield,
+  Funnel as Filter,
+  Prohibit as Ban,
+  Wrench,
+  CarProfile as CarFront,
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
-import VehicleStatusPill from "@/components/fleet/VehicleStatusPill";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { AVATAR_TONE, vehicleStatus } from "@/lib/status";
 import { formatPlate } from "@/lib/fleet/constants";
 import { bodyAndSeats } from "@/lib/fleet/body-types";
 import type { Vehicle, VehicleStatus, Booking } from "@/lib/types";
@@ -31,25 +37,13 @@ const FLEET_FILTER_OPTIONS: { value: VehicleStatus | ""; label: string }[] = [
 const formatMileage = (km: number) => `${km}KM`;
 
 /** Rental cost — number + /unit, no currency badge. e.g. "2,500/day" */
-function CurrencyAmount({
-  amount,
-  per,
-}: {
-  amount: number | string | null | undefined;
-  per?: string;
-}) {
+function CurrencyAmount({ amount, per }: { amount: number | string | null | undefined; per?: string }) {
   const n = typeof amount === "string" ? parseFloat(amount) : amount;
   const value = Number(n ?? 0);
   return (
     <span className="inline-flex items-center gap-1 tabular-nums">
-      <span className="text-sm font-semibold text-[var(--color-ink)]">
-        {value.toLocaleString()}
-      </span>
-      {per && (
-        <span className="text-[11px] font-medium text-[var(--color-ink-muted)]">
-          /{per}
-        </span>
-      )}
+      <span className="text-sm font-semibold text-[var(--color-ink)]">{value.toLocaleString()}</span>
+      {per && <span className="text-xs font-medium text-[var(--color-ink-muted)]">/{per}</span>}
     </span>
   );
 }
@@ -213,8 +207,7 @@ export default function DesktopFleetList({
   };
 
   return (
-    <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
-
+    <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
       {/* ✅ Shared ListToolbar replaces the inline toolbar */}
       <ListToolbar
         metrics={metrics}
@@ -224,13 +217,15 @@ export default function DesktopFleetList({
         filterId="fleet-status"
         filterLabel="Status"
         filterValue={statusFilter || null}
-        onFilterChange={(value) => setStatusFilter((value || "") as VehicleStatus | "" | "mileage_due" | "needs_attention")}
+        onFilterChange={(value) =>
+          setStatusFilter((value || "") as VehicleStatus | "" | "mileage_due" | "needs_attention")
+        }
         filterOptions={filterOptions}
         filterIcon={Filter}
         action={
           <button
             onClick={onAddVehicle}
-            className="h-10 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0"
+            className="h-10 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0"
           >
             <CarFront size={14} weight="bold" aria-hidden="true" />
             Add Vehicle
@@ -240,7 +235,7 @@ export default function DesktopFleetList({
 
       {filteredVehicles.length === 0 ? (
         <div className="p-12 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
             <Car size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
           </div>
           <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No vehicles found</h3>
@@ -267,13 +262,14 @@ export default function DesktopFleetList({
                   v.year ? `YOM: ${v.year}` : null,
                 ].filter(Boolean) as string[];
                 const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
+                // The avatar takes the car's status colour, the same as its Status pill.
+                const status = vehicleStatus(v.status, v.is_archived);
 
                 return (
                   <div className="flex items-center gap-3 min-w-0" title={tooltip}>
                     <div
-                      className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                        "bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]"
-                      }`}
+                      className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors ${AVATAR_TONE[status.tone]}`}
+                      title={status.label}
                     >
                       <Car size={16} aria-hidden="true" />
                     </div>
@@ -288,7 +284,9 @@ export default function DesktopFleetList({
                       >
                         {v.make} {v.model}
                       </button>
-                      <span className={`truncate text-xs ${v.body_type && v.seats ? "text-ink-muted" : "text-warning-text"}`}>
+                      <span
+                        className={`truncate text-xs ${v.body_type && v.seats ? "text-ink-muted" : "text-warning-text"}`}
+                      >
                         {bodyAndSeats(v.body_type, v.seats) ?? "Body type & seats not set"}
                       </span>
                     </div>
@@ -342,7 +340,7 @@ export default function DesktopFleetList({
                 const v = row.original;
                 return (
                   <div className="flex justify-end">
-                    <VehicleStatusPill status={v.status} isArchived={v.is_archived} />
+                    <StatusBadge look="label" {...vehicleStatus(v.status, v.is_archived)} />
                   </div>
                 );
               },

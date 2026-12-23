@@ -9,9 +9,12 @@ export function useCopyToClipboard(resetAfterMs = 2000) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    []
+  );
 
   const copy = useCallback(
     async (text: string): Promise<boolean> => {
@@ -25,7 +28,7 @@ export function useCopyToClipboard(resetAfterMs = 2000) {
       timer.current = setTimeout(() => setCopied(false), resetAfterMs);
       return true;
     },
-    [resetAfterMs],
+    [resetAfterMs]
   );
 
   return { copied, copy };

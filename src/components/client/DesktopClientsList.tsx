@@ -24,8 +24,9 @@ import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import AddClientButton from "@/components/client/AddClientButton";
 import ReviewVerificationModal from "@/components/client/ReviewVerificationModal";
-import VerifiedClientBadge from "@/components/client/VerifiedClientBadge";
-import ClientStatusPill from "@/components/client/ClientStatusPill";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { clientAvatarStatus, type ClientBookingState } from "@/lib/clients/avatar";
+import { statusOf, CLIENT_STATUS } from "@/lib/status";
 import DrivingArrangementPill from "@/components/client/DrivingArrangementPill";
 import Modal from "@/components/ui/Modal";
 import { clientsApi } from "@/lib/api/clients";
@@ -61,38 +62,6 @@ const maskId = (id?: string | null): string | null => {
   if (!s) return null;
   if (s.length <= 4) return s;
   return `***${s.slice(-3)}`;
-};
-
-/** Avatar color + tooltip — suspended beats arrangement (red); otherwise arrangement-based. */
-const getAvatarByArrangement = (arrangement?: string | null, status?: string | null) => {
-  if (status === "suspended") {
-    return {
-      cls: "bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400",
-      tooltip: "Suspended. Archive or reactivate client.",
-    };
-  }
-  if (arrangement === "chauffeur") {
-    return {
-      cls: "bg-purple-500/10 border-purple-500/20 text-purple-600 dark:text-purple-400",
-      tooltip: "Chauffeur",
-    };
-  }
-  if (arrangement === "own_driver") {
-    return {
-      cls: "bg-blue-500/10 border-blue-500/20 text-blue-600 dark:text-blue-400",
-      tooltip: "Own Driver",
-    };
-  }
-  if (arrangement === "self_drive") {
-    return {
-      cls: "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400",
-      tooltip: "Self Drive",
-    };
-  }
-  return {
-    cls: "bg-[var(--color-surface-hover)] border-[var(--color-surface-border)] text-[var(--color-ink-subtle)]",
-    tooltip: "Waiting for arrangement",
-  };
 };
 
 /** Licence state — classified from dl_expiry; falls back to n/a vs Not provided. */
@@ -132,6 +101,8 @@ interface DesktopClientsListProps {
   handleArchive: (id: number) => void;
   refetch: () => void;
   onAddClient: () => void;
+  /** Who is booked or out on a trip, for the avatar colour. */
+  clientBookingStateMap?: Map<number, ClientBookingState>;
 }
 
 export default function DesktopClientsList({
@@ -154,11 +125,12 @@ export default function DesktopClientsList({
   handleArchive,
   refetch,
   onAddClient,
+  clientBookingStateMap,
 }: DesktopClientsListProps) {
   const router = useRouter();
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [reviewClientId, setReviewClientId] = useState<number | null>(null);
-  
+
   // ✅ Portal Invite State
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [inviteLink, setInviteLink] = useState("");
@@ -282,8 +254,7 @@ export default function DesktopClientsList({
 
   return (
     <>
-      <div className="hidden md:block bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
-
+      <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
         <ListToolbar
           metrics={metrics}
           search={search}
@@ -318,7 +289,7 @@ export default function DesktopClientsList({
             <button
               type="button"
               onClick={() => setStatusFilter(null)}
-              className="text-xs font-bold px-2 py-1 rounded-md bg-blue-500/20 hover:bg-blue-500/30 transition-colors"
+              className="text-xs font-bold px-2 py-1 rounded-ui bg-blue-500/20 hover:bg-blue-500/30 transition-colors"
             >
               Clear Filter
             </button>
@@ -331,16 +302,14 @@ export default function DesktopClientsList({
           </div>
         ) : filteredClients.length === 0 ? (
           <div className="p-12 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
               <Users size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
             </div>
             <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No clients found</h3>
-            <p className="text-sm text-[var(--color-ink-muted)] mb-4">
-              Try adjusting your search query or filters.
-            </p>
+            <p className="text-sm text-[var(--color-ink-muted)] mb-4">Try adjusting your search query or filters.</p>
           </div>
         ) : (
-          <div className="rounded-b-2xl overflow-hidden">
+          <div className="rounded-b-ui overflow-hidden">
             <DataTable
               data={paginatedClients}
               columns={[
@@ -351,15 +320,15 @@ export default function DesktopClientsList({
                   meta: { width: 300 } as ColumnMeta,
                   cell: ({ row }) => {
                     const client = row.original as any;
-                    const avatar = getAvatarByArrangement(client.driving_arrangement, client.status);
+                    const avatar = clientAvatarStatus(client, clientBookingStateMap?.get(client.id));
                     const tooltipParts = [client.full_name, client.email].filter(Boolean) as string[];
                     const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
 
                     return (
                       <div className="flex items-center gap-3 min-w-0" title={tooltip}>
                         <div
-                          className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors ${avatar.cls}`}
-                          title={avatar.tooltip}
+                          className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-colors ${avatar.className}`}
+                          title={avatar.label}
                         >
                           <User size={16} weight="regular" aria-hidden="true" />
                         </div>
@@ -375,9 +344,6 @@ export default function DesktopClientsList({
                             >
                               {getClientDisplayName(client.full_name)}
                             </button>
-                            {client.verification_status === "verified" && (
-                              <VerifiedClientBadge />
-                            )}
                           </div>
                         </div>
                       </div>
@@ -415,11 +381,11 @@ export default function DesktopClientsList({
                     const client = row.original as any;
                     const masked = client.id_number_masked ?? maskId(client.id_number);
                     return masked ? (
-                      <span className="text-[13px] font-semibold text-[var(--color-ink)] tracking-wide font-mono">
+                      <span className="text-sm font-semibold text-[var(--color-ink)] tracking-wide font-mono">
                         {masked}
                       </span>
                     ) : (
-                      <span className="text-[13px] text-[var(--color-ink-subtle)] italic">Not provided</span>
+                      <span className="text-sm text-[var(--color-ink-subtle)] italic">Not provided</span>
                     );
                   },
                 },
@@ -431,21 +397,17 @@ export default function DesktopClientsList({
                   cell: ({ row }) => {
                     const client = row.original as any;
                     const state = licenseState(client);
-                    return (
-                      <span className={`text-[13px] font-semibold ${state.cls}`}>
-                        {state.label}
-                      </span>
-                    );
+                    return <span className={`text-sm font-semibold ${state.cls}`}>{state.label}</span>;
                   },
                 },
                 /* 6. Status — 120px */
                 {
                   header: "Status",
                   accessorKey: "status",
-                  meta: { width: 120 } as ColumnMeta,
+                  meta: { width: 130 } as ColumnMeta,
                   cell: ({ row }) => {
                     const client = row.original as any;
-                    return <ClientStatusPill status={client.status} />;
+                    return <StatusBadge look="label" {...statusOf(CLIENT_STATUS, client.status)} />;
                   },
                 },
                 /* 7. Date Joined — 130px */
@@ -454,7 +416,7 @@ export default function DesktopClientsList({
                   accessorKey: "created_at",
                   meta: { width: 130 } as ColumnMeta,
                   cell: ({ row }) => (
-                    <span className="text-[13px] text-[var(--color-ink-muted)] whitespace-nowrap">
+                    <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">
                       {formatDate(row.original.created_at)}
                     </span>
                   ),
@@ -498,13 +460,13 @@ export default function DesktopClientsList({
         size="sm"
       >
         <div className="space-y-4">
-          <div className="p-3 rounded-lg bg-[var(--color-bg)] border border-[var(--color-surface-border)] break-all text-xs font-mono text-[var(--color-ink)] max-h-32 overflow-y-auto">
+          <div className="p-3 rounded-ui bg-[var(--color-bg)] border border-[var(--color-surface-border)] break-all text-xs font-mono text-[var(--color-ink)] max-h-32 overflow-y-auto">
             {inviteLink || "Generating link..."}
           </div>
           <button
             onClick={handleCopyLink}
             disabled={!inviteLink || isInviting}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {copySuccess ? (
               <>

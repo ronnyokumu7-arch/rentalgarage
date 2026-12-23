@@ -2,12 +2,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import {
-  UserPlus,
-  User,
-  Buildings as Building2,
-  CaretDown as ChevronDown,
-} from "@phosphor-icons/react/ssr";
+import { UserPlus, User, Buildings as Building2, CaretDown as ChevronDown } from "@phosphor-icons/react/ssr";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 interface AddClientButtonProps {
   onClick: () => void;
@@ -70,48 +66,38 @@ export default function AddClientButton({ onClick }: AddClientButtonProps) {
       <button
         type="button"
         onClick={() => setMenuOpen((v) => !v)}
-        className="hidden md:flex h-9 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.98] shrink-0"
+        className="hidden md:flex h-9 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.98] shrink-0"
         aria-label="Add new client"
         aria-haspopup="true"
         aria-expanded={menuOpen}
       >
         <UserPlus size={16} weight="bold" aria-hidden="true" />
         Add Client
-        <ChevronDown
-          size={14}
-          className={`transition-transform ${menuOpen ? "rotate-180" : ""}`}
-          aria-hidden="true"
-        />
+        <ChevronDown size={14} className={`transition-transform ${menuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
 
       {/* ── Trigger — mobile full-width ── */}
       <button
         type="button"
         onClick={() => setMenuOpen((v) => !v)}
-        className="md:hidden w-full h-10 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-[0.99]"
+        className="md:hidden w-full h-10 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-[0.99]"
         aria-label="Add new client"
         aria-haspopup="true"
         aria-expanded={menuOpen}
       >
         <UserPlus size={16} weight="bold" aria-hidden="true" />
         Add Client
-        <ChevronDown
-          size={14}
-          className={`transition-transform ${menuOpen ? "rotate-180" : ""}`}
-          aria-hidden="true"
-        />
+        <ChevronDown size={14} className={`transition-transform ${menuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
 
       {/* ── Dropdown ── */}
       {menuOpen && (
-        <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 w-full md:w-64 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-lg z-40 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+        <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 w-full md:w-64 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-lg z-40 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
           {CLIENT_OPTIONS.map((opt, idx) => {
             const Icon = opt.icon;
             return (
               <div key={opt.id}>
-                {idx > 0 && (
-                  <div className="border-t border-[var(--color-surface-border)]" />
-                )}
+                {idx > 0 && <div className="border-t border-[var(--color-surface-border)]" />}
                 <button
                   type="button"
                   onClick={() => handleSelect(opt)}
@@ -123,7 +109,7 @@ export default function AddClientButton({ onClick }: AddClientButtonProps) {
                   }`}
                 >
                   <div
-                    className={`w-8 h-8 rounded-lg ${opt.bg} ${opt.iconColor} flex items-center justify-center flex-shrink-0 ${
+                    className={`w-8 h-8 rounded-ui ${opt.bg} ${opt.iconColor} flex items-center justify-center flex-shrink-0 ${
                       opt.disabled ? "opacity-50" : ""
                     }`}
                   >
@@ -132,15 +118,9 @@ export default function AddClientButton({ onClick }: AddClientButtonProps) {
                   <div className="text-left min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-sm">{opt.label}</span>
-                      {opt.disabled && (
-                        <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[var(--color-surface-hover)] text-[var(--color-ink-subtle)]">
-                          Coming soon
-                        </span>
-                      )}
+                      {opt.disabled && <StatusBadge label="Coming soon" size="sm" dot={false} />}
                     </div>
-                    <div className="text-[10px] text-[var(--color-ink-muted)] font-normal">
-                      {opt.description}
-                    </div>
+                    <div className="text-2xs text-[var(--color-ink-muted)] font-normal">{opt.description}</div>
                   </div>
                 </button>
               </div>

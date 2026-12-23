@@ -17,7 +17,7 @@ export const fieldMessageId = (id: string) => `${id}-message`;
 /** Classes for the control itself (input, select, textarea). */
 export function fieldControlClass({ error, leadingIcon }: { error?: string; leadingIcon?: boolean }): string {
   return [
-    "w-full rounded-lg border bg-surface text-sm text-ink-primary placeholder-ink-faint outline-none transition-all",
+    "w-full rounded-ui border bg-surface text-sm text-ink-primary placeholder-ink-faint outline-none transition-all",
     "py-2.5 pr-3 focus:ring-2 disabled:bg-surface-sunken disabled:text-ink-muted disabled:cursor-not-allowed",
     leadingIcon ? "pl-10" : "pl-3",
     error
@@ -30,7 +30,7 @@ export default function FieldShell({ id, label, required, error, hint, children 
   const messageId = fieldMessageId(id);
   return (
     <div>
-      <label htmlFor={id} className="block text-[10px] font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+      <label htmlFor={id} className="block text-2xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
         {label}
         {required && (
           <span className="text-danger ml-0.5" aria-hidden="true">

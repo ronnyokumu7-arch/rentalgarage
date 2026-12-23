@@ -1,9 +1,9 @@
 // src/hooks/public-docs/usePublicInvoice.ts
 import { APP_MESSAGES } from "@/lib/app-messages";
-import { useState, useEffect, useCallback } from 'react';
-import { invoicesApi } from '@/lib/api/invoices';
+import { useState, useEffect, useCallback } from "react";
+import { invoicesApi } from "@/lib/api/invoices";
 import toast from "@/lib/notifications";
-import type { PublicInvoiceView } from '@/lib/types';
+import type { PublicInvoiceView } from "@/lib/types";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
@@ -19,21 +19,30 @@ export function usePublicInvoice(token: string) {
   const [isCancelling, setIsCancelling] = useState(false);
   const [isRescheduling, setIsRescheduling] = useState(false);
 
-  const fetchInvoice = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await invoicesApi.getByToken(token, { skipToast: true });
-      setInvoice(data as PublicInvoiceView);
-    } catch (err: any) {
-      const msg = err.response?.data?.detail || 'This link is invalid or has expired.';
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
-  }, [token]);
+  // `silent` re-reads keep the invoice on screen: no loading page, and a
+  // failed re-read leaves the last good copy in place.
+  const fetchInvoice = useCallback(
+    async (silent = false) => {
+      try {
+        if (!silent) {
+          setLoading(true);
+          setError(null);
+        }
+        const data = await invoicesApi.getByToken(token, { skipToast: true });
+        setInvoice(data as PublicInvoiceView);
+        setError(null);
+      } catch (err: any) {
+        if (silent) return;
+        const msg = err.response?.data?.detail || "This link is invalid or has expired.";
+        setError(msg);
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [token]
+  );
 
-  const handleRecordPayment = async (amount: number, method: 'mpesa' | 'manual', reference: string) => {
+  const handleRecordPayment = async (amount: number, method: "mpesa" | "manual", reference: string) => {
     if (!invoice) return;
     setIsPaying(true);
     try {
@@ -71,7 +80,8 @@ export function usePublicInvoice(token: string) {
 
   const handleConfirmBooking = async () => {
     if (!token || !invoice || invoice.doc_type !== "invoice") return;
-    if (!confirmAction("Confirm this booking? This will notify the rental agency that you are ready to proceed.")) return;
+    if (!confirmAction("Confirm this booking? This will notify the rental agency that you are ready to proceed."))
+      return;
     setIsConfirmingBooking(true);
     try {
       const updatedInvoice = await invoicesApi.confirmBookingPublic(token);
@@ -89,12 +99,12 @@ export function usePublicInvoice(token: string) {
    */
   const handleCancel = async () => {
     if (!token) return;
-    if (!confirmAction('Are you sure you want to cancel this booking? This will void the quotation.')) return;
+    if (!confirmAction("Are you sure you want to cancel this booking? This will void the quotation.")) return;
     setIsCancelling(true);
     try {
       await invoicesApi.cancelPublic(token);
       toast.success(APP_MESSAGES.bookingCancelled);
-      await fetchInvoice();  // re-fetch to get voided state
+      await fetchInvoice(true); // re-fetch to get voided state
     } catch (err: any) {
       toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToCancelBooking);
     } finally {
@@ -114,7 +124,7 @@ export function usePublicInvoice(token: string) {
         scheduled_return_at: returnAt,
       });
       toast.success(APP_MESSAGES.toastScheduleUpdatedPleaseReviewAndConfirmTheNewQuotatio);
-      await fetchInvoice();  // re-fetch to get re-priced quotation
+      await fetchInvoice(true); // re-fetch to get re-priced quotation
     } catch (err: any) {
       toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToReschedule);
     } finally {
@@ -126,8 +136,10 @@ export function usePublicInvoice(token: string) {
     if (token) fetchInvoice();
   }, [token, fetchInvoice]);
 
-  // Keep payment and quotation statuses current on the public portal.
-  useLiveRefresh(fetchInvoice, Boolean(token), 30_000);
+  // Keep payment and quotation statuses current. Not while the client is
+  // acting, so the screen can't change under them.
+  const busy = isPaying || isAccepting || isConfirmingBooking || isCancelling || isRescheduling;
+  useLiveRefresh(fetchInvoice, Boolean(token) && !busy, ["invoices", "quotations", "payments"]);
 
   return {
     invoice,
@@ -146,6 +158,6 @@ export function usePublicInvoice(token: string) {
     handleCancel,
     handleReschedule,
 
-    refetch: fetchInvoice
+    refetch: () => fetchInvoice(true),
   };
 }

@@ -21,7 +21,9 @@ export default function TransactionRow({ entry, plate, showCycle, onReverse }: P
   const meta = [
     formatDateTime(entry.created_at),
     plate,
-    showCycle && entry.period_date && entry.entry_type !== "earning" ? `cycle from ${formatDay(entry.period_date)}` : null,
+    showCycle && entry.period_date && entry.entry_type !== "earning"
+      ? `cycle from ${formatDay(entry.period_date)}`
+      : null,
     entry.reversed ? "reversed" : null,
   ].filter(Boolean);
 

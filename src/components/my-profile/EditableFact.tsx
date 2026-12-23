@@ -19,14 +19,17 @@ export default function EditableFact({ label, value, dialog }: EditableFactProps
     <div className="flex items-center justify-between gap-4 py-3">
       <dt className="shrink-0 text-sm text-ink-muted">{label}</dt>
       <dd className="flex min-w-0 items-center gap-3">
-        <span className={`truncate text-sm ${value ? "font-semibold text-ink-primary" : "text-ink-muted"}`} title={value ?? undefined}>
+        <span
+          className={`truncate text-sm ${value ? "font-semibold text-ink-primary" : "text-ink-muted"}`}
+          title={value ?? undefined}
+        >
           {value ?? "Not added"}
         </span>
         <button
           type="button"
           onClick={() => setEditing(true)}
           aria-label={`${value ? "Change" : "Add"} ${label.toLowerCase()}`}
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-primary hover:bg-primary-subtle"
+          className="inline-flex shrink-0 items-center gap-1 rounded-ui px-2 py-1 text-xs font-semibold text-primary hover:bg-primary-subtle"
         >
           <ActionIcon size={12} weight="bold" aria-hidden="true" />
           {value ? "Change" : "Add"}

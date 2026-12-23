@@ -11,7 +11,8 @@ import type { PartnerTimeOff } from "@/lib/agency-partners/types";
 /** Waiting for an answer first, then upcoming approved days, then the rest (already newest first). */
 function arrange(rows: PartnerTimeOff[]): PartnerTimeOff[] {
   const today = todayInNairobi();
-  const rank = (r: PartnerTimeOff) => (r.status === "pending" ? 0 : r.status === "approved" && r.ends_on >= today ? 1 : 2);
+  const rank = (r: PartnerTimeOff) =>
+    r.status === "pending" ? 0 : r.status === "approved" && r.ends_on >= today ? 1 : 2;
   return [...rows].sort((a, b) => rank(a) - rank(b));
 }
 

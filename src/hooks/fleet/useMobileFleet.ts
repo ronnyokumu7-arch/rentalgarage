@@ -7,8 +7,8 @@ export interface UseMobileFleetResult {
   loading: boolean;
   search: string;
   setSearch: (v: string) => void;
-  statusFilter: FleetFilter;                         // ✅ was VehicleStatus | ""
-  setStatusFilter: (v: FleetFilter) => void;         // ✅ was VehicleStatus | ""
+  statusFilter: FleetFilter; // ✅ was VehicleStatus | ""
+  setStatusFilter: (v: FleetFilter) => void; // ✅ was VehicleStatus | ""
   filteredVehicles: any[];
   statusOptions: { label: string; value: string; count: number }[];
   handleStatusAction: (id: number, action: string) => void;
@@ -34,10 +34,10 @@ export function useMobileFleet(): UseMobileFleetResult {
   const statusOptions = useMemo(() => {
     const opts = [
       { value: "pending_activation", label: "Pending Activation" },
-      { value: "available",          label: "Available" },
-      { value: "rented",             label: "Rented" },
-      { value: "maintenance",        label: "Maintenance" },
-      { value: "retired",            label: "Retired" },
+      { value: "available", label: "Available" },
+      { value: "rented", label: "Rented" },
+      { value: "maintenance", label: "Maintenance" },
+      { value: "retired", label: "Retired" },
     ];
     return opts.map((o) => ({
       ...o,

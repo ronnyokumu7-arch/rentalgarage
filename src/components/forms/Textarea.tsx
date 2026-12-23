@@ -21,9 +21,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         ref={targetRef}
         className={`
-          w-full rounded-lg border bg-surface-card text-ink
+          w-full rounded-ui border bg-surface-card text-ink
           transition-all duration-200 outline-none resize-none
-          placeholder:text-ink-subtle py-2.5 px-3.5 text-[0.9375rem]
+          placeholder:text-ink-subtle py-2.5 px-3.5 text-sm
           ${
             error
               ? "border-danger focus:border-danger focus:ring-4 focus:ring-danger/10"

@@ -1,16 +1,9 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-  useRef,
-  ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState, useCallback, useRef, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import apiClient, { registerRefreshHandler } from "@/lib/api-client";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { AuthState, User, Tenant, LoginResponse, LoginCodeChallenge, DeviceLimit } from "@/lib/types";
 
 interface AuthContextType extends AuthState {
@@ -21,7 +14,7 @@ interface AuthContextType extends AuthState {
     challenge: string,
     code: string,
     remember: boolean,
-    replaceDeviceId?: number,
+    replaceDeviceId?: number
   ) => Promise<DeviceLimit | null>;
   logout: () => void;
   /** After a password or email change: the server sent fresh tokens for this device. */
@@ -51,9 +44,8 @@ const KEEP_ALIVE_INTERVAL_MS = 30 * 60 * 1000;
 const ACCESS_TOKEN_COOKIE_TTL_MS = 60 * 60 * 1000;
 
 // ─── CROSS-TAB SYNCHRONIZATION ─────────────────────────────────────────────
-const channel = typeof window !== "undefined" && "BroadcastChannel" in window
-  ? new BroadcastChannel("auth_channel")
-  : null;
+const channel =
+  typeof window !== "undefined" && "BroadcastChannel" in window ? new BroadcastChannel("auth_channel") : null;
 
 // ─── TOKEN STORAGE (localStorage + cookie for middleware) ──────────────────
 const ACCESS_KEY = "rm_token";
@@ -87,14 +79,14 @@ const getRefreshToken = (): string | null => {
  * Store access token in BOTH localStorage (for API calls) and a first-party
  * cookie (for Next.js middleware edge validation). The cookie is NOT HttpOnly
  * since middleware runs before React hydration and can't access localStorage.
- * 
+ *
  * ✅ PHASE 2: Cookie TTL now 60 min (was 15 min) to match access token TTL
  */
 const setAccessToken = (accessToken: string) => {
   if (typeof window === "undefined") return;
-  
+
   localStorage.setItem(ACCESS_KEY, accessToken);
-  
+
   const isSecure = window.location.protocol === "https:";
   const expires = new Date(Date.now() + ACCESS_TOKEN_COOKIE_TTL_MS).toUTCString();
   document.cookie = `${ACCESS_KEY}=${encodeURIComponent(accessToken)}; expires=${expires}; path=/; SameSite=Lax${isSecure ? "; Secure" : ""}`;
@@ -112,10 +104,10 @@ const setTokens = (accessToken: string, refreshToken?: string | null) => {
 
 const removeAuthTokens = () => {
   if (typeof window === "undefined") return;
-  
+
   localStorage.removeItem(ACCESS_KEY);
   localStorage.removeItem(REFRESH_KEY);
-  
+
   document.cookie = `${ACCESS_KEY}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
   document.cookie = "rm_refresh_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 };
@@ -127,7 +119,7 @@ const TENANT_CACHE_TTL = 5 * 60 * 1000;
 
 async function fetchTenant(tenantId: number, forceRefresh = false): Promise<Tenant | null> {
   const now = Date.now();
-  if (!forceRefresh && cachedTenant && (now - tenantCacheTimestamp) < TENANT_CACHE_TTL) {
+  if (!forceRefresh && cachedTenant && now - tenantCacheTimestamp < TENANT_CACHE_TTL) {
     return cachedTenant;
   }
   try {
@@ -149,13 +141,15 @@ function clearTenantCache() {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  
+
   // ✅ Single-flight refresh queue state
   const refreshPromiseRef = useRef<Promise<boolean> | null>(null);
-  const refreshSubscribersRef = useRef<Array<{
-    onSuccess: () => void;
-    onFailure: () => void;
-  }>>([]);
+  const refreshSubscribersRef = useRef<
+    Array<{
+      onSuccess: () => void;
+      onFailure: () => void;
+    }>
+  >([]);
 
   const [state, setState] = useState<AuthState>({
     user: null,
@@ -170,7 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * Other 401s queue behind it and retry/reject when it completes.
    * Returns true if tokens rotated, false if refresh endpoint rejected (401).
    * Network errors retry once before failing.
-   * 
+   *
    * ✅ PHASE 2: Cross-tab broadcast now includes BOTH tokens (was only access)
    * This fixes the bug where Tab A rotates → Tab B's refresh token is revoked
    * → Tab B's next 401 → refresh with revoked token → 401 → logout
@@ -184,9 +178,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { access_token, refresh_token: new_refresh, user } = res.data;
 
       setTokens(access_token, new_refresh);
-      const knownTenant = user.tenant_id && cachedTenant?.id === user.tenant_id
-        ? cachedTenant
-        : null;
+      const knownTenant = user.tenant_id && cachedTenant?.id === user.tenant_id ? cachedTenant : null;
 
       setState({
         user,
@@ -205,10 +197,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       // ✅ PHASE 2: Broadcast BOTH tokens so other tabs update their refresh tokens
-      channel?.postMessage({ 
-        type: "tokens_rotated", 
-        access_token, 
-        refresh_token: new_refresh 
+      channel?.postMessage({
+        type: "tokens_rotated",
+        access_token,
+        refresh_token: new_refresh,
       });
       return true;
     } catch (error: any) {
@@ -222,9 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const { access_token, refresh_token: new_refresh, user } = retryRes.data;
 
           setTokens(access_token, new_refresh);
-          const knownTenant = user.tenant_id && cachedTenant?.id === user.tenant_id
-            ? cachedTenant
-            : null;
+          const knownTenant = user.tenant_id && cachedTenant?.id === user.tenant_id ? cachedTenant : null;
 
           setState({
             user,
@@ -241,10 +231,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
 
           // ✅ PHASE 2: Broadcast BOTH tokens
-          channel?.postMessage({ 
-            type: "tokens_rotated", 
-            access_token, 
-            refresh_token: new_refresh 
+          channel?.postMessage({
+            type: "tokens_rotated",
+            access_token,
+            refresh_token: new_refresh,
           });
           return true;
         } catch (retryError: any) {
@@ -285,26 +275,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * Queue a refresh request. If one is already in flight, wait for it.
    * Calls onSuccess if tokens rotated, onFailure if refresh definitively failed.
    */
-  const refreshQueue = useCallback((onSuccess: () => void, onFailure: () => void) => {
-    refreshSubscribersRef.current.push({ onSuccess, onFailure });
+  const refreshQueue = useCallback(
+    (onSuccess: () => void, onFailure: () => void) => {
+      refreshSubscribersRef.current.push({ onSuccess, onFailure });
 
-    if (!refreshPromiseRef.current) {
-      refreshOnce().then((success) => {
-        const subscribers = refreshSubscribersRef.current;
-        refreshSubscribersRef.current = [];
+      if (!refreshPromiseRef.current) {
+        refreshOnce().then((success) => {
+          const subscribers = refreshSubscribersRef.current;
+          refreshSubscribersRef.current = [];
 
-        subscribers.forEach(({ onSuccess, onFailure }) => {
-          if (success) {
-            onSuccess();
-          } else {
-            onFailure();
-          }
+          subscribers.forEach(({ onSuccess, onFailure }) => {
+            if (success) {
+              onSuccess();
+            } else {
+              onFailure();
+            }
+          });
+
+          return success;
         });
-
-        return success;
-      });
-    }
-  }, [refreshOnce]);
+      }
+    },
+    [refreshOnce]
+  );
 
   // Listen for cross-tab rotation broadcasts
   useEffect(() => {
@@ -367,8 +360,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     initAuth();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [refreshOnce]);
+
+  // When an admin changes this person (role, job title, suspension) or their
+  // agency, pick it up quietly. A failed re-read changes nothing.
+  const rereadMe = useCallback(async () => {
+    try {
+      const user = (await apiClient.get<User>("/auth/me", { skipToast: true })).data;
+      const tenant = user.tenant_id ? await fetchTenant(user.tenant_id, true) : null;
+      setState((s) => (s.isAuthenticated && s.user?.id === user.id ? { ...s, user, tenant: tenant ?? s.tenant } : s));
+    } catch {
+      // The next normal request handles an ended session.
+    }
+  }, []);
+  useLiveRefresh(rereadMe, state.isAuthenticated, ["users", "tenant", "tenants"]);
 
   // Keep-alive: rotate tokens every 30 minutes
   useEffect(() => {
@@ -385,9 +393,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { access_token, refresh_token, user } = data;
 
     setTokens(access_token, refresh_token);
-    const knownTenant = user.tenant_id && cachedTenant?.id === user.tenant_id
-      ? cachedTenant
-      : null;
+    const knownTenant = user.tenant_id && cachedTenant?.id === user.tenant_id ? cachedTenant : null;
     setState({
       user,
       tenant: knownTenant,
@@ -408,7 +414,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const adoptSession = useCallback((data: LoginResponse) => {
     setTokens(data.access_token, data.refresh_token);
-    channel?.postMessage({ type: "tokens_rotated", access_token: data.access_token, refresh_token: data.refresh_token });
+    channel?.postMessage({
+      type: "tokens_rotated",
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+    });
     setState((s) => ({ ...s, user: data.user, token: data.access_token, isAuthenticated: true }));
   }, []);
 
@@ -421,7 +431,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await apiClient.post<LoginResponse | LoginCodeChallenge>(
       "/auth/login",
       { email, password, remember, ...(device ? { device_token: device } : {}) },
-      { skipToast: true },
+      { skipToast: true }
     );
     if ("code_required" in res.data) {
       // A remembered device that still gets a code is no longer remembered
@@ -437,7 +447,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await apiClient.post<LoginResponse | DeviceLimit>(
       "/auth/verify-code",
       { challenge, code, remember, ...(replaceDeviceId ? { replace_device_id: replaceDeviceId } : {}) },
-      { skipToast: true },
+      { skipToast: true }
     );
     if ("device_limit" in res.data) return res.data;
     if (res.data.device_token) setRememberedDevice(res.data.device_token);
@@ -456,13 +466,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading: false,
       isAuthenticated: false,
     });
-    
+
     if (refresh_token) {
       apiClient.post("/auth/logout", { refresh_token }).catch(() => {});
     } else {
       apiClient.post("/auth/logout", {}).catch(() => {});
     }
-    
+
     router.push("/login");
   };
 

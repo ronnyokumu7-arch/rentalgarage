@@ -9,18 +9,23 @@ interface UseTimelineCalendarProps {
   bookings: Booking[];
   vehicleMap: Record<number, Vehicle> | Map<number, Vehicle> | Vehicle[];
   clientMap: Record<number, Client> | Map<number, Client> | Client[];
-  onCreateBooking: (payload: { vehicleId: number; startDate: string; endDate: string; clientId: number }) => Promise<void>;
+  onCreateBooking: (payload: {
+    vehicleId: number;
+    startDate: string;
+    endDate: string;
+    clientId: number;
+  }) => Promise<void>;
 }
 
 export function useTimelineCalendar({
-  bookings:_bookings = [],
+  bookings: _bookings = [],
   vehicleMap = {},
   clientMap = {},
   onCreateBooking,
 }: UseTimelineCalendarProps) {
   // ✅ Calculate today once to ensure consistency
   const today = startOfDay(new Date());
-  
+
   // ✅ INITIAL STATE: Start from today
   const [viewStartDate, setViewStartDate] = useState(today);
   const daysToShow = 14;
@@ -28,7 +33,7 @@ export function useTimelineCalendar({
   // ✅ AUTO-RESET LOGIC: If view is older than 7 days, snap back to today
   useEffect(() => {
     const daysSinceStart = differenceInDays(today, viewStartDate);
-    
+
     // If the start of the view is more than 7 days in the past, auto-reset
     if (daysSinceStart > 7) {
       setViewStartDate(today);
@@ -36,7 +41,9 @@ export function useTimelineCalendar({
   }, [viewStartDate, today]);
 
   const [isCreateMode, setIsCreateMode] = useState(false);
-  const [schedulingStep, setSchedulingStep] = useState<"select-vehicle" | "select-start" | "select-end" | "link-client" | null>(null);
+  const [schedulingStep, setSchedulingStep] = useState<
+    "select-vehicle" | "select-start" | "select-end" | "link-client" | null
+  >(null);
   const [selectedVehicleId, setSelectedVehicleId] = useState<number | null>(null);
   const [selectedStartDate, setSelectedStartDate] = useState<string | null>(null);
   const [selectedEndDate, setSelectedEndDate] = useState<string | null>(null);
@@ -63,7 +70,7 @@ export function useTimelineCalendar({
   }, [clientMap]);
 
   const isVehicleUnavailable = (vehicleId: number): boolean => {
-    const vehicle = normalizedVehicles.find(v => v.id === vehicleId);
+    const vehicle = normalizedVehicles.find((v) => v.id === vehicleId);
     return !vehicle || vehicle.status !== "available";
   };
 
@@ -130,7 +137,7 @@ export function useTimelineCalendar({
   const calculatePosition = (startDateStr: string, endDateStr: string) => {
     const start = startOfDay(new Date(startDateStr));
     const end = startOfDay(new Date(endDateStr));
-    
+
     const viewStart = startOfDay(viewStartDate);
     const viewEnd = startOfDay(viewEndDate);
 
@@ -143,7 +150,7 @@ export function useTimelineCalendar({
 
     const leftOffsetDays = differenceInDays(activeStart, viewStart);
     const durationDays = differenceInDays(activeEnd, activeStart) + 1;
-    
+
     return {
       visible: true,
       left: leftOffsetDays * (100 / daysToShow),
@@ -158,7 +165,7 @@ export function useTimelineCalendar({
     if (selectedStartDate === dayStr && !selectedEndDate) {
       return "bg-[var(--color-primary)]/20 border-2 border-[var(--color-primary)] z-10";
     }
-    
+
     if (selectedStartDate && selectedEndDate) {
       const current = startOfDay(new Date(dayStr));
       const start = startOfDay(new Date(selectedStartDate));

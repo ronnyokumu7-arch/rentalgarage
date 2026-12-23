@@ -1,4 +1,13 @@
-import { Clock, TrendUp as TrendingUp, WarningCircle as AlertCircle, CheckCircle as CheckCircle2, Car, Buildings as Building2, Tag, User } from "@phosphor-icons/react/ssr";
+import {
+  Clock,
+  TrendUp as TrendingUp,
+  WarningCircle as AlertCircle,
+  CheckCircle as CheckCircle2,
+  Car,
+  Buildings as Building2,
+  Tag,
+  User,
+} from "@phosphor-icons/react/ssr";
 // ✅ UPDATED: Import centralized types directly
 import type { TaskPriority, TaskCategory } from "@/lib/types";
 
@@ -30,7 +39,7 @@ export default function PriorityCategoryPicker({ priority, setPriority, category
     <div className="space-y-3">
       {/* Priority Row */}
       <div>
-        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 block">Priority</label>
+        <label className="text-2xs font-bold text-slate-500 uppercase tracking-wider mb-1.5 block">Priority</label>
         <div className="grid grid-cols-4 gap-2">
           {priorities.map((p) => {
             const Icon = p.icon;
@@ -40,8 +49,10 @@ export default function PriorityCategoryPicker({ priority, setPriority, category
                 key={p.id}
                 type="button"
                 onClick={() => setPriority(p.id)}
-                className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition-all ${
-                  isActive ? `${p.color} ring-1 ring-offset-1 ring-indigo-500` : "bg-white border-slate-200 text-slate-500 hover:border-slate-300"
+                className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-ui border text-xs font-semibold transition-all ${
+                  isActive
+                    ? `${p.color} ring-1 ring-offset-1 ring-indigo-500`
+                    : "bg-white border-slate-200 text-slate-500 hover:border-slate-300"
                 }`}
               >
                 <Icon size={12} aria-hidden="true" /> {p.label}
@@ -53,7 +64,7 @@ export default function PriorityCategoryPicker({ priority, setPriority, category
 
       {/* Category Row */}
       <div>
-        <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 block">Category</label>
+        <label className="text-2xs font-bold text-slate-500 uppercase tracking-wider mb-1.5 block">Category</label>
         <div className="grid grid-cols-3 gap-2">
           {categories.map((c) => {
             const Icon = c.icon;
@@ -63,8 +74,10 @@ export default function PriorityCategoryPicker({ priority, setPriority, category
                 key={c.id}
                 type="button"
                 onClick={() => setCategory(c.id)}
-                className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition-all ${
-                  isActive ? "bg-indigo-50 border-indigo-300 text-indigo-700 ring-1 ring-offset-1 ring-indigo-500" : "bg-white border-slate-200 text-slate-500 hover:border-slate-300"
+                className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-ui border text-xs font-semibold transition-all ${
+                  isActive
+                    ? "bg-indigo-50 border-indigo-300 text-indigo-700 ring-1 ring-offset-1 ring-indigo-500"
+                    : "bg-white border-slate-200 text-slate-500 hover:border-slate-300"
                 }`}
               >
                 <Icon size={12} aria-hidden="true" /> {c.label}

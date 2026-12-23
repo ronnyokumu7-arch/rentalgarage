@@ -3,14 +3,9 @@ import { z } from "zod";
 
 const envSchema = z.object({
   // Must be a proper URL; falls back to the live backend if unset
-  NEXT_PUBLIC_API_URL: z
-    .string()
-    .url()
-    .default("https://rental-manager-backend-live.onrender.com/api/v1"),
-    
-  NODE_ENV: z
-    .enum(["development", "test", "production"])
-    .default("development"),
+  NEXT_PUBLIC_API_URL: z.string().url().default("https://rental-manager-backend-live.onrender.com/api/v1"),
+
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
 // Next.js only puts NEXT_PUBLIC_* values into browser code when they are
@@ -23,10 +18,7 @@ const parsed = envSchema.safeParse({
 });
 
 if (!parsed.success) {
-  console.error(
-    "❌ Invalid environment variables:",
-    parsed.error.flatten().fieldErrors
-  );
+  console.error("❌ Invalid environment variables:", parsed.error.flatten().fieldErrors);
   throw new Error("Invalid environment variables. Check your .env file.");
 }
 

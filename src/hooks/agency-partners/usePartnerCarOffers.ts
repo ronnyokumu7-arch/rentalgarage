@@ -30,12 +30,12 @@ export function usePartnerCarOffers(partnerId: number) {
       setOpening(`${offerId}:${kind}`);
       const ok = await openDocumentInNewTab(
         () => agencyPartnersApi.carOfferDocumentLink(partnerId, offerId, kind),
-        () => agencyPartnersApi.carOfferDocumentFile(partnerId, offerId, kind),
+        () => agencyPartnersApi.carOfferDocumentFile(partnerId, offerId, kind)
       );
       setOpening(null);
       if (!ok) toast.error("We couldn't open the document. Please try again.");
     },
-    [partnerId],
+    [partnerId]
   );
 
   const offers = query.data ?? [];

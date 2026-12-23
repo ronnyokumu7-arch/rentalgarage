@@ -1,7 +1,14 @@
 // src/lib/partner/types.ts
 // Shapes returned by /api/v1/partner/*. Partners only ever receive data about
 // themselves: never client details and never the agency's client price.
-import type { CarOffer, CarOfferStatus, CycleStatement, RateType, TimeOffKind, TimeOffStatus } from "@/lib/agency-partners/types";
+import type {
+  CarOffer,
+  CarOfferStatus,
+  CycleStatement,
+  RateType,
+  TimeOffKind,
+  TimeOffStatus,
+} from "@/lib/agency-partners/types";
 
 export type { CarOffer, CarOfferStatus, RateType, TimeOffKind, TimeOffStatus };
 

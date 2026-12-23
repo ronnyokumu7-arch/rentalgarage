@@ -3,13 +3,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  TextT as Type, List, ListNumbers as ListOrdered, Trash as Trash2, CaretUp as ChevronUp, CaretDown as ChevronDown, Plus,
+  TextT as Type,
+  List,
+  ListNumbers as ListOrdered,
+  Trash as Trash2,
+  CaretUp as ChevronUp,
+  CaretDown as ChevronDown,
+  Plus,
 } from "@phosphor-icons/react/ssr";
 import { Block, BlockType, parseBlocks, serializeBlocks } from "@/lib/markdownLite";
 
 // ── Auto-growing single-block textarea ──────────────────────────────
 function AutoGrow({
-  value, onChange, placeholder,
+  value,
+  onChange,
+  placeholder,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -37,12 +45,7 @@ function AutoGrow({
 
 const TYPE_ORDER: BlockType[] = ["paragraph", "bullet", "numbered"];
 
-export default function ClauseBlockEditor({
-  value, onChange,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-}) {
+export default function ClauseBlockEditor({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [blocks, setBlocks] = useState<Block[]>(() => {
     const b = parseBlocks(value);
     return b.length ? b : [{ type: "paragraph", text: "" }];
@@ -80,14 +83,14 @@ export default function ClauseBlockEditor({
       {blocks.map((b, i) => (
         <div
           key={i}
-          className="group rounded-lg border border-transparent transition-colors hover:border-[var(--color-surface-border)] hover:bg-[var(--color-surface-hover)]/40 focus-within:border-[var(--color-primary)]/40 focus-within:bg-[var(--color-primary)]/[0.03]"
+          className="group rounded-ui border border-transparent transition-colors hover:border-[var(--color-surface-border)] hover:bg-[var(--color-surface-hover)]/40 focus-within:border-[var(--color-primary)]/40 focus-within:bg-[var(--color-primary)]/[0.03]"
         >
           {/* Row: icon + textarea */}
           <div className="flex items-start gap-2 px-2 pt-1.5">
             <button
               onClick={() => cycleType(i)}
               title="Cycle: Paragraph → Bullet → Numbered"
-              className="mt-1 shrink-0 rounded p-1 text-[var(--color-ink-subtle)] transition-colors hover:bg-[var(--color-primary)]/10 hover:text-[var(--color-primary)]"
+              className="mt-1 shrink-0 rounded-ui p-1 text-[var(--color-ink-subtle)] transition-colors hover:bg-[var(--color-primary)]/10 hover:text-[var(--color-primary)]"
             >
               {b.type === "bullet" ? (
                 <List className="h-3.5 w-3.5" aria-hidden="true" />
@@ -107,16 +110,32 @@ export default function ClauseBlockEditor({
 
           {/* Row: action buttons — always visible on mobile, on hover on desktop */}
           <div className="flex items-center justify-end gap-0.5 px-2 pb-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-            <button onClick={() => move(i, -1)} className="rounded p-1 text-[var(--color-ink-subtle)] hover:bg-[var(--color-surface-hover)]" title="Move up">
+            <button
+              onClick={() => move(i, -1)}
+              className="rounded-ui p-1 text-[var(--color-ink-subtle)] hover:bg-[var(--color-surface-hover)]"
+              title="Move up"
+            >
               <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-            <button onClick={() => move(i, 1)} className="rounded p-1 text-[var(--color-ink-subtle)] hover:bg-[var(--color-surface-hover)]" title="Move down">
+            <button
+              onClick={() => move(i, 1)}
+              className="rounded-ui p-1 text-[var(--color-ink-subtle)] hover:bg-[var(--color-surface-hover)]"
+              title="Move down"
+            >
               <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-            <button onClick={() => addBelow(i)} className="rounded p-1 text-[var(--color-ink-subtle)] hover:bg-[var(--color-surface-hover)]" title="Add block below">
+            <button
+              onClick={() => addBelow(i)}
+              className="rounded-ui p-1 text-[var(--color-ink-subtle)] hover:bg-[var(--color-surface-hover)]"
+              title="Add block below"
+            >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-            <button onClick={() => remove(i)} className="rounded p-1 text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)]" title="Delete block">
+            <button
+              onClick={() => remove(i)}
+              className="rounded-ui p-1 text-[var(--color-danger-text)] hover:bg-[var(--color-danger-bg)]"
+              title="Delete block"
+            >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
@@ -130,9 +149,9 @@ export default function ClauseBlockEditor({
         <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add block
       </button>
 
-      <p className="px-2 text-[11px] leading-relaxed text-[var(--color-ink-subtle)]">
-        Click the icon left of a line to switch Paragraph → Bullet → Numbered.
-        Wrap words in **double asterisks** for <strong>bold</strong>.
+      <p className="px-2 text-xs leading-relaxed text-[var(--color-ink-subtle)]">
+        Click the icon left of a line to switch Paragraph → Bullet → Numbered. Wrap words in **double asterisks** for{" "}
+        <strong>bold</strong>.
       </p>
     </div>
   );

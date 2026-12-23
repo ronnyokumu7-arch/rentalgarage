@@ -1,6 +1,7 @@
 // src/app/dashboard/users/page.tsx
 "use client";
 
+import { useSetPageHeader } from "@/context/page-header-context";
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -27,7 +28,7 @@ interface TabItem {
 }
 
 const TABS: TabItem[] = [
-  { id: "roster",    label: "Roster",    icon: Users },
+  { id: "roster", label: "Roster", icon: Users },
   { id: "scheduler", label: "Scheduler", icon: CalendarClock, hiddenOnMobile: true },
 ];
 
@@ -43,8 +44,7 @@ export default function UsersPage() {
 
   /* ✅ URL-driven tab — deep links land on the right tab on any viewport */
   const tabFromUrl = searchParams.get("tab") as UserMainTab | null;
-  const initialTab: UserMainTab =
-    tabFromUrl && VALID_TABS.has(tabFromUrl) ? tabFromUrl : "roster";
+  const initialTab: UserMainTab = tabFromUrl && VALID_TABS.has(tabFromUrl) ? tabFromUrl : "roster";
   const [activeTab, setActiveTab] = useState<UserMainTab>(initialTab);
 
   useEffect(() => {
@@ -66,22 +66,22 @@ export default function UsersPage() {
   const currentTabInfo = {
     roster: {
       title: "Team Roster",
-      description:
-        "Manage your team members, assign roles, and control system access.",
+      description: "Manage your team members, assign roles, and control system access.",
       icon: <UserCog size={28} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />,
     },
     scheduler: {
       title: "Shift Scheduler",
-      description:
-        "Plan shifts, manage availability, and track team time allocation.",
+      description: "Plan shifts, manage availability, and track team time allocation.",
       icon: <CalendarRange size={28} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />,
     },
   }[activeTab];
 
+  // Phones: the top bar carries the title; the big header shows from sm up.
+  useSetPageHeader(currentTabInfo.title, currentTabInfo.description);
   return (
     <div className="space-y-6">
       {/* ─── HEADER ──────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="hidden sm:flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
             <span className="hidden sm:inline-flex">{currentTabInfo.icon}</span>
@@ -96,17 +96,13 @@ export default function UsersPage() {
 
         {/* ✅ Desktop switcher — shows the remaining tabs */}
         <div className="hidden md:block">
-          <PremiumTabSwitcher
-            tabs={TABS}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-          />
+          <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
       </div>
 
       {/* ─── TAB CONTENT ──────────────────────────────────────────── */}
       <div className="animate-in fade-in duration-200">
-        {activeTab === "roster"    && <RosterTab />}
+        {activeTab === "roster" && <RosterTab />}
         {activeTab === "scheduler" && <SchedulerTab />}
       </div>
     </div>

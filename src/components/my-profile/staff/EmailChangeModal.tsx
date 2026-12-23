@@ -37,7 +37,9 @@ export default function EmailChangeModal({ currentEmail, onClose }: { currentEma
           error={form.codeError}
           autoFocus
         />
-        {form.resent && !form.error && <FormAlert tone="success">A new code is on its way. Use the latest email.</FormAlert>}
+        {form.resent && !form.error && (
+          <FormAlert tone="success">A new code is on its way. Use the latest email.</FormAlert>
+        )}
         <p className="text-xs text-ink-muted">
           Once confirmed, every other device is signed out and we tell {currentEmail} about the change.
         </p>

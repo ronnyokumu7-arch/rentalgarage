@@ -38,10 +38,7 @@ interface ShowToastResult {
  *
  * Returns field_errors for forms to highlight invalid fields.
  */
-export function showAppToast(
-  response: AppToastResponse,
-  options: ShowToastOptions = {},
-): ShowToastResult {
+export function showAppToast(response: AppToastResponse, options: ShowToastOptions = {}): ShowToastResult {
   const duration = options.duration ?? (response.type === "success" ? 4000 : 6000);
 
   if (!claimToastMessage(response.message, response.type)) {
@@ -54,10 +51,7 @@ export function showAppToast(
     }
   };
 
-  const toastId = toast.custom(
-    (t) => <AppToast t={t} response={response} onAction={onAction} />,
-    { duration },
-  );
+  const toastId = toast.custom((t) => <AppToast t={t} response={response} onAction={onAction} />, { duration });
 
   return {
     field_errors: response.field_errors,
@@ -70,7 +64,6 @@ export function showAppToast(
  * Backend-authored toasts should ALWAYS go through showAppToast().
  */
 export const appToast = {
-  loading: (message: string) =>
-    toast.loading(message, { duration: Infinity }),
+  loading: (message: string) => toast.loading(message, { duration: Infinity }),
   dismiss: (toastId?: string) => toast.dismiss(toastId),
 };

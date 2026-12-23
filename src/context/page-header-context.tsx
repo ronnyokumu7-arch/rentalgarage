@@ -18,11 +18,7 @@ const PageHeaderContext = createContext<PageHeaderContextValue | null>(null);
 
 export function PageHeaderProvider({ children }: { children: React.ReactNode }) {
   const [header, setHeader] = useState<PageHeaderState>({});
-  return (
-    <PageHeaderContext.Provider value={{ header, setHeader }}>
-      {children}
-    </PageHeaderContext.Provider>
-  );
+  return <PageHeaderContext.Provider value={{ header, setHeader }}>{children}</PageHeaderContext.Provider>;
 }
 
 export function usePageHeader() {
@@ -32,11 +28,7 @@ export function usePageHeader() {
 }
 
 /** Pages call this to declare what the top bar should show on mobile. */
-export function useSetPageHeader(
-  title: string,
-  description: string,
-  onInfoClick?: () => void
-) {
+export function useSetPageHeader(title: string, description: string, onInfoClick?: () => void) {
   const { setHeader } = usePageHeader();
   useEffect(() => {
     setHeader({ title, description, onInfoClick });

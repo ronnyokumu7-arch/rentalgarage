@@ -4,18 +4,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Icon } from "@phosphor-icons/react";
-import { CaretUp as ChevronUp, CaretRight as ChevronRight, SignOut as LogOut, Briefcase } from "@phosphor-icons/react/ssr";
+import {
+  CaretUp as ChevronUp,
+  CaretRight as ChevronRight,
+  SignOut as LogOut,
+  Briefcase,
+} from "@phosphor-icons/react/ssr";
 import type { NavItem } from "@/lib/nav-config";
 import { useAuth } from "@/context/auth-context";
 import OverlayBackdrop from "@/components/ui/OverlayBackdrop";
 
-import {
-  SettingsPanel,
-  SettingsSubPanel,
-  SettingsLeaf,
-  FinancialsPanel,
-  FinancialsLeaf,
-} from "./pullup/SubPanels";
+import { SettingsPanel, SettingsSubPanel, SettingsLeaf, FinancialsPanel, FinancialsLeaf } from "./pullup/SubPanels";
 
 interface PullUpNavProps {
   navItems: NavItem[];
@@ -50,23 +49,23 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
 
   const reorderedItems = [...navItems].sort((a, b) => {
     const priority: Record<string, number> = {
-      dashboard: 0, bookings: 1, fleet: 2, clients: 3, financials: 4,
+      dashboard: 0,
+      bookings: 1,
+      fleet: 2,
+      clients: 3,
+      financials: 4,
     };
     return (priority[a.label.toLowerCase()] ?? 99) - (priority[b.label.toLowerCase()] ?? 99);
   });
 
   const peekItems = reorderedItems
     .map((item) =>
-      item.children && item.children.length > 0
-        ? { ...item, href: item.children[0].href, icon: item.icon }
-        : item,
+      item.children && item.children.length > 0 ? { ...item, href: item.children[0].href, icon: item.icon } : item
     )
     .slice(0, 4);
 
   const peekLabels = new Set(peekItems.map((i) => i.label.toLowerCase()));
-  const drawerItems = navItems.filter(
-    (item) => !peekLabels.has(item.label.toLowerCase()) && !item.hiddenOnMobile,
-  );
+  const drawerItems = navItems.filter((item) => !peekLabels.has(item.label.toLowerCase()) && !item.hiddenOnMobile);
 
   const currentPanel = panelStack[panelStack.length - 1] || null;
   const parts = currentPanel?.split(":") ?? [];
@@ -95,7 +94,7 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
       if (!href) return false;
       return pathname === href || pathname.startsWith(href + "/");
     },
-    [pathname],
+    [pathname]
   );
 
   const closeDrawer = useCallback(() => {
@@ -107,8 +106,7 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
     setCurrentOffset(0);
   }, [pathname, searchParams]);
 
-  const getDisplayLabel = (label: string) =>
-    DISPLAY_LABELS[label.toLowerCase()] ?? label;
+  const getDisplayLabel = (label: string) => DISPLAY_LABELS[label.toLowerCase()] ?? label;
 
   useEffect(() => {
     if (currentOffset > PEEK_VISIBLE + 10) {
@@ -186,14 +184,7 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
   if (currentPanel === "settings") {
     content = <SettingsPanel onBack={popPanel} onNavigate={pushPanel} onClose={closeDrawer} />;
   } else if (parts[0] === "settings" && level === 2) {
-    content = (
-      <SettingsSubPanel
-        tabId={parts[1]}
-        onBack={popPanel}
-        onNavigate={pushPanel}
-        onClose={closeDrawer}
-      />
-    );
+    content = <SettingsSubPanel tabId={parts[1]} onBack={popPanel} onNavigate={pushPanel} onClose={closeDrawer} />;
   } else if (parts[0] === "settings" && level === 3) {
     content = <SettingsLeaf moduleId={parts[2]} onBack={popPanel} />;
   } else if (currentPanel === "financials") {
@@ -210,7 +201,7 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
             const href = item.href ?? (item.children?.[0]?.href || "#");
             const label = getDisplayLabel(item.label);
             const caption = (item as any).description || label;
-            
+
             // Fixed: use toLowerCase() to reliably match regardless of original casing
             const hasSubPanel = item.label.toLowerCase() === "settings" || item.label.toLowerCase() === "financials";
 
@@ -219,7 +210,7 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
                 key={item.label}
                 href={href}
                 onClick={(e) => handleItemClick(e, item)}
-                className="group flex flex-col items-center gap-1.5 rounded-xl py-2 px-1 transition-colors active:bg-[var(--color-surface-hover)]/60"
+                className="group flex flex-col items-center gap-1.5 rounded-ui py-2 px-1 transition-colors active:bg-[var(--color-surface-hover)]/60"
               >
                 <div className="relative">
                   <Icon
@@ -229,17 +220,19 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
                       active
                         ? "text-[var(--color-primary)]"
                         : "text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink)]"
-                    }`} aria-hidden="true"
+                    }`}
+                    aria-hidden="true"
                   />
                   {hasSubPanel && (
                     <ChevronRight
                       size={10}
-                      className="absolute -bottom-1 -right-1 text-[var(--color-ink-subtle)] bg-[var(--color-surface)] rounded-full" aria-hidden="true"
+                      className="absolute -bottom-1 -right-1 text-[var(--color-ink-subtle)] bg-[var(--color-surface)] rounded-full"
+                      aria-hidden="true"
                     />
                   )}
                 </div>
                 <span
-                  className={`text-[11px] font-semibold leading-tight text-center truncate max-w-full ${
+                  className={`text-xs font-semibold leading-tight text-center truncate max-w-full ${
                     active ? "text-[var(--color-primary)]" : "text-[var(--color-ink)]"
                   }`}
                 >
@@ -251,14 +244,15 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
 
           <button
             onClick={handleLogout}
-            className="group flex flex-col items-center gap-1.5 rounded-xl py-2 px-1 transition-colors active:bg-[var(--color-surface-hover)]/60 cursor-pointer"
+            className="group flex flex-col items-center gap-1.5 rounded-ui py-2 px-1 transition-colors active:bg-[var(--color-surface-hover)]/60 cursor-pointer"
           >
             <LogOut
               size={22}
               weight="regular"
-              className="text-[var(--color-ink-muted)] group-hover:text-[var(--color-danger)] transition-colors" aria-hidden="true"
+              className="text-[var(--color-ink-muted)] group-hover:text-[var(--color-danger)] transition-colors"
+              aria-hidden="true"
             />
-            <span className="text-[11px] font-semibold leading-tight text-center truncate max-w-full text-[var(--color-ink-muted)] group-hover:text-[var(--color-danger)] transition-colors">
+            <span className="text-xs font-semibold leading-tight text-center truncate max-w-full text-[var(--color-ink-muted)] group-hover:text-[var(--color-danger)] transition-colors">
               Sign out
             </span>
           </button>
@@ -282,7 +276,7 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
       />
 
       <div
-        className="lg:hidden fixed inset-x-0 z-[60] bg-[var(--color-surface)] border-t border-[var(--color-surface-border)] rounded-t-[20px] shadow-[0_-20px_60px_rgba(0,0,0,0.25)] flex flex-col overflow-hidden"
+        className="lg:hidden fixed inset-x-0 z-[60] bg-[var(--color-surface)] border-t border-[var(--color-surface-border)] rounded-t-ui shadow-[0_-20px_60px_rgba(0,0,0,0.25)] flex flex-col overflow-hidden"
         style={{
           bottom: BAR_HEIGHT,
           height: openHeight,
@@ -293,7 +287,7 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
         aria-hidden={!isOpen}
       >
         <div
-          className="relative flex items-center justify-center h-[32px] flex-shrink-0 cursor-grab active:cursor-grabbing select-none bg-[var(--color-bg-elevated)] rounded-t-[20px]"
+          className="relative flex items-center justify-center h-[32px] flex-shrink-0 cursor-grab active:cursor-grabbing select-none bg-[var(--color-bg-elevated)] rounded-t-ui"
           style={{ touchAction: "none" }}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
@@ -310,11 +304,10 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
             <Briefcase
               size={13}
               className="text-[var(--color-ink-muted)] flex-shrink-0"
-              weight="regular" aria-hidden="true"
+              weight="regular"
+              aria-hidden="true"
             />
-            <span className="text-[11px] font-medium text-[var(--color-ink-muted)]">
-              Business Tools
-            </span>
+            <span className="text-xs font-medium text-[var(--color-ink-muted)]">Business Tools</span>
           </div>
           <div className="flex items-center justify-center w-14 h-full pointer-events-none">
             <span className="block w-10 h-1 rounded-full bg-[var(--color-ink-faint)]" />
@@ -323,7 +316,8 @@ export default function PullUpNav({ navItems }: PullUpNavProps) {
             <ChevronUp
               size={14}
               className="text-[var(--color-ink-subtle)] transition-transform duration-300"
-              style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }} aria-hidden="true"
+              style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }}
+              aria-hidden="true"
             />
           </div>
         </div>

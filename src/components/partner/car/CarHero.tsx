@@ -11,8 +11,10 @@ import { bodyAndSeats } from "@/lib/fleet/body-types";
 function HeroFact({ label, value, wrap = false }: { label: string; value: string; wrap?: boolean }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-on-brand/70">{label}</p>
-      <p className={`mt-1 text-lg font-bold text-on-brand ${wrap ? "leading-snug" : "truncate tabular-nums"}`}>{value}</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-on-brand/70">{label}</p>
+      <p className={`mt-1 text-lg font-bold text-on-brand ${wrap ? "leading-snug" : "truncate tabular-nums"}`}>
+        {value}
+      </p>
     </div>
   );
 }
@@ -33,11 +35,14 @@ function StatePill({ label, live }: { label: string; live: boolean }) {
 export default function CarHero({ car }: { car: PortalCarDetail }) {
   const state = CAR_STATE[car.state];
   return (
-    <section className="relative min-w-0 overflow-hidden rounded-3xl bg-gradient-brand p-6 shadow-card sm:p-8">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-on-brand/10 blur-3xl" />
+    <section className="relative min-w-0 overflow-hidden rounded-ui bg-gradient-brand p-6 shadow-card sm:p-8">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-on-brand/10 blur-3xl"
+      />
       <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex min-w-0 items-center gap-4">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-on-brand/15 text-on-brand">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-ui bg-on-brand/15 text-on-brand">
             <CarProfile size={32} weight="duotone" aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -55,10 +60,15 @@ export default function CarHero({ car }: { car: PortalCarDetail }) {
         </div>
         <Link
           href={`/partner/trips?car=${car.vehicle_id}`}
-          className="group inline-flex items-center gap-2 self-start rounded-xl bg-on-brand/15 px-4 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-on-brand/25 focus-visible:focus-ring lg:self-auto"
+          className="group inline-flex items-center gap-2 self-start rounded-ui bg-on-brand/15 px-4 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-on-brand/25 focus-visible:focus-ring lg:self-auto"
         >
           See its trips
-          <ArrowRight size={16} weight="bold" aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+          <ArrowRight
+            size={16}
+            weight="bold"
+            aria-hidden="true"
+            className="transition-transform group-hover:translate-x-0.5"
+          />
         </Link>
       </div>
       <div

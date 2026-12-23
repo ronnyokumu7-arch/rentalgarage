@@ -7,26 +7,18 @@ import "react-phone-number-input/style.css";
 import type { SectionProps } from "./types";
 import "@/styles/phone-input.css";
 
-const labelClass =
-  "block text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
+const labelClass = "block text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
 const inputClass =
-  "w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
+  "w-full px-3.5 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)] outline-none transition-all text-sm";
 
-export default function EmergencyContactSection({
-  formData,
-  updateField,
-}: SectionProps) {
+export default function EmergencyContactSection({ formData, updateField }: SectionProps) {
   return (
-    <section
-      className="bg-[var(--color-surface)] rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4 sm:p-5"
-    >
+    <section className="bg-[var(--color-surface)] rounded-ui border border-amber-500/20 bg-amber-500/5 p-4 sm:p-5">
       <div className="flex items-center gap-2.5 mb-4">
-        <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center">
+        <div className="w-7 h-7 rounded-ui bg-amber-500/10 text-amber-500 flex items-center justify-center">
           <Users size={16} aria-hidden="true" />
         </div>
-        <h3 className="text-sm font-bold text-[var(--color-ink)]">
-          Emergency Contact
-        </h3>
+        <h3 className="text-sm font-bold text-[var(--color-ink)]">Emergency Contact</h3>
       </div>
 
       <div className="space-y-4">

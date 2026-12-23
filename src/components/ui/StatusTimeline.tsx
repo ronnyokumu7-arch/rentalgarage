@@ -16,11 +16,7 @@ interface StatusTimelineProps {
   className?: string;
 }
 
-export default function StatusTimeline({
-  steps,
-  orientation = "vertical",
-  className = "",
-}: StatusTimelineProps) {
+export default function StatusTimeline({ steps, orientation = "vertical", className = "" }: StatusTimelineProps) {
   if (orientation === "horizontal") {
     return (
       <div className={`flex items-start justify-between gap-2 ${className}`}>
@@ -47,34 +43,32 @@ export default function StatusTimeline({
                     step.status === "completed"
                       ? "bg-accent-dark text-white"
                       : step.status === "current"
-                      ? "bg-accent-bg text-accent-dark ring-2 ring-accent-dark"
-                      : "bg-surface-hover text-ink-subtle"
+                        ? "bg-accent-bg text-accent-dark ring-2 ring-accent-dark"
+                        : "bg-surface-hover text-ink-subtle"
                   }
                 `}
               >
                 {step.status === "completed" ? (
                   <Check size={14} weight="bold" aria-hidden="true" />
                 ) : step.status === "current" ? (
-                  Icon ? <Icon size={14} weight="regular" aria-hidden="true" /> : <Clock size={14} weight="regular" aria-hidden="true" />
+                  Icon ? (
+                    <Icon size={14} weight="regular" aria-hidden="true" />
+                  ) : (
+                    <Clock size={14} weight="regular" aria-hidden="true" />
+                  )
+                ) : Icon ? (
+                  <Icon size={14} weight="regular" aria-hidden="true" />
                 ) : (
-                  Icon ? <Icon size={14} weight="regular" aria-hidden="true" /> : <Circle size={14} weight="regular" aria-hidden="true" />
+                  <Circle size={14} weight="regular" aria-hidden="true" />
                 )}
               </div>
 
               {/* Label */}
               <div className="mt-2 text-center">
-                <p
-                  className={`text-xs font-medium ${
-                    step.status === "pending" ? "text-ink-subtle" : "text-ink"
-                  }`}
-                >
+                <p className={`text-xs font-medium ${step.status === "pending" ? "text-ink-subtle" : "text-ink"}`}>
                   {step.label}
                 </p>
-                {step.timestamp && (
-                  <p className="text-[10px] text-ink-subtle mt-0.5">
-                    {step.timestamp}
-                  </p>
-                )}
+                {step.timestamp && <p className="text-2xs text-ink-subtle mt-0.5">{step.timestamp}</p>}
               </div>
             </div>
           );
@@ -108,35 +102,33 @@ export default function StatusTimeline({
                   step.status === "completed"
                     ? "bg-accent-dark text-white"
                     : step.status === "current"
-                    ? "bg-accent-bg text-accent-dark ring-2 ring-accent-dark"
-                    : "bg-surface-hover text-ink-subtle"
+                      ? "bg-accent-bg text-accent-dark ring-2 ring-accent-dark"
+                      : "bg-surface-hover text-ink-subtle"
                 }
               `}
             >
               {step.status === "completed" ? (
                 <Check size={14} weight="bold" aria-hidden="true" />
               ) : step.status === "current" ? (
-                Icon ? <Icon size={14} weight="regular" aria-hidden="true" /> : <Clock size={14} weight="regular" aria-hidden="true" />
+                Icon ? (
+                  <Icon size={14} weight="regular" aria-hidden="true" />
+                ) : (
+                  <Clock size={14} weight="regular" aria-hidden="true" />
+                )
+              ) : Icon ? (
+                <Icon size={14} weight="regular" aria-hidden="true" />
               ) : (
-                Icon ? <Icon size={14} weight="regular" aria-hidden="true" /> : <Circle size={14} weight="regular" aria-hidden="true" />
+                <Circle size={14} weight="regular" aria-hidden="true" />
               )}
             </div>
 
             {/* Content */}
             <div className={`flex-1 ${isLast ? "pb-0" : "pb-6"}`}>
-              <p
-                className={`text-sm font-medium ${
-                  step.status === "pending" ? "text-ink-subtle" : "text-ink"
-                }`}
-              >
+              <p className={`text-sm font-medium ${step.status === "pending" ? "text-ink-subtle" : "text-ink"}`}>
                 {step.label}
               </p>
-              {step.description && (
-                <p className="text-xs text-ink-muted mt-0.5">{step.description}</p>
-              )}
-              {step.timestamp && (
-                <p className="text-xs text-ink-subtle mt-1">{step.timestamp}</p>
-              )}
+              {step.description && <p className="text-xs text-ink-muted mt-0.5">{step.description}</p>}
+              {step.timestamp && <p className="text-xs text-ink-subtle mt-1">{step.timestamp}</p>}
             </div>
           </div>
         );

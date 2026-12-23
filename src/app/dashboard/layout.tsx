@@ -9,14 +9,15 @@ import { tenantAdminNav } from "@/lib/nav-config";
 import AuthGuard from "@/components/AuthGuard";
 import { motion } from "framer-motion";
 import { getHomePathForRole } from "@/lib/auth-routing";
+import LiveSync from "@/components/live/LiveSync";
 
 /**
  * @component DashboardLayout
- * @description 
+ * @description
  * The unified shell for all tenant/admin dashboard routes.
- * 
+ *
  * Architecture:
- * 1. Wraps children in `AuthGuard` to ensure baseline authentication 
+ * 1. Wraps children in `AuthGuard` to ensure baseline authentication
  *    and prevent null-reference crashes from incomplete auth state.
  * 2. Handles tenant-specific business logic:
  *    - Redirects Super Admins to their dedicated shell (`/super-admin`).
@@ -31,7 +32,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   // ── Memoized redirect checks for performance ──────────────
   const redirectChecks = useMemo(() => {
     if (isLoading || !isAuthenticated || !user) return null;
-    
+
     // 1. Redirect super admins to their dedicated environment
     if (user.role === "super_admin") {
       return { path: "/super-admin", reason: "super_admin_redirect" };
@@ -40,16 +41,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (user.role !== "tenant_admin" && user.role !== "tenant_staff") {
       return { path: getHomePathForRole(user.role), reason: "unsupported_role" };
     }
-    
+
     // 2. Block inactive or suspended users
     if (!user.is_active) {
       return { path: "/login?reason=inactive", reason: "inactive_user" };
     }
-    
+
     if (user.is_suspended) {
       return { path: "/login?reason=suspended", reason: "suspended_user" };
     }
-    
+
     return null;
   }, [isLoading, isAuthenticated, user]);
 
@@ -89,6 +90,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <AuthGuard>
+      <LiveSync audience="staff" sessionKey={user?.id ?? null} />
       <DashboardShell navItems={tenantAdminNav}>
         <motion.div
           key={typeof window !== "undefined" ? window.location.pathname : "dashboard"}

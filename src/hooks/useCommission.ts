@@ -2,6 +2,7 @@ import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
 import { commissionApi, CommissionSummary } from "@/lib/api/commission";
 import toast from "@/lib/notifications";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export function useCommission() {
   const [summary, setSummary] = useState<CommissionSummary | null>(null);
@@ -21,7 +22,7 @@ export function useCommission() {
         return;
       }
       console.error("[useCommission] Failed to fetch summary:", err);
-      
+
       // Only show error toasts on manual fetches, not silent background polls
       if (!silent) {
         toast.error(APP_MESSAGES.toastFailedToLoadCommissionData);
@@ -33,15 +34,14 @@ export function useCommission() {
 
   useEffect(() => {
     fetchSummary(false); // Initial load (LOUD)
-    
-    // ✅ Background polling (SILENT) - Refresh every 5 minutes to catch new activations
-    const interval = setInterval(() => fetchSummary(true), 5 * 60 * 1000);
-    return () => clearInterval(interval);
   }, [fetchSummary]);
 
-  return { 
-    summary, 
-    loading, 
-    refetch: () => fetchSummary(false) // Manual refetch is loud
+  // New commission (bookings activated, payments verified) shows up quietly.
+  useLiveRefresh(fetchSummary, true, ["commission"]);
+
+  return {
+    summary,
+    loading,
+    refetch: () => fetchSummary(false), // Manual refetch is loud
   };
 }

@@ -16,7 +16,8 @@ import {
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
-import ContractStatusPill from "./ContractStatusPill";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { AVATAR_TONE, contractStatus } from "@/lib/status";
 import type { ContractStatus } from "@/lib/types";
 
 export type { ContractStatus } from "@/lib/types";
@@ -31,7 +32,7 @@ export interface ContractItem {
   status: ContractStatus;
   created_at?: string;
   signed_at?: string;
-  /** Distinguishes signed sub-states (see ContractStatusPill). */
+  /** Distinguishes signed sub-states (see StatusBadge). */
   signed_by_client?: boolean;
   /** Handover second-signature timestamp — null until the handover step is done. */
   handover_signed_at?: string | null;
@@ -153,9 +154,10 @@ export default function ContractsTable({
           showGlassEffect={true}
           cardClassName="!p-3 hover:!border-[var(--color-primary)]/40 hover:shadow-[0_12px_40px_rgba(0,0,0,0.1)] transition-all duration-300"
           containerClassName="px-2 pb-4"
-          maxHeight="calc(100vh - 160px)"
 
           renderCardHeader={({ item }) => {
+            // The avatar takes the contract status colour, the same as its Status pill.
+            const status = contractStatus(item.status, item.signed_by_client, item.handover_signed_at);
             return (
               <div
                 className="flex items-center justify-between w-full cursor-pointer"
@@ -167,17 +169,11 @@ export default function ContractsTable({
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="relative flex-shrink-0">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 flex items-center justify-center shadow-md">
-                      <FileText size={16} className="text-[var(--color-primary)]" aria-hidden="true" />
-                    </div>
-                    <div className="absolute -top-0.5 -right-0.5">
-                      <div className={`w-3 h-3 rounded-full ${
-                        item.status === 'signed'
-                          ? (!!item.signed_by_client && !!item.handover_signed_at ? 'bg-emerald-500' : 'bg-amber-500')
-                          : item.status === 'sent' ? 'bg-blue-500'
-                          : item.status === 'draft' ? 'bg-amber-500'
-                          : 'bg-red-500'
-                      } ring-2 ring-[var(--color-surface)] shadow-sm`} />
+                    <div
+                      className={`w-10 h-10 rounded-ui border flex items-center justify-center ${AVATAR_TONE[status.tone]}`}
+                      title={status.label}
+                    >
+                      <FileText size={16} aria-hidden="true" />
                     </div>
                   </div>
 
@@ -189,7 +185,7 @@ export default function ContractsTable({
                     </div>
                     <div className="flex items-center gap-1 mt-0.5">
                       <User size={10} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                      <span className="text-[10px] text-[var(--color-ink-muted)] truncate">
+                      <span className="text-2xs text-[var(--color-ink-muted)] truncate">
                         {item.client_name || "Unassigned Client"}
                       </span>
                     </div>
@@ -209,7 +205,7 @@ export default function ContractsTable({
               <div className="mt-3 pt-3 border-t border-[var(--color-surface-border)]/60">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <span className="text-[9px] font-semibold text-[var(--color-ink-subtle)] uppercase tracking-wider mb-0.5">
+                    <span className="text-3xs font-semibold text-[var(--color-ink-subtle)] uppercase tracking-wider mb-0.5">
                       Booking Ref
                     </span>
                     <p className="text-xs font-bold text-[var(--color-ink)] truncate font-mono">
@@ -218,21 +214,24 @@ export default function ContractsTable({
                   </div>
 
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <CalendarDays size={11} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                    <span className="text-[10px] font-semibold text-[var(--color-ink-muted)]">
+                    <CalendarDays
+                      size={11}
+                      className="text-[var(--color-ink-subtle)] flex-shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span className="text-2xs font-semibold text-[var(--color-ink-muted)]">
                       {item.signed_at ? formatDateShort(item.signed_at) : formatDateShort(item.created_at)}
                     </span>
-                    <span className="text-[8px] text-[var(--color-ink-subtle)]">
-                      ({item.signed_at ? 'Signed' : 'Created'})
+                    <span className="text-3xs text-[var(--color-ink-subtle)]">
+                      ({item.signed_at ? "Signed" : "Created"})
                     </span>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between mb-3">
-                  <ContractStatusPill
-                    status={item.status}
-                    signedByClient={item.signed_by_client}
-                    handoverSignedAt={item.handover_signed_at}
+                  <StatusBadge
+                    look="label"
+                    {...contractStatus(item.status, item.signed_by_client, item.handover_signed_at)}
                   />
                 </div>
 
@@ -242,7 +241,7 @@ export default function ContractsTable({
                       e.stopPropagation();
                       primaryAction.onClick();
                     }}
-                    className="w-full mt-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/20 border border-[var(--color-primary)]/20 text-[var(--color-primary-text)] transition-all active:scale-[0.98] text-[11px] font-bold"
+                    className="w-full mt-1 flex items-center justify-center gap-2 py-2.5 rounded-ui bg-[var(--color-primary)]/10 hover:bg-[var(--color-primary)]/20 border border-[var(--color-primary)]/20 text-[var(--color-primary-text)] transition-all active:scale-[0.98] text-xs font-bold"
                   >
                     {primaryAction.icon && <primaryAction.icon size={13} aria-hidden="true" />}
                     {primaryAction.label}
@@ -305,16 +304,19 @@ export default function ContractsTable({
                 </div>
               ),
             },
-            /* 3. Status — 130px — ContractStatusPill with signed sub-states */
+            /* 3. Status — 130px — StatusBadge with signed sub-states */
             {
               header: "Status",
               accessorKey: "status",
-              meta: { width: 130 } as ColumnMeta,
+              meta: { width: 170 } as ColumnMeta,
               cell: ({ row }) => (
-                <ContractStatusPill
-                  status={row.original.status}
-                  signedByClient={row.original.signed_by_client}
-                  handoverSignedAt={row.original.handover_signed_at}
+                <StatusBadge
+                  look="label"
+                  {...contractStatus(
+                    row.original.status,
+                    row.original.signed_by_client,
+                    row.original.handover_signed_at
+                  )}
                 />
               ),
             },
@@ -327,9 +329,7 @@ export default function ContractsTable({
                 const c = row.original as any;
                 const sent = c.sent_at ?? c.created_at;
                 return (
-                  <span className="text-[13px] text-[var(--color-ink-muted)] whitespace-nowrap">
-                    {formatDate(sent)}
-                  </span>
+                  <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">{formatDate(sent)}</span>
                 );
               },
             },
@@ -341,7 +341,7 @@ export default function ContractsTable({
               cell: ({ row }) => {
                 const c = row.original;
                 return (
-                  <span className="text-[13px] text-[var(--color-ink-muted)] whitespace-nowrap">
+                  <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">
                     {formatDate(c.signed_at || c.created_at)}
                   </span>
                 );

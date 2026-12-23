@@ -62,8 +62,7 @@ export function clearPartnerTokens() {
 // pick up the new pair or their next refresh would be refused.
 
 export type PartnerSessionMessage =
-  | { type: "tokens_rotated"; access_token: string; refresh_token: string }
-  | { type: "signed_out" };
+  { type: "tokens_rotated"; access_token: string; refresh_token: string } | { type: "signed_out" };
 
 let channel: BroadcastChannel | null = null;
 

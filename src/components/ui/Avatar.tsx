@@ -9,25 +9,25 @@ interface AvatarProps {
   src?: string | null;
   size?: AvatarSize;
   status?: AvatarStatus;
-  shape?: "circle" | "rounded";
+  shape?: "circle" | "rounded-ui";
   className?: string;
 }
 
 const sizeMap: Record<AvatarSize, { container: string; text: string; dot: string }> = {
-  xs: { container: "w-6 h-6",   text: "text-[10px]", dot: "w-1.5 h-1.5 border" },
-  sm: { container: "w-8 h-8",   text: "text-xs",     dot: "w-2 h-2 border" },
-  md: { container: "w-10 h-10", text: "text-sm",     dot: "w-2.5 h-2.5 border-2" },
-  lg: { container: "w-12 h-12", text: "text-base",   dot: "w-3 h-3 border-2" },
-  xl: { container: "w-16 h-16", text: "text-xl",     dot: "w-3.5 h-3.5 border-2" },
+  xs: { container: "w-6 h-6", text: "text-2xs", dot: "w-1.5 h-1.5 border" },
+  sm: { container: "w-8 h-8", text: "text-xs", dot: "w-2 h-2 border" },
+  md: { container: "w-10 h-10", text: "text-sm", dot: "w-2.5 h-2.5 border-2" },
+  lg: { container: "w-12 h-12", text: "text-base", dot: "w-3 h-3 border-2" },
+  xl: { container: "w-16 h-16", text: "text-xl", dot: "w-3.5 h-3.5 border-2" },
   "2xl": { container: "w-24 h-24 sm:w-28 sm:h-28", text: "text-3xl", dot: "w-4 h-4 border-2" },
 };
 
 // Semantic status colors
 const statusColors: Record<AvatarStatus, string> = {
-  online:  "bg-success ring-2 ring-surface-card",
+  online: "bg-success ring-2 ring-surface-card",
   offline: "bg-ink-subtle ring-2 ring-surface-card",
-  away:    "bg-warning ring-2 ring-surface-card",
-  busy:    "bg-danger ring-2 ring-surface-card",
+  away: "bg-warning ring-2 ring-surface-card",
+  busy: "bg-danger ring-2 ring-surface-card",
 };
 
 function getInitials(name: string) {
@@ -62,7 +62,7 @@ export default function Avatar({
   className = "",
 }: AvatarProps) {
   const { container, text, dot } = sizeMap[size];
-  const radius = shape === "circle" ? "rounded-full" : "rounded-xl";
+  const radius = shape === "circle" ? "rounded-full" : "rounded-ui";
   const gradient = getGradient(name);
   const sizeNum = { xs: 24, sm: 32, md: 40, lg: 48, xl: 64, "2xl": 112 }[size];
 
@@ -70,13 +70,7 @@ export default function Avatar({
     <div className={`relative inline-flex flex-shrink-0 ${className}`}>
       {src ? (
         <div className={`${container} ${radius} overflow-hidden`}>
-          <Image
-            src={src}
-            alt={name}
-            width={sizeNum}
-            height={sizeNum}
-            className="object-cover w-full h-full"
-          />
+          <Image src={src} alt={name} width={sizeNum} height={sizeNum} className="object-cover w-full h-full" />
         </div>
       ) : (
         <div
@@ -114,11 +108,7 @@ export function AvatarGroup({ users, max = 4, size = "sm" }: AvatarGroupProps) {
   return (
     <div className="flex items-center">
       {visible.map((user, i) => (
-        <div
-          key={i}
-          className="relative"
-          style={{ marginLeft: i === 0 ? 0 : "-8px", zIndex: visible.length - i }}
-        >
+        <div key={i} className="relative" style={{ marginLeft: i === 0 ? 0 : "-8px", zIndex: visible.length - i }}>
           <Avatar
             name={user.name}
             src={user.src}

@@ -44,13 +44,19 @@ export default function PublicInvoiceHeader({ invoice }: Props) {
         )}
         <div className="mt-2 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-6">
           {invoice.tenant_phone && (
-            <p className="flex items-center gap-1.5 text-xs sm:whitespace-nowrap sm:text-sm" style={{ color: brand.colors.ink.muted }}>
+            <p
+              className="flex items-center gap-1.5 text-xs sm:whitespace-nowrap sm:text-sm"
+              style={{ color: brand.colors.ink.muted }}
+            >
               <Phone size={14} style={{ color: brand.colors.ink.subtle }} className="shrink-0" aria-hidden="true" />
               {invoice.tenant_phone}
             </p>
           )}
           {invoice.tenant_email && (
-            <p className="flex min-w-0 items-center gap-1.5 text-xs sm:text-sm" style={{ color: brand.colors.ink.muted }}>
+            <p
+              className="flex min-w-0 items-center gap-1.5 text-xs sm:text-sm"
+              style={{ color: brand.colors.ink.muted }}
+            >
               <Mail size={14} style={{ color: brand.colors.ink.subtle }} className="shrink-0" aria-hidden="true" />
               <span className="truncate">{invoice.tenant_email}</span>
             </p>

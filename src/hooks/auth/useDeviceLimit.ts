@@ -8,7 +8,9 @@ import { useFormSubmission } from "@/hooks/useFormSubmission";
 import type { DeviceLimit } from "@/lib/types";
 
 /** `send(code, remember, replaceId)` resolves with a new limit, or null once signed in. */
-export function useDeviceLimit(send: (code: string, remember: boolean, replaceId?: number) => Promise<DeviceLimit | null>) {
+export function useDeviceLimit(
+  send: (code: string, remember: boolean, replaceId?: number) => Promise<DeviceLimit | null>
+) {
   const [limit, setLimit] = useState<DeviceLimit | null>(null);
   const [replacingId, setReplacingId] = useState<number | null>(null);
   const lastCode = useRef("");

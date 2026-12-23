@@ -5,13 +5,7 @@ import { useState, useEffect, FormEvent, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { clientsApi } from "@/lib/api/clients";
-import {
-  UserPlus,
-  Lock,
-  IdentificationCard,
-  WarningCircle,
-  CheckCircle,
-} from "@phosphor-icons/react";
+import { UserPlus, Lock, IdentificationCard, WarningCircle, CheckCircle } from "@phosphor-icons/react";
 
 function PortalSetupForm() {
   const router = useRouter();
@@ -32,9 +26,7 @@ function PortalSetupForm() {
   const [error, setError] = useState("");
   const [isDone, setIsDone] = useState(false);
 
-  const loginHref = Number.isInteger(tenantId)
-    ? `/client/login?tenant_id=${tenantId}`
-    : "/client/login";
+  const loginHref = Number.isInteger(tenantId) ? `/client/login?tenant_id=${tenantId}` : "/client/login";
 
   // After activation, forward to login (agency badge pre-filled).
   useEffect(() => {
@@ -84,8 +76,8 @@ function PortalSetupForm() {
   if (!isValidLink) {
     return (
       <div className="force-light min-h-screen flex items-center justify-center p-4 bg-bg">
-        <div className="w-full max-w-md bg-surface rounded-2xl shadow-card p-8 border border-surface-border text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-danger-bg mb-4">
+        <div className="w-full max-w-md bg-surface rounded-ui shadow-card p-8 border border-surface-border text-center">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-ui bg-danger-bg mb-4">
             <WarningCircle size={24} className="text-danger" weight="fill" />
           </div>
           <h1 className="text-xl font-bold text-ink-primary tracking-tight mb-2">Invalid Setup Link</h1>
@@ -94,7 +86,7 @@ function PortalSetupForm() {
           </p>
           <Link
             href="/client/login"
-            className="btn-primary inline-block w-full py-2.5 rounded-lg font-semibold text-sm"
+            className="btn-primary inline-block w-full py-2.5 rounded-ui font-semibold text-sm"
           >
             Go to Login
           </Link>
@@ -107,18 +99,13 @@ function PortalSetupForm() {
   if (isDone) {
     return (
       <div className="force-light min-h-screen flex items-center justify-center p-4 bg-bg">
-        <div className="w-full max-w-md bg-surface rounded-2xl shadow-card p-8 border border-surface-border text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-success-bg mb-4">
+        <div className="w-full max-w-md bg-surface rounded-ui shadow-card p-8 border border-surface-border text-center">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-ui bg-success-bg mb-4">
             <CheckCircle size={24} className="text-success" weight="fill" />
           </div>
           <h1 className="text-xl font-bold text-ink-primary tracking-tight mb-2">Account Activated</h1>
-          <p className="text-sm text-ink-muted mb-6">
-            Your portal account is ready. Taking you to the login page…
-          </p>
-          <Link
-            href={loginHref}
-            className="btn-primary inline-block w-full py-2.5 rounded-lg font-semibold text-sm"
-          >
+          <p className="text-sm text-ink-muted mb-6">Your portal account is ready. Taking you to the login page…</p>
+          <Link href={loginHref} className="btn-primary inline-block w-full py-2.5 rounded-ui font-semibold text-sm">
             Continue to Login
           </Link>
         </div>
@@ -129,20 +116,18 @@ function PortalSetupForm() {
   // ── Setup form ─────────────────────────────────────────────────────────────
   return (
     <div className="force-light min-h-screen flex items-center justify-center p-4 bg-bg">
-      <div className="w-full max-w-md bg-surface rounded-2xl shadow-card p-8 border border-surface-border">
+      <div className="w-full max-w-md bg-surface rounded-ui shadow-card p-8 border border-surface-border">
         <div className="mb-8 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-muted mb-4">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-ui bg-primary-muted mb-4">
             <UserPlus size={24} className="text-primary" weight="fill" />
           </div>
           <h1 className="text-2xl font-bold text-ink-primary tracking-tight">Complete Your Setup</h1>
-          <p className="text-ink-muted mt-2 text-sm">
-            Verify your identity to activate your client portal account.
-          </p>
+          <p className="text-ink-muted mt-2 text-sm">Verify your identity to activate your client portal account.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+            <label className="block text-2xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
               Phone Number or ID Number
             </label>
             <div className="relative">
@@ -157,22 +142,18 @@ function PortalSetupForm() {
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="e.g. +2547... or ID Number"
                 maxLength={100}
-                className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-surface-border bg-surface text-ink-primary placeholder-ink-faint focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all text-sm"
+                className="w-full pl-10 pr-3 py-2.5 rounded-ui border border-surface-border bg-surface text-ink-primary placeholder-ink-faint focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all text-sm"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+            <label className="block text-2xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
               Create Password
             </label>
             <div className="relative">
-              <Lock
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint"
-                weight="bold"
-              />
+              <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" weight="bold" />
               <input
                 type="password"
                 value={password}
@@ -180,22 +161,18 @@ function PortalSetupForm() {
                 placeholder="Minimum 8 characters"
                 autoComplete="new-password"
                 maxLength={128}
-                className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-surface-border bg-surface text-ink-primary placeholder-ink-faint focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all text-sm"
+                className="w-full pl-10 pr-3 py-2.5 rounded-ui border border-surface-border bg-surface text-ink-primary placeholder-ink-faint focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all text-sm"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[10px] font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
+            <label className="block text-2xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
               Confirm Password
             </label>
             <div className="relative">
-              <Lock
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint"
-                weight="bold"
-              />
+              <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" weight="bold" />
               <input
                 type="password"
                 value={confirmPassword}
@@ -203,14 +180,14 @@ function PortalSetupForm() {
                 placeholder="Re-enter your password"
                 autoComplete="new-password"
                 maxLength={128}
-                className="w-full pl-10 pr-3 py-2.5 rounded-lg border border-surface-border bg-surface text-ink-primary placeholder-ink-faint focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all text-sm"
+                className="w-full pl-10 pr-3 py-2.5 rounded-ui border border-surface-border bg-surface text-ink-primary placeholder-ink-faint focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all text-sm"
                 required
               />
             </div>
           </div>
 
           {error && (
-            <div className="p-3 rounded-lg bg-danger-bg border border-danger-border text-danger-text text-xs font-medium flex items-start gap-2">
+            <div className="p-3 rounded-ui bg-danger-bg border border-danger-border text-danger-text text-xs font-medium flex items-start gap-2">
               <WarningCircle size={16} weight="fill" className="shrink-0 mt-0.5" />
               <p>{error}</p>
             </div>
@@ -219,7 +196,7 @@ function PortalSetupForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className="btn-primary w-full py-2.5 rounded-lg font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="btn-primary w-full py-2.5 rounded-ui font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>

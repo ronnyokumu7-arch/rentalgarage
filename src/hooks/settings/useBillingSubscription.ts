@@ -11,10 +11,10 @@ export function useBillingSubscription() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [isActionMutating, setIsActionMutating] = useState<boolean>(false);
-  
+
   // ✅ Track if we should poll for updates
   const [shouldPoll, setShouldPoll] = useState<boolean>(false);
-  
+
   // ✅ FIX: Use ReturnType<typeof setInterval> for browser compatibility (not NodeJS.Timeout)
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -24,16 +24,16 @@ export function useBillingSubscription() {
       setIsLoading(true);
     }
     setError(null);
-    
+
     try {
       const data = await subscriptionClient.getStatus();
       if (data && data.length > 0) {
         const latestSub = data[0];
         setActiveSubscription(latestSub);
         setBillingHistory(data.slice(1));
-        
+
         // ✅ Enable polling ONLY if subscription is pending verification or trial
-        const needsPolling = ['pending_verification', 'trial', 'starter_trial'].includes(latestSub.status);
+        const needsPolling = ["pending_verification", "trial", "starter_trial"].includes(latestSub.status);
         setShouldPoll(needsPolling);
       } else {
         setActiveSubscription(null);
@@ -79,10 +79,10 @@ export function useBillingSubscription() {
     try {
       await subscriptionClient.verifyPayment(payload);
       toast.success(APP_MESSAGES.toastPaymentSubmittedForReviewYourPlanWillBeActivatedUpo);
-      
+
       // ✅ Immediately refresh to show pending status (foreground fetch)
       await fetchSubscriptions(false);
-      
+
       return true;
     } catch (err: any) {
       const errMsg = err.response?.data?.detail || "Submission failed.";
@@ -98,10 +98,7 @@ export function useBillingSubscription() {
     if (!activeSubscription) return;
     setIsActionMutating(true);
     try {
-      const updated = await subscriptionClient.updateAutoRenew(
-        activeSubscription.id, 
-        !activeSubscription.auto_renew
-      );
+      const updated = await subscriptionClient.updateAutoRenew(activeSubscription.id, !activeSubscription.auto_renew);
       setActiveSubscription(updated);
       toast.success(APP_MESSAGES.toastAutoRenewSettingUpdated);
     } catch (err: any) {

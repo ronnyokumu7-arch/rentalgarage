@@ -20,7 +20,7 @@ export default function ReverseEntryButton({ entry, onReverse }: Props) {
       onClick={() => onReverse(entry)}
       aria-label={`Reverse entry #${entry.id}`}
       title="Reverse"
-      className="shrink-0 rounded-lg p-1.5 text-ink-subtle hover:bg-surface-hover hover:text-danger transition-colors"
+      className="shrink-0 rounded-ui p-1.5 text-ink-subtle hover:bg-surface-hover hover:text-danger transition-colors"
     >
       <ArrowCounterClockwise size={16} aria-hidden="true" />
     </button>

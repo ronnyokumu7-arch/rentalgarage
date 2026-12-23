@@ -4,7 +4,16 @@ import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { invoicesApi } from "@/lib/api/invoices";
-import { CircleNotch as Loader2, WarningCircle as AlertCircle, FileText, CheckCircle as CheckCircle2, Download, XCircle, PaperPlaneTilt as Send, ArrowUpRight } from "@phosphor-icons/react/ssr";
+import {
+  CircleNotch as Loader2,
+  WarningCircle as AlertCircle,
+  FileText,
+  CheckCircle as CheckCircle2,
+  Download,
+  XCircle,
+  PaperPlaneTilt as Send,
+  ArrowUpRight,
+} from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import { usePublicInvoice } from "@/hooks/public-docs/usePublicInvoice";
 import { brand } from "@/lib/brand";
@@ -24,10 +33,19 @@ export default function PublicInvoicePage() {
   const portalToken = searchParams.get("portal");
   const token = params.token as string;
   const {
-    invoice, loading, error, isPaying, handleRecordPayment,
-    isAccepting, isCancelling, isRescheduling,
+    invoice,
+    loading,
+    error,
+    isPaying,
+    handleRecordPayment,
+    isAccepting,
+    isCancelling,
+    isRescheduling,
     isConfirmingBooking,
-    handleAccept, handleConfirmBooking, handleCancel, handleReschedule,
+    handleAccept,
+    handleConfirmBooking,
+    handleCancel,
+    handleReschedule,
   } = usePublicInvoice(token);
 
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
@@ -78,7 +96,7 @@ export default function PublicInvoicePage() {
         style={{ backgroundColor: brand.colors.light.bg }}
       >
         <div
-          className="max-w-md w-full rounded-xl p-6 sm:p-8 text-center"
+          className="max-w-md w-full rounded-ui p-6 sm:p-8 text-center"
           style={{
             background: brand.colors.light.surface,
             boxShadow: brand.colors.shadows.sm,
@@ -89,24 +107,19 @@ export default function PublicInvoicePage() {
             className="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center mx-auto mb-4"
             style={{ backgroundColor: brand.colors.danger.bg }}
           >
-            <AlertCircle className="h-7 w-7 sm:h-8 sm:w-8" style={{ color: brand.colors.danger.main }} aria-hidden="true" />
+            <AlertCircle
+              className="h-7 w-7 sm:h-8 sm:w-8"
+              style={{ color: brand.colors.danger.main }}
+              aria-hidden="true"
+            />
           </div>
-          <h1
-            className="text-lg sm:text-xl font-bold mb-2"
-            style={{ color: brand.colors.ink.primary }}
-          >
+          <h1 className="text-lg sm:text-xl font-bold mb-2" style={{ color: brand.colors.ink.primary }}>
             Unavailable
           </h1>
-          <p
-            className="text-xs sm:text-sm mb-6"
-            style={{ color: brand.colors.ink.muted }}
-          >
+          <p className="text-xs sm:text-sm mb-6" style={{ color: brand.colors.ink.muted }}>
             {error || "This link is invalid or has expired."}
           </p>
-          <p
-            className="text-xs"
-            style={{ color: brand.colors.ink.subtle }}
-          >
+          <p className="text-xs" style={{ color: brand.colors.ink.subtle }}>
             Please contact the rental agency for a new link.
           </p>
         </div>
@@ -117,10 +130,8 @@ export default function PublicInvoicePage() {
   const isQuotation = invoice.doc_type === "quotation";
   const isPaid = invoice.status === "paid";
   const isVoid = invoice.status === "void";
-  const showContractCta = !isQuotation
-    && !isVoid
-    && invoice.contract_signed === false
-    && Boolean(invoice.contract_token);
+  const showContractCta =
+    !isQuotation && !isVoid && invoice.contract_signed === false && Boolean(invoice.contract_token);
 
   // ✅ Honest math: pending proof total + the balance still UNREPORTED.
   const pendingAmount = Number(invoice.pending_amount || 0);
@@ -153,7 +164,9 @@ export default function PublicInvoicePage() {
       return {
         bg: brand.colors.success.bg,
         iconBg: brand.colors.success.bg,
-        icon: <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: brand.colors.success.main }} aria-hidden="true" />,
+        icon: (
+          <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: brand.colors.success.main }} aria-hidden="true" />
+        ),
         title: "Invoice Fully Paid",
         subtitle: "Thank you for your payment.",
         textColor: brand.colors.success.text,
@@ -163,7 +176,9 @@ export default function PublicInvoicePage() {
       return {
         bg: brand.colors.warning.bg,
         iconBg: brand.colors.warning.bg,
-        icon: <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: brand.colors.warning.main }} aria-hidden="true" />,
+        icon: (
+          <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: brand.colors.warning.main }} aria-hidden="true" />
+        ),
         title: "Payment Reported",
         subtitle:
           unreportedAmount > 0
@@ -191,12 +206,18 @@ export default function PublicInvoicePage() {
       }}
     >
       <div className="max-w-4xl mx-auto">
+        {portalToken && (
+          <a
+            href={`/portal/${portalToken}`}
+            className="mb-4 inline-flex items-center gap-2 rounded-ui border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-sm hover:bg-stone-50"
+          >
+            ← Back to your client portal
+          </a>
+        )}
 
-        {portalToken && <a href={`/portal/${portalToken}`} className="mb-4 inline-flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow-sm hover:bg-stone-50">← Back to your client portal</a>}
-        
         {/* ✅ Main document card */}
         <div
-          className="rounded-xl sm:rounded-2xl overflow-hidden"
+          className="rounded-ui sm:rounded-ui overflow-hidden"
           style={{
             background: brand.colors.light.surface,
             boxShadow: brand.colors.shadows.xl,
@@ -235,7 +256,7 @@ export default function PublicInvoicePage() {
               type="button"
               onClick={handleDownloadPdf}
               disabled={isDownloadingPdf}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-lg
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-ui
                         text-xs font-semibold transition-all shrink-0
                         disabled:opacity-60 disabled:cursor-not-allowed"
               style={{
@@ -289,7 +310,7 @@ export default function PublicInvoicePage() {
                   onConfirm={handleConfirmBooking}
                 />
                 {!isPaid && !isVoid && unreportedAmount > 0 && (
-              // ✅ Form always available while there's an unreported balance.
+                  // ✅ Form always available while there's an unreported balance.
                   <>
                     <PublicInvoicePaymentChannels invoice={invoice} />
                     <PublicInvoicePaymentForm
@@ -333,7 +354,7 @@ export default function PublicInvoicePage() {
             </div>
             <a
               href={`/contracts/view/${invoice.contract_token}${portalToken ? `?portal=${encodeURIComponent(portalToken)}` : ""}`}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-ui px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:-translate-y-0.5 sm:w-auto"
               style={{
                 background: brand.colors.primaryGradient,
                 boxShadow: `0 8px 18px ${brand.colors.primaryGlow}`,

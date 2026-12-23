@@ -41,12 +41,13 @@ export default function FleetBanners({
         <div className="w-full flex items-center justify-between py-3 px-1 text-blue-600 dark:text-blue-400 text-xs font-semibold">
           <span className="flex items-center gap-2">
             <WarningCircle size={14} aria-hidden="true" />
-            Viewing {filteredVehicles.length} {filteredVehicles.length === 1 ? "vehicle needing" : "vehicles needing"} attention
+            Viewing {filteredVehicles.length} {filteredVehicles.length === 1 ? "vehicle needing" : "vehicles needing"}{" "}
+            attention
           </span>
           <button
             type="button"
             onClick={() => setStatusFilter("")}
-            className="text-[11px] font-bold px-2 py-1 rounded-md bg-blue-500/15 hover:bg-blue-500/25 transition-colors"
+            className="text-xs font-bold px-2 py-1 rounded-ui bg-blue-500/15 hover:bg-blue-500/25 transition-colors"
           >
             Clear Filter
           </button>

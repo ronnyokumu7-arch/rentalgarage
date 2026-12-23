@@ -1,6 +1,6 @@
 // src/lib/api/tenants.ts
 import apiClient from "@/lib/api-client";
-import type { AgencyHealthData, SubscriptionOut } from '@/lib/types';
+import type { AgencyHealthData, SubscriptionOut } from "@/lib/types";
 import type {
   Tenant,
   CreateTenantPayload,
@@ -150,10 +150,7 @@ export const tenantsApi = {
    * Super Admin update for specific tenant configuration.
    * ⚠️ CONTRACT RULE: lifecycle fields (is_active, is_archived) are rejected.
    */
-  update: async (
-    id: number | string,
-    payload: UpdateTenantPayload
-  ): Promise<Tenant> => {
+  update: async (id: number | string, payload: UpdateTenantPayload): Promise<Tenant> => {
     return apiClient.patch<Tenant>(`/tenants/${id}`, payload).then((r) => r.data);
   },
 
@@ -245,10 +242,7 @@ export const tenantsApi = {
    * POST /tenants/{tenant_id}/send-reset-link
    * Triggers password reset instructions via email and/or SMS.
    */
-  sendResetLink: async (
-    id: number | string,
-    payload: SendResetLinkPayload
-  ): Promise<{ message: string }> => {
+  sendResetLink: async (id: number | string, payload: SendResetLinkPayload): Promise<{ message: string }> => {
     return apiClient.post(`/tenants/${id}/send-reset-link`, payload).then((r) => r.data);
   },
 
@@ -260,9 +254,7 @@ export const tenantsApi = {
    * GET /tenants/{tenant_id}/payment-gateways
    * Lists all configured gateways with masked credentials.
    */
-  getPaymentGateways: async (
-    id: number | string
-  ): Promise<{ gateways: PaymentGatewayConfig[] }> => {
+  getPaymentGateways: async (id: number | string): Promise<{ gateways: PaymentGatewayConfig[] }> => {
     return apiClient.get<{ gateways: PaymentGatewayConfig[] }>(`/tenants/${id}/payment-gateways`).then((r) => r.data);
   },
 
@@ -275,7 +267,9 @@ export const tenantsApi = {
     gatewayType: GatewayType | string,
     payload: PaymentGatewayPayload
   ): Promise<PaymentGatewayConfig> => {
-    return apiClient.post<PaymentGatewayConfig>(`/tenants/${id}/payment-gateways/${gatewayType}`, payload).then((r) => r.data);
+    return apiClient
+      .post<PaymentGatewayConfig>(`/tenants/${id}/payment-gateways/${gatewayType}`, payload)
+      .then((r) => r.data);
   },
 
   /**
@@ -290,7 +284,9 @@ export const tenantsApi = {
     configId: number,
     payload: PaymentGatewayPayload
   ): Promise<PaymentGatewayConfig> => {
-    return apiClient.patch<PaymentGatewayConfig>(`/tenants/${id}/payment-gateways/${gatewayType}/${configId}`, payload).then((r) => r.data);
+    return apiClient
+      .patch<PaymentGatewayConfig>(`/tenants/${id}/payment-gateways/${gatewayType}/${configId}`, payload)
+      .then((r) => r.data);
   },
 
   /**
@@ -340,7 +336,9 @@ export const tenantsApi = {
    * Returns the first (most recent) subscription, or null if none exist.
    */
   getSubscriptionsForTenant: async (tenantId: number | string): Promise<SubscriptionOut | null> => {
-    const res = await apiClient.get<{ items: SubscriptionOut[] }>(`/subscriptions/?tenant_id=${tenantId}`).then((r) => r.data);
+    const res = await apiClient
+      .get<{ items: SubscriptionOut[] }>(`/subscriptions/?tenant_id=${tenantId}`)
+      .then((r) => r.data);
     return res.items && res.items.length > 0 ? res.items[0] : null;
   },
 
@@ -350,7 +348,9 @@ export const tenantsApi = {
    * Only works on subscriptions with status 'trial' or 'starter_trial'.
    */
   extendTrial: async (subscriptionId: number, payload: ExtendTrialPayload): Promise<SubscriptionOut> => {
-    return apiClient.post<SubscriptionOut>(`/subscriptions/${subscriptionId}/extend-trial`, payload).then((r) => r.data);
+    return apiClient
+      .post<SubscriptionOut>(`/subscriptions/${subscriptionId}/extend-trial`, payload)
+      .then((r) => r.data);
   },
 
   /**
@@ -359,7 +359,9 @@ export const tenantsApi = {
    * Returns the count of updated subscriptions.
    */
   bulkExtendTrials: async (payload: BulkExtendTrialsPayload): Promise<BulkExtendTrialsResponse> => {
-    return apiClient.post<BulkExtendTrialsResponse>("/subscriptions/admin/bulk-extend-trials", payload).then((r) => r.data);
+    return apiClient
+      .post<BulkExtendTrialsResponse>("/subscriptions/admin/bulk-extend-trials", payload)
+      .then((r) => r.data);
   },
 
   /**

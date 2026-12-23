@@ -8,11 +8,11 @@ import { getQueryClient } from "@/lib/query-client"; // ✅ Retry-guarded QueryC
 
 /**
  * @component Providers
- * @description 
+ * @description
  * Wraps the app in React Query and the Error Boundary.
- * 
- * ✅ BUILD FIX: The ErrorBoundary (Class Component) has been extracted 
- * into its own file to prevent the Next.js 14.2.x "Unsupported Server 
+ *
+ * ✅ BUILD FIX: The ErrorBoundary (Class Component) has been extracted
+ * into its own file to prevent the Next.js 14.2.x "Unsupported Server
  * Component type: Module" serialization crash during static generation.
  *
  * ✅ RETRY-STORM FIX: QueryClient now comes from getQueryClient() —
@@ -25,9 +25,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        {children}
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </ErrorBoundary>
   );
 }

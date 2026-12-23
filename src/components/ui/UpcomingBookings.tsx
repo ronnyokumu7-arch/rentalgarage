@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { Calendar, Clock, Car, User, WarningCircle as AlertCircle } from "@phosphor-icons/react/ssr";
-import Badge from "./Badge";
+import StatusBadge from "./StatusBadge";
 
 interface Booking {
   id: string | number;
@@ -40,7 +40,7 @@ export default function UpcomingBookings({ bookings, onViewAll }: UpcomingBookin
         };
       default:
         return {
-          badge: "accent" as const,
+          badge: "brand" as const,
           label: "Upcoming",
           icon: Calendar,
           iconColor: "text-accent-dark",
@@ -58,10 +58,7 @@ export default function UpcomingBookings({ bookings, onViewAll }: UpcomingBookin
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-semibold text-ink">Active & Upcoming Bookings</h3>
         {onViewAll && (
-          <button
-            onClick={onViewAll}
-            className="text-xs text-accent-dark hover:text-accent-darker font-medium"
-          >
+          <button onClick={onViewAll} className="text-xs text-accent-dark hover:text-accent-darker font-medium">
             View all
           </button>
         )}
@@ -80,11 +77,13 @@ export default function UpcomingBookings({ bookings, onViewAll }: UpcomingBookin
             return (
               <div
                 key={booking.id}
-                className="p-3 rounded-xl bg-surface border border-surface-border hover:border-accent/30 transition-colors cursor-pointer group"
+                className="p-3 rounded-ui bg-surface border border-surface-border hover:border-accent/30 transition-colors cursor-pointer group"
               >
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${config.iconColor} bg-surface-hover`}>
+                    <div
+                      className={`w-8 h-8 rounded-ui flex items-center justify-center ${config.iconColor} bg-surface-hover`}
+                    >
                       <Car size={16} aria-hidden="true" />
                     </div>
                     <div>
@@ -94,9 +93,7 @@ export default function UpcomingBookings({ bookings, onViewAll }: UpcomingBookin
                       <p className="text-xs text-ink-muted">{booking.vehiclePlate}</p>
                     </div>
                   </div>
-                  <Badge variant={config.badge} size="xs">
-                    {config.label}
-                  </Badge>
+                  <StatusBadge label={config.label} tone={config.badge} size="sm" dot={false} />
                 </div>
 
                 <div className="flex items-center gap-3 mb-2">
@@ -109,15 +106,21 @@ export default function UpcomingBookings({ bookings, onViewAll }: UpcomingBookin
                 <div className="flex items-center justify-between pt-2 border-t border-surface-border">
                   <div className="flex items-center gap-1.5 text-xs text-ink-subtle">
                     <Calendar size={12} aria-hidden="true" />
-                    <span>{formatDate(booking.startDate)} - {formatDate(booking.endDate)}</span>
+                    <span>
+                      {formatDate(booking.startDate)} - {formatDate(booking.endDate)}
+                    </span>
                   </div>
                   {booking.daysUntilStart !== undefined && booking.status === "upcoming" && (
-                    <span className={`text-xs font-medium ${
-                      booking.daysUntilStart <= 1 ? "text-danger" : "text-ink-muted"
-                    }`}>
-                      {booking.daysUntilStart === 0 ? "Today" : 
-                       booking.daysUntilStart === 1 ? "Tomorrow" : 
-                       `${booking.daysUntilStart} days`}
+                    <span
+                      className={`text-xs font-medium ${
+                        booking.daysUntilStart <= 1 ? "text-danger" : "text-ink-muted"
+                      }`}
+                    >
+                      {booking.daysUntilStart === 0
+                        ? "Today"
+                        : booking.daysUntilStart === 1
+                          ? "Tomorrow"
+                          : `${booking.daysUntilStart} days`}
                     </span>
                   )}
                 </div>

@@ -6,8 +6,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "@/lib/notifications";
 import {
-  Car, Clock, CircleNotch as Loader2, DotsThreeVertical as MoreVertical,
-  CheckCircle as CheckCircle2, XCircle, Eye, User
+  Car,
+  Clock,
+  CircleNotch as Loader2,
+  DotsThreeVertical as MoreVertical,
+  CheckCircle as CheckCircle2,
+  XCircle,
+  Eye,
+  User,
 } from "@phosphor-icons/react/ssr";
 import { bookingsApi } from "@/lib/api/bookings";
 import BookingActionsSheet, { SheetAction } from "./BookingActionsSheet";
@@ -48,12 +54,12 @@ const returnRelative = (dateStr: string, isOverdue: boolean): string => {
   const abs = Math.abs(diff);
   const hours = Math.floor(abs / 3_600_000);
   const minutes = Math.floor((abs % 3_600_000) / 60_000);
-  
+
   let core: string;
   if (hours === 0) core = `${minutes}m`;
   else if (hours < 24) core = minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
   else core = `${Math.floor(hours / 24)}d`;
-  
+
   return isOverdue ? `${core} overdue` : `in ${core}`;
 };
 
@@ -71,7 +77,8 @@ export default function ReturningTodayTabContent({
       toast.success(APP_MESSAGES.vehicleReturned);
       await refetch();
     } catch (e: unknown) {
-      const message = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
+      const message =
+        (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
       toast.error(message);
     }
   };
@@ -82,7 +89,8 @@ export default function ReturningTodayTabContent({
       toast.success(APP_MESSAGES.bookingCancelled);
       await refetch();
     } catch (e: unknown) {
-      const message = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
+      const message =
+        (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
       toast.error(message);
     }
   };
@@ -99,7 +107,7 @@ export default function ReturningTodayTabContent({
   if (returns.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center">
-        <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+        <div className="w-14 h-14 rounded-ui bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
           <CheckCircle2 size={24} aria-hidden="true" />
         </div>
         <p className="text-sm font-bold text-[var(--color-ink)]">No vehicles returning</p>
@@ -119,22 +127,34 @@ export default function ReturningTodayTabContent({
         const vehicleLabel = vehicle ? `${vehicle.make} ${vehicle.model}` : "Vehicle";
         const clientName = resolveField(booking.client, "full_name", "name") || "Customer";
         const returnAt = booking.scheduled_return_at ?? booking.end_date;
-        const clientInitials = clientName.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase() || "?";
+        const clientInitials =
+          clientName
+            .split(" ")
+            .map((p) => p[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase() || "?";
 
         return (
           <div
             key={`returning-${booking.id}`}
-            className={`group relative rounded-xl overflow-hidden border bg-[var(--color-surface)] hover:shadow-sm transition-all duration-200 ${
-              overdue ? "border-rose-500/40 hover:border-rose-500/70" : "border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/40"
+            className={`group relative rounded-ui overflow-hidden border bg-[var(--color-surface)] hover:shadow-sm transition-all duration-200 ${
+              overdue
+                ? "border-rose-500/40 hover:border-rose-500/70"
+                : "border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/40"
             }`}
           >
             <div className="p-3.5">
               {/* Row 1: Vehicle Identity + Menu */}
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shadow-sm flex-shrink-0 ${
-                    overdue ? "bg-rose-500/10 text-rose-500" : "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
-                  }`}>
+                  <div
+                    className={`w-9 h-9 rounded-ui flex items-center justify-center shadow-sm flex-shrink-0 ${
+                      overdue
+                        ? "bg-rose-500/10 text-rose-500"
+                        : "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
+                    }`}
+                  >
                     <Car size={18} aria-hidden="true" />
                   </div>
 
@@ -146,8 +166,8 @@ export default function ReturningTodayTabContent({
                       <span className="text-xs font-mono font-semibold text-[var(--color-ink-muted)]">
                         {formatPlate(plate)}
                       </span>
-                      <span className="text-[8px] text-[var(--color-ink-subtle)]">•</span>
-                      <span className="text-[10px] font-medium text-[var(--color-ink-muted)] truncate flex items-center gap-1">
+                      <span className="text-3xs text-[var(--color-ink-subtle)]">•</span>
+                      <span className="text-2xs font-medium text-[var(--color-ink-muted)] truncate flex items-center gap-1">
                         <User size={10} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
                         {clientName} ({clientInitials})
                       </span>
@@ -167,11 +187,15 @@ export default function ReturningTodayTabContent({
               </div>
 
               {/* Row 2: Return Time & Status */}
-              <div className={`mt-3 pt-3 border-t border-[var(--color-surface-border)]/40 flex items-center justify-between gap-3`}>
+              <div
+                className={`mt-3 pt-3 border-t border-[var(--color-surface-border)]/40 flex items-center justify-between gap-3`}
+              >
                 <div className="flex items-center gap-2">
                   <Clock size={14} className={overdue ? "text-rose-500" : "text-emerald-500"} aria-hidden="true" />
                   <div>
-                    <p className={`text-xs font-bold ${overdue ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                    <p
+                      className={`text-xs font-bold ${overdue ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}`}
+                    >
                       {returnRelative(returnAt, overdue)}
                     </p>
                   </div>
@@ -180,7 +204,7 @@ export default function ReturningTodayTabContent({
                 {/* MOBILE ONLY: Details link */}
                 <button
                   onClick={() => router.push(`/dashboard/bookings/${booking.id}`)}
-                  className="md:hidden inline-flex items-center gap-1 text-[10px] font-bold text-[var(--color-primary)] hover:opacity-80 transition-opacity flex-shrink-0"
+                  className="md:hidden inline-flex items-center gap-1 text-2xs font-bold text-[var(--color-primary)] hover:opacity-80 transition-opacity flex-shrink-0"
                 >
                   Details
                 </button>
@@ -189,19 +213,19 @@ export default function ReturningTodayTabContent({
                 <div className="hidden md:flex items-center gap-1.5 flex-shrink-0">
                   <button
                     onClick={() => router.push(`/dashboard/bookings/${booking.id}`)}
-                    className="px-2.5 py-1 rounded-md text-[10px] font-bold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] transition-colors"
+                    className="px-2.5 py-1 rounded-ui text-2xs font-bold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] transition-colors"
                   >
                     View Trip
                   </button>
                   <button
                     onClick={() => handleComplete(booking.id)}
-                    className="px-2.5 py-1 rounded-md text-[10px] font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+                    className="px-2.5 py-1 rounded-ui text-2xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
                   >
                     Mark Returned
                   </button>
                   <button
                     onClick={() => handleCancel(booking.id)}
-                    className="px-2.5 py-1 rounded-md text-[10px] font-bold text-rose-500 hover:bg-rose-500/10 transition-colors"
+                    className="px-2.5 py-1 rounded-ui text-2xs font-bold text-rose-500 hover:bg-rose-500/10 transition-colors"
                   >
                     Cancel
                   </button>
@@ -224,14 +248,15 @@ interface ReturningRentalMenuProps {
 
 function ReturningRentalMenu({ bookingId, isOverdue, onAction, onView }: ReturningRentalMenuProps) {
   const [open, setOpen] = useState(false);
-  
+
   const handleComplete = async () => {
     try {
       await bookingsApi.complete(bookingId);
       toast.success(APP_MESSAGES.vehicleReturned);
       await onAction();
     } catch (e: unknown) {
-      const message = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
+      const message =
+        (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
       toast.error(message);
       throw e;
     }
@@ -243,7 +268,8 @@ function ReturningRentalMenu({ bookingId, isOverdue, onAction, onView }: Returni
       toast.success(APP_MESSAGES.bookingCancelled);
       await onAction();
     } catch (e: unknown) {
-      const message = (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
+      const message =
+        (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ?? "Action failed. Try again.";
       toast.error(message);
       throw e;
     }
@@ -276,7 +302,7 @@ function ReturningRentalMenu({ bookingId, isOverdue, onAction, onView }: Returni
     <>
       <button
         onClick={() => setOpen(true)}
-        className="p-1.5 rounded-lg text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all active:scale-95"
+        className="p-1.5 rounded-ui text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all active:scale-95"
         aria-label="Return actions"
       >
         <MoreVertical size={15} aria-hidden="true" />

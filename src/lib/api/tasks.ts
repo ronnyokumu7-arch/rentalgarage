@@ -41,8 +41,7 @@ const mapToScheduledTask = (task: any): ScheduledTask => {
 // API Methods
 // ---------------------------------------------------------------------------
 export const tasksApi = {
-  create: (data: TaskCreate) =>
-    apiClient.post<Task>("/tasks", data).then((r) => r.data),
+  create: (data: TaskCreate) => apiClient.post<Task>("/tasks", data).then((r) => r.data),
 
   // ✅ FIXED: Unwrap .items, enforce page_size param
   getMyTasks: (params?: { status?: string; category?: string; page?: number; page_size?: number }) =>
@@ -74,7 +73,7 @@ export const tasksApi = {
   },
 
   // =========================================================================
-  // ✅ TASK SCHEDULER SPECIFIC METHODS 
+  // ✅ TASK SCHEDULER SPECIFIC METHODS
   // =========================================================================
 
   getSchedulerTasks: async (): Promise<ScheduledTask[]> => {
@@ -96,7 +95,7 @@ export const tasksApi = {
     const backendPayload: Partial<TaskCreate> = {
       title: payload.title,
       description: payload.description || "",
-      category: "operations", 
+      category: "operations",
       priority: payload.priority,
       user_id: payload.assignedUserId,
       // ✅ FIXED: Removed start_date. Backend TaskCreate schema does not support it.
@@ -108,10 +107,7 @@ export const tasksApi = {
     return mapToScheduledTask(createdTask);
   },
 
-  updateSchedulerTask: async (
-    taskId: number,
-    data: Partial<ScheduledTask>
-  ): Promise<ScheduledTask> => {
+  updateSchedulerTask: async (taskId: number, data: Partial<ScheduledTask>): Promise<ScheduledTask> => {
     if (!taskId || isNaN(Number(taskId))) {
       throw new Error(`[tasksApi.updateSchedulerTask] Invalid task ID: ${taskId}`);
     }

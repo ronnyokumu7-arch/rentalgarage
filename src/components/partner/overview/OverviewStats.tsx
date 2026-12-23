@@ -13,7 +13,13 @@ export default function OverviewStats({ summary }: { summary: PortalSummary }) {
         icon={CarProfile}
         label="Your cars"
         value={String(cars_total)}
-        hint={cars_total === 0 ? "None linked yet" : cars_on_trip > 0 ? `${cars_on_trip} on a trip right now` : "None on a trip right now"}
+        hint={
+          cars_total === 0
+            ? "None linked yet"
+            : cars_on_trip > 0
+              ? `${cars_on_trip} on a trip right now`
+              : "None on a trip right now"
+        }
       />
       <StatTile
         icon={Coins}

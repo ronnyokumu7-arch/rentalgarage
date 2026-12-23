@@ -4,19 +4,13 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import {
-  Car,
-  CalendarBlank,
-  Clock,
-  CheckCircle,
-  XCircle,
-  WarningCircle,
-  ArrowRight,
-  Plus,
-} from "@phosphor-icons/react";
+import { Car, CalendarBlank, Clock, WarningCircle, ArrowRight, Plus } from "@phosphor-icons/react";
 
 import { useClientAuth } from "@/context/ClientAuthProvider";
 import { clientsApi, type PortalBooking } from "@/lib/api/clients";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { AVATAR_TONE, BOOKING_STATUS, statusOf } from "@/lib/status";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 // Flip to true once /client/bookings/new exists.
 const NEW_BOOKING_ENABLED = false;
@@ -30,19 +24,22 @@ export default function ClientBookingsPage() {
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState<BookingTab>("upcoming");
 
-  const loadBookings = useCallback(() => {
-    setLoading(true);
-    setError("");
+  // `silent` re-reads (live changes, returning to the tab) keep the page as it is.
+  const loadBookings = useCallback((silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError("");
+    }
     clientsApi
       .getMyBookings({ page_size: 200 })
       .then((data) => setBookings(data))
       .catch((err) => {
         console.error("Failed to fetch client bookings:", err);
-        setError(
-          err?.response?.data?.message || "We couldn't load your bookings. Please try again."
-        );
+        if (!silent) setError(err?.response?.data?.message || "We couldn't load your bookings. Please try again.");
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -52,7 +49,10 @@ export default function ClientBookingsPage() {
       return;
     }
     loadBookings();
-  }, [authLoading, client, loadBookings]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, client?.id, loadBookings]);
+
+  useLiveRefresh(loadBookings, Boolean(client), ["bookings", "invoices", "contracts"]);
 
   const { upcoming, history } = useMemo(() => {
     const upcomingStatuses = ["pending", "confirmed", "active"];
@@ -77,17 +77,13 @@ export default function ClientBookingsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight">
-            My Bookings
-          </h1>
-          <p className="text-sm text-ink-muted mt-1">
-            Track your upcoming trips and view your rental history.
-          </p>
+          <h1 className="text-xl sm:text-2xl font-bold text-ink font-display tracking-tight">My Bookings</h1>
+          <p className="text-sm text-ink-muted mt-1">Track your upcoming trips and view your rental history.</p>
         </div>
         {NEW_BOOKING_ENABLED && (
           <Link
             href="/client/bookings/new"
-            className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold"
+            className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-sm font-semibold"
           >
             <Plus size={18} weight="bold" />
             New Booking
@@ -97,13 +93,13 @@ export default function ClientBookingsPage() {
 
       {/* Load error */}
       {error && (
-        <div className="p-4 rounded-xl bg-danger-bg border border-danger-border text-danger-text text-sm flex items-center justify-between gap-3">
+        <div className="p-4 rounded-ui bg-danger-bg border border-danger-border text-danger-text text-sm flex items-center justify-between gap-3">
           <span className="flex items-center gap-2">
             <WarningCircle size={18} weight="fill" /> {error}
           </span>
           <button
-            onClick={loadBookings}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface border border-surface-border hover:bg-surface-hover transition-colors"
+            onClick={() => loadBookings()}
+            className="px-3 py-1.5 rounded-ui text-xs font-semibold bg-surface border border-surface-border hover:bg-surface-hover transition-colors"
           >
             Retry
           </button>
@@ -111,23 +107,19 @@ export default function ClientBookingsPage() {
       )}
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 p-1 bg-bg-elevated rounded-xl w-fit border border-surface-border">
+      <div className="flex items-center gap-2 p-1 bg-bg-elevated rounded-ui w-fit border border-surface-border">
         <button
           onClick={() => setActiveTab("upcoming")}
-          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-            activeTab === "upcoming"
-              ? "bg-surface text-ink shadow-sm"
-              : "text-ink-muted hover:text-ink"
+          className={`px-4 py-2 rounded-ui text-sm font-semibold transition-all ${
+            activeTab === "upcoming" ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink"
           }`}
         >
           Upcoming ({upcoming.length})
         </button>
         <button
           onClick={() => setActiveTab("history")}
-          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-            activeTab === "history"
-              ? "bg-surface text-ink shadow-sm"
-              : "text-ink-muted hover:text-ink"
+          className={`px-4 py-2 rounded-ui text-sm font-semibold transition-all ${
+            activeTab === "history" ? "bg-surface text-ink shadow-sm" : "text-ink-muted hover:text-ink"
           }`}
         >
           History ({history.length})
@@ -142,9 +134,9 @@ export default function ClientBookingsPage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="bg-surface rounded-2xl border border-surface-border shadow-card p-12 flex flex-col items-center justify-center text-center"
+            className="bg-surface rounded-ui border border-surface-border shadow-card p-12 flex flex-col items-center justify-center text-center"
           >
-            <div className="w-16 h-16 rounded-2xl bg-primary-muted flex items-center justify-center mb-4">
+            <div className="w-16 h-16 rounded-ui bg-primary-muted flex items-center justify-center mb-4">
               <CalendarBlank size={32} className="text-primary" />
             </div>
             <h3 className="text-lg font-bold text-ink font-display mb-2">
@@ -158,7 +150,7 @@ export default function ClientBookingsPage() {
             {activeTab === "upcoming" && NEW_BOOKING_ENABLED && (
               <Link
                 href="/client/bookings/new"
-                className="btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"
+                className="btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-ui text-sm font-semibold"
               >
                 <Plus size={16} weight="bold" /> Make a Booking
               </Link>
@@ -184,7 +176,6 @@ export default function ClientBookingsPage() {
 
 // ─── Booking Card Component ────────────────────────────────────────────────
 function BookingCard({ booking }: { booking: PortalBooking }) {
-  const statusConfig = getStatusConfig(booking.status);
   const startDate = new Date(booking.start_date).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
@@ -201,38 +192,32 @@ function BookingCard({ booking }: { booking: PortalBooking }) {
       layout
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="bg-surface rounded-2xl border border-surface-border shadow-card p-5 flex flex-col h-full hover:shadow-card-hover transition-shadow"
+      className="bg-surface rounded-ui border border-surface-border shadow-card p-5 flex flex-col h-full hover:shadow-card-hover transition-shadow"
     >
       {/* Top Row: Status & Number */}
       <div className="flex items-start justify-between mb-4">
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${statusConfig.bgClass}`}
-        >
-          {statusConfig.icon}
-          {statusConfig.label}
-        </span>
-        <span className="text-xs text-ink-muted font-mono">
-          #{booking.booking_number || booking.id}
-        </span>
+        <StatusBadge {...statusOf(BOOKING_STATUS, booking.status)} />
+        <span className="text-xs text-ink-muted font-mono">#{booking.booking_number || booking.id}</span>
       </div>
 
       {/* Middle: Vehicle & Dates */}
       <div className="flex-1 space-y-3 mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-bg-elevated flex items-center justify-center shrink-0">
-            <Car size={20} className="text-ink-muted" weight="bold" />
+          <div
+            className={`w-10 h-10 rounded-ui border flex items-center justify-center shrink-0 ${AVATAR_TONE[statusOf(BOOKING_STATUS, booking.status).tone]}`}
+            title={statusOf(BOOKING_STATUS, booking.status).label}
+          >
+            <Car size={20} weight="bold" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <p className="font-bold text-ink font-display text-sm truncate">
               {booking.vehicle_name || booking.vehicle_plate || "Vehicle"}
             </p>
-            <p className="text-xs text-ink-muted truncate">
-              {booking.pickup_location || "Standard Pickup"}
-            </p>
+            <p className="text-xs text-ink-muted truncate">{booking.pickup_location || "Standard Pickup"}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-ink-muted bg-bg/50 p-2.5 rounded-lg border border-surface-border-subtle">
+        <div className="flex items-center gap-2 text-xs text-ink-muted bg-bg/50 p-2.5 rounded-ui border border-surface-border-subtle">
           <Clock size={14} weight="bold" />
           <span>
             {startDate} <span className="text-ink-faint mx-1">→</span> {endDate}
@@ -243,60 +228,18 @@ function BookingCard({ booking }: { booking: PortalBooking }) {
       {/* Bottom: Price & Action */}
       <div className="flex items-center justify-between pt-4 border-t border-surface-border">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Total</p>
+          <p className="text-2xs font-bold uppercase tracking-wider text-ink-muted">Total</p>
           <p className="text-lg font-bold text-ink font-display">
             {booking.currency_code} {Number(booking.total_amount || 0).toLocaleString()}
           </p>
         </div>
         <Link
           href={`/client/bookings/${booking.id}`}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-primary bg-primary-muted hover:bg-primary/20 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ui text-xs font-semibold text-primary bg-primary-muted hover:bg-primary/20 transition-colors"
         >
           View Details <ArrowRight size={14} weight="bold" />
         </Link>
       </div>
     </motion.div>
   );
-}
-
-// ─── Helper: Status Configuration ──────────────────────────────────────────
-function getStatusConfig(status: string) {
-  switch (status) {
-    case "active":
-      return {
-        label: "Active",
-        bgClass: "bg-status-active text-status-active border-status-active-border",
-        icon: <CheckCircle size={12} weight="fill" />,
-      };
-    case "confirmed":
-      return {
-        label: "Confirmed",
-        bgClass: "bg-status-confirmed text-status-confirmed border-status-confirmed-border",
-        icon: <CheckCircle size={12} weight="fill" />,
-      };
-    case "pending":
-      return {
-        label: "Pending",
-        bgClass: "bg-status-pending text-status-pending border-status-pending-border",
-        icon: <Clock size={12} weight="fill" />,
-      };
-    case "completed":
-      return {
-        label: "Completed",
-        bgClass: "bg-status-completed text-status-completed border-status-completed-border",
-        icon: <CheckCircle size={12} weight="fill" />,
-      };
-    case "cancelled":
-      return {
-        label: "Cancelled",
-        bgClass: "bg-status-cancelled text-status-cancelled border-status-cancelled-border",
-        icon: <XCircle size={12} weight="fill" />,
-      };
-    default:
-      return {
-        label: status,
-        bgClass: "bg-surface-hover text-ink-muted border-surface-border",
-        icon: <WarningCircle size={12} weight="fill" />,
-      };
-  }
 }

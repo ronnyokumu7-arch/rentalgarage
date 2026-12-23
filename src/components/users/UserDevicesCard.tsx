@@ -11,7 +11,9 @@ import { useRememberedDevices } from "@/hooks/auth/useRememberedDevices";
 import { teamMemberDevices } from "@/lib/api/devices";
 
 export default function UserDevicesCard({ userId }: { userId: number }) {
-  const { devices, loading, unavailable, removingId, remove } = useRememberedDevices(useMemo(() => teamMemberDevices(userId), [userId]));
+  const { devices, loading, unavailable, removingId, remove } = useRememberedDevices(
+    useMemo(() => teamMemberDevices(userId), [userId])
+  );
 
   if (unavailable) return null;
 
@@ -22,7 +24,12 @@ export default function UserDevicesCard({ userId }: { userId: number }) {
       ) : devices.length === 0 ? (
         <p className="text-sm text-ink-subtle">No remembered devices. Every sign-in needs an emailed code.</p>
       ) : (
-        <RememberedDeviceList devices={devices} actionLabel="Remove" onAction={(d) => void remove(d.id)} busyId={removingId} />
+        <RememberedDeviceList
+          devices={devices}
+          actionLabel="Remove"
+          onAction={(d) => void remove(d.id)}
+          busyId={removingId}
+        />
       )}
     </SectionCard>
   );

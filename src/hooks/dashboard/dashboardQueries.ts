@@ -13,29 +13,11 @@ export type DashboardIdentity = {
 
 export const dashboardQueryKeys = {
   bookings: ({ userId, tenantId }: DashboardIdentity) =>
-    [
-      "dashboard-data",
-      userId ?? null,
-      tenantId ?? null,
-      "bookings",
-      DASHBOARD_SHARED_PAGE_SIZE,
-    ] as const,
+    ["dashboard-data", userId ?? null, tenantId ?? null, "bookings", DASHBOARD_SHARED_PAGE_SIZE] as const,
   clients: ({ userId, tenantId }: DashboardIdentity) =>
-    [
-      "dashboard-data",
-      userId ?? null,
-      tenantId ?? null,
-      "clients",
-      DASHBOARD_SHARED_PAGE_SIZE,
-    ] as const,
+    ["dashboard-data", userId ?? null, tenantId ?? null, "clients", DASHBOARD_SHARED_PAGE_SIZE] as const,
   vehicles: ({ userId, tenantId }: DashboardIdentity) =>
-    [
-      "dashboard-data",
-      userId ?? null,
-      tenantId ?? null,
-      "vehicles",
-      DASHBOARD_SHARED_PAGE_SIZE,
-    ] as const,
+    ["dashboard-data", userId ?? null, tenantId ?? null, "vehicles", DASHBOARD_SHARED_PAGE_SIZE] as const,
   tasks: ({ userId, tenantId }: DashboardIdentity) =>
     ["dashboard-data", userId ?? null, tenantId ?? null, "tasks"] as const,
   invoices: ({ userId, tenantId }: DashboardIdentity) =>
@@ -44,10 +26,7 @@ export const dashboardQueryKeys = {
     ["dashboard-data", userId ?? null, tenantId ?? null, "payments"] as const,
 };
 
-async function loadDashboardData<T>(
-  resource: string,
-  load: () => Promise<T>,
-): Promise<T> {
+async function loadDashboardData<T>(resource: string, load: () => Promise<T>): Promise<T> {
   try {
     return await load();
   } catch (error) {
@@ -61,10 +40,7 @@ async function loadDashboardData<T>(
 export function useDashboardBookings(identity: DashboardIdentity) {
   return useQuery({
     queryKey: dashboardQueryKeys.bookings(identity),
-    queryFn: () =>
-      loadDashboardData("bookings", () =>
-        bookingsApi.list({ page_size: DASHBOARD_SHARED_PAGE_SIZE }),
-      ),
+    queryFn: () => loadDashboardData("bookings", () => bookingsApi.list({ page_size: DASHBOARD_SHARED_PAGE_SIZE })),
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
     retry: false,
   });
@@ -74,10 +50,7 @@ export function useDashboardBookings(identity: DashboardIdentity) {
 export function useDashboardClients(identity: DashboardIdentity) {
   return useQuery({
     queryKey: dashboardQueryKeys.clients(identity),
-    queryFn: () =>
-      loadDashboardData("clients", () =>
-        clientsApi.list(),
-      ),
+    queryFn: () => loadDashboardData("clients", () => clientsApi.list()),
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
     retry: false,
   });
@@ -87,18 +60,12 @@ export function useDashboardClients(identity: DashboardIdentity) {
 export function useDashboardVehicles(identity: DashboardIdentity) {
   return useQuery({
     queryKey: dashboardQueryKeys.vehicles(identity),
-    queryFn: () =>
-      loadDashboardData("vehicles", () =>
-        vehiclesApi.list({ page_size: DASHBOARD_SHARED_PAGE_SIZE }),
-      ),
+    queryFn: () => loadDashboardData("vehicles", () => vehiclesApi.list({ page_size: DASHBOARD_SHARED_PAGE_SIZE })),
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
     retry: false,
   });
 }
 
-export function loadDashboardQuery<T>(
-  resource: string,
-  load: () => Promise<T>,
-): Promise<T> {
+export function loadDashboardQuery<T>(resource: string, load: () => Promise<T>): Promise<T> {
   return loadDashboardData(resource, load);
 }

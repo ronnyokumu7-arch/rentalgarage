@@ -14,6 +14,7 @@ import {
 import { useTripTimeline } from "@/hooks/bookings/useTripTimeline";
 import type { Booking } from "@/lib/types";
 import { formatDateShort } from "@/components/bookings/booking_list/constants";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 interface TripTimelineWidgetProps {
   booking: Booking;
@@ -27,14 +28,14 @@ export function TripTimelineWidget({ booking }: TripTimelineWidgetProps) {
   const returnLocation = booking.return_location || "Main Operations Hub";
 
   return (
-    <div className="relative overflow-hidden p-6 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-3xl shadow-sm space-y-6">
+    <div className="relative overflow-hidden p-6 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-sm space-y-6">
       {/* Subtle Background Lighting Accent */}
       <div className="absolute -top-12 -left-12 w-36 h-36 bg-[var(--color-primary)]/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Header Info Banner */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-surface-border)] pb-5">
         <div className="flex items-center gap-3.5">
-          <div className="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/15 to-[var(--color-primary)]/5 text-[var(--color-primary)] border border-[var(--color-primary)]/20 shadow-inner">
+          <div className="relative flex items-center justify-center w-12 h-12 rounded-ui bg-gradient-to-br from-[var(--color-primary)]/15 to-[var(--color-primary)]/5 text-[var(--color-primary)] border border-[var(--color-primary)]/20 shadow-inner">
             <Timer size={22} aria-hidden="true" />
             {booking.status === "active" && !isOverdue && (
               <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-[var(--color-surface)] animate-pulse" />
@@ -42,12 +43,10 @@ export function TripTimelineWidget({ booking }: TripTimelineWidgetProps) {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--color-ink-muted)]">
+              <span className="text-2xs font-mono font-bold uppercase tracking-widest text-[var(--color-ink-muted)]">
                 Trip schedule
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] border border-[var(--color-primary)]/20">
-                <Sparkles size={10} aria-hidden="true" /> Trip status
-              </span>
+              <StatusBadge label="Trip status" tone="brand" icon={Sparkles} size="sm" />
             </div>
             <p className="text-base font-bold text-[var(--color-ink)] tracking-tight mt-0.5">
               Duration:{" "}
@@ -60,26 +59,13 @@ export function TripTimelineWidget({ booking }: TripTimelineWidgetProps) {
 
         {/* Dynamic Contextual Status Alert Tags */}
         <div className="flex items-center gap-2">
-          {isOverdue && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--color-danger-bg)] text-[var(--color-danger-text)] border border-[var(--color-danger-border,#f87171)]/30 animate-pulse shadow-sm">
-              <AlertTriangle size={15} aria-hidden="true" />
-              <span>Return is overdue</span>
-            </div>
-          )}
+          {isOverdue && <StatusBadge label="Return is overdue" tone="danger" icon={AlertTriangle} />}
 
           {booking.status === "active" && !isOverdue && (
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-              <span>Trip in progress ({tripProgress}%)</span>
-            </div>
+            <StatusBadge label={`Trip in progress (${tripProgress}%)`} tone="brand" pulse />
           )}
 
-          {booking.status === "completed" && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
-              <CheckCircle2 size={15} aria-hidden="true" />
-              <span>Trip completed</span>
-            </div>
-          )}
+          {booking.status === "completed" && <StatusBadge label="Trip completed" icon={CheckCircle2} />}
         </div>
       </div>
 
@@ -121,7 +107,7 @@ export function TripTimelineWidget({ booking }: TripTimelineWidgetProps) {
               </div>
 
               {/* Node Metadata Blueprint Row */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center p-3.5 rounded-2xl bg-[var(--color-surface-hover)]/30 border border-[var(--color-surface-border)]/60 transition-all hover:border-[var(--color-primary)]/30 hover:bg-[var(--color-surface-hover)]/60">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center p-3.5 rounded-ui bg-[var(--color-surface-hover)]/30 border border-[var(--color-surface-border)]/60 transition-all hover:border-[var(--color-primary)]/30 hover:bg-[var(--color-surface-hover)]/60">
                 <div className="md:col-span-6 space-y-1">
                   <div className="flex items-center gap-2">
                     <span
@@ -132,16 +118,12 @@ export function TripTimelineWidget({ booking }: TripTimelineWidgetProps) {
                       {node.title}
                     </span>
                     {node.type === "pickup" ? (
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-500 border border-blue-500/20">
-                        Pickup
-                      </span>
+                      <StatusBadge label="Pickup" tone="info" size="sm" dot={false} />
                     ) : (
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20">
-                        Destination
-                      </span>
+                      <StatusBadge label="Destination" tone="brand" size="sm" dot={false} />
                     )}
                   </div>
-                  <p className="text-[11px] text-[var(--color-ink-muted)] font-medium flex items-center gap-1 truncate">
+                  <p className="text-xs text-[var(--color-ink-muted)] font-medium flex items-center gap-1 truncate">
                     <MapPin size={12} className="text-[var(--color-primary)] shrink-0" aria-hidden="true" />
                     <span className="truncate">{locationText}</span>
                   </p>
@@ -149,17 +131,17 @@ export function TripTimelineWidget({ booking }: TripTimelineWidgetProps) {
 
                 {/* Date & Time Pill Nodes */}
                 <div className="md:col-span-6 flex flex-wrap items-center md:justify-end gap-2 text-xs">
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] font-mono text-[11px] font-semibold text-[var(--color-ink)] shadow-xs">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] font-mono text-xs font-semibold text-[var(--color-ink)] shadow-xs">
                     <Calendar size={13} className="text-[var(--color-primary)]" aria-hidden="true" />
                     <span>{node.dateString}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] font-mono text-[11px] font-semibold text-[var(--color-ink)] shadow-xs">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] font-mono text-xs font-semibold text-[var(--color-ink)] shadow-xs">
                     <Clock size={13} className="text-[var(--color-primary)]" aria-hidden="true" />
                     <span>{node.timeString}</span>
                   </div>
                   {/* ✅ LIFECYCLE: Show actual return time for completed bookings */}
                   {node.type === "dropoff" && booking.status === "completed" && booking.actual_return_at && (
-                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 font-mono text-[11px] font-semibold text-emerald-600 shadow-xs">
+                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-ui bg-success-bg border border-success-border font-mono text-xs font-semibold text-success-text shadow-xs">
                       <CheckCircle2 size={13} aria-hidden="true" />
                       <span>Actual: {formatDateShort(booking.actual_return_at)}</span>
                     </div>

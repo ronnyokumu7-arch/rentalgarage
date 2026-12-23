@@ -19,7 +19,7 @@ export default function ActivityTabContent() {
   if (activities.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center">
-        <div className="w-14 h-14 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-3">
+        <div className="w-14 h-14 rounded-ui bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-3">
           <Clock size={24} aria-hidden="true" />
         </div>
         <p className="text-sm font-bold text-[var(--color-ink)]">No recent activity</p>
@@ -36,8 +36,11 @@ export default function ActivityTabContent() {
   return (
     <div className="space-y-2 animate-in fade-in duration-200">
       {activities.map((activity: any) => (
-        <div key={`activity-${activity.id}`} className="p-3 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/40 hover:shadow-sm transition-all duration-200 flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center flex-shrink-0 text-[var(--color-primary)]">
+        <div
+          key={`activity-${activity.id}`}
+          className="p-3 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/40 hover:shadow-sm transition-all duration-200 flex items-start gap-3"
+        >
+          <div className="w-9 h-9 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center flex-shrink-0 text-[var(--color-primary)]">
             <Clock size={16} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">

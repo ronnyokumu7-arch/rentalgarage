@@ -2,15 +2,22 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import React, { useEffect, useState } from "react";
-import { 
-  ShareNetwork as Share2, Copy, Check, CurrencyDollar as DollarSign,
-  Receipt, ArrowUpRight, ShieldCheck, CircleNotch as Loader2,
-  Sparkle as Sparkles
+import {
+  ShareNetwork as Share2,
+  Copy,
+  Check,
+  CurrencyDollar as DollarSign,
+  Receipt,
+  ArrowUpRight,
+  ShieldCheck,
+  CircleNotch as Loader2,
+  Sparkle as Sparkles,
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import { invoicesApi } from "@/lib/api/invoices";
 import { buildCurrentOriginUrl, getInvoiceShareUrl } from "@/lib/public-links";
 import type { Booking, Invoice } from "@/lib/types";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 interface FinancialsWidgetProps {
   booking: Booking;
@@ -19,21 +26,14 @@ interface FinancialsWidgetProps {
   onRefresh?: () => void;
 }
 
-export function FinancialsWidget({
-  booking,
-  initialInvoice,
-  onInvoiceGenerated,
-  onRefresh,
-}: FinancialsWidgetProps) {
+export function FinancialsWidget({ booking, initialInvoice, onInvoiceGenerated, onRefresh }: FinancialsWidgetProps) {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const initialSharePath = initialInvoice?.share_token
     ? `/invoice/${encodeURIComponent(initialInvoice.share_token)}`
     : null;
-  const [shareUrl, setShareUrl] = useState<string | null>(
-    initialSharePath
-  );
+  const [shareUrl, setShareUrl] = useState<string | null>(initialSharePath);
 
   useEffect(() => {
     setShareUrl(initialSharePath ? buildCurrentOriginUrl(initialSharePath) : null);
@@ -143,19 +143,19 @@ export function FinancialsWidget({
   };
 
   return (
-    <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-2xl p-6 shadow-[var(--shadow-card)] space-y-6 relative overflow-hidden group">
+    <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui p-6 shadow-[var(--shadow-card)] space-y-6 relative overflow-hidden group">
       {/* Background Decorative Accent Pill */}
       <div className="absolute -top-12 -right-12 w-32 h-32 bg-[var(--color-primary)]/5 rounded-full blur-2xl pointer-events-none" />
 
       {/* Header Banner */}
       <div className="flex items-center justify-between border-b border-[var(--color-surface-border)] pb-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 text-[var(--color-primary)] border border-[var(--color-primary)]/10 shadow-sm">
+          <div className="p-2.5 rounded-ui bg-gradient-to-br from-[var(--color-primary)]/20 to-[var(--color-primary)]/5 text-[var(--color-primary)] border border-[var(--color-primary)]/10 shadow-sm">
             <Receipt size={18} aria-hidden="true" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-black uppercase tracking-widest text-[var(--color-ink-muted)]">
+              <span className="text-2xs font-black uppercase tracking-widest text-[var(--color-ink-muted)]">
                 Billing & Settlement
               </span>
               <Sparkles size={11} className="text-[var(--color-primary)] animate-pulse" aria-hidden="true" />
@@ -166,18 +166,16 @@ export function FinancialsWidget({
           </div>
         </div>
 
-        <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[var(--color-surface-hover)] text-[var(--color-ink)] border border-[var(--color-surface-border)] shadow-sm">
-          {currency} Ledger
-        </span>
+        <StatusBadge label={`${currency} ledger`} dot={false} />
       </div>
 
       {/* Main Total Display Glassmorphic Card */}
-      <div className="p-5 rounded-2xl bg-gradient-to-br from-[var(--color-surface-hover)]/90 via-[var(--color-surface-hover)]/40 to-transparent border border-[var(--color-surface-border)] space-y-3 relative overflow-hidden shadow-inner">
+      <div className="p-5 rounded-ui bg-gradient-to-br from-[var(--color-surface-hover)]/90 via-[var(--color-surface-hover)]/40 to-transparent border border-[var(--color-surface-border)] space-y-3 relative overflow-hidden shadow-inner">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider">
+          <span className="text-xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider">
             Total Statement Balance
           </span>
-          <div className="p-1.5 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+          <div className="p-1.5 rounded-ui bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
             <DollarSign size={15} aria-hidden="true" />
           </div>
         </div>
@@ -186,7 +184,7 @@ export function FinancialsWidget({
           <div className="text-2xl sm:text-3xl font-black text-[var(--color-ink)] tracking-tight font-mono">
             {currency} {totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
-          <p className="text-[11px] text-[var(--color-ink-muted)] font-medium mt-1">
+          <p className="text-xs text-[var(--color-ink-muted)] font-medium mt-1">
             Includes all rate items, taxes, and service charges.
           </p>
         </div>
@@ -200,10 +198,10 @@ export function FinancialsWidget({
               <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                 <Check size={14} className="stroke-[3]" aria-hidden="true" /> Official Share Link Active
               </span>
-              <span className="text-[10px] font-medium text-[var(--color-ink-muted)]">Valid for 30 days</span>
+              <span className="text-2xs font-medium text-[var(--color-ink-muted)]">Valid for 30 days</span>
             </div>
 
-            <div className="flex items-center gap-2 p-2 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] shadow-sm">
+            <div className="flex items-center gap-2 p-2 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] shadow-sm">
               <input
                 type="text"
                 readOnly
@@ -213,16 +211,20 @@ export function FinancialsWidget({
               <button
                 type="button"
                 onClick={copyToClipboard}
-                className="px-3 py-1.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-surface-border)] text-[var(--color-ink)] hover:text-[var(--color-primary)] transition-all flex items-center gap-1.5 text-xs font-bold shrink-0 shadow-xs"
+                className="px-3 py-1.5 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] text-[var(--color-ink)] hover:text-[var(--color-primary)] transition-all flex items-center gap-1.5 text-xs font-bold shrink-0 shadow-xs"
               >
-                {copied ? <Check size={13} className="text-emerald-500" aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                {copied ? (
+                  <Check size={13} className="text-emerald-500" aria-hidden="true" />
+                ) : (
+                  <Copy size={13} aria-hidden="true" />
+                )}
                 <span>{copied ? "Copied" : "Copy"}</span>
               </button>
               <a
                 href={shareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-lg bg-[var(--color-primary)] text-white hover:opacity-90 transition-all shrink-0 shadow-xs"
+                className="p-2 rounded-ui bg-[var(--color-primary)] text-white hover:opacity-90 transition-all shrink-0 shadow-xs"
                 title="Open Share Link"
               >
                 <ArrowUpRight size={14} aria-hidden="true" />
@@ -234,7 +236,7 @@ export function FinancialsWidget({
             type="button"
             onClick={handleGenerateOfficialInvoice}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-gradient-to-r from-[var(--color-primary)] to-indigo-600 hover:opacity-95 text-white text-xs font-black rounded-xl shadow-md transition-all disabled:opacity-50 group tracking-wide uppercase"
+            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-gradient-to-r from-[var(--color-primary)] to-indigo-600 hover:opacity-95 text-white text-xs font-black rounded-ui shadow-md transition-all disabled:opacity-50 group tracking-wide uppercase"
           >
             {loading ? (
               <>
@@ -252,12 +254,12 @@ export function FinancialsWidget({
       </div>
 
       {/* Security & Audit Footer Note */}
-      <div className="pt-3 border-t border-[var(--color-surface-border)] flex items-center justify-between text-[11px] text-[var(--color-ink-muted)]">
+      <div className="pt-3 border-t border-[var(--color-surface-border)] flex items-center justify-between text-xs text-[var(--color-ink-muted)]">
         <span className="flex items-center gap-1.5 font-medium">
           <ShieldCheck size={13} className="text-emerald-500" aria-hidden="true" />
           Encrypted Billing Protocol
         </span>
-        <span className="font-mono text-[10px] font-bold tracking-wider opacity-80">VERIFIED</span>
+        <span className="font-mono text-2xs font-bold tracking-wider opacity-80">VERIFIED</span>
       </div>
     </div>
   );

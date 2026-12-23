@@ -15,7 +15,11 @@ interface PublicRescheduleModalProps {
 }
 
 export default function PublicRescheduleModal({
-  invoice, isOpen, isSubmitting, onClose, onSubmit,
+  invoice,
+  isOpen,
+  isSubmitting,
+  onClose,
+  onSubmit,
 }: PublicRescheduleModalProps) {
   const [pickupAt, setPickupAt] = useState(invoice.booking_start_date || "");
   const [returnAt, setReturnAt] = useState(invoice.booking_end_date || "");
@@ -61,25 +65,25 @@ export default function PublicRescheduleModal({
   };
 
   const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '0.5rem 0.75rem',
-    borderRadius: '0.5rem',
-    border: '1px solid rgba(28, 25, 23, 0.15)',
-    fontSize: '0.875rem',
-    color: '#1C1917',
-    background: '#FFFFFF',
-    outline: 'none',
-    transition: 'all 0.2s ease',
+    width: "100%",
+    padding: "0.5rem 0.75rem",
+    borderRadius: "var(--radius-ui)",
+    border: "1px solid rgba(28, 25, 23, 0.15)",
+    fontSize: "0.875rem",
+    color: "#1C1917",
+    background: "#FFFFFF",
+    outline: "none",
+    transition: "all 0.2s ease",
   };
 
   const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
-    e.currentTarget.style.borderColor = '#6D28D9';
-    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(109, 40, 217, 0.15)';
+    e.currentTarget.style.borderColor = "#6D28D9";
+    e.currentTarget.style.boxShadow = "0 0 0 3px rgba(109, 40, 217, 0.15)";
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    e.currentTarget.style.borderColor = 'rgba(28, 25, 23, 0.15)';
-    e.currentTarget.style.boxShadow = 'none';
+    e.currentTarget.style.borderColor = "rgba(28, 25, 23, 0.15)";
+    e.currentTarget.style.boxShadow = "none";
   };
 
   return (
@@ -91,124 +95,117 @@ export default function PublicRescheduleModal({
       closeDisabled={isSubmitting}
       bodyClassName="p-6"
     >
-        <div className="mb-4">
-          <div className="flex items-center gap-2">
-            <Calendar size={18} className="text-[var(--color-primary)]" aria-hidden="true" />
-            <p className="text-xs text-[var(--color-ink-muted)]">
-              Propose a new schedule. The quotation will be re-priced and you'll need to confirm again.
-            </p>
-          </div>
+      <div className="mb-4">
+        <div className="flex items-center gap-2">
+          <Calendar size={18} className="text-[var(--color-primary)]" aria-hidden="true" />
+          <p className="text-xs text-[var(--color-ink-muted)]">
+            Propose a new schedule. The quotation will be re-priced and you'll need to confirm again.
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-xs font-semibold mb-1.5" style={{ color: "#57534E" }}>
+            New Pickup Date & Time *
+          </label>
+          <input
+            type="datetime-local"
+            value={toLocalInput(pickupAt)}
+            onChange={(e) => setPickupAt(e.target.value)}
+            style={inputStyle}
+            required
+            disabled={isSubmitting}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold mb-1.5" style={{ color: "#57534E" }}>
+            New Return Date & Time *
+          </label>
+          <input
+            type="datetime-local"
+            value={toLocalInput(returnAt)}
+            onChange={(e) => setReturnAt(e.target.value)}
+            style={inputStyle}
+            required
+            disabled={isSubmitting}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label 
-              className="block text-xs font-semibold mb-1.5"
-              style={{ color: '#57534E' }}
-            >
-              New Pickup Date & Time *
-            </label>
-            <input
-              type="datetime-local"
-              value={toLocalInput(pickupAt)}
-              onChange={(e) => setPickupAt(e.target.value)}
-              style={inputStyle}
-              required
-              disabled={isSubmitting}
-              onFocus={handleFocus}
-              onBlur={handleBlur}
-            />
+        {error && (
+          <div
+            className="p-2 rounded-ui"
+            style={{
+              background: "rgba(185, 28, 28, 0.05)",
+              border: "1px solid rgba(185, 28, 28, 0.20)",
+            }}
+          >
+            <p className="text-xs font-medium" style={{ color: "#B91C1C" }}>
+              {error}
+            </p>
           </div>
-          <div>
-            <label 
-              className="block text-xs font-semibold mb-1.5"
-              style={{ color: '#57534E' }}
-            >
-              New Return Date & Time *
-            </label>
-            <input
-              type="datetime-local"
-              value={toLocalInput(returnAt)}
-              onChange={(e) => setReturnAt(e.target.value)}
-              style={inputStyle}
-              required
-              disabled={isSubmitting}
-              onFocus={handleFocus}
-              onBlur={handleBlur}
-            />
-          </div>
+        )}
 
-          {error && (
-            <div 
-              className="p-2 rounded-lg"
-              style={{
-                background: 'rgba(185, 28, 28, 0.05)',
-                border: '1px solid rgba(185, 28, 28, 0.20)',
-              }}
-            >
-              <p 
-                className="text-xs font-medium"
-                style={{ color: '#B91C1C' }}
-              >
-                {error}
-              </p>
-            </div>
-          )}
-
-          <div className="flex gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="flex-1 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{
-                background: '#FFFFFF',
-                border: '1px solid rgba(28, 25, 23, 0.10)',
-                color: '#44403C',
-                cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                opacity: isSubmitting ? 0.5 : 1,
-              }}
-              onMouseEnter={(e) => {
-                if (!isSubmitting) {
-                  e.currentTarget.style.background = '#F5F3F0';
-                }
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = '#FFFFFF';
-              }}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{
-                background: 'linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%)',
-                color: '#FFFFFF',
-                boxShadow: '0 2px 8px rgba(109, 40, 217, 0.25)',
-                cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                opacity: isSubmitting ? 0.5 : 1,
-              }}
-              onMouseEnter={(e) => {
-                if (!isSubmitting) {
-                  e.currentTarget.style.transform = 'translateY(-1px)';
-                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(109, 40, 217, 0.35)';
-                }
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 2px 8px rgba(109, 40, 217, 0.25)';
-              }}
-            >
-              {isSubmitting ? (
-                <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Updating...</>
-              ) : (
-                <>Update Schedule</>
-              )}
-            </button>
-          </div>
-        </form>
+        <div className="flex gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="flex-1 px-4 py-2.5 rounded-ui text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{
+              background: "#FFFFFF",
+              border: "1px solid rgba(28, 25, 23, 0.10)",
+              color: "#44403C",
+              cursor: isSubmitting ? "not-allowed" : "pointer",
+              opacity: isSubmitting ? 0.5 : 1,
+            }}
+            onMouseEnter={(e) => {
+              if (!isSubmitting) {
+                e.currentTarget.style.background = "#F5F3F0";
+              }
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "#FFFFFF";
+            }}
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-xs font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{
+              background: "linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%)",
+              color: "#FFFFFF",
+              boxShadow: "0 2px 8px rgba(109, 40, 217, 0.25)",
+              cursor: isSubmitting ? "not-allowed" : "pointer",
+              opacity: isSubmitting ? 0.5 : 1,
+            }}
+            onMouseEnter={(e) => {
+              if (!isSubmitting) {
+                e.currentTarget.style.transform = "translateY(-1px)";
+                e.currentTarget.style.boxShadow = "0 4px 12px rgba(109, 40, 217, 0.35)";
+              }
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = "translateY(0)";
+              e.currentTarget.style.boxShadow = "0 2px 8px rgba(109, 40, 217, 0.25)";
+            }}
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Updating...
+              </>
+            ) : (
+              <>Update Schedule</>
+            )}
+          </button>
+        </div>
+      </form>
     </Modal>
   );
 }

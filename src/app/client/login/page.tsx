@@ -39,7 +39,7 @@ function ClientLoginContent() {
     setMounted(true);
   }, []);
 
-  const tenantId = useShared ? null : linkTenantId ?? storedTenantId;
+  const tenantId = useShared ? null : (linkTenantId ?? storedTenantId);
   const { brand, notFound } = useAgencyBrand(tenantId);
 
   const useAnotherAccount = () => {

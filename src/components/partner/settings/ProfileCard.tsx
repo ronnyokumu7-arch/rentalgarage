@@ -28,7 +28,10 @@ export default function ProfileCard({ partner, agencyName }: { partner: Partner;
           <ProfileFact label="Name" value={partner.full_name} />
           <ProfileFact label="Email" value={partner.email} />
           <ProfileFact label="Phone" value={partner.phone_number} />
-          <ProfileFact label="Last sign-in" value={partner.last_login_at ? formatDateTime(partner.last_login_at) : "—"} />
+          <ProfileFact
+            label="Last sign-in"
+            value={partner.last_login_at ? formatDateTime(partner.last_login_at) : "—"}
+          />
         </dl>
         <p className="mt-5 text-xs text-ink-subtle">
           Your name is on your contract, so {agencyName ?? "your agency"} changes it for you.

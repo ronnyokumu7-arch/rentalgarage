@@ -2,14 +2,15 @@
 
 import React from "react";
 import { Download, Eye, Upload, X } from "@phosphor-icons/react/ssr";
-import Badge from "./Badge";
+import StatusBadge from "./StatusBadge";
+import type { StatusTone } from "@/lib/status";
 
 interface DocumentCardProps {
   title: string;
   type: "contract" | "invoice" | "receipt" | "report" | "identity" | "license" | "other";
   date?: string;
   amount?: string;
-  status?: { label: string; variant: "success" | "warning" | "danger" | "accent" | "neutral" };
+  status?: { label: string; tone: StatusTone };
   imageUrl?: string;
   onView?: () => void;
   onDownload?: () => void;
@@ -31,7 +32,6 @@ export default function DocumentCard({
   onRemove,
   className = "",
 }: DocumentCardProps) {
-
   return (
     <div className={`card !p-0 overflow-hidden ${className}`}>
       {/* Image Preview */}
@@ -64,16 +64,10 @@ export default function DocumentCard({
               )}
             </div>
           </div>
-          {status && (
-            <Badge variant={status.variant} size="sm">
-              {status.label}
-            </Badge>
-          )}
+          {status && <StatusBadge label={status.label} tone={status.tone} size="sm" dot={false} />}
         </div>
 
-        {amount && (
-          <p className="text-lg font-bold text-ink mb-3">{amount}</p>
-        )}
+        {amount && <p className="text-lg font-bold text-ink mb-3">{amount}</p>}
 
         {/* Actions */}
         <div className="flex items-center gap-2">

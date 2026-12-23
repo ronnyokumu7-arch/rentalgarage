@@ -22,10 +22,7 @@ const CACHE_TTL_MS = 5 * 60 * 1000; // refresh 2 min before the 10-min expiry
 
 const signedCache = new Map<string, { url: string; expiresAt: number }>();
 
-export async function fetchSignedUrl(
-  storedUrl: string | null | undefined,
-  bustCache = false,
-): Promise<string | null> {
+export async function fetchSignedUrl(storedUrl: string | null | undefined, bustCache = false): Promise<string | null> {
   if (!storedUrl) return null;
 
   const idx = storedUrl.indexOf(MARKER);
@@ -44,9 +41,7 @@ export async function fetchSignedUrl(
     // Carrier proxies cache the response (the signed URL) aggressively;
     // this param changes the URL, forcing them to re-fetch.
     const bust = bustCache ? `?_=${Date.now()}` : "";
-    const res = await apiClient.get<{ url: string; ttl_seconds: number }>(
-      `/files/${relativePath}/signed${bust}`,
-    );
+    const res = await apiClient.get<{ url: string; ttl_seconds: number }>(`/files/${relativePath}/signed${bust}`);
     signedCache.set(relativePath, {
       url: res.data.url,
       expiresAt: Date.now() + CACHE_TTL_MS,
@@ -66,12 +61,7 @@ interface SecureImageProps {
   fallback?: ReactNode;
 }
 
-export default function SecureImage({
-  src,
-  alt,
-  className,
-  fallback = null,
-}: SecureImageProps) {
+export default function SecureImage({ src, alt, className, fallback = null }: SecureImageProps) {
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -102,7 +92,7 @@ export default function SecureImage({
       className={className}
       onError={() => setFailed(true)}
       draggable={false}
-      referrerPolicy="no-referrer"  // ✅ ADD THIS LINE
+      referrerPolicy="no-referrer" // ✅ ADD THIS LINE
     />
   );
 }

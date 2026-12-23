@@ -19,8 +19,15 @@ interface ConfirmDestructiveModalProps {
 }
 
 export default function ConfirmDestructiveModal({
-  open, title, message, confirmWord, confirmLabel = "Confirm",
-  dangerVariant = "danger", loading = false, onConfirm, onCancel,
+  open,
+  title,
+  message,
+  confirmWord,
+  confirmLabel = "Confirm",
+  dangerVariant = "danger",
+  loading = false,
+  onConfirm,
+  onCancel,
 }: ConfirmDestructiveModalProps) {
   const [input, setInput] = useState("");
   const canConfirm = input === confirmWord;
@@ -41,14 +48,7 @@ export default function ConfirmDestructiveModal({
         };
 
   return (
-    <Modal
-      open={open}
-      onClose={onCancel}
-      title={title}
-      subtitle={message}
-      size="sm"
-      bodyClassName="p-0"
-    >
+    <Modal open={open} onClose={onCancel} title={title} subtitle={message} size="sm" bodyClassName="p-0">
       <div className="p-5 space-y-3">
         <div>
           <span className="label">

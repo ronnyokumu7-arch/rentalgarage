@@ -8,7 +8,7 @@ import BackToPartner from "@/components/agency-partners/contract/BackToPartner";
 import SendContractPanel from "@/components/agency-partners/contract/SendContractPanel";
 import PartnersGate from "@/components/agency-partners/shared/PartnersGate";
 import ContractDocument from "@/components/partner-contract/ContractDocument";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import EmptyState from "@/components/ui/EmptyState";
 import SkeletonCard from "@/components/ui/SkeletonCard";
 import { useSetPageHeader } from "@/context/page-header-context";
@@ -35,7 +35,7 @@ export default function PrepareContractPage() {
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
           {!prep.lease ? (
-            <div className="rounded-3xl border border-surface-border bg-surface">
+            <div className="rounded-ui border border-surface-border bg-surface">
               <EmptyState
                 icon={CalendarX}
                 title="Choose how long the lease lasts"
@@ -43,7 +43,7 @@ export default function PrepareContractPage() {
               />
             </div>
           ) : prep.preview.data ? (
-            <ContractDocument terms={prep.preview.data.terms} badge={<Badge variant="info" dot>Preview</Badge>} />
+            <ContractDocument terms={prep.preview.data.terms} badge={<StatusBadge label="Preview" tone="info" />} />
           ) : (
             <SkeletonCard variant="card" rows={10} />
           )}

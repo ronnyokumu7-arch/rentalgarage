@@ -44,8 +44,8 @@ export default function SharedLoginFlow() {
       return (
         <div className="space-y-4">
           <FormAlert tone="warning">
-            We couldn&apos;t find a portal account you can open with these details. Use the login link your agency
-            sent you, or ask them to check your details.
+            We couldn&apos;t find a portal account you can open with these details. Use the login link your agency sent
+            you, or ask them to check your details.
           </FormAlert>
           <p className="text-center text-xs">
             <button type="button" onClick={flow.startOver} className="text-primary font-semibold hover:underline">

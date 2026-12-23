@@ -1,7 +1,5 @@
 import { useRouter } from "next/navigation";
-import {
-  Car, Archive, Shield, Prohibit as Ban, Wrench, PencilSimple as Pencil,
-} from "@phosphor-icons/react/ssr";
+import { Car, Archive, Shield, Prohibit as Ban, Wrench, PencilSimple as Pencil } from "@phosphor-icons/react/ssr";
 import type { RowAction } from "@/components/ui/CardGrid";
 import type { Vehicle } from "@/lib/types";
 

@@ -15,7 +15,7 @@ export default function SubmitButton({ loading, loadingLabel, disabled, children
       type="submit"
       disabled={loading || disabled}
       aria-busy={loading}
-      className="btn-primary w-full py-2.5 rounded-lg font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+      className="btn-primary w-full py-2.5 rounded-ui font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
     >
       {loading ? (
         <>

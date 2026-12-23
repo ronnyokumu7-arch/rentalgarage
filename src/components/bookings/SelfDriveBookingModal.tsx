@@ -26,14 +26,14 @@ export default function SelfDriveBookingModal({ isOpen, onClose }: SelfDriveBook
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all duration-150"
+            className="px-4 py-2.5 rounded-ui text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all duration-150"
           >
             Cancel
           </button>
           <button
             type="submit"
             form="selfdrive-booking-form"
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary-hover)] shadow-lg shadow-[var(--color-primary)]/25 hover:shadow-[var(--color-primary)]/40 transition-all active:scale-[0.98]"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-ui text-sm font-bold text-white bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary-hover)] shadow-lg shadow-[var(--color-primary)]/25 hover:shadow-[var(--color-primary)]/40 transition-all active:scale-[0.98]"
           >
             <CheckCircle size={16} aria-hidden="true" />
             Create Booking

@@ -5,9 +5,7 @@ import { Car, Truck, Van, Motorcycle, CarProfile } from "@phosphor-icons/react/s
 import brands from "car-brand-logos/brands.json";
 import type { Vehicle } from "@/lib/types";
 
-type BodyType =
-  | "sedan" | "suv" | "pickup" | "van" | "bus"
-  | "motorcycle" | "coupe" | "hatchback" | "truck";
+type BodyType = "sedan" | "suv" | "pickup" | "van" | "bus" | "motorcycle" | "coupe" | "hatchback" | "truck";
 
 /** Body-type → icon, used only when there is no real photo or brand logo. */
 const BODY_TYPE_ICONS: Record<BodyType, React.ElementType> = {
@@ -30,16 +28,30 @@ const BODY_TYPE_PATTERNS: Array<[BodyType, RegExp]> = [
   ["pickup", /\b(pickup|pick-up|hilux|ranger|navara|d-max|amarok|tundra|f-?150)\b/],
   ["bus", /\b(bus|coaster|rosa|matatu|coach)\b/],
   ["van", /\b(van|hiace|caravan|urvan|transit|sprinter|nv350|kangoo|probox)\b/],
-  ["suv", /\b(suv|prado|land ?cruiser|landcruiser|land ?rover|x[1-7]|q[3-8]|rav-?4|cr-?v|tucson|santa ?fe|fortuner|harrier|murano|patrol|sequoia|4runner|hilux ?surf)\b/],
+  [
+    "suv",
+    /\b(suv|prado|land ?cruiser|landcruiser|land ?rover|x[1-7]|q[3-8]|rav-?4|cr-?v|tucson|santa ?fe|fortuner|harrier|murano|patrol|sequoia|4runner|hilux ?surf)\b/,
+  ],
   ["coupe", /\b(coupe|coupé|convertible|cabriolet|roadster|gt-?r)\b/],
   ["hatchback", /\b(hatchback|hatch|fit|vitz|yaris|swift|demio|march|note|picanto|golf|polo|i20)\b/],
-  ["sedan", /\b(sedan|saloon|corolla|premio|axio|allion|mark ?x|camry|accord|civic|mazda ?3|mazda ?6|passat|benz|e-?class|c-?class|5-?series|3-?series|lexus|impreza|legacy|teana)\b/],
+  [
+    "sedan",
+    /\b(sedan|saloon|corolla|premio|axio|allion|mark ?x|camry|accord|civic|mazda ?3|mazda ?6|passat|benz|e-?class|c-?class|5-?series|3-?series|lexus|impreza|legacy|teana)\b/,
+  ],
 ];
 
 // The stored body type (src/lib/fleet/body-types.ts) mapped to an icon shape.
 const STORED_TO_ICON: Record<string, BodyType> = {
-  hatchback: "hatchback", sedan: "sedan", station_wagon: "sedan", mid_suv: "suv", suv: "suv",
-  pickup: "pickup", van: "van", minibus: "bus", coupe: "coupe", convertible: "coupe",
+  hatchback: "hatchback",
+  sedan: "sedan",
+  station_wagon: "sedan",
+  mid_suv: "suv",
+  suv: "suv",
+  pickup: "pickup",
+  van: "van",
+  minibus: "bus",
+  coupe: "coupe",
+  convertible: "coupe",
 };
 
 function inferBodyType(vehicle: Vehicle): BodyType | null {

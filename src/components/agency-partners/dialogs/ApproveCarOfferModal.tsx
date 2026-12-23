@@ -40,7 +40,7 @@ export default function ApproveCarOfferModal({ partner, offer, onClose }: Props)
         client_daily_rate: clientAmount,
         ...(mileage ? { current_mileage: Number(mileage) } : {}),
         ...(note.trim() ? { note: note.trim() } : {}),
-      }),
+      })
     );
     if (ok) onClose();
   };
@@ -94,7 +94,8 @@ export default function ApproveCarOfferModal({ partner, offer, onClose }: Props)
         placeholder="Optional, e.g. Bring it in on Monday for photos"
       />
       <p className="text-xs text-ink-subtle">
-        The car joins your fleet awaiting activation, with its insurance and documents. Activate it from Fleet when it&apos;s ready for clients.
+        The car joins your fleet awaiting activation, with its insurance and documents. Activate it from Fleet when
+        it&apos;s ready for clients.
       </p>
     </FormModal>
   );

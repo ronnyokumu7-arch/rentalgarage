@@ -10,7 +10,7 @@ import { payChoiceLabel } from "@/lib/partner/pay";
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">{label}</dt>
+      <dt className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">{label}</dt>
       <dd className="mt-1 truncate text-sm font-semibold text-ink-primary">{value}</dd>
     </div>
   );
@@ -18,7 +18,11 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 export default function OfferSummaryCard({ offer }: { offer: CarOffer }) {
   return (
-    <PortalCard icon={CarProfile} title="What you sent" description={offer.submitted_at ? `Sent ${formatDay(offer.submitted_at)}.` : undefined}>
+    <PortalCard
+      icon={CarProfile}
+      title="What you sent"
+      description={offer.submitted_at ? `Sent ${formatDay(offer.submitted_at)}.` : undefined}
+    >
       <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
         <Fact label="Make" value={offer.make} />
         <Fact label="Model" value={offer.model} />
@@ -35,7 +39,10 @@ export default function OfferSummaryCard({ offer }: { offer: CarOffer }) {
       {offer.features.length > 0 && (
         <ul className="mt-6 flex flex-wrap gap-2">
           {offer.features.map((f) => (
-            <li key={f} className="rounded-full border border-surface-border bg-surface-hover px-3 py-1 text-xs font-medium text-ink-secondary">
+            <li
+              key={f}
+              className="rounded-full border border-surface-border bg-surface-hover px-3 py-1 text-xs font-medium text-ink-secondary"
+            >
               {f}
             </li>
           ))}

@@ -15,8 +15,7 @@ export function useAgencyPartner(partnerId: number) {
     queryFn: () => agencyPartnersApi.get(partnerId),
     enabled: isAdmin && valid,
   });
-  const notFound =
-    !valid || (query.error instanceof AxiosError && query.error.response?.status === 404);
+  const notFound = !valid || (query.error instanceof AxiosError && query.error.response?.status === 404);
   return {
     detail: query.data ?? null,
     loading: !ready || (isAdmin && valid && query.isPending),

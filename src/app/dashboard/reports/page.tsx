@@ -13,9 +13,7 @@ export default function ReportsPage() {
             <LineChart size={28} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />
           </span>
 
-          <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight">
-            Reports
-          </h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight">Reports</h1>
         </div>
         {/* ✅ Subheading aligns to icon's left edge, standard font size */}
         <p className="text-sm sm:text-base leading-relaxed text-[var(--color-ink-muted)] mt-1">
@@ -23,7 +21,7 @@ export default function ReportsPage() {
         </p>
       </div>
 
-      <div className="p-12 text-center bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
+      <div className="p-12 text-center bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
         <LineChart size={48} className="mx-auto text-[var(--color-ink-subtle)] mb-4" aria-hidden="true" />
         <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">Reports & Analytics Hub</h3>
         <p className="text-sm text-[var(--color-ink-muted)] max-w-md mx-auto">

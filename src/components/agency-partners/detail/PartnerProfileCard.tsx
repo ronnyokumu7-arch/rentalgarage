@@ -14,8 +14,7 @@ function bankText(p: AgencyPartner): string {
   return parts.length ? parts.join(" · ") : "—";
 }
 
-const hasPayoutDetails = (p: AgencyPartner) =>
-  Boolean(p.mpesa_phone?.trim() || p.bank_account_number?.trim());
+const hasPayoutDetails = (p: AgencyPartner) => Boolean(p.mpesa_phone?.trim() || p.bank_account_number?.trim());
 
 export default function PartnerProfileCard({ partner, onEdit }: { partner: AgencyPartner; onEdit: () => void }) {
   const invite = partner.account_status === "invited" ? inviteNotice(partner.invite_expires_at) : null;
@@ -24,7 +23,7 @@ export default function PartnerProfileCard({ partner, onEdit }: { partner: Agenc
       title="Contact & payout details"
       icon={IdentificationCard}
       actions={
-        <button type="button" onClick={onEdit} className="btn-ghost rounded-lg px-3 py-1.5 text-xs font-semibold">
+        <button type="button" onClick={onEdit} className="btn-ghost rounded-ui px-3 py-1.5 text-xs font-semibold">
           Edit
         </button>
       }

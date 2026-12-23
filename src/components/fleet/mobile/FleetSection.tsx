@@ -1,7 +1,11 @@
 // src/components/fleet/mobile/FleetSection.tsx
 "use client";
 
-import { CaretDown as ChevronDown, CaretRight as ChevronRight, DotsThree as MoreHorizontal } from "@phosphor-icons/react/ssr";
+import {
+  CaretDown as ChevronDown,
+  CaretRight as ChevronRight,
+  DotsThree as MoreHorizontal,
+} from "@phosphor-icons/react/ssr";
 import FleetVehicleRow from "./FleetVehicleRow";
 import type { Vehicle } from "@/lib/types";
 import type { FleetSectionData } from "./types";
@@ -42,20 +46,14 @@ export default function FleetSection({
   return (
     <div className="w-full">
       {/* Section header */}
-      <div
-        className={`flex items-center justify-between px-3 py-2 ${
-          isFirst ? "rounded-t-2xl" : ""
-        }`}
-      >
+      <div className={`flex items-center justify-between px-3 py-2 ${isFirst ? "rounded-t-ui" : ""}`}>
         <button
           type="button"
           onClick={() => !isUngrouped && onToggleCollapse()}
           className="flex items-center gap-2 min-w-0 flex-1 group"
         >
           {isUngrouped ? (
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink-subtle)]">
-              All units
-            </span>
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink-subtle)]">All units</span>
           ) : (
             <>
               <div className="w-5 h-5 flex items-center justify-center shrink-0">
@@ -65,10 +63,10 @@ export default function FleetSection({
                   <ChevronDown size={14} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
                 )}
               </div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink)] truncate group-hover:text-[var(--color-primary)] transition-colors">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink)] truncate group-hover:text-[var(--color-primary)] transition-colors">
                 {section.collection!.name}
               </span>
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-[var(--color-ink-muted)] tabular-nums">
+              <span className="text-2xs font-bold px-1.5 py-0.5 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-[var(--color-ink-muted)] tabular-nums">
                 {section.vehicles.length}
               </span>
             </>
@@ -78,7 +76,7 @@ export default function FleetSection({
           <button
             type="button"
             onClick={onEditCollection}
-            className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--color-ink-subtle)] hover:bg-[var(--color-surface-hover)] transition-colors"
+            className="w-7 h-7 rounded-ui flex items-center justify-center text-[var(--color-ink-subtle)] hover:bg-[var(--color-surface-hover)] transition-colors"
             aria-label="Edit collection"
           >
             <MoreHorizontal size={14} aria-hidden="true" />
@@ -92,7 +90,7 @@ export default function FleetSection({
           {section.vehicles.map((item) => (
             <div
               key={item.id}
-              className="rounded-2xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] overflow-hidden shadow-sm"
+              className="rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] overflow-hidden shadow-sm"
             >
               <FleetVehicleRow
                 item={item}

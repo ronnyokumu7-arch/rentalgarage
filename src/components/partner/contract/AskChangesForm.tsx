@@ -37,14 +37,14 @@ export default function AskChangesForm({ agencyName, sending, onSend, onBack }: 
         <button
           type="button"
           onClick={onBack}
-          className="rounded-xl border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+          className="rounded-ui border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
         >
           Back
         </button>
         <button
           type="submit"
           disabled={!ok || sending}
-          className="btn-primary flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-primary flex items-center justify-center gap-2 rounded-ui px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
         >
           {sending ? <Spinner size="sm" color="white" /> : <ChatText size={16} weight="bold" aria-hidden="true" />}
           Send

@@ -122,11 +122,19 @@ export function useTaskForm(editingTask: Task | null = null) {
           options = data.map((c: any) => ({ id: c.id, label: c.full_name, subLabel: c.phone || c.email }));
         } else if (targetType === "vehicle") {
           const data = await vehiclesApi.list();
-          options = data.map((v: any) => ({ id: v.id, label: `${v.make} ${v.model} (${v.plate_number})`, subLabel: v.status }));
+          options = data.map((v: any) => ({
+            id: v.id,
+            label: `${v.make} ${v.model} (${v.plate_number})`,
+            subLabel: v.status,
+          }));
         } else if (targetType === "booking") {
           const data = await bookingsApi.list({ page_size: 50 });
-          options = data.map((b: any) => ({ id: b.id, label: `Booking #${b.booking_number || b.id}`, subLabel: b.client_name || b.start_date }));
-        } 
+          options = data.map((b: any) => ({
+            id: b.id,
+            label: `Booking #${b.booking_number || b.id}`,
+            subLabel: b.client_name || b.start_date,
+          }));
+        }
         setRelationOptions(options);
       } catch (error) {
         console.error(`Failed to fetch ${targetType} options`, error);
@@ -177,7 +185,7 @@ export function useTaskForm(editingTask: Task | null = null) {
     } catch (error: any) {
       // ✅ FIX: Safely parse FastAPI/Zod validation errors to prevent React crash
       let errorMessage = "Failed to save task";
-      
+
       if (error.response?.data?.detail) {
         if (Array.isArray(error.response.data.detail)) {
           // Extract the 'msg' string from each validation error object
@@ -186,7 +194,7 @@ export function useTaskForm(editingTask: Task | null = null) {
           errorMessage = error.response.data.detail;
         }
       }
-      
+
       toast.error(errorMessage);
       return false;
     } finally {
@@ -195,16 +203,25 @@ export function useTaskForm(editingTask: Task | null = null) {
   };
 
   return {
-    title, setTitle,
-    description, setDescription,
-    category, setCategory,
-    priority, setPriority,
-    startDate, setStartDate,
-    dueDate, setDueDate,
-    userId, setUserId,
-    department, setDepartment,
+    title,
+    setTitle,
+    description,
+    setDescription,
+    category,
+    setCategory,
+    priority,
+    setPriority,
+    startDate,
+    setStartDate,
+    dueDate,
+    setDueDate,
+    userId,
+    setUserId,
+    department,
+    setDepartment,
     targetType,
-    targetId, setTargetId,
+    targetId,
+    setTargetId,
     relationOptions,
     loadingRelations,
     users,

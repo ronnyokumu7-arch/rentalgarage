@@ -3,7 +3,7 @@
 "use client";
 
 import { CalendarX } from "@phosphor-icons/react";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import EmptyState from "@/components/ui/EmptyState";
 import SectionCard from "@/components/ui/SectionCard";
 import SkeletonCard from "@/components/ui/SkeletonCard";
@@ -19,7 +19,7 @@ export default function PartnerTimeOffCard({ partnerId, dialogs }: { partnerId: 
       title="Time off"
       subtitle="Days the partner asked to keep a car free. Approved days can't be booked."
       icon={CalendarX}
-      actions={waiting > 0 ? <Badge variant="warning" size="sm" dot>{`${waiting} waiting`}</Badge> : undefined}
+      actions={waiting > 0 ? <StatusBadge label={`${waiting} waiting`} tone="warning" size="sm" /> : undefined}
     >
       {loading ? (
         <SkeletonCard variant="list" rows={2} />
@@ -30,7 +30,7 @@ export default function PartnerTimeOffCard({ partnerId, dialogs }: { partnerId: 
           title="Couldn't load time off"
           description="Check your connection and try again."
           action={
-            <button type="button" onClick={retry} className="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold">
+            <button type="button" onClick={retry} className="btn-primary rounded-ui px-3 py-1.5 text-xs font-semibold">
               Try again
             </button>
           }

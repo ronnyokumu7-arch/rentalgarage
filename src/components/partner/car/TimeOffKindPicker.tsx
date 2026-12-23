@@ -30,10 +30,8 @@ export default function TimeOffKindPicker({ value, onChange, personalPrice }: Pr
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(option)}
-            className={`flex min-w-0 items-start gap-3 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
-              selected
-                ? "border-primary bg-primary-subtle"
-                : "border-surface-border bg-surface hover:bg-surface-hover"
+            className={`flex min-w-0 items-start gap-3 rounded-ui border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+              selected ? "border-primary bg-primary-subtle" : "border-surface-border bg-surface hover:bg-surface-hover"
             }`}
           >
             <OptionIcon
@@ -43,7 +41,9 @@ export default function TimeOffKindPicker({ value, onChange, personalPrice }: Pr
               className={`mt-0.5 shrink-0 ${selected ? "text-primary" : "text-ink-subtle"}`}
             />
             <span className="min-w-0">
-              <span className={`block text-sm font-semibold ${selected ? "text-primary" : "text-ink-primary"}`}>{label}</span>
+              <span className={`block text-sm font-semibold ${selected ? "text-primary" : "text-ink-primary"}`}>
+                {label}
+              </span>
               <span className="block text-xs text-ink-muted">
                 {personalPrice ? (option === "personal" ? `${money(personalPrice)} a day` : "Free") : hint}
               </span>

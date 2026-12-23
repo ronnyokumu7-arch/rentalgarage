@@ -10,7 +10,8 @@ import Pagination from "@/components/ui/Pagination";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import InviteButton from "@/components/agency-partners/list/InviteButton";
 import PartnerAvatar from "@/components/agency-partners/shared/PartnerAvatar";
-import PartnerStatusBadge from "@/components/agency-partners/shared/PartnerStatusBadge";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { statusOf, PARTNER_ACCOUNT_STATUS } from "@/lib/status";
 import { PARTNERS_PAGE_SIZE, type usePartnerListView } from "@/hooks/agency-partners/usePartnerListView";
 import { formatDay, partnerPath } from "@/lib/agency-partners/format";
 import type { PartnerListItem } from "@/lib/agency-partners/types";
@@ -54,7 +55,9 @@ export default function PartnersCards({ view, loading, onInvite }: PartnersCards
           icon={Handshake}
           compact
           title={view.filtering ? "No partners match" : "No partners yet"}
-          description={view.filtering ? "Try a different search or filter." : "Invite car owners whose cars you rent out."}
+          description={
+            view.filtering ? "Try a different search or filter." : "Invite car owners whose cars you rent out."
+          }
         />
       ) : (
         <CardGrid
@@ -65,7 +68,7 @@ export default function PartnersCards({ view, loading, onInvite }: PartnersCards
           onCardClick={open}
           renderCardHeader={({ item }) => (
             <div className="flex w-full items-center gap-3">
-              <PartnerAvatar name={item.full_name} />
+              <PartnerAvatar name={item.full_name} status={statusOf(PARTNER_ACCOUNT_STATUS, item.account_status)} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-ink-primary truncate">{item.full_name}</p>
                 <p className="text-xs text-ink-muted truncate">{item.email}</p>
@@ -76,7 +79,7 @@ export default function PartnersCards({ view, loading, onInvite }: PartnersCards
           renderCardBody={({ item }) => (
             <div className="mt-3 space-y-2 border-t border-surface-border pt-3">
               <div className="flex items-center justify-between gap-2">
-                <PartnerStatusBadge status={item.account_status} />
+                <StatusBadge {...statusOf(PARTNER_ACCOUNT_STATUS, item.account_status)} />
                 <span className="flex items-center gap-1 text-xs font-semibold text-ink-secondary">
                   <Car size={14} aria-hidden="true" />
                   {item.vehicle_count} {item.vehicle_count === 1 ? "car" : "cars"}

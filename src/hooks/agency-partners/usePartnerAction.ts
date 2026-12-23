@@ -17,7 +17,7 @@ export function usePartnerAction(partnerId?: number) {
 
   /** Resolves to the action's result, or null if it failed (the error is on `error`). */
   const submit = useCallback(
-    async <T,>(action: () => Promise<T>): Promise<T | null> => {
+    async <T>(action: () => Promise<T>): Promise<T | null> => {
       let result: T | null = null;
       const ok = await run(async () => {
         result = await action();
@@ -32,7 +32,7 @@ export function usePartnerAction(partnerId?: number) {
       ]);
       return result;
     },
-    [run, queryClient, scope, partnerId],
+    [run, queryClient, scope, partnerId]
   );
 
   return {

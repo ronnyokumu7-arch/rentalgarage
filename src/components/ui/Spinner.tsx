@@ -49,9 +49,7 @@ export default function Spinner({
     return (
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-surface/80 backdrop-blur-sm">
         {spinnerEl}
-        {label && (
-          <p className="mt-4 text-sm font-medium text-ink-muted">{label}</p>
-        )}
+        {label && <p className="mt-4 text-sm font-medium text-ink-muted">{label}</p>}
       </div>
     );
   }
@@ -60,9 +58,7 @@ export default function Spinner({
     return (
       <div className="flex flex-col items-center justify-center py-12">
         {spinnerEl}
-        {label && (
-          <p className="mt-4 text-sm font-medium text-ink-muted">{label}</p>
-        )}
+        {label && <p className="mt-4 text-sm font-medium text-ink-muted">{label}</p>}
       </div>
     );
   }

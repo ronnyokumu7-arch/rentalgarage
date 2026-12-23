@@ -23,17 +23,17 @@ const DISPLAY_LABELS: Record<string, string> = {
  */
 const ROUTE_ACCENT: Array<{ match: string; color: string }> = [
   { match: "/dashboard/bookings", color: "var(--color-primary)" },
-  { match: "/dashboard/fleet",    color: "var(--color-primary)" },
-  { match: "/dashboard/clients",  color: "var(--color-primary)" },
-  { match: "/dashboard",          color: "var(--color-primary)" },
+  { match: "/dashboard/fleet", color: "var(--color-primary)" },
+  { match: "/dashboard/clients", color: "var(--color-primary)" },
+  { match: "/dashboard", color: "var(--color-primary)" },
   { match: "/dashboard/financials", color: "var(--color-primary)" },
   // ✅ PullUp nav pages — still tint the border so users know something is active
-  { match: "/dashboard/users",     color: "var(--color-primary)" },
-  { match: "/dashboard/drivers",   color: "var(--color-primary)" },
+  { match: "/dashboard/users", color: "var(--color-primary)" },
+  { match: "/dashboard/drivers", color: "var(--color-primary)" },
   { match: "/dashboard/partners", color: "var(--color-primary)" },
-  { match: "/dashboard/tasks",     color: "var(--color-primary)" },
-  { match: "/dashboard/settings",  color: "var(--color-primary)" },
-  { match: "/dashboard/reports",   color: "var(--color-primary)" },
+  { match: "/dashboard/tasks", color: "var(--color-primary)" },
+  { match: "/dashboard/settings", color: "var(--color-primary)" },
+  { match: "/dashboard/reports", color: "var(--color-primary)" },
 ];
 
 export default function BottomNav({ navItems }: BottomNavProps) {
@@ -41,9 +41,7 @@ export default function BottomNav({ navItems }: BottomNavProps) {
 
   const isActive = (href?: string, children?: { href: string }[]) => {
     if (children && children.length > 0) {
-      return children.some(
-        (c) => pathname === c.href || pathname.startsWith(c.href + "/")
-      );
+      return children.some((c) => pathname === c.href || pathname.startsWith(c.href + "/"));
     }
     if (!href) return false;
     if (href === "/dashboard" || href === "/super-admin") {
@@ -74,20 +72,16 @@ export default function BottomNav({ navItems }: BottomNavProps) {
 
   const visibleItems = mobileItems.slice(0, 4);
 
-  const getDisplayLabel = (label: string) =>
-    DISPLAY_LABELS[label.toLowerCase()] ?? label;
+  const getDisplayLabel = (label: string) => DISPLAY_LABELS[label.toLowerCase()] ?? label;
 
   // ✅ Resolve the accent color: match against the current route
   const accentColor =
-    ROUTE_ACCENT.find(({ match }) => pathname === match || pathname.startsWith(match + "/"))
-      ?.color ?? "var(--color-ink-muted)";
+    ROUTE_ACCENT.find(({ match }) => pathname === match || pathname.startsWith(match + "/"))?.color ??
+    "var(--color-ink-muted)";
 
   return (
     <div className="relative bg-[var(--color-surface)]/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.06)]">
-      <nav
-        className="relative flex items-center justify-around h-[68px] px-2"
-        aria-label="Primary navigation"
-      >
+      <nav className="relative flex items-center justify-around h-[68px] px-2" aria-label="Primary navigation">
         {/* ✅ Feather-thin masked border — always visible, color reflects active route */}
         <div
           aria-hidden="true"
@@ -95,10 +89,8 @@ export default function BottomNav({ navItems }: BottomNavProps) {
           style={{
             height: "0.5px",
             backgroundColor: accentColor,
-            maskImage:
-              "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
-            WebkitMaskImage:
-              "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+            maskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+            WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
             opacity: 0.8,
           }}
         />
@@ -126,10 +118,8 @@ export default function BottomNav({ navItems }: BottomNavProps) {
               </div>
 
               <span
-                className={`text-[10px] font-semibold leading-none transition-colors duration-200 ${
-                  active
-                    ? "text-[var(--color-primary)]"
-                    : "text-[var(--color-ink-muted)]"
+                className={`text-2xs font-semibold leading-none transition-colors duration-200 ${
+                  active ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"
                 }`}
               >
                 {displayLabel}

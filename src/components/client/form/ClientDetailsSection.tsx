@@ -1,9 +1,7 @@
 // src/components/client/form/ClientDetailsSection.tsx
 "use client";
 
-import {
-  User, Camera, Upload, Envelope as Mail, CreditCard, FileText,
-} from "@phosphor-icons/react/ssr";
+import { User, Camera, Upload, Envelope as Mail, CreditCard, FileText } from "@phosphor-icons/react/ssr";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
@@ -21,10 +19,8 @@ interface ClientDetailsSectionProps extends SectionProps {
   existingIdFront?: string | null;
 }
 
-const labelClass =
-  "block text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
-const sectionClass =
-  "bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] p-4 sm:p-5";
+const labelClass = "block text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
+const sectionClass = "bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-4 sm:p-5";
 
 export default function ClientDetailsSection({
   formData,
@@ -46,7 +42,7 @@ export default function ClientDetailsSection({
       {/* Header with avatar */}
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center">
+          <div className="w-7 h-7 rounded-ui bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center">
             <User size={16} aria-hidden="true" />
           </div>
           <h3 className="text-sm font-bold text-[var(--color-ink)]">Client Details</h3>
@@ -56,15 +52,12 @@ export default function ClientDetailsSection({
           <label className="relative group cursor-pointer">
             <div className="w-14 h-14 rounded-full bg-[var(--color-surface-hover)] border-2 border-dashed border-[var(--color-surface-border)] group-hover:border-[var(--color-primary)] flex items-center justify-center overflow-hidden transition-all">
               {avatarFile ? (
-                <img
-                  src={URL.createObjectURL(avatarFile)}
-                  alt="Avatar"
-                  className="w-full h-full object-cover"
-                />
+                <img src={URL.createObjectURL(avatarFile)} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
                 <Camera
                   size={16}
-                  className="text-[var(--color-ink-subtle)] group-hover:text-[var(--color-primary)] transition-colors" aria-hidden="true"
+                  className="text-[var(--color-ink-subtle)] group-hover:text-[var(--color-primary)] transition-colors"
+                  aria-hidden="true"
                 />
               )}
             </div>
@@ -79,7 +72,6 @@ export default function ClientDetailsSection({
               <Upload size={10} aria-hidden="true" />
             </div>
           </label>
-
         </div>
       </div>
 
@@ -92,7 +84,8 @@ export default function ClientDetailsSection({
           <div className="relative">
             <User
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
             />
             <input
               type="text"
@@ -114,7 +107,8 @@ export default function ClientDetailsSection({
           <div className="relative">
             <User
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
             />
             <input
               type="text"
@@ -134,7 +128,8 @@ export default function ClientDetailsSection({
           <div className="relative">
             <Mail
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
             />
             <input
               type="email"
@@ -173,7 +168,7 @@ export default function ClientDetailsSection({
 
           <div className="grid grid-cols-2 gap-3 mb-3">
             <label
-              className={`flex items-center gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+              className={`flex items-center gap-2.5 p-3 rounded-ui border-2 cursor-pointer transition-all ${
                 idType === "national_id"
                   ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
                   : "border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/50"
@@ -189,18 +184,13 @@ export default function ClientDetailsSection({
               />
               <CreditCard
                 size={16}
-                className={
-                  idType === "national_id"
-                    ? "text-[var(--color-primary)]"
-                    : "text-[var(--color-ink-muted)]"
-                } aria-hidden="true"
+                className={idType === "national_id" ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"}
+                aria-hidden="true"
               />
-              <span className="text-sm font-semibold text-[var(--color-ink)]">
-                National ID
-              </span>
+              <span className="text-sm font-semibold text-[var(--color-ink)]">National ID</span>
             </label>
             <label
-              className={`flex items-center gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition-all ${
+              className={`flex items-center gap-2.5 p-3 rounded-ui border-2 cursor-pointer transition-all ${
                 idType === "passport"
                   ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
                   : "border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/50"
@@ -216,39 +206,31 @@ export default function ClientDetailsSection({
               />
               <FileText
                 size={16}
-                className={
-                  idType === "passport"
-                    ? "text-[var(--color-primary)]"
-                    : "text-[var(--color-ink-muted)]"
-                } aria-hidden="true"
+                className={idType === "passport" ? "text-[var(--color-primary)]" : "text-[var(--color-ink-muted)]"}
+                aria-hidden="true"
               />
-              <span className="text-sm font-semibold text-[var(--color-ink)]">
-                Passport
-              </span>
+              <span className="text-sm font-semibold text-[var(--color-ink)]">Passport</span>
             </label>
           </div>
 
           <div className="relative" id="field-id_number">
             <CreditCard
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
             />
             <input
               type="text"
               value={formData.id_number || ""}
               onChange={(e) => updateField("id_number", e.target.value)}
-              placeholder={
-                idType === "national_id" ? "National ID Number" : "Passport Number"
-              }
+              placeholder={idType === "national_id" ? "National ID Number" : "Passport Number"}
               className={`${inputCls("id_number")} pl-9`}
             />
           </div>
           {renderError("id_number")}
 
           <div className="mt-4">
-            <label className={labelClass}>
-              Upload your ID or passport
-            </label>
+            <label className={labelClass}>Upload your ID or passport</label>
             <DocUploadSlot
               label="Upload ID or Passport"
               icon={FileText}
@@ -278,7 +260,6 @@ export default function ClientDetailsSection({
           placeholder="Search work address..."
         />
       </div>
-
     </section>
   );
 }

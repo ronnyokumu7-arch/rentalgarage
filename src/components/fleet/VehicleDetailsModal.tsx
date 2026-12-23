@@ -62,12 +62,7 @@ const EMPTY_FORM: FormState = {
   insurance_expiry: "",
 };
 
-export default function VehicleDetailsModal({
-  vehicle,
-  isOpen,
-  onClose,
-  onSuccess,
-}: VehicleDetailsModalProps) {
+export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSuccess }: VehicleDetailsModalProps) {
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
 
@@ -87,12 +82,9 @@ export default function VehicleDetailsModal({
       notes: vehicle.notes ?? "",
       supports_airport_transfer: !!vehicle.supports_airport_transfer,
       airport_transfer_base_rate:
-        vehicle.airport_transfer_base_rate != null
-          ? String(Number(vehicle.airport_transfer_base_rate))
-          : "",
+        vehicle.airport_transfer_base_rate != null ? String(Number(vehicle.airport_transfer_base_rate)) : "",
       supports_wedding_service: !!vehicle.supports_wedding_service,
-      wedding_base_rate:
-        vehicle.wedding_base_rate != null ? String(Number(vehicle.wedding_base_rate)) : "",
+      wedding_base_rate: vehicle.wedding_base_rate != null ? String(Number(vehicle.wedding_base_rate)) : "",
       features: vehicle.features ? vehicle.features.join(", ") : "",
       // ✅ NEW: Load insurance fields from vehicle data
       insurance_number: vehicle.insurance_number ?? "",
@@ -115,7 +107,10 @@ export default function VehicleDetailsModal({
 
     try {
       const featuresList = form.features.trim()
-        ? form.features.split(",").map(f => f.trim()).filter(Boolean)
+        ? form.features
+            .split(",")
+            .map((f) => f.trim())
+            .filter(Boolean)
         : null;
 
       const common = {
@@ -130,9 +125,7 @@ export default function VehicleDetailsModal({
             : null,
         supports_wedding_service: form.supports_wedding_service,
         wedding_base_rate:
-          form.supports_wedding_service && form.wedding_base_rate.trim() !== ""
-            ? Number(form.wedding_base_rate)
-            : null,
+          form.supports_wedding_service && form.wedding_base_rate.trim() !== "" ? Number(form.wedding_base_rate) : null,
         features: featuresList,
         // ✅ NEW: Include insurance fields in the update payload
         insurance_number: form.insurance_number.trim() === "" ? null : form.insurance_number.trim(),
@@ -155,21 +148,16 @@ export default function VehicleDetailsModal({
       onClose();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string; message?: string } } };
-      toast.error(
-        err.response?.data?.message ||
-          err.response?.data?.detail ||
-          APP_MESSAGES.toastFailedToUpdateVehicle
-      );
+      toast.error(err.response?.data?.message || err.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateVehicle);
     } finally {
       setLoading(false);
     }
   };
 
   const inputClass =
-    "w-full h-10 px-3 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-sm text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all";
+    "w-full h-10 px-3 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-sm text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all";
 
-  const labelClass =
-    "block text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
+  const labelClass = "block text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
 
   const toggleClass = (on: boolean) =>
     `relative w-9 h-5 rounded-full transition-colors ${on ? "bg-[var(--color-primary)]" : "bg-[var(--color-surface-border)]"}`;
@@ -181,16 +169,14 @@ export default function VehicleDetailsModal({
         onClick={onClose}
       >
         <div
-          className="w-full sm:max-w-lg bg-[var(--color-surface)] rounded-t-[28px] sm:rounded-2xl border-t sm:border border-[var(--color-surface-border)] shadow-2xl sm:shadow-[var(--shadow-dropdown)] animate-in slide-in-from-bottom sm:zoom-in-95 duration-200 max-h-[90vh] flex flex-col"
+          className="w-full sm:max-w-lg bg-[var(--color-surface)] rounded-t-ui sm:rounded-ui border-t sm:border border-[var(--color-surface-border)] shadow-2xl sm:shadow-[var(--shadow-dropdown)] animate-in slide-in-from-bottom sm:zoom-in-95 duration-200 max-h-[90vh] flex flex-col"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-[var(--color-surface-border)] flex-shrink-0">
             <div>
-              <h2 className="text-base font-bold text-[var(--color-ink)]">
-                Edit Vehicle Details
-              </h2>
-              <p className="text-[11px] text-[var(--color-ink-muted)] mt-0.5">
+              <h2 className="text-base font-bold text-[var(--color-ink)]">Edit Vehicle Details</h2>
+              <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">
                 {vehicle.make} {vehicle.model} · {vehicle.plate_number}
               </p>
             </div>
@@ -207,7 +193,7 @@ export default function VehicleDetailsModal({
           {/* Form */}
           <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4">
             {/* Identity */}
-            {(
+            {
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <CarMakeModelFields
@@ -261,7 +247,7 @@ export default function VehicleDetailsModal({
                   />
                 </div>
               </>
-            )}
+            }
 
             {/* Pricing + Mileage */}
             <div className="grid grid-cols-2 gap-3">
@@ -303,7 +289,7 @@ export default function VehicleDetailsModal({
             </div>
 
             {/* ✅ NEW: Compliance & Insurance */}
-            <div className="rounded-lg border border-[var(--color-surface-border)] p-3 space-y-3">
+            <div className="rounded-ui border border-[var(--color-surface-border)] p-3 space-y-3">
               <div className="flex items-center gap-2 mb-1">
                 <Shield size={14} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
                 <p className="text-xs font-semibold text-[var(--color-ink)]">Compliance & Insurance</p>
@@ -332,11 +318,11 @@ export default function VehicleDetailsModal({
             </div>
 
             {/* Service toggles */}
-            <div className="rounded-lg border border-[var(--color-surface-border)] p-3 space-y-3">
+            <div className="rounded-ui border border-[var(--color-surface-border)] p-3 space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[var(--color-ink)]">Airport Transfer</p>
-                  <p className="text-[10px] text-[var(--color-ink-muted)]">Offer this vehicle for airport runs</p>
+                  <p className="text-2xs text-[var(--color-ink-muted)]">Offer this vehicle for airport runs</p>
                 </div>
                 <button
                   type="button"
@@ -344,7 +330,9 @@ export default function VehicleDetailsModal({
                   className={toggleClass(form.supports_airport_transfer)}
                   aria-pressed={form.supports_airport_transfer}
                 >
-                  <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${form.supports_airport_transfer ? "translate-x-4" : ""}`} />
+                  <span
+                    className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${form.supports_airport_transfer ? "translate-x-4" : ""}`}
+                  />
                 </button>
               </div>
               {form.supports_airport_transfer && (
@@ -362,11 +350,11 @@ export default function VehicleDetailsModal({
               )}
             </div>
 
-            <div className="rounded-lg border border-[var(--color-surface-border)] p-3 space-y-3">
+            <div className="rounded-ui border border-[var(--color-surface-border)] p-3 space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[var(--color-ink)]">Wedding Service</p>
-                  <p className="text-[10px] text-[var(--color-ink-muted)]">Offer this vehicle for wedding events</p>
+                  <p className="text-2xs text-[var(--color-ink-muted)]">Offer this vehicle for wedding events</p>
                 </div>
                 <button
                   type="button"
@@ -374,7 +362,9 @@ export default function VehicleDetailsModal({
                   className={toggleClass(form.supports_wedding_service)}
                   aria-pressed={form.supports_wedding_service}
                 >
-                  <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${form.supports_wedding_service ? "translate-x-4" : ""}`} />
+                  <span
+                    className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${form.supports_wedding_service ? "translate-x-4" : ""}`}
+                  />
                 </button>
               </div>
               {form.supports_wedding_service && (
@@ -393,7 +383,7 @@ export default function VehicleDetailsModal({
             </div>
 
             {/* Features & Equipment */}
-            <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3 space-y-2">
+            <div className="rounded-ui border border-cyan-500/20 bg-cyan-500/5 p-3 space-y-2">
               <div className="flex items-center gap-2">
                 <Wrench size={14} className="text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
                 <p className="text-xs font-semibold text-[var(--color-ink)]">Features & Equipment</p>
@@ -405,7 +395,7 @@ export default function VehicleDetailsModal({
                 className={`${inputClass} h-auto py-2 resize-none`}
                 placeholder="Spare Wheel, Car Jack, First Aid Kit, Radio, Reflective Vest"
               />
-              <p className="text-[10px] text-[var(--color-ink-muted)] leading-relaxed">
+              <p className="text-2xs text-[var(--color-ink-muted)] leading-relaxed">
                 Separate items with commas. These appear on the client&apos;s handover checklist at signing.
               </p>
             </div>
@@ -429,7 +419,7 @@ export default function VehicleDetailsModal({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="flex-1 h-10 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-xs font-bold text-[var(--color-ink)] transition-colors disabled:opacity-50"
+              className="flex-1 h-10 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-xs font-bold text-[var(--color-ink)] transition-colors disabled:opacity-50"
             >
               Cancel
             </button>
@@ -437,7 +427,7 @@ export default function VehicleDetailsModal({
               type="button"
               onClick={handleSubmit}
               disabled={loading}
-              className="flex-1 h-10 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+              className="flex-1 h-10 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
             >
               {loading ? (
                 <>

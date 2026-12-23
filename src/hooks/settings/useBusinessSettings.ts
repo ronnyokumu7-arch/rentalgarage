@@ -228,7 +228,9 @@ export function useBusinessSettings() {
     } catch (error: any) {
       console.error("Failed to update company settings:", error);
       const detail = error?.response?.data?.detail;
-      toast.error(typeof detail === APP_MESSAGES.toastString ? detail : APP_MESSAGES.toastFailedToUpdateCompanySettings);
+      toast.error(
+        typeof detail === APP_MESSAGES.toastString ? detail : APP_MESSAGES.toastFailedToUpdateCompanySettings
+      );
     } finally {
       setIsSaving(false);
     }

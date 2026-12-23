@@ -23,7 +23,16 @@ interface ProfileHeroProps {
   /** Under the name, e.g. "Fleet lead · Panda Rentals". */
   subtitle?: string;
   facts: HeroFact[];
-  protection: AccountProtection;
+  /** Left out when the viewer isn't allowed to see this account's security. */
+  protection?: AccountProtection;
+  /** Optional buttons for someone viewing this profile, e.g. call or an actions menu. */
+  actions?: ReactNode;
+  /** Optional label on the ring card; defaults to "Account protection". */
+  protectionLabel?: string;
+  /** Words for each ring level, e.g. "Ready" for a client; defaults to Strong / Good / Needs attention. */
+  levelText?: Record<AccountProtection["level"], string>;
+  /** Where the ring links to; defaults to the protection card. */
+  ringHref?: string;
 }
 
 const LEVEL_TEXT = { strong: "Strong", good: "Good", attention: "Needs attention" } as const;
@@ -34,14 +43,38 @@ const FACT_TONE = {
   neutral: "border-surface-border bg-surface-sunken text-ink-secondary",
 } as const;
 
-export default function ProfileHero({ name, photo, photoAction, eyebrow, subtitle, facts, protection }: ProfileHeroProps) {
+export default function ProfileHero({
+  name,
+  photo,
+  photoAction,
+  eyebrow,
+  subtitle,
+  facts,
+  protection,
+  actions,
+  protectionLabel = "Account protection",
+  levelText = LEVEL_TEXT,
+  ringHref = "#protection",
+}: ProfileHeroProps) {
   return (
-    <section className="min-w-0 overflow-hidden rounded-3xl border border-surface-border bg-surface shadow-card">
-      <div className="relative h-28 overflow-hidden bg-gradient-brand sm:h-36">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-on-brand/10 blur-2xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-on-brand/10 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute right-12 top-8 hidden h-24 w-24 rounded-full border border-on-brand/20 sm:block" />
-        <div aria-hidden="true" className="pointer-events-none absolute right-20 top-16 hidden h-10 w-10 rounded-full border border-on-brand/20 sm:block" />
+    <section className="min-w-0 rounded-ui border border-surface-border bg-surface shadow-card">
+      <div className="relative h-28 overflow-hidden rounded-t-ui bg-gradient-brand sm:h-36">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-on-brand/10 blur-2xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 left-1/3 h-56 w-56 rounded-full bg-on-brand/10 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-12 top-8 hidden h-24 w-24 rounded-full border border-on-brand/20 sm:block"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-20 top-16 hidden h-10 w-10 rounded-full border border-on-brand/20 sm:block"
+        />
         <p className="relative px-6 pt-5 text-xs font-semibold uppercase tracking-widest text-on-brand/85 sm:px-8 sm:pt-6">
           {eyebrow}
         </p>
@@ -61,32 +94,39 @@ export default function ProfileHero({ name, photo, photoAction, eyebrow, subtitl
             {subtitle && <p className="mt-1 truncate text-sm text-ink-muted">{subtitle}</p>}
           </div>
 
-          <a
-            href="#protection"
-            className="flex items-center gap-3 rounded-2xl border border-surface-border bg-surface-sunken px-4 py-3 transition-colors hover:border-surface-border-strong"
-          >
-            <ProtectionRing score={protection.score} total={protection.total} level={protection.level} />
-            <span className="min-w-0">
-              <span className="block text-xs font-medium text-ink-muted">Account protection</span>
-              <span className={`block text-base font-bold ${protection.ready ? LEVEL_TONE[protection.level] : "text-ink-subtle"}`}>
-                {protection.ready ? LEVEL_TEXT[protection.level] : "Checking..."}
+          {protection && (
+            <a
+              href={ringHref}
+              className="flex items-center gap-3 rounded-ui border border-surface-border bg-surface-sunken px-4 py-3 transition-colors hover:border-surface-border-strong"
+            >
+              <ProtectionRing score={protection.score} total={protection.total} level={protection.level} />
+              <span className="min-w-0">
+                <span className="block text-xs font-medium text-ink-muted">{protectionLabel}</span>
+                <span
+                  className={`block text-base font-bold ${protection.ready ? LEVEL_TONE[protection.level] : "text-ink-subtle"}`}
+                >
+                  {protection.ready ? levelText[protection.level] : "Checking..."}
+                </span>
               </span>
-            </span>
-          </a>
+            </a>
+          )}
         </div>
 
-        {facts.length > 0 && (
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {facts.map(({ icon: FactIcon, label, tone = "neutral" }) => (
-              <li
-                key={label}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${FACT_TONE[tone]}`}
-              >
-                <FactIcon size={14} weight="bold" aria-hidden="true" />
-                {label}
-              </li>
-            ))}
-          </ul>
+        {(facts.length > 0 || actions) && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <ul className="flex flex-wrap gap-2">
+              {facts.map(({ icon: FactIcon, label, tone = "neutral" }) => (
+                <li
+                  key={label}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${FACT_TONE[tone]}`}
+                >
+                  <FactIcon size={14} weight="bold" aria-hidden="true" />
+                  {label}
+                </li>
+              ))}
+            </ul>
+            {actions && <div className="shrink-0">{actions}</div>}
+          </div>
         )}
       </div>
     </section>

@@ -22,7 +22,7 @@ export function useEndTripEarly(bookingId: number, onDone?: () => void) {
       }
       return ok;
     },
-    [run, bookingId, onDone],
+    [run, bookingId, onDone]
   );
 
   return {

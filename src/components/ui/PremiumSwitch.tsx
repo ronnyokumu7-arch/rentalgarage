@@ -17,7 +17,12 @@ interface PremiumSwitchProps {
 
 export default function PremiumSwitch({ tabs, activeTab, onChange, className = "" }: PremiumSwitchProps) {
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [indicatorStyle, setIndicatorStyle] = useState<{ left: number; width: number; top: number; height: number } | null>(null);
+  const [indicatorStyle, setIndicatorStyle] = useState<{
+    left: number;
+    width: number;
+    top: number;
+    height: number;
+  } | null>(null);
 
   useEffect(() => {
     const updateIndicator = () => {
@@ -46,7 +51,7 @@ export default function PremiumSwitch({ tabs, activeTab, onChange, className = "
       {/* Sliding Indicator Pill */}
       {indicatorStyle && (
         <div
-          className="absolute z-0 rounded-xl bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary-hover)] shadow-lg shadow-[var(--color-primary)]/20 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          className="absolute z-0 rounded-ui bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary-hover)] shadow-lg shadow-[var(--color-primary)]/20 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
           style={{
             left: indicatorStyle.left,
             width: indicatorStyle.width,
@@ -57,7 +62,7 @@ export default function PremiumSwitch({ tabs, activeTab, onChange, className = "
       )}
 
       {/* Tab Container */}
-      <div className="relative z-10 flex items-center gap-1 p-1 bg-[var(--color-surface)] rounded-xl border border-[var(--color-surface-border)]">
+      <div className="relative z-10 flex items-center gap-1 p-1 bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)]">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -65,16 +70,15 @@ export default function PremiumSwitch({ tabs, activeTab, onChange, className = "
           return (
             <button
               key={tab.id}
-              ref={(el) => { tabRefs.current[tab.id] = el; }}
+              ref={(el) => {
+                tabRefs.current[tab.id] = el;
+              }}
               type="button"
               onClick={() => onChange(tab.id)}
               className={`
-                relative flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-300
+                relative flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-xs sm:text-sm font-bold transition-all duration-300
                 whitespace-nowrap touch-manipulation cursor-pointer
-                ${isActive
-                  ? "text-white shadow-sm"
-                  : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
-                }
+                ${isActive ? "text-white shadow-sm" : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"}
               `}
             >
               {Icon && <Icon size={isActive ? 16 : 14} className="transition-all duration-300" aria-hidden="true" />}

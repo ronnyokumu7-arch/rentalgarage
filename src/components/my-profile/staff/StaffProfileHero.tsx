@@ -27,9 +27,13 @@ export default function StaffProfileHero({ user, agencyName, protection }: Props
       ? { icon: CheckCircle, label: "Email confirmed", tone: "success" }
       : { icon: WarningCircle, label: "Email not confirmed", tone: "warning" },
   ];
-  if (user.created_at) facts.push({ icon: CalendarCheck, label: `Member since ${format(new Date(user.created_at), "MMM yyyy")}` });
+  if (user.created_at)
+    facts.push({ icon: CalendarCheck, label: `Member since ${format(new Date(user.created_at), "MMM yyyy")}` });
   if (user.last_login_at)
-    facts.push({ icon: Clock, label: `Signed in ${formatDistanceToNow(new Date(user.last_login_at), { addSuffix: true })}` });
+    facts.push({
+      icon: Clock,
+      label: `Signed in ${formatDistanceToNow(new Date(user.last_login_at), { addSuffix: true })}`,
+    });
 
   const initials = <Avatar name={user.full_name} size="2xl" />;
   const subtitle = [user.job_title || role, agencyName].filter(Boolean).join(" · ");
@@ -69,12 +73,21 @@ export default function StaffProfileHero({ user, agencyName, protection }: Props
                 <Camera size={16} weight="bold" aria-hidden="true" />
               )}
             </button>
-            <input ref={photo.inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => void photo.onFile(e)} />
+            <input
+              ref={photo.inputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => void photo.onFile(e)}
+            />
           </>
         }
       />
       {photo.error && (
-        <p role="alert" className="rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text">
+        <p
+          role="alert"
+          className="rounded-ui border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text"
+        >
           {photo.error}
         </p>
       )}

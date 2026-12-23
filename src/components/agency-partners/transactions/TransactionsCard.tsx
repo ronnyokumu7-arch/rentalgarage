@@ -63,7 +63,7 @@ export default function TransactionsCard({ partnerId, dialogs }: { partnerId: nu
                 type="button"
                 onClick={() => ledger.loadMore()}
                 disabled={ledger.loadingMore}
-                className="btn-ghost w-full rounded-lg py-2 text-xs font-semibold disabled:opacity-50"
+                className="btn-ghost w-full rounded-ui py-2 text-xs font-semibold disabled:opacity-50"
               >
                 {ledger.loadingMore ? "Loading…" : "Load older entries"}
               </button>

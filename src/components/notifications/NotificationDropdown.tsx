@@ -76,7 +76,7 @@ export default function NotificationDropdown() {
       {/* Trigger Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative flex w-9 h-9 rounded-xl items-center justify-center text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink-primary)] transition-all duration-200 active:scale-95"
+        className="relative flex w-9 h-9 rounded-ui items-center justify-center text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink-primary)] transition-all duration-200 active:scale-95"
         aria-label="Notifications"
       >
         <Bell size={20} weight={unreadCount > 0 ? "fill" : "regular"} />
@@ -90,7 +90,7 @@ export default function NotificationDropdown() {
 
       {/* Desktop Popover */}
       {isOpen && (
-        <div className="hidden md:block absolute right-0 mt-2 w-96 rounded-xl shadow-2xl border z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200 bg-[var(--color-surface)] border-[var(--color-surface-border)]">
+        <div className="hidden md:block absolute right-0 mt-2 w-96 rounded-ui shadow-2xl border z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200 bg-[var(--color-surface)] border-[var(--color-surface-border)]">
           {selectedNotification ? (
             <NotificationFocusView
               notification={selectedNotification}
@@ -119,17 +119,11 @@ export default function NotificationDropdown() {
       {/* Mobile Bottom Sheet */}
       {isOpen &&
         createPortal(
-          <div
-            className="md:hidden fixed inset-0 z-[9999] flex flex-col bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
-          >
-            <div
-              className="absolute inset-0 z-0"
-              onClick={close}
-              aria-hidden="true"
-            />
+          <div className="md:hidden fixed inset-0 z-[9999] flex flex-col bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="absolute inset-0 z-0" onClick={close} aria-hidden="true" />
             <div
               ref={sheetRef}
-              className="relative z-10 mt-auto w-full max-h-[90dvh] rounded-t-3xl overflow-hidden flex flex-col shadow-2xl animate-in slide-in-from-bottom duration-300 bg-[var(--color-surface)] pb-24 pointer-events-auto"
+              className="relative z-10 mt-auto w-full max-h-[90dvh] rounded-t-ui overflow-hidden flex flex-col shadow-2xl animate-in slide-in-from-bottom duration-300 bg-[var(--color-surface)] pb-24 pointer-events-auto"
             >
               <div className="w-full flex justify-center pt-3 pb-1">
                 <div className="w-12 h-1.5 rounded-full bg-[var(--color-ink-subtle)] opacity-40" />

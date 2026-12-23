@@ -58,10 +58,7 @@ export default function MobileFloatingSegment({
     if (!isOpen || isToggle) return;
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     };
@@ -87,10 +84,7 @@ export default function MobileFloatingSegment({
   }
 
   const ariaLabel =
-    triggerAriaLabel ??
-    (isToggle && toggleTargetSegment
-      ? `Switch to ${toggleTargetSegment.label}`
-      : "Switch view");
+    triggerAriaLabel ?? (isToggle && toggleTargetSegment ? `Switch to ${toggleTargetSegment.label}` : "Switch view");
 
   const handleTriggerClick = () => {
     if (isToggle && toggleTarget) {
@@ -117,7 +111,7 @@ export default function MobileFloatingSegment({
           aria-label={ariaLabel}
           aria-haspopup={isToggle ? undefined : "true"}
           aria-expanded={isToggle ? undefined : isOpen}
-          className="w-12 h-12 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)] hover:shadow-[0_10px_28px_-8px_rgba(0,0,0,0.45)] active:scale-95 transition-all duration-200 flex items-center justify-center"
+          className="w-12 h-12 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)] hover:shadow-[0_10px_28px_-8px_rgba(0,0,0,0.45)] active:scale-95 transition-all duration-200 flex items-center justify-center"
         >
           <TriggerIcon size={20} className="text-[var(--color-primary)]" aria-hidden="true" />
         </button>
@@ -126,13 +120,10 @@ export default function MobileFloatingSegment({
         {!isToggle && isOpen && (
           <>
             {/* Touch backdrop for reliable outside-tap on mobile */}
-            <OverlayBackdrop
-              onDismiss={() => setIsOpen(false)}
-              zIndexClassName="z-40"
-            />
+            <OverlayBackdrop onDismiss={() => setIsOpen(false)} zIndexClassName="z-40" />
 
             <div
-              className="absolute right-0 bottom-[calc(100%+8px)] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-xl shadow-[var(--shadow-dropdown)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+              className="absolute right-0 bottom-[calc(100%+8px)] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-dropdown)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
               role="menu"
             >
               <div className="py-1">
@@ -150,10 +141,7 @@ export default function MobileFloatingSegment({
                       className="w-full flex items-center gap-3 px-4 py-3 text-xs font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] transition-colors"
                     >
                       {Icon && (
-                        <Icon
-                          size={15}
-                          className="text-[var(--color-primary)] flex-shrink-0" aria-hidden="true"
-                        />
+                        <Icon size={15} className="text-[var(--color-primary)] flex-shrink-0" aria-hidden="true" />
                       )}
                       <span className="flex-1 text-left">{segment.label}</span>
                     </button>

@@ -58,75 +58,81 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
   // ✅ REORDERED: Week → Month → Pending → Year → Commission
   const statsData = [
     {
-      id: 'week',
-      label: 'This Week',
+      id: "week",
+      label: "This Week",
       value: `KES ${thisWeekRevenue.toLocaleString()}`,
-      subtext: 'Earnings this wk',
+      subtext: "Earnings this wk",
       trend: {
-        value: `${isWeekGrowth ? '+' : ''}${weekOverWeekPercent}%`,
+        value: `${isWeekGrowth ? "+" : ""}${weekOverWeekPercent}%`,
         positive: isWeekGrowth,
         icon: isWeekGrowth ? TrendingUp : TrendingDown,
-        textColor: isWeekGrowth ? 'text-emerald-500' : 'text-rose-500',
+        textColor: isWeekGrowth ? "text-emerald-500" : "text-rose-500",
       },
       icon: CalendarRange,
-      gradient: 'from-emerald-500 to-teal-600',
+      gradient: "from-emerald-500 to-teal-600",
     },
     {
-      id: 'month',
-      label: 'This Month',
+      id: "month",
+      label: "This Month",
       value: `KES ${mtdRevenue.toLocaleString()}`,
-      subtext: 'Earnings this mo',
+      subtext: "Earnings this mo",
       trend: {
-        value: `${isPositiveGrowth ? '+' : ''}${monthOverMonthPercent}%`,
+        value: `${isPositiveGrowth ? "+" : ""}${monthOverMonthPercent}%`,
         positive: isPositiveGrowth,
         icon: isPositiveGrowth ? TrendingUp : TrendingDown,
-        textColor: isPositiveGrowth ? 'text-emerald-500' : 'text-rose-500',
+        textColor: isPositiveGrowth ? "text-emerald-500" : "text-rose-500",
       },
       icon: TrendingUp,
-      gradient: 'from-amber-500 to-orange-600',
+      gradient: "from-amber-500 to-orange-600",
     },
     ...(pendingPayments > 0
-      ? [{
-          id: 'pending',
-          label: 'Pending',
-          value: `KES ${pendingPayments.toLocaleString()}`,
-          subtext: 'Collect pending payments',
-          icon: AlertCircle,
-          gradient: 'from-rose-500 to-red-600',
-          href: '/dashboard/financials?tab=invoices',
-        }]
+      ? [
+          {
+            id: "pending",
+            label: "Pending",
+            value: `KES ${pendingPayments.toLocaleString()}`,
+            subtext: "Collect pending payments",
+            icon: AlertCircle,
+            gradient: "from-rose-500 to-red-600",
+            href: "/dashboard/financials?tab=invoices",
+          },
+        ]
       : []),
     ...(thisYearRevenue != null && lastYearSamePeriodRevenue != null && yearOverYearPercent != null
-      ? [{
-          id: 'year',
-          label: 'This Year',
-          value: `KES ${thisYearRevenue.toLocaleString()}`,
-          subtext: 'Earnings this yr',
-          trend: {
-            value: `${isYearGrowth ? '+' : ''}${yearOverYearPercent}%`,
-            positive: !!isYearGrowth,
-            icon: isYearGrowth ? TrendingUp : TrendingDown,
-            textColor: isYearGrowth ? 'text-emerald-500' : 'text-rose-500',
+      ? [
+          {
+            id: "year",
+            label: "This Year",
+            value: `KES ${thisYearRevenue.toLocaleString()}`,
+            subtext: "Earnings this yr",
+            trend: {
+              value: `${isYearGrowth ? "+" : ""}${yearOverYearPercent}%`,
+              positive: !!isYearGrowth,
+              icon: isYearGrowth ? TrendingUp : TrendingDown,
+              textColor: isYearGrowth ? "text-emerald-500" : "text-rose-500",
+            },
+            icon: Calendar,
+            gradient: "from-violet-500 to-purple-600",
           },
-          icon: Calendar,
-          gradient: 'from-violet-500 to-purple-600',
-        }]
+        ]
       : []),
     ...(commission && commission.today_count > 0
-      ? [{
-          id: 'platform',
-          label: 'Platform Fee',
-          value: `KES ${parseFloat(commission.today_total).toLocaleString()}`,
-          subtext: `${commission.today_count} trip${commission.today_count !== 1 ? 's' : ''} today`,
-          icon: Wallet,
-          gradient: 'from-blue-500 to-indigo-600',
-        }]
+      ? [
+          {
+            id: "platform",
+            label: "Platform Fee",
+            value: `KES ${parseFloat(commission.today_total).toLocaleString()}`,
+            subtext: `${commission.today_count} trip${commission.today_count !== 1 ? "s" : ""} today`,
+            icon: Wallet,
+            gradient: "from-blue-500 to-indigo-600",
+          },
+        ]
       : []),
   ];
 
   const scrollToIndex = (index: number) => {
     if (!containerRef.current) return;
-    containerRef.current.scrollTo({ left: index * (cardWidth + 12), behavior: 'smooth' });
+    containerRef.current.scrollTo({ left: index * (cardWidth + 12), behavior: "smooth" });
     setScrollIndex(index);
   };
 
@@ -143,43 +149,46 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
       <div
         ref={containerRef}
         className="flex items-stretch gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         onScroll={handleScroll}
       >
         {statsData.map((item, index) => {
-          const isLinked = 'href' in item && !!item.href;
+          const isLinked = "href" in item && !!item.href;
 
           // ✅ Fixed h-[96px] container ensures every card is identical size
           const innerContent = (
-            <div className={`w-full h-[96px] bg-surface rounded-xl border border-surface-border shadow-card p-3.5 flex flex-col justify-between transition-all duration-300 ${isLinked ? 'cursor-pointer hover:border-[var(--color-primary)]/40 group/card' : ''} ${scrollIndex === index ? 'ring-2 ring-primary/20 shadow-glow' : ''}`}>
-              
+            <div
+              className={`w-full h-[96px] bg-surface rounded-ui border border-surface-border shadow-card p-3.5 flex flex-col justify-between transition-all duration-300 ${isLinked ? "cursor-pointer hover:border-[var(--color-primary)]/40 group/card" : ""} ${scrollIndex === index ? "ring-2 ring-primary/20 shadow-glow" : ""}`}
+            >
               {/* Top Section: Label, Value, Trend */}
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-0.5 flex-1 min-w-0">
-                    <p className="text-[8px] font-bold uppercase tracking-wider text-ink-muted truncate">
-                      {item.label}
-                    </p>
-                    <p className="text-sm font-bold text-ink tracking-tight font-display truncate">
-                      {item.value}
-                    </p>
+                    <p className="text-3xs font-bold uppercase tracking-wider text-ink-muted truncate">{item.label}</p>
+                    <p className="text-sm font-bold text-ink tracking-tight font-display truncate">{item.value}</p>
 
                     <div className="flex items-center gap-1.5 min-w-0">
                       {item.trend && (
-                        <span className={`flex items-center gap-0.5 text-[9px] font-bold shrink-0 ${item.trend.textColor}`}>
+                        <span
+                          className={`flex items-center gap-0.5 text-3xs font-bold shrink-0 ${item.trend.textColor}`}
+                        >
                           <item.trend.icon size={10} weight="bold" aria-hidden="true" />
                           {item.trend.value}
                         </span>
                       )}
                       {item.subtext && (
-                        <span className={`text-[7px] truncate ${isLinked ? 'text-ink-subtle group-hover/card:text-ink-muted' : 'text-ink-subtle'}`}>
+                        <span
+                          className={`text-3xs truncate ${isLinked ? "text-ink-subtle group-hover/card:text-ink-muted" : "text-ink-subtle"}`}
+                        >
                           {item.subtext}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className={`w-7 h-7 rounded-lg bg-gradient-to-br ${item.gradient} flex items-center justify-center shrink-0 shadow-sm mt-0.5`}>
+                  <div
+                    className={`w-7 h-7 rounded-ui bg-gradient-to-br ${item.gradient} flex items-center justify-center shrink-0 shadow-sm mt-0.5`}
+                  >
                     <item.icon size={12} className="text-white" aria-hidden="true" />
                   </div>
                 </div>
@@ -196,12 +205,14 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
                         scrollToIndex(dotIndex);
                       }}
                     >
-                      <div className={`transition-all duration-300 rounded-full ${dotIndex === scrollIndex ? 'w-4 h-1 bg-primary' : 'w-1 h-1 bg-ink-faint/40 hover:bg-ink-muted'}`} />
+                      <div
+                        className={`transition-all duration-300 rounded-full ${dotIndex === scrollIndex ? "w-4 h-1 bg-primary" : "w-1 h-1 bg-ink-faint/40 hover:bg-ink-muted"}`}
+                      />
                     </button>
                   ))}
                 </div>
                 {isLinked && (
-                  <span className="text-[9px] font-bold text-[var(--color-primary)] flex items-center gap-0.5 opacity-80 group-hover/card:opacity-100 group-hover/card:translate-x-0.5 transition-all leading-none">
+                  <span className="text-3xs font-bold text-[var(--color-primary)] flex items-center gap-0.5 opacity-80 group-hover/card:opacity-100 group-hover/card:translate-x-0.5 transition-all leading-none">
                     Get paid <ChevronRight size={10} aria-hidden="true" />
                   </span>
                 )}

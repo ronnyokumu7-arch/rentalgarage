@@ -22,7 +22,7 @@ export default function PartnerSidebar({ isOpen, onClose }: { isOpen: boolean; o
             <button
               type="button"
               onClick={onClose}
-              className="md:hidden p-1 rounded-lg hover:bg-surface-hover text-ink-muted"
+              className="md:hidden p-1 rounded-ui hover:bg-surface-hover text-ink-muted"
               aria-label="Close menu"
             >
               <X size={20} weight="bold" />

@@ -16,7 +16,14 @@ interface DeviceLimitPickerProps {
   error?: string | null;
 }
 
-export default function DeviceLimitPicker({ limit, onReplace, onSkip, submitting, replacingId, error }: DeviceLimitPickerProps) {
+export default function DeviceLimitPicker({
+  limit,
+  onReplace,
+  onSkip,
+  submitting,
+  replacingId,
+  error,
+}: DeviceLimitPickerProps) {
   return (
     <div className="space-y-4">
       <FormAlert tone="info">
@@ -35,7 +42,7 @@ export default function DeviceLimitPicker({ limit, onReplace, onSkip, submitting
         type="button"
         onClick={onSkip}
         disabled={submitting}
-        className="w-full rounded-lg border border-surface-border py-2.5 text-sm font-semibold text-ink-secondary hover:bg-surface-hover disabled:opacity-50"
+        className="w-full rounded-ui border border-surface-border py-2.5 text-sm font-semibold text-ink-secondary hover:bg-surface-hover disabled:opacity-50"
       >
         Sign in without remembering this device
       </button>

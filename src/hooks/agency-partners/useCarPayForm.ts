@@ -24,16 +24,30 @@ export function useCarPayForm(start: Start = {}) {
   const amount = parseAmount(rate);
   const monthly = type === "monthly";
   const personalAmount = monthly && personal.trim() ? parseAmount(personal) : null;
-  const personalError = monthly && personal.trim() && !personalAmount ? "Enter an amount, or leave it empty." : undefined;
+  const personalError =
+    monthly && personal.trim() && !personalAmount ? "Enter an amount, or leave it empty." : undefined;
   /** What a personal day costs when no price is set: 5% of the monthly pay (same rule as the backend). */
-  const fallback = monthly && amount ? (Math.round(Number(amount) * DEFAULT_PERSONAL_SHARE * 100) / 100).toFixed(2) : null;
+  const fallback =
+    monthly && amount ? (Math.round(Number(amount) * DEFAULT_PERSONAL_SHARE * 100) / 100).toFixed(2) : null;
 
   const payload: CarRateInput | null =
     amount && !personalError
       ? { daily_rate: amount, rate_type: type, ...(personalAmount ? { personal_rate: personalAmount } : {}) }
       : null;
 
-  return { type, setType, rate, setRate, personal, setPersonal, amount, personalAmount, personalError, fallback, payload };
+  return {
+    type,
+    setType,
+    rate,
+    setRate,
+    personal,
+    setPersonal,
+    amount,
+    personalAmount,
+    personalError,
+    fallback,
+    payload,
+  };
 }
 
 export type CarPayForm = ReturnType<typeof useCarPayForm>;

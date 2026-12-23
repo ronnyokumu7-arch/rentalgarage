@@ -44,12 +44,17 @@ export default function ChangeRateModal({ partner, vehicle, live, onClose }: Cha
   };
   const current: Terms =
     proposing && proposed
-      ? { rate: proposed, type: vehicle.proposed_rate_type ?? vehicle.rate_type, personal: vehicle.proposed_personal_rate }
+      ? {
+          rate: proposed,
+          type: vehicle.proposed_rate_type ?? vehicle.rate_type,
+          personal: vehicle.proposed_personal_rate,
+        }
       : signed;
   const pay = useCarPayForm({ rate_type: current.type, personal_rate: current.personal });
   const next = pay.payload;
   const unchanged =
-    next !== null && same({ rate: next.daily_rate, type: next.rate_type, personal: next.personal_rate ?? null }, current);
+    next !== null &&
+    same({ rate: next.daily_rate, type: next.rate_type, personal: next.personal_rate ?? null }, current);
 
   const submit = async () => {
     if (!next) return;

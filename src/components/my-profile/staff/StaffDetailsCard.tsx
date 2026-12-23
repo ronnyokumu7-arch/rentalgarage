@@ -33,7 +33,9 @@ export default function StaffDetailsCard({ user, agencyName }: { user: User; age
           {user.department && <ProfileFact label="Department" value={user.department} />}
           <ProfileFact label="Role" value={roleLabel(user)} />
           {agencyName && <ProfileFact label="Agency" value={agencyName} />}
-          {user.created_at && <ProfileFact label="Member since" value={format(new Date(user.created_at), "d MMM yyyy")} />}
+          {user.created_at && (
+            <ProfileFact label="Member since" value={format(new Date(user.created_at), "d MMM yyyy")} />
+          )}
         </dl>
         <p className="mt-5 text-xs text-ink-subtle">
           {user.role === "super_admin"

@@ -22,7 +22,9 @@ export default function FormGroup({
   return (
     <div className={`flex flex-col gap-1.5 ${horizontal ? "sm:flex-row sm:items-start sm:gap-4" : ""} ${className}`}>
       {label && (
-        <label className={`text-xs font-semibold text-ink-muted uppercase tracking-wide ${horizontal ? "sm:w-32 sm:pt-2.5" : ""}`}>
+        <label
+          className={`text-xs font-semibold text-ink-muted uppercase tracking-wide ${horizontal ? "sm:w-32 sm:pt-2.5" : ""}`}
+        >
           {label}
           {required && <span className="text-danger ml-0.5">*</span>}
         </label>

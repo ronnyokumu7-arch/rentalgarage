@@ -10,7 +10,7 @@ const MAX_INTERVAL_KM = 100_000;
 export function useNextServiceForm(
   saved: number | null,
   currentKm: number,
-  save: (data: PortalCarUpdate) => Promise<unknown>,
+  save: (data: PortalCarUpdate) => Promise<unknown>
 ) {
   const savedText = saved === null ? "" : String(saved);
   const [value, setValue] = useState(savedText);

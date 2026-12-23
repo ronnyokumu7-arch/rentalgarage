@@ -30,7 +30,7 @@ export default function PartnerCarsPage() {
       >
         <Link
           href="/partner/cars/new"
-          className="btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
+          className="btn-primary inline-flex items-center justify-center gap-2 rounded-ui px-4 py-2.5 text-sm font-semibold"
         >
           <Plus size={16} weight="bold" aria-hidden="true" />
           Add a car
@@ -42,7 +42,7 @@ export default function PartnerCarsPage() {
       ) : cars.isError ? (
         <PortalRetry what="your cars" onRetry={() => void cars.refetch()} />
       ) : cars.data.length === 0 ? (
-        <div className="rounded-2xl border border-surface-border bg-surface">
+        <div className="rounded-ui border border-surface-border bg-surface">
           <EmptyState
             icon={CarProfile}
             title="No cars yet"

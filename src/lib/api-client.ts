@@ -13,6 +13,11 @@ export function registerRefreshHandler(handler: RefreshHandler | null) {
   refreshHandler = handler;
 }
 
+/** Gets a fresh staff access token (shared with the request interceptor). Null when the session is over. */
+export async function refreshStaffSession(): Promise<string | null> {
+  return refreshHandler ? refreshHandler() : null;
+}
+
 // ─── TOAST BRIDGE ────────────────────────────────────────────────────────────
 declare module "axios" {
   export interface AxiosRequestConfig {
@@ -23,11 +28,7 @@ declare module "axios" {
 function isStandardResponse(data: unknown): data is AppToastResponse {
   if (!data || typeof data !== "object") return false;
   const d = data as Record<string, unknown>;
-  return (
-    typeof d.type === "string" &&
-    typeof d.title === "string" &&
-    typeof d.message === "string"
-  );
+  return typeof d.type === "string" && typeof d.title === "string" && typeof d.message === "string";
 }
 
 function showBackendResponse(response: AppToastResponse) {
@@ -51,13 +52,16 @@ const clearCookie = (name: string) => {
 const CLIENT_TOKEN_KEY = "rm_client_token";
 const STAFF_TOKEN_KEY = "rm_token";
 
-const isClientPortalPath = (pathname: string): boolean =>
-  pathname === "/client" || pathname.startsWith("/client/");
+const isClientPortalPath = (pathname: string): boolean => pathname === "/client" || pathname.startsWith("/client/");
 
 // Partner portal pages use their own client (src/lib/partner/api-client.ts).
 // This staff client must never redirect a partner to the staff or client login.
-const isPartnerPortalPath = (pathname: string): boolean =>
-  pathname === "/partner" || pathname.startsWith("/partner/");
+const isPartnerPortalPath = (pathname: string): boolean => pathname === "/partner" || pathname.startsWith("/partner/");
+
+/** The token a signed-in staff member or client sends, for callers outside axios. */
+export function getStoredToken(audience: "staff" | "client"): string | null {
+  return getCookie(audience === "client" ? CLIENT_TOKEN_KEY : STAFF_TOKEN_KEY);
+}
 
 // Initialize Axios instance
 const apiClient = axios.create({
@@ -87,9 +91,7 @@ apiClient.interceptors.request.use(
     if (typeof window !== "undefined") {
       // ✅ Pick the token by context: client portal pages use the client token,
       // everything else uses the staff token. Never mix them.
-      const tokenKey = isClientPortalPath(window.location.pathname)
-        ? CLIENT_TOKEN_KEY
-        : STAFF_TOKEN_KEY;
+      const tokenKey = isClientPortalPath(window.location.pathname) ? CLIENT_TOKEN_KEY : STAFF_TOKEN_KEY;
       const token = getCookie(tokenKey);
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
@@ -181,11 +183,7 @@ apiClient.interceptors.response.use(
     if (error.response) {
       error.response.data = normalizeApiErrorBody(responseData) as typeof error.response.data;
     }
-    if (
-      status !== 401 &&
-      !originalRequest.skipToast &&
-      isStandardResponse(responseData)
-    ) {
+    if (status !== 401 && !originalRequest.skipToast && isStandardResponse(responseData)) {
       showBackendResponse(responseData);
     }
 

@@ -24,7 +24,7 @@ export default function EndAgreementModal({ detail, onClose }: { detail: Partner
 
   const submit = async () => {
     const ok = await action.submit(() =>
-      agencyPartnersApi.endAgreement(detail.partner.id, { ended_on: endedOn, reason: reason.trim() }),
+      agencyPartnersApi.endAgreement(detail.partner.id, { ended_on: endedOn, reason: reason.trim() })
     );
     if (ok) onClose();
   };
@@ -49,8 +49,8 @@ export default function EndAgreementModal({ detail, onClose }: { detail: Partner
         </FormAlert>
       ) : (
         <p className="text-sm text-ink-secondary">
-          Money already earned stays owed. The final cycle closes on the end date, and you can still record payouts
-          for it.
+          Money already earned stays owed. The final cycle closes on the end date, and you can still record payouts for
+          it.
         </p>
       )}
       <TextField

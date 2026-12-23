@@ -7,13 +7,7 @@ import { useEffect, ReactNode } from "react";
 
 // Define routes that do NOT require authentication
 // (Pulled directly from your README's Authentication Routes)
-const PUBLIC_ROUTES = [
-  "/login",
-  "/forgot-password",
-  "/reset-password",
-  "/verify",
-  "/invite",
-];
+const PUBLIC_ROUTES = ["/login", "/forgot-password", "/reset-password", "/verify", "/invite"];
 
 export default function AuthGuard({ children }: { children: ReactNode }) {
   const { isLoading, isAuthenticated } = useAuth();
@@ -27,7 +21,7 @@ export default function AuthGuard({ children }: { children: ReactNode }) {
     // ✅ FIXED: Race Condition Redirect
     // If auth is done loading, user is NOT authenticated, and they are on a private route
     if (!isLoading && !isAuthenticated && !isPublicRoute) {
-      // We use `replace` instead of `push` so the browser's "Back" button 
+      // We use `replace` instead of `push` so the browser's "Back" button
       // doesn't trap them in a redirect loop.
       router.replace("/login");
     }

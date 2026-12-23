@@ -31,7 +31,7 @@ export function useSignInHistory(load: () => Promise<SignInEvent[]>) {
 
   const weekAgo = Date.now() - WEEK_MS;
   const failedThisWeek = entries.filter(
-    (e) => e.outcome !== "signed_in" && new Date(e.created_at).getTime() > weekAgo,
+    (e) => e.outcome !== "signed_in" && new Date(e.created_at).getTime() > weekAgo
   ).length;
 
   return { entries, loading, failed, failedThisWeek, reload };

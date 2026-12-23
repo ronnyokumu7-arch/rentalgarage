@@ -55,15 +55,18 @@ export function explainVersion(
   previous: ContractClause[],
   current: ContractClause[],
   changes: ClauseChange[],
-  version: number,
+  version: number
 ): ExplainedChange[] {
   const applied = changes.filter((c) => c.applied_version === version);
   return versionDiff(previous, current).map((item) => {
     const change =
-      applied.find((c) => (item.kind === "added" ? item.after?.ref === `p${c.id}` : c.action !== "add" && c.clause_ref === item.key)) ??
-      null;
+      applied.find((c) =>
+        item.kind === "added" ? item.after?.ref === `p${c.id}` : c.action !== "add" && c.clause_ref === item.key
+      ) ?? null;
     const suggestion =
-      change?.proposed_by === "agency" ? (changes.find((s) => s.replaced_by_id === change.id && s.proposed_by === "partner") ?? null) : null;
+      change?.proposed_by === "agency"
+        ? (changes.find((s) => s.replaced_by_id === change.id && s.proposed_by === "partner") ?? null)
+        : null;
     return { ...item, change, suggestion };
   });
 }
@@ -119,10 +122,11 @@ export function contractHistory(
   side: Side,
   partnerName: string,
   agencyName: string,
-  now = Date.now(),
+  now = Date.now()
 ): HistoryEvent[] {
   const events: HistoryEvent[] = [];
-  const terms = (v: number) => (v === contract.version ? contract.terms?.clauses : versions.find((x) => x.version === v)?.terms.clauses);
+  const terms = (v: number) =>
+    v === contract.version ? contract.terms?.clauses : versions.find((x) => x.version === v)?.terms.clauses;
   const partner = who("partner", side, partnerName, agencyName);
   const currentIds = new Set(currentChanges(changes, contract, now).map((c) => c.id));
 
@@ -139,7 +143,9 @@ export function contractHistory(
     });
     // Suggestions made on this version before the next one went out (or before signing).
     const round = changes.filter((c) => c.round === v && c.proposed_by === "partner" && c.status !== "withdrawn");
-    const beforeSigning = round.filter((c) => !contract.partner_signed_at || Date.parse(c.created_at) < Date.parse(contract.partner_signed_at));
+    const beforeSigning = round.filter(
+      (c) => !contract.partner_signed_at || Date.parse(c.created_at) < Date.parse(contract.partner_signed_at)
+    );
     if (beforeSigning.length > 0) {
       const first = beforeSigning.reduce((a, b) => (a.created_at < b.created_at ? a : b));
       const n = beforeSigning.length;

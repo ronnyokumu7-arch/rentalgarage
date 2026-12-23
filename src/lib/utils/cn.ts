@@ -4,10 +4,10 @@ import { twMerge } from "tailwind-merge";
 
 /**
  * Merge class names with Tailwind CSS classes
- * 
+ *
  * @param inputs - Class names to merge
  * @returns Merged class names string
- * 
+ *
  * @example
  * cn('text-red-500', 'hover:text-red-700', condition && 'active')
  */

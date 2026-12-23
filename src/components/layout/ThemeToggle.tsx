@@ -16,19 +16,13 @@ export default function ThemeToggle() {
     else setTheme("system");
   };
 
-  const Icon = !mounted
-    ? Moon
-    : theme === "system"
-      ? Monitor
-      : resolvedTheme === "dark"
-        ? Sun
-        : Moon;
+  const Icon = !mounted ? Moon : theme === "system" ? Monitor : resolvedTheme === "dark" ? Sun : Moon;
 
   return (
     <button
       type="button"
       onClick={cycleTheme}
-      className="flex w-9 h-9 rounded-xl items-center justify-center text-ink-muted hover:bg-surface-hover hover:text-ink transition-all duration-200 active:scale-95"
+      className="flex w-9 h-9 rounded-ui items-center justify-center text-ink-muted hover:bg-surface-hover hover:text-ink transition-all duration-200 active:scale-95"
       aria-label={
         theme === "system"
           ? "Theme: System. Click for light."

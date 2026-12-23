@@ -1,7 +1,8 @@
 // src/components/client/mobile/types.ts
 import type { Client, DrivingArrangement } from "@/lib/types";
+import type { ClientBookingState } from "@/lib/clients/avatar";
 
-export type ClientBookingState = "none" | "booked" | "on_trip";
+export type { ClientBookingState };
 
 export interface ClientRowCallbacks {
   onTouchStart: (e: React.TouchEvent) => void;

@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { ArrowRight, CarProfile } from "@phosphor-icons/react";
-import Badge from "@/components/ui/Badge";
+import StatusBadge from "@/components/ui/StatusBadge";
 import PlateBadge from "@/components/partner/shared/PlateBadge";
 import PortalSection from "@/components/partner/shared/PortalSection";
 import { useCarOffers } from "@/hooks/partner/portal/useCarOffers";
@@ -19,9 +19,9 @@ function OfferCard({ offer }: { offer: CarOffer }) {
   return (
     <Link
       href={`/partner/cars/offers/${offer.id}`}
-      className="group flex min-w-0 items-center gap-4 rounded-2xl border border-surface-border bg-surface p-4 shadow-card transition-colors hover:bg-surface-hover"
+      className="group flex min-w-0 items-center gap-4 rounded-ui border border-surface-border bg-surface p-4 shadow-card transition-colors hover:bg-surface-hover"
     >
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-ui bg-primary-subtle text-primary">
         <CarProfile size={22} weight="duotone" aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1 space-y-1">
@@ -30,13 +30,15 @@ function OfferCard({ offer }: { offer: CarOffer }) {
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <PlateBadge plate={offer.plate_number} />
-          <Badge variant={status.variant} size="sm">
-            {status.label}
-          </Badge>
+          <StatusBadge label={status.label} tone={status.tone} size="sm" dot={false} />
           <span className="text-xs text-ink-subtle">{formatDay(when)}</span>
         </div>
       </div>
-      <ArrowRight size={18} aria-hidden="true" className="shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5" />
+      <ArrowRight
+        size={18}
+        aria-hidden="true"
+        className="shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5"
+      />
     </Link>
   );
 }

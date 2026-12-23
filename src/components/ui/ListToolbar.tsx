@@ -65,30 +65,30 @@ export default function ListToolbar({
           {leading && <div className="flex-shrink-0">{leading}</div>}
 
           {showToggle && (
-            <div className="inline-flex p-1 rounded-xl bg-[var(--color-surface)] border border-[var(--color-surface-border)] flex-shrink-0">
+            <div className="inline-flex p-1 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] flex-shrink-0">
               <button
                 type="button"
                 onClick={() => onViewModeChange!("active")}
-                className={`px-3 h-7 rounded-lg text-xs font-bold transition-all ${
+                className={`px-3 h-7 rounded-ui text-xs font-bold transition-all ${
                   viewMode === "active"
                     ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
                     : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
                 }`}
               >
                 Active
-                <span className="ml-1 tabular-nums opacity-70">({activeCount ?? 0})</span>
+                {activeCount !== undefined && <span className="ml-1 tabular-nums opacity-70">({activeCount})</span>}
               </button>
               <button
                 type="button"
                 onClick={() => onViewModeChange!("archived")}
-                className={`px-3 h-7 rounded-lg text-xs font-bold transition-all ${
+                className={`px-3 h-7 rounded-ui text-xs font-bold transition-all ${
                   viewMode === "archived"
                     ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
                     : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
                 }`}
               >
                 Archived
-                <span className="ml-1 tabular-nums opacity-70">({archivedCount ?? 0})</span>
+                {archivedCount !== undefined && <span className="ml-1 tabular-nums opacity-70">({archivedCount})</span>}
               </button>
             </div>
           )}
@@ -97,18 +97,10 @@ export default function ListToolbar({
             <div className="hidden sm:flex items-center gap-3 sm:gap-4 py-1">
               {metrics.map((metric, index) => (
                 <React.Fragment key={`${metric.label}-${index}`}>
-                  {index > 0 && (
-                    <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />
-                  )}
+                  {index > 0 && <div className="w-px h-3 bg-[var(--color-surface-border)] flex-shrink-0" />}
                   <div className="flex items-center gap-2 whitespace-nowrap">
-                    <span className="text-xs font-medium text-[var(--color-ink-muted)]">
-                      {metric.label}
-                    </span>
-                    <span
-                      className={`text-xs font-bold tabular-nums ${
-                        metric.className || "text-[var(--color-ink)]"
-                      }`}
-                    >
+                    <span className="text-xs font-medium text-[var(--color-ink-muted)]">{metric.label}</span>
+                    <span className={`text-xs font-bold tabular-nums ${metric.className || "text-[var(--color-ink)]"}`}>
                       {metric.value}
                     </span>
                   </div>
@@ -132,13 +124,13 @@ export default function ListToolbar({
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={searchPlaceholder}
-              className="w-full h-10 pl-9 pr-9 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
+              className="w-full h-10 pl-9 pr-9 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => onSearchChange("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-md text-[var(--color-ink-subtle)] hover:text-[var(--color-ink)] transition-all"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-ui text-[var(--color-ink-subtle)] hover:text-[var(--color-ink)] transition-all"
                 aria-label="Clear search"
               >
                 <X size={14} aria-hidden="true" />
@@ -158,9 +150,7 @@ export default function ListToolbar({
           )}
         </div>
 
-        {extraActions && (
-          <div className="flex items-center gap-2 flex-shrink-0">{extraActions}</div>
-        )}
+        {extraActions && <div className="flex items-center gap-2 flex-shrink-0">{extraActions}</div>}
 
         {action && <div className="flex-shrink-0">{action}</div>}
       </div>

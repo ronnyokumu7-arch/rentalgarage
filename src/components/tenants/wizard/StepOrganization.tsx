@@ -27,26 +27,26 @@ export default function StepOrganization({ formData, updateField }: StepOrganiza
             <button
               type="button"
               onClick={() => updateField("is_corporate", true)}
-              className={`p-3 rounded-xl border text-left transition-all ${
+              className={`p-3 rounded-ui border text-left transition-all ${
                 formData.is_corporate
                   ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5 font-bold text-[var(--color-primary)]"
                   : "border-[var(--color-surface-border)] text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)]"
               }`}
             >
               <p className="text-sm">Registered Company</p>
-              <p className="text-[10px] opacity-75">Corporate / LLC Entity</p>
+              <p className="text-2xs opacity-75">Corporate / LLC Entity</p>
             </button>
             <button
               type="button"
               onClick={() => updateField("is_corporate", false)}
-              className={`p-3 rounded-xl border text-left transition-all ${
+              className={`p-3 rounded-ui border text-left transition-all ${
                 !formData.is_corporate
                   ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5 font-bold text-[var(--color-primary)]"
                   : "border-[var(--color-surface-border)] text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)]"
               }`}
             >
               <p className="text-sm">Sole Proprietorship</p>
-              <p className="text-[10px] opacity-75">Individual Trader</p>
+              <p className="text-2xs opacity-75">Individual Trader</p>
             </button>
           </div>
         </div>
@@ -62,9 +62,13 @@ export default function StepOrganization({ formData, updateField }: StepOrganiza
               value={formData.name}
               onChange={(e) => updateField("name", e.target.value)}
               placeholder="e.g. Apex Luxury Fleet Rentals Ltd"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
+              className="w-full pl-10 pr-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
             />
-            <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true" />
+            <Building2
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
@@ -79,11 +83,15 @@ export default function StepOrganization({ formData, updateField }: StepOrganiza
               value={formData.company_email}
               onChange={(e) => updateField("company_email", e.target.value)}
               placeholder="e.g. info@apexfleet.co.ke"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
+              className="w-full pl-10 pr-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
             />
-            <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true" />
+            <Mail
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
+            />
           </div>
-          <p className="text-[11px] text-[var(--color-ink-subtle)]">Used for invoices and official correspondence.</p>
+          <p className="text-xs text-[var(--color-ink-subtle)]">Used for invoices and official correspondence.</p>
         </div>
 
         {/* Primary Phone */}
@@ -97,9 +105,13 @@ export default function StepOrganization({ formData, updateField }: StepOrganiza
               value={formData.phone_number}
               onChange={(e) => updateField("phone_number", e.target.value)}
               placeholder="e.g. +254 700 000 000"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
+              className="w-full pl-10 pr-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
             />
-            <Phone size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true" />
+            <Phone
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
@@ -114,9 +126,13 @@ export default function StepOrganization({ formData, updateField }: StepOrganiza
               value={formData.business_location}
               onChange={(e) => updateField("business_location", e.target.value)}
               placeholder="e.g. Westlands, Nairobi"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
+              className="w-full pl-10 pr-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
             />
-            <MapPin size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]" aria-hidden="true" />
+            <MapPin
+              size={16}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
+            />
           </div>
         </div>
       </div>

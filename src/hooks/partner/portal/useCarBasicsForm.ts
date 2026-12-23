@@ -33,7 +33,19 @@ export function useCarBasicsForm(saved: CarBasics | null, onSave: (data: CarBasi
   const [mileage, setMileage] = useState(asText(saved?.current_mileage));
   const [nextService, setNextService] = useState(asText(saved?.next_service_km));
   const [note, setNote] = useState(saved?.note ?? "");
-  const savedKey = saved ? [saved.make, saved.model, saved.year, saved.plate_number, saved.body_type, saved.seats, saved.current_mileage, saved.next_service_km, saved.note].join("|") : "";
+  const savedKey = saved
+    ? [
+        saved.make,
+        saved.model,
+        saved.year,
+        saved.plate_number,
+        saved.body_type,
+        saved.seats,
+        saved.current_mileage,
+        saved.next_service_km,
+        saved.note,
+      ].join("|")
+    : "";
 
   useEffect(() => {
     if (!saved) return;
@@ -50,13 +62,21 @@ export function useCarBasicsForm(saved: CarBasics | null, onSave: (data: CarBasi
   }, [savedKey]);
 
   const yearNum = Number(year);
-  const yearError = year && (yearNum < MIN_CAR_YEAR || yearNum > maxYear()) ? `Between ${MIN_CAR_YEAR} and ${maxYear()}.` : undefined;
+  const yearError =
+    year && (yearNum < MIN_CAR_YEAR || yearNum > maxYear()) ? `Between ${MIN_CAR_YEAR} and ${maxYear()}.` : undefined;
   const nextServiceError =
     nextService && mileage && Number(nextService) <= Number(mileage) ? "Must be above the mileage now." : undefined;
   const seatsNum = parseSeats(seats);
   const seatsError = seats && seatsNum === null ? "From 1 to 60." : undefined;
   const ready = Boolean(
-    make.trim() && model.trim() && year && !yearError && !nextServiceError && plate.trim().length >= 2 && bodyType && seatsNum,
+    make.trim() &&
+    model.trim() &&
+    year &&
+    !yearError &&
+    !nextServiceError &&
+    plate.trim().length >= 2 &&
+    bodyType &&
+    seatsNum
   );
   const values: CarBasics = {
     make: make.trim(),

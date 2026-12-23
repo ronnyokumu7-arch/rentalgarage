@@ -1,6 +1,12 @@
 "use client";
 
-import { CheckCircle as CheckCircle2, WarningCircle as AlertCircle, Warning as AlertTriangle, Info, X } from "@phosphor-icons/react/ssr";
+import {
+  CheckCircle as CheckCircle2,
+  WarningCircle as AlertCircle,
+  Warning as AlertTriangle,
+  Info,
+  X,
+} from "@phosphor-icons/react/ssr";
 import { toast } from "react-hot-toast";
 
 export interface ToastAction {
@@ -78,7 +84,7 @@ export function AppToast({ t, response, onAction }: AppToastProps) {
   return (
     <div
       className={`
-        flex gap-3 items-start p-4 rounded-xl border
+        flex gap-3 items-start p-4 rounded-ui border
         shadow-[var(--shadow-dropdown,0_10px_30px_-10px_rgba(0,0,0,0.15))]
         transition-all duration-200 ease-out
         ${t.visible ? "animate-in fade-in slide-in-from-top-2" : "animate-out fade-out slide-out-to-top-2"}
@@ -95,7 +101,7 @@ export function AppToast({ t, response, onAction }: AppToastProps) {
     >
       {/* Severity Icon */}
       <div
-        className="flex-shrink-0 w-9 h-9 rounded-lg flex items-center justify-center"
+        className="flex-shrink-0 w-9 h-9 rounded-ui flex items-center justify-center"
         style={{ backgroundColor: config.bg, color: config.color }}
       >
         <Icon size={18} weight="regular" aria-hidden="true" />
@@ -103,16 +109,10 @@ export function AppToast({ t, response, onAction }: AppToastProps) {
 
       {/* Content */}
       <div className="flex-1 min-w-0">
-        <p
-          className="text-sm font-bold leading-tight"
-          style={{ color: "var(--color-ink-primary, #1C1917)" }}
-        >
+        <p className="text-sm font-bold leading-tight" style={{ color: "var(--color-ink-primary, #1C1917)" }}>
           {response.title}
         </p>
-        <p
-          className="text-xs mt-1 leading-relaxed"
-          style={{ color: "var(--color-ink-muted, #57534E)" }}
-        >
+        <p className="text-xs mt-1 leading-relaxed" style={{ color: "var(--color-ink-muted, #57534E)" }}>
           {response.message}
         </p>
 
@@ -131,7 +131,7 @@ export function AppToast({ t, response, onAction }: AppToastProps) {
       {/* Dismiss */}
       <button
         onClick={handleDismiss}
-        className="flex-shrink-0 p-1 rounded-md transition-colors hover:bg-[var(--color-surface-hover,rgba(0,0,0,0.04))]"
+        className="flex-shrink-0 p-1 rounded-ui transition-colors hover:bg-[var(--color-surface-hover,rgba(0,0,0,0.04))]"
         style={{ color: "var(--color-ink-subtle, #78716C)" }}
         aria-label="Dismiss"
       >

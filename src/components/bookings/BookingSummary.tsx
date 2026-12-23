@@ -1,8 +1,19 @@
 "use client";
 
-import { User, UserCircle, Car, CalendarDots as CalendarDays, CurrencyDollar as DollarSign, Phone, CircleNotch as Loader2, CreditCard } from "@phosphor-icons/react/ssr";
-import { getClientDisplayName } from '@/lib/client-name';
-import type { Client, Vehicle, DriverListItem, ServiceType, PricingResult } from '@/lib/types';
+import {
+  User,
+  UserCircle,
+  Car,
+  CalendarDots as CalendarDays,
+  CurrencyDollar as DollarSign,
+  Phone,
+  CircleNotch as Loader2,
+  CreditCard,
+} from "@phosphor-icons/react/ssr";
+import { getClientDisplayName } from "@/lib/client-name";
+import type { Client, Vehicle, DriverListItem, ServiceType, PricingResult } from "@/lib/types";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { DRIVER_STATUS, statusOf } from "@/lib/status";
 
 interface BookingSummaryProps {
   client: Client | undefined;
@@ -34,8 +45,12 @@ const fmtMoney = (v: number | string) => Number(v).toLocaleString();
 const fmtDateTime = (v: string) => {
   const d = new Date(v);
   return d.toLocaleString(undefined, {
-    day: "2-digit", month: "short", year: "numeric",
-    hour: "2-digit", minute: "2-digit", hour12: false,
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
   });
 };
 
@@ -45,16 +60,6 @@ const dlHealth = (expiry?: string | null) => {
   if (days < 0) return { label: "DL EXPIRED", cls: "text-[var(--color-danger)] font-bold" };
   if (days <= 30) return { label: `${days}d left`, cls: "text-[var(--color-warning-text)] font-bold" };
   return { label: "DL valid", cls: "text-[var(--color-success-text)]" };
-};
-
-const DRIVER_STATUS_STYLES: Record<string, { bg: string; text: string }> = {
-  available: { bg: "bg-[var(--color-success-bg)]", text: "text-[var(--color-success-text)]" },
-  on_trip: { bg: "bg-[var(--color-primary-muted)]", text: "text-[var(--color-primary-text)]" },
-};
-
-const DRIVER_STATUS_LABELS: Record<string, string> = {
-  available: "Available",
-  on_trip: "On Trip",
 };
 
 export default function BookingSummary({
@@ -77,22 +82,16 @@ export default function BookingSummary({
   };
 
   const days = quote?.billable_days || getDays();
-  const driverStatusStyle = driver ? (DRIVER_STATUS_STYLES[driver.status] || DRIVER_STATUS_STYLES.available) : null;
   const serviceBadgeLabel = SERVICE_LABELS[serviceType];
 
   return (
-    <div className="bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-surface-hover)] rounded-xl border border-[var(--color-surface-border)] p-4">
-      
+    <div className="bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-surface-hover)] rounded-ui border border-[var(--color-surface-border)] p-4">
       {/* Header + Service Badge */}
       <div className="flex items-center justify-between mb-3">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
-          Booking Summary
-        </div>
-        <span className="px-2 py-0.5 rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)] text-[9px] font-bold uppercase tracking-wide">
-          {serviceBadgeLabel}
-        </span>
+        <div className="text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">Booking Summary</div>
+        <StatusBadge label={serviceBadgeLabel} tone="brand" size="sm" dot={false} />
       </div>
-      
+
       {/* Client Info */}
       <div className="mb-3 pb-3 border-b border-[var(--color-surface-border)]">
         <div className="flex items-center gap-2 mb-2">
@@ -101,7 +100,9 @@ export default function BookingSummary({
         </div>
         {client ? (
           <div>
-            <div className="text-sm font-medium text-[var(--color-ink)] mb-1">{getClientDisplayName(client.full_name)}</div>
+            <div className="text-sm font-medium text-[var(--color-ink)] mb-1">
+              {getClientDisplayName(client.full_name)}
+            </div>
             <div className="flex items-center gap-1 text-xs text-[var(--color-ink-muted)]">
               <Phone size={10} aria-hidden="true" />
               <span>{client.phone}</span>
@@ -120,7 +121,9 @@ export default function BookingSummary({
         </div>
         {vehicle ? (
           <div>
-            <div className="text-sm font-medium text-[var(--color-ink)]">{vehicle.make} {vehicle.model}</div>
+            <div className="text-sm font-medium text-[var(--color-ink)]">
+              {vehicle.make} {vehicle.model}
+            </div>
             <div className="text-xs text-[var(--color-ink-muted)] font-mono">{vehicle.plate_number}</div>
           </div>
         ) : (
@@ -136,11 +139,7 @@ export default function BookingSummary({
               <UserCircle size={14} className="text-[var(--color-primary)]" aria-hidden="true" />
               <span className="text-xs font-semibold text-[var(--color-ink)]">Driver</span>
             </div>
-            {driverStatusStyle && (
-              <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${driverStatusStyle.bg} ${driverStatusStyle.text}`}>
-                {DRIVER_STATUS_LABELS[driver.status] || driver.status}
-              </span>
-            )}
+            <StatusBadge {...statusOf(DRIVER_STATUS, driver.status)} size="sm" />
           </div>
           <div className="text-sm font-medium text-[var(--color-ink)] mb-1">{driver.full_name}</div>
           <div className="flex items-center gap-3 text-xs text-[var(--color-ink-muted)] flex-wrap">
@@ -156,9 +155,7 @@ export default function BookingSummary({
             )}
             {(() => {
               const health = dlHealth(driver.dl_expiry);
-              return health ? (
-                <span className={`text-[10px] ${health.cls}`}>{health.label}</span>
-              ) : null;
+              return health ? <span className={`text-2xs ${health.cls}`}>{health.label}</span> : null;
             })()}
           </div>
         </div>
@@ -198,16 +195,19 @@ export default function BookingSummary({
           <div className="flex items-center gap-2 mb-2">
             <DollarSign size={14} className="text-[var(--color-primary)]" aria-hidden="true" />
             <span className="text-xs font-semibold text-[var(--color-ink)]">Pricing Breakdown</span>
-            {quoteLoading && <Loader2 size={10} className="animate-spin text-[var(--color-ink-muted)]" aria-hidden="true" />}
+            {quoteLoading && (
+              <Loader2 size={10} className="animate-spin text-[var(--color-ink-muted)]" aria-hidden="true" />
+            )}
           </div>
           <div className="space-y-1.5">
             {quote.lines.map((line, i) => {
               // ✅ FIX: Format flat fees (Delivery, Tolls, Parking) differently than daily rates
-              const isFlatFee = line.description.toLowerCase().includes('delivery') || 
-                                line.description.toLowerCase().includes('toll') || 
-                                line.description.toLowerCase().includes('parking');
-              
-              const quantityDisplay = isFlatFee ? '(Flat Rate)' : `· ${line.quantity}`;
+              const isFlatFee =
+                line.description.toLowerCase().includes("delivery") ||
+                line.description.toLowerCase().includes("toll") ||
+                line.description.toLowerCase().includes("parking");
+
+              const quantityDisplay = isFlatFee ? "(Flat Rate)" : `· ${line.quantity}`;
 
               return (
                 <div key={i} className="flex justify-between gap-2 text-xs">
@@ -226,10 +226,8 @@ export default function BookingSummary({
 
       {/* ✅ Quote Error */}
       {quoteError && !quoteLoading && (
-        <div className="mb-3 p-2 rounded-lg bg-[var(--color-danger-bg)] border border-[var(--color-danger)]/20">
-          <div className="text-[10px] text-[var(--color-danger)] font-semibold">
-            {quoteError}
-          </div>
+        <div className="mb-3 p-2 rounded-ui bg-[var(--color-danger-bg)] border border-[var(--color-danger)]/20">
+          <div className="text-2xs text-[var(--color-danger)] font-semibold">{quoteError}</div>
         </div>
       )}
 
@@ -237,13 +235,13 @@ export default function BookingSummary({
       <div className="pt-2">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs text-[var(--color-ink-muted)]">Total Amount</span>
-          {quoteLoading && <Loader2 size={12} className="animate-spin text-[var(--color-ink-muted)]" aria-hidden="true" />}
+          {quoteLoading && (
+            <Loader2 size={12} className="animate-spin text-[var(--color-ink-muted)]" aria-hidden="true" />
+          )}
         </div>
-        <div className="text-2xl font-bold text-[var(--color-ink)]">
-          KES {totalAmount.toLocaleString()}
-        </div>
+        <div className="text-2xl font-bold text-[var(--color-ink)]">KES {totalAmount.toLocaleString()}</div>
         {quote && (
-          <div className="text-[10px] text-[var(--color-ink-muted)] mt-1">
+          <div className="text-2xs text-[var(--color-ink-muted)] mt-1">
             {days} days × KES {fmtMoney(quote.daily_rate)}/day
           </div>
         )}

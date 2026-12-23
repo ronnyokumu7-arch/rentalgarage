@@ -10,10 +10,10 @@ interface AirportTransferModalProps {
 
 export default function AirportTransferModal({ isOpen, onClose }: AirportTransferModalProps) {
   return (
-    <Modal 
-      open={isOpen} 
-      onClose={onClose} 
-      title="Airport Transfer Booking" 
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      title="Airport Transfer Booking"
       size="xl" // ✅ Gives the 2-column form plenty of breathing room on desktop
     >
       {/* Pass formId so the Modal's footer button can trigger submission */}

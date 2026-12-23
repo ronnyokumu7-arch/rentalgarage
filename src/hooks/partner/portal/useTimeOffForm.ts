@@ -21,7 +21,12 @@ export function useTimeOffForm(ask: (data: Omit<TimeOffRequest, "vehicle_id">) =
   const maxStart = addDays(today, 365);
   const days = startsOn && endsOn ? daysBetween(startsOn, endsOn) : 0;
 
-  const startError = startsOn && startsOn < today ? "Choose today or a later date." : startsOn > maxStart ? "Within the next year." : undefined;
+  const startError =
+    startsOn && startsOn < today
+      ? "Choose today or a later date."
+      : startsOn > maxStart
+        ? "Within the next year."
+        : undefined;
   const endError =
     startsOn && endsOn && endsOn < startsOn
       ? "Must be on or after the first day."

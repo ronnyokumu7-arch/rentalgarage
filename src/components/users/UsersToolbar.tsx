@@ -38,10 +38,7 @@ export default function UsersToolbar({
   // ✅ Single Category filter — Executive first, then departments.
   //    "All Categories" (clear → null) is rendered automatically by FilterDropdown
   //    via allowClear (default true).
-  const categoryOptions = [
-    { value: "executive", label: "Executive" },
-    ...departmentOptions,
-  ];
+  const categoryOptions = [{ value: "executive", label: "Executive" }, ...departmentOptions];
 
   return (
     <ListToolbar

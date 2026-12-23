@@ -21,7 +21,7 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(function 
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          className="p-1.5 rounded-md text-ink-faint hover:text-ink-primary hover:bg-surface-hover transition-colors"
+          className="p-1.5 rounded-ui text-ink-faint hover:text-ink-primary hover:bg-surface-hover transition-colors"
           aria-label={visible ? "Hide password" : "Show password"}
           aria-pressed={visible}
         >

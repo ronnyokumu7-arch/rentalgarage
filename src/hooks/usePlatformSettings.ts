@@ -1,10 +1,6 @@
 // src/hooks/usePlatformSettings.ts
 import { useState, useEffect, useCallback } from "react";
-import {
-  platformSettingsAdminApi,
-  PlatformSettings,
-  PlatformSettingsUpdatePayload,
-} from "@/lib/api/commission";
+import { platformSettingsAdminApi, PlatformSettings, PlatformSettingsUpdatePayload } from "@/lib/api/commission";
 
 export function usePlatformSettings() {
   const [settings, setSettings] = useState<PlatformSettings | null>(null);

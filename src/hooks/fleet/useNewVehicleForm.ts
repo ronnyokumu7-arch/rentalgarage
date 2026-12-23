@@ -13,16 +13,27 @@ export const currentYear = new Date().getFullYear();
 export const YEARS = Array.from({ length: currentYear - 2013 + 1 }, (_, i) => currentYear - i);
 
 const EMPTY_VEHICLE_FORM = {
-  make: "", model: "", year: "", plate_number: "", vin: "", body_type: "", seats: "",
-  daily_rate: "", current_mileage: "", next_service_km: "",
-  insurance_number: "", insurance_expiry: "", notes: "", features: "",
+  make: "",
+  model: "",
+  year: "",
+  plate_number: "",
+  vin: "",
+  body_type: "",
+  seats: "",
+  daily_rate: "",
+  current_mileage: "",
+  next_service_km: "",
+  insurance_number: "",
+  insurance_expiry: "",
+  notes: "",
+  features: "",
 };
 
 export function useNewVehicleForm() {
   const router = useRouter();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
-  
+
   const [insuranceFile, setInsuranceFile] = useState<File | null>(null);
   const [serviceFile, setServiceFile] = useState<File | null>(null);
   const [inspectionFile, setInspectionFile] = useState<File | null>(null);
@@ -62,8 +73,16 @@ export function useNewVehicleForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!pendingVehicleId && (!formData.make || !formData.model || !formData.year || !formData.plate_number || !formData.daily_rate || !formData.body_type)) {
+
+    if (
+      !pendingVehicleId &&
+      (!formData.make ||
+        !formData.model ||
+        !formData.year ||
+        !formData.plate_number ||
+        !formData.daily_rate ||
+        !formData.body_type)
+    ) {
       toast.error(APP_MESSAGES.toastPleaseFillInAllRequiredFields);
       return;
     }
@@ -78,7 +97,10 @@ export function useNewVehicleForm() {
     try {
       // ✅ Parse features: split by comma, trim each, drop empties, or null if blank.
       const featuresList = formData.features
-        ? formData.features.split(",").map(f => f.trim()).filter(Boolean)
+        ? formData.features
+            .split(",")
+            .map((f) => f.trim())
+            .filter(Boolean)
         : null;
 
       const payload: VehicleCreate = {
@@ -106,7 +128,7 @@ export function useNewVehicleForm() {
         setPendingVehicleId(vehicleId);
         vehicleDraft.saveNow({ ...vehicleDraftData, pendingVehicleId: vehicleId });
         toast.success(APP_MESSAGES.toastVehicleAddedToFleetSuccessfully);
-        window.dispatchEvent(new CustomEvent('vehicle:created'));
+        window.dispatchEvent(new CustomEvent("vehicle:created"));
       }
 
       const uploads = [
@@ -135,21 +157,30 @@ export function useNewVehicleForm() {
       router.push("/dashboard/fleet");
     } catch (error: any) {
       const detail = error.response?.data?.detail;
-      toast.error(savedVehicleId
-        ? APP_MESSAGE_TEMPLATES.vehicleAlreadySaved(savedVehicleId, detail)
-        : detail || APP_MESSAGES.toastFailedToAddVehicle);
+      toast.error(
+        savedVehicleId
+          ? APP_MESSAGE_TEMPLATES.vehicleAlreadySaved(savedVehicleId, detail)
+          : detail || APP_MESSAGES.toastFailedToAddVehicle
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return {
-    loading, formData,
-    insuranceFile, setInsuranceFile: replaceDocument("insurance", setInsuranceFile),
-    serviceFile, setServiceFile: replaceDocument("service", setServiceFile),
-    inspectionFile, setInspectionFile: replaceDocument("inspection", setInspectionFile),
-    pendingVehicleId, draftReady: vehicleDraft.ready,
+    loading,
+    formData,
+    insuranceFile,
+    setInsuranceFile: replaceDocument("insurance", setInsuranceFile),
+    serviceFile,
+    setServiceFile: replaceDocument("service", setServiceFile),
+    inspectionFile,
+    setInspectionFile: replaceDocument("inspection", setInspectionFile),
+    pendingVehicleId,
+    draftReady: vehicleDraft.ready,
     draftStorageAvailable: vehicleDraft.storageAvailable,
-    clearDraft, updateField, handleSubmit,
+    clearDraft,
+    updateField,
+    handleSubmit,
   };
 }

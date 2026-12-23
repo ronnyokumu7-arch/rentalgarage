@@ -23,7 +23,7 @@ export function useTripFilters() {
 
   const query = useMemo<PortalTripQuery>(
     () => ({ ...(tab !== "all" ? { status: tab } : {}), ...(vehicleId ? { vehicle_id: vehicleId } : {}) }),
-    [tab, vehicleId],
+    [tab, vehicleId]
   );
 
   return { tab, setTab, vehicleId, setVehicleId, query, narrowed: tab !== "all" || vehicleId !== null };

@@ -36,7 +36,7 @@ function TypePicker({ value, onChange }: { value: RateType; onChange: (t: RateTy
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(option)}
-            className={`flex min-w-0 items-start gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+            className={`flex min-w-0 items-start gap-3 rounded-ui border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
               selected ? "border-primary bg-primary-subtle" : "border-surface-border bg-surface hover:bg-surface-hover"
             }`}
           >
@@ -47,7 +47,9 @@ function TypePicker({ value, onChange }: { value: RateType; onChange: (t: RateTy
               className={`mt-0.5 shrink-0 ${selected ? "text-primary" : "text-ink-subtle"}`}
             />
             <span className="min-w-0">
-              <span className={`block text-sm font-semibold ${selected ? "text-primary" : "text-ink-primary"}`}>{label}</span>
+              <span className={`block text-sm font-semibold ${selected ? "text-primary" : "text-ink-primary"}`}>
+                {label}
+              </span>
               <span className="block text-xs text-ink-muted">{hint}</span>
             </span>
           </button>
@@ -62,8 +64,9 @@ export default function PayFields({ form, fixedType = false, rateError, personal
   return (
     <div className="space-y-4">
       {fixedType ? (
-        <p className="rounded-xl bg-surface-hover px-3 py-2.5 text-sm text-ink-secondary">
-          The partner asked to be paid <span className="font-semibold text-ink-primary">{choice?.label.toLowerCase()}</span>.
+        <p className="rounded-ui bg-surface-hover px-3 py-2.5 text-sm text-ink-secondary">
+          The partner asked to be paid{" "}
+          <span className="font-semibold text-ink-primary">{choice?.label.toLowerCase()}</span>.
         </p>
       ) : (
         <TypePicker value={form.type} onChange={form.setType} />
@@ -75,12 +78,16 @@ export default function PayFields({ form, fixedType = false, rateError, personal
           icon={User}
           inputMode="decimal"
           autoComplete="off"
-          placeholder={form.fallback ? `${Number(form.fallback).toLocaleString("en-KE")} (5% of the monthly pay)` : "Optional"}
+          placeholder={
+            form.fallback ? `${Number(form.fallback).toLocaleString("en-KE")} (5% of the monthly pay)` : "Optional"
+          }
           value={form.personal}
           onChange={(e) => form.setPersonal(e.target.value)}
           error={form.personalError ?? personalError}
           hint={`Taken from the partner's pay for each day they use the car themselves.${
-            form.fallback ? ` Leave empty to charge ${money(form.fallback)} (5% of the monthly pay).` : " Leave empty to charge 5% of the monthly pay."
+            form.fallback
+              ? ` Leave empty to charge ${money(form.fallback)} (5% of the monthly pay).`
+              : " Leave empty to charge 5% of the monthly pay."
           } The partner sees this price, so it doesn't have to be your client price.`}
         />
       )}

@@ -45,24 +45,20 @@ export default function Pagination({
   if (totalPages <= 1) return null;
 
   // Responsive hints for UX clarity
-  const pageSizeHint = viewMode === "desktop" 
-    ? "7-10 items/page" 
-    : "2-3 cards/page";
+  const pageSizeHint = viewMode === "desktop" ? "7-10 items/page" : "2-3 cards/page";
 
   return (
-    <div className={`hidden md:flex flex-col sm:flex-row items-center justify-between gap-3 ${
-      viewMode === "mobile" 
-        ? "p-4" 
-        : "p-4 border-t border-[var(--color-surface-border)]"
-    }`}>
+    <div
+      className={`hidden md:flex flex-col sm:flex-row items-center justify-between gap-3 ${
+        viewMode === "mobile" ? "p-4" : "p-4 border-t border-[var(--color-surface-border)]"
+      }`}
+    >
       {/* Info text with responsive hint */}
       <p className="text-xs text-[var(--color-ink-muted)] text-center sm:text-left">
         Showing <span className="font-medium text-[var(--color-ink)]">{startItem}</span> to{" "}
         <span className="font-medium text-[var(--color-ink)]">{endItem}</span> of{" "}
         <span className="font-medium text-[var(--color-ink)]">{totalItems}</span> results
-        <span className="hidden sm:inline ml-2 text-[10px] opacity-70">
-          ({pageSizeHint})
-        </span>
+        <span className="hidden sm:inline ml-2 text-2xs opacity-70">({pageSizeHint})</span>
       </p>
 
       {/* Controls */}
@@ -71,7 +67,7 @@ export default function Pagination({
           type="button"
           onClick={() => onPageChange(Math.max(1, currentPage - 1))}
           disabled={currentPage === 1}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 transition-all active:scale-95"
+          className="px-3 py-1.5 rounded-ui text-xs font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 transition-all active:scale-95"
         >
           <ChevronLeft size={14} aria-hidden="true" />
         </button>
@@ -93,7 +89,7 @@ export default function Pagination({
               key={i}
               type="button"
               onClick={() => onPageChange(pageNum)}
-              className={`min-w-[32px] h-8 rounded-lg text-xs font-medium transition-colors ${
+              className={`min-w-[32px] h-8 rounded-ui text-xs font-medium transition-colors ${
                 isActive
                   ? "bg-[var(--color-primary)] text-white"
                   : "text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)]"
@@ -108,7 +104,7 @@ export default function Pagination({
           type="button"
           onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
           disabled={currentPage === totalPages}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 transition-all active:scale-95"
+          className="px-3 py-1.5 rounded-ui text-xs font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] disabled:opacity-30 transition-all active:scale-95"
         >
           <ChevronRight size={14} aria-hidden="true" />
         </button>

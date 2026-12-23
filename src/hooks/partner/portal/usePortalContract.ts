@@ -26,7 +26,7 @@ export function usePortalContract(id: number) {
       void qc.invalidateQueries({ queryKey: portalKeys.summary(scope) });
       void qc.invalidateQueries({ queryKey: portalKeys.contractChanges(scope, id) });
     },
-    [qc, scope, id],
+    [qc, scope, id]
   );
 
   // Not retried on their own: a signature must never be sent twice by the client.

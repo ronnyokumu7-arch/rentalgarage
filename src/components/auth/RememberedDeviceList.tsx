@@ -5,6 +5,7 @@
 import { formatDistanceToNow } from "date-fns";
 import { DeviceMobile, Desktop } from "@phosphor-icons/react";
 import type { RememberedDevice } from "@/lib/types";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 interface RememberedDeviceListProps {
   devices: RememberedDevice[];
@@ -16,9 +17,15 @@ interface RememberedDeviceListProps {
 
 const isPhone = (label: string) => /iPhone|iPad|Android/.test(label);
 
-export default function RememberedDeviceList({ devices, actionLabel, onAction, busyId, disabled }: RememberedDeviceListProps) {
+export default function RememberedDeviceList({
+  devices,
+  actionLabel,
+  onAction,
+  busyId,
+  disabled,
+}: RememberedDeviceListProps) {
   return (
-    <ul className="divide-y divide-surface-border rounded-xl border border-surface-border">
+    <ul className="divide-y divide-surface-border rounded-ui border border-surface-border">
       {devices.map((device) => {
         const Icon = isPhone(device.label) ? DeviceMobile : Desktop;
         return (
@@ -27,11 +34,7 @@ export default function RememberedDeviceList({ devices, actionLabel, onAction, b
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-ink-primary">
                 {device.label}
-                {device.is_current && (
-                  <span className="ml-2 rounded-full bg-success-bg px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-success-text">
-                    This device
-                  </span>
-                )}
+                {device.is_current && <StatusBadge label="This device" tone="success" size="sm" className="ml-2" />}
               </p>
               <p className="text-xs text-ink-subtle">
                 Last used {formatDistanceToNow(new Date(device.last_used_at), { addSuffix: true })}

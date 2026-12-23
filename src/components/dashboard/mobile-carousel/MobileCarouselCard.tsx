@@ -5,15 +5,9 @@ import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, PushPin as Pin } from "@phosphor-icons/react/ssr";
 
-import MobileFleetStatusSlide, {
-  type CarouselVehicle,
-} from "./MobileFleetStatusSlide";
+import MobileFleetStatusSlide, { type CarouselVehicle } from "./MobileFleetStatusSlide";
 import MobileAlertsSlide from "./MobileAlertsSlide";
-import MobilePromoSlide, {
-  PROMOS,
-  PROMO_DISMISS_KEY_PREFIX,
-  type Promo,
-} from "./MobilePromoSlide";
+import MobilePromoSlide, { PROMOS, PROMO_DISMISS_KEY_PREFIX, type Promo } from "./MobilePromoSlide";
 import type { NeedsAttentionData } from "@/hooks/dashboard/useNeedsAttention";
 
 const ROTATION_INTERVAL_MS = 6000;
@@ -25,24 +19,19 @@ interface MobileCarouselCardProps {
   alerts: NeedsAttentionData;
 }
 
-export default function MobileCarouselCard({
-  vehicles,
-  alerts,
-}: MobileCarouselCardProps) {
+export default function MobileCarouselCard({ vehicles, alerts }: MobileCarouselCardProps) {
   const hasAlerts = alerts.totalCount > 0;
 
   const [dismissedPromoIds, setDismissedPromoIds] = useState<string[]>([]);
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const dismissed = PROMOS.filter(
-      (p) => sessionStorage.getItem(PROMO_DISMISS_KEY_PREFIX + p.id) === "1"
-    ).map((p) => p.id);
+    const dismissed = PROMOS.filter((p) => sessionStorage.getItem(PROMO_DISMISS_KEY_PREFIX + p.id) === "1").map(
+      (p) => p.id
+    );
     setDismissedPromoIds(dismissed);
   }, []);
 
-  const activePromos: Promo[] = PROMOS.filter(
-    (p) => !dismissedPromoIds.includes(p.id)
-  );
+  const activePromos: Promo[] = PROMOS.filter((p) => !dismissedPromoIds.includes(p.id));
 
   const slides: SlideKey[] = [];
   if (hasAlerts) slides.push("alerts");
@@ -76,7 +65,7 @@ export default function MobileCarouselCard({
     if (hovered) return;
     if (touched) return;
     if (reducedMotion) return;
-    
+
     const t = setInterval(() => {
       setIndex((i) => (i + 1) % slides.length);
     }, ROTATION_INTERVAL_MS);
@@ -105,7 +94,7 @@ export default function MobileCarouselCard({
 
   if (slides.length === 1 && activeSlide === "fleet") {
     return (
-      <div className="bg-surface rounded-2xl border border-surface-border shadow-card overflow-hidden">
+      <div className="bg-surface rounded-ui border border-surface-border shadow-card overflow-hidden">
         <MobileFleetStatusSlide vehicles={vehicles} />
       </div>
     );
@@ -115,7 +104,7 @@ export default function MobileCarouselCard({
 
   return (
     <div
-      className="bg-surface rounded-2xl border border-surface-border shadow-card overflow-hidden flex flex-col relative"
+      className="bg-surface rounded-ui border border-surface-border shadow-card overflow-hidden flex flex-col relative"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onTouchStart={() => setTouched(true)}
@@ -133,9 +122,7 @@ export default function MobileCarouselCard({
                 onClick={() => goTo(i)}
                 className={`
                   transition-all duration-300 rounded-full
-                  ${i === index
-                    ? "w-4 h-1.5 bg-primary"
-                    : "w-1.5 h-1.5 bg-ink-faint/40 hover:bg-ink-muted"}
+                  ${i === index ? "w-4 h-1.5 bg-primary" : "w-1.5 h-1.5 bg-ink-faint/40 hover:bg-ink-muted"}
                   ${hintPulse && i !== index ? "animate-pulse" : ""}
                 `}
               />
@@ -147,7 +134,7 @@ export default function MobileCarouselCard({
           <button
             onClick={() => handleDismissPromo(activePromos[0].id)}
             aria-label="Dismiss promo"
-            className="p-1.5 rounded-lg text-ink-muted hover:bg-surface-hover hover:text-ink transition-colors bg-surface/50 backdrop-blur-sm"
+            className="p-1.5 rounded-ui text-ink-muted hover:bg-surface-hover hover:text-ink transition-colors bg-surface/50 backdrop-blur-sm"
           >
             <X size={14} aria-hidden="true" />
           </button>
@@ -156,7 +143,7 @@ export default function MobileCarouselCard({
         <button
           onClick={togglePin}
           aria-label={pinned ? "Unpin slide" : "Pin this slide"}
-          className={`p-1.5 rounded-lg transition-all bg-surface/50 backdrop-blur-sm ${
+          className={`p-1.5 rounded-ui transition-all bg-surface/50 backdrop-blur-sm ${
             pinned
               ? "text-primary bg-primary/10 hover:bg-primary/15"
               : "text-ink-muted hover:bg-surface-hover hover:text-ink"
@@ -165,7 +152,8 @@ export default function MobileCarouselCard({
           <Pin
             size={14}
             weight="regular"
-            className={pinned ? "fill-primary/30 rotate-45" : "rotate-45"} aria-hidden="true"
+            className={pinned ? "fill-primary/30 rotate-45" : "rotate-45"}
+            aria-hidden="true"
           />
         </button>
       </div>
@@ -188,13 +176,9 @@ export default function MobileCarouselCard({
             }}
             className="flex flex-col"
           >
-            {activeSlide === "fleet" && (
-              <MobileFleetStatusSlide vehicles={vehicles} />
-            )}
+            {activeSlide === "fleet" && <MobileFleetStatusSlide vehicles={vehicles} />}
             {activeSlide === "alerts" && <MobileAlertsSlide alerts={alerts} />}
-            {activeSlide === "promo" && activePromos[0] && (
-              <MobilePromoSlide promo={activePromos[0]} />
-            )}
+            {activeSlide === "promo" && activePromos[0] && <MobilePromoSlide promo={activePromos[0]} />}
           </motion.div>
         </AnimatePresence>
       </div>

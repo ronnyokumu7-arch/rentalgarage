@@ -32,16 +32,15 @@ export default function HandoverBypassModal({
     >
       <div className="space-y-6">
         {/* Warning Banner */}
-        <div className="flex gap-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20">
+        <div className="flex gap-4 p-4 rounded-ui bg-amber-500/10 border border-amber-500/20">
           <div className="shrink-0">
             <AlertCircle size={24} className="text-amber-500" aria-hidden="true" />
           </div>
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-amber-700 dark:text-amber-400">
-              Handover Checklist Not Signed
-            </p>
+            <p className="text-sm font-semibold text-amber-700 dark:text-amber-400">Handover Checklist Not Signed</p>
             <p className="text-xs text-amber-600 dark:text-amber-300/80 leading-relaxed">
-              The vehicle handover checklist hasn't been signed yet. Starting the trip now will bypass this step and immediately mark the vehicle as rented.
+              The vehicle handover checklist hasn't been signed yet. Starting the trip now will bypass this step and
+              immediately mark the vehicle as rented.
             </p>
             <p className="text-xs text-amber-600 dark:text-amber-300/80 leading-relaxed">
               You can still complete the handover checklist later, but the trip will be considered active.
@@ -50,7 +49,7 @@ export default function HandoverBypassModal({
         </div>
 
         {/* Booking Summary */}
-        <div className="p-4 rounded-xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] space-y-2">
+        <div className="p-4 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] space-y-2">
           <div className="flex justify-between text-sm">
             <span className="text-[var(--color-ink-muted)]">Client:</span>
             <span className="font-semibold text-[var(--color-ink)]">
@@ -71,7 +70,7 @@ export default function HandoverBypassModal({
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="px-5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] transition-all"
+            className="px-5 py-2.5 rounded-ui text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] transition-all"
           >
             Cancel
           </button>
@@ -79,7 +78,7 @@ export default function HandoverBypassModal({
             type="button"
             onClick={() => onConfirmBypass(booking.id)}
             disabled={isLoading}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all disabled:opacity-50"
           >
             {isLoading ? (
               <Loader2 size={14} className="animate-spin" aria-hidden="true" />

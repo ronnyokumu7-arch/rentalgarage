@@ -21,9 +21,9 @@ export interface ScheduledTask {
   description?: string;
   assignedUserId: number;
   startDate: string; // YYYY-MM-DD
-  dueDate: string;   // YYYY-MM-DD
-  status: 'todo' | 'in_progress' | 'in_review' | 'completed' | 'blocked';
-  priority: 'low' | 'medium' | 'high' | 'urgent';
+  dueDate: string; // YYYY-MM-DD
+  status: "todo" | "in_progress" | "in_review" | "completed" | "blocked";
+  priority: "low" | "medium" | "high" | "urgent";
   progressPercentage: number; // 0 - 100
 }
 
@@ -39,11 +39,7 @@ export interface TeamMember {
 interface UseTaskSchedulerTimelineProps {
   tasks: ScheduledTask[];
   teamMembers: TeamMember[];
-  onCreateTask?: (payload: {
-    assignedUserId: number;
-    startDate: string;
-    dueDate: string;
-  }) => Promise<void> | void;
+  onCreateTask?: (payload: { assignedUserId: number; startDate: string; dueDate: string }) => Promise<void> | void;
 }
 
 export type SchedulingStep = "idle" | "select-range" | "assign-details";
@@ -52,8 +48,8 @@ export type SchedulingStep = "idle" | "select-range" | "assign-details";
 const ZOOM_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 
 export function useTaskSchedulerTimeline({
-  tasks:_tasks = [],
-  teamMembers:_teamMembers = [],
+  tasks: _tasks = [],
+  teamMembers: _teamMembers = [],
   onCreateTask,
 }: UseTaskSchedulerTimelineProps) {
   // --- View Window State ---
@@ -102,7 +98,7 @@ export function useTaskSchedulerTimeline({
     (direction: "prev" | "next") => {
       setViewStartDate((current) => {
         // Shift by the current view width for a seamless page-turn effect
-        const step = Math.max(1, daysToShow); 
+        const step = Math.max(1, daysToShow);
         return direction === "next" ? addDays(current, step) : subDays(current, step);
       });
     },

@@ -139,25 +139,36 @@ export function useClientProfile(clientId: number) {
 
   /* ── Load ─────────────────────────────────────────────────────────── */
 
-  const loadClient = useCallback(async () => {
-    try {
-      setIsFetching(true);
-      const data = await clientsApi.get(clientId);
-      setClientData(data);
-      setFormData(buildFormDataFromClient(data));
-    } catch {
-      toast.error(APP_MESSAGES.toastFailedToLoadClientData);
-      router.push("/dashboard/clients");
-    } finally {
-      setIsFetching(false);
-    }
-  }, [clientId, router]);
+  // `silent` re-reads (live changes, returning to the tab) keep the page as
+  // it is: no loading state, and a failed re-read doesn't leave the page.
+  const loadClient = useCallback(
+    async (silent = false) => {
+      try {
+        if (!silent) setIsFetching(true);
+        const data = await clientsApi.get(clientId);
+        setClientData(data);
+        setFormData(buildFormDataFromClient(data));
+      } catch {
+        if (silent) return;
+        toast.error(APP_MESSAGES.toastFailedToLoadClientData);
+        router.push("/dashboard/clients");
+      } finally {
+        if (!silent) setIsFetching(false);
+      }
+    },
+    [clientId, router]
+  );
 
   useEffect(() => {
     if (clientId && !isNaN(clientId)) loadClient();
   }, [clientId, loadClient]);
 
-  useLiveRefresh(loadClient, Boolean(clientId) && !isNaN(clientId), 30_000);
+  // Paused while an edit window is open, so typed changes are never replaced.
+  useLiveRefresh(loadClient, Boolean(clientId) && !isNaN(clientId) && editModal === null && !loading, [
+    "clients",
+    "drivers",
+    "documents",
+  ]);
 
   /* ── Field updates ────────────────────────────────────────────────── */
 
@@ -272,7 +283,7 @@ export function useClientProfile(clientId: number) {
         if (driverUploads.length > 0) await Promise.all(driverUploads);
       }
 
-      await loadClient();
+      await loadClient(true);
       toast.success(APP_MESSAGES.toastSavedSuccessfully);
       setEditModal(null);
       clearAllFiles();
@@ -297,7 +308,7 @@ export function useClientProfile(clientId: number) {
       await Promise.all(uploads);
       toast.success(APP_MESSAGES.toastDocumentsUploaded);
 
-      await loadClient();
+      await loadClient(true);
       clearDocFiles();
     } catch {
       toast.error(APP_MESSAGES.toastFailedToUploadDocuments);
@@ -321,7 +332,7 @@ export function useClientProfile(clientId: number) {
       } else {
         await clientsApi.reactivate(clientId);
       }
-      await loadClient();
+      await loadClient(true);
       toast.success(APP_MESSAGE_TEMPLATES.clientStatusSaved(action));
     } catch {
       toast.error(APP_MESSAGE_TEMPLATES.clientStatusFailed(action));
@@ -348,9 +359,7 @@ export function useClientProfile(clientId: number) {
 
   /* ── Derived ──────────────────────────────────────────────────────── */
 
-  const derivedStatus: ClientStatusBucket = clientData
-    ? statusBucket(clientData.status)
-    : "pending";
+  const derivedStatus: ClientStatusBucket = clientData ? statusBucket(clientData.status) : "pending";
 
   const derivedStatusLabel = clientData ? statusLabel(clientData) : "Loading";
 

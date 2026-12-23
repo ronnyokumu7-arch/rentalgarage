@@ -15,7 +15,7 @@ function AcceptInviteContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { isAuthenticated, user } = useAuth();
-  
+
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [preview, setPreview] = useState<UserInvitePreview | null>(null);
@@ -52,9 +52,9 @@ function AcceptInviteContent() {
       try {
         const res = await apiClient.get<UserInvitePreview>(`/users/invite/${token}/preview`);
         setPreview(res.data);
-        
+
         // Pre-fill expected data
-        setFormData(prev => ({
+        setFormData((prev) => ({
           ...prev,
           full_name: res.data.expected_full_name,
           email: res.data.expected_email,
@@ -83,12 +83,12 @@ function AcceptInviteContent() {
   }, [isAuthenticated, user, router]);
 
   const updateField = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (formData.password !== formData.confirmPassword) {
       toast.error(APP_MESSAGES.toastPasswordsDoNotMatch);
       return;
@@ -114,7 +114,7 @@ function AcceptInviteContent() {
       };
 
       await apiClient.post("/users/accept-invite", payload);
-      
+
       toast.success(APP_MESSAGES.toastAccountActivatedSuccessfullyPleaseLogIn);
       router.push("/login");
     } catch (err: any) {
@@ -139,7 +139,7 @@ function AcceptInviteContent() {
   if (error) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-950">
-        <div className="max-w-md w-full p-8 bg-white dark:bg-gray-900 rounded-2xl border border-[var(--color-surface-border)] shadow-xl text-center">
+        <div className="max-w-md w-full p-8 bg-white dark:bg-gray-900 rounded-ui border border-[var(--color-surface-border)] shadow-xl text-center">
           <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/20 flex items-center justify-center mx-auto mb-4">
             <AlertCircle className="w-8 h-8 text-red-600 dark:text-red-400" aria-hidden="true" />
           </div>
@@ -147,7 +147,7 @@ function AcceptInviteContent() {
           <p className="text-sm text-[var(--color-ink-muted)] mb-6">{error}</p>
           <button
             onClick={() => router.push("/login")}
-            className="w-full px-4 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold transition-all"
+            className="w-full px-4 py-2.5 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold transition-all"
           >
             Back to Login
           </button>
@@ -184,11 +184,13 @@ function AcceptInviteContent() {
 // Main page component with Suspense boundary
 export default function AcceptInvitePage() {
   return (
-    <Suspense fallback={
-      <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-950">
-        <Loader2 className="w-10 h-10 animate-spin text-[var(--color-primary)]" aria-hidden="true" />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-950">
+          <Loader2 className="w-10 h-10 animate-spin text-[var(--color-primary)]" aria-hidden="true" />
+        </div>
+      }
+    >
       <AcceptInviteContent />
     </Suspense>
   );

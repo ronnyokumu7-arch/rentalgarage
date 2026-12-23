@@ -30,7 +30,12 @@ export default function PartnerCarPage() {
         href="/partner/cars"
         className="group inline-flex items-center gap-2 text-sm font-semibold text-ink-muted transition-colors hover:text-primary"
       >
-        <ArrowLeft size={16} weight="bold" aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5" />
+        <ArrowLeft
+          size={16}
+          weight="bold"
+          aria-hidden="true"
+          className="transition-transform group-hover:-translate-x-0.5"
+        />
         My cars
       </Link>
 
@@ -40,7 +45,7 @@ export default function PartnerCarPage() {
           <SkeletonCard variant="card" rows={4} />
         </div>
       ) : notFound ? (
-        <div className="rounded-2xl border border-surface-border bg-surface">
+        <div className="rounded-ui border border-surface-border bg-surface">
           <EmptyState icon={CarProfile} title="Car not found" description="This car isn't on your account any more." />
         </div>
       ) : car.isError ? (

@@ -9,7 +9,11 @@ interface PublicBookingConfirmationProps {
   onConfirm: () => void;
 }
 
-export default function PublicBookingConfirmation({ invoice, isConfirming, onConfirm }: PublicBookingConfirmationProps) {
+export default function PublicBookingConfirmation({
+  invoice,
+  isConfirming,
+  onConfirm,
+}: PublicBookingConfirmationProps) {
   if (invoice.status === "void") return null;
   const isPending = invoice.booking_status === "pending";
   const isConfirmed = invoice.booking_status === "confirmed";
@@ -17,9 +21,9 @@ export default function PublicBookingConfirmation({ invoice, isConfirming, onCon
   if (!isPending && !isConfirmed) return null;
 
   return (
-    <section className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-6" aria-live="polite">
+    <section className="mt-6 rounded-ui border border-emerald-200 bg-emerald-50/70 p-4 sm:p-6" aria-live="polite">
       <div className="flex items-start gap-3">
-        <span className="shrink-0 rounded-lg bg-emerald-100 p-2 text-emerald-700">
+        <span className="shrink-0 rounded-ui bg-emerald-100 p-2 text-emerald-700">
           <CheckCircle2 size={18} aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
@@ -34,12 +38,16 @@ export default function PublicBookingConfirmation({ invoice, isConfirming, onCon
               type="button"
               onClick={onConfirm}
               disabled={isConfirming}
-              className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-ui bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               {isConfirming ? (
-                <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Confirming booking…</>
+                <>
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Confirming booking…
+                </>
               ) : (
-                <><CheckCircle2 size={16} aria-hidden="true" /> Confirm booking</>
+                <>
+                  <CheckCircle2 size={16} aria-hidden="true" /> Confirm booking
+                </>
               )}
             </button>
           )}

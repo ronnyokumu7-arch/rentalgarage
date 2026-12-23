@@ -28,11 +28,23 @@ interface Props {
 const MAX_TITLE = 200;
 const MAX_CONTENT = 5000;
 
-export default function ClauseChangeForm({ mode, initial, reasonLabel, reasonHint, submitLabel, busy, onSubmit, onCancel }: Props) {
+export default function ClauseChangeForm({
+  mode,
+  initial,
+  reasonLabel,
+  reasonHint,
+  submitLabel,
+  busy,
+  onSubmit,
+  onCancel,
+}: Props) {
   const [title, setTitle] = useState(initial?.title ?? "");
   const [content, setContent] = useState(initial?.content ?? "");
   const [reason, setReason] = useState(initial?.reason ?? "");
-  const unchanged = mode === "edit" && title.trim() === (initial?.title ?? "").trim() && content.trim() === (initial?.content ?? "").trim();
+  const unchanged =
+    mode === "edit" &&
+    title.trim() === (initial?.title ?? "").trim() &&
+    content.trim() === (initial?.content ?? "").trim();
   const ok = mode === "remove" || (title.trim() !== "" && content.trim() !== "" && !unchanged);
 
   const submit = (e: FormEvent) => {
@@ -42,17 +54,27 @@ export default function ClauseChangeForm({ mode, initial, reasonLabel, reasonHin
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-2xl border border-primary-muted bg-surface p-4 sm:p-5">
+    <form onSubmit={submit} className="space-y-4 rounded-ui border border-primary-muted bg-surface p-4 sm:p-5">
       {mode !== "remove" && (
         <>
-          <TextField label="Section title" value={title} maxLength={MAX_TITLE} onChange={(e) => setTitle(e.target.value)} autoFocus={mode === "add"} />
+          <TextField
+            label="Section title"
+            value={title}
+            maxLength={MAX_TITLE}
+            onChange={(e) => setTitle(e.target.value)}
+            autoFocus={mode === "add"}
+          />
           <TextAreaField
             label="Wording"
             rows={6}
             maxLength={MAX_CONTENT}
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            hint={unchanged ? "Change the wording to suggest something new." : "Simple English: short sentences, one idea each."}
+            hint={
+              unchanged
+                ? "Change the wording to suggest something new."
+                : "Simple English: short sentences, one idea each."
+            }
             autoFocus={mode === "edit"}
           />
         </>
@@ -70,14 +92,14 @@ export default function ClauseChangeForm({ mode, initial, reasonLabel, reasonHin
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-xl border border-surface-border px-4 py-2 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
+          className="rounded-ui border border-surface-border px-4 py-2 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={!ok || busy}
-          className="btn-primary flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-primary flex items-center gap-2 rounded-ui px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy && <Spinner size="sm" color="white" />}
           {submitLabel}

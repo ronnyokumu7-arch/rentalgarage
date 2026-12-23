@@ -147,7 +147,7 @@ function TermsTab({ hasCustomTerms, customTerms }: { hasCustomTerms: boolean; cu
   if (hasCustomTerms && customTerms) {
     return (
       <div 
-        className="p-4 rounded-xl border"
+        className="p-4 rounded-ui border"
         style={{ 
           backgroundColor: brand.colors.light.surface,
           borderColor: brand.colors.light.surfaceBorder,
@@ -196,7 +196,7 @@ function PoliciesTab({
       <div className="space-y-6">
         <div className="flex items-start gap-3">
           <div 
-            className="p-2 rounded-lg shrink-0"
+            className="p-2 rounded-ui shrink-0"
             style={{ backgroundColor: brand.colors.warning.border }}
           >
             <AlertCircle size={20} style={{ color: brand.colors.warning.text }} />
@@ -232,7 +232,7 @@ function PoliciesTab({
           <div className="pt-4 border-t" style={{ borderColor: brand.colors.warning.border }}>
             <button
               onClick={onDownloadPdf}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all hover:opacity-90"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-xs font-bold transition-all hover:opacity-90"
               style={{ 
                 backgroundColor: brand.colors.warning.text,
                 color: brand.colors.warning.bg,
@@ -256,7 +256,7 @@ function PolicyAccordionItem({ title, content }: { title: string; content: strin
 
   return (
     <div 
-      className="w-full rounded-xl border overflow-hidden transition-all duration-200"
+      className="w-full rounded-ui border overflow-hidden transition-all duration-200"
       style={{ 
         backgroundColor: brand.colors.light.surface,
         borderColor: isOpen ? brand.colors.warning.border : 'transparent',

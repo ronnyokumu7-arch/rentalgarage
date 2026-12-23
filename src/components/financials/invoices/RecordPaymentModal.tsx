@@ -3,12 +3,20 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
-import { CircleNotch as Loader2, Money as Banknote, Receipt as ReceiptText, User, Phone } from "@phosphor-icons/react/ssr";
+import {
+  CircleNotch as Loader2,
+  Money as Banknote,
+  Receipt as ReceiptText,
+  User,
+  Phone,
+} from "@phosphor-icons/react/ssr";
 import Modal from "@/components/ui/Modal";
 import PremiumEntitySelector from "@/components/financials/shared/PremiumEntitySelector";
 import { invoicesApi } from "@/lib/api/invoices";
 import type { Invoice, PaymentMethod } from "@/lib/types";
 import toast from "@/lib/notifications";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { INVOICE_STATUS, statusOf } from "@/lib/status";
 
 interface RecordPaymentModalProps {
   open: boolean;
@@ -18,9 +26,8 @@ interface RecordPaymentModalProps {
 }
 
 const inputClass =
-  "w-full px-4 py-3 rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed";
-const labelClass =
-  "block text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-2";
+  "w-full px-4 py-3 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed";
+const labelClass = "block text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-2";
 
 export default function RecordPaymentModal({
   open,
@@ -47,10 +54,7 @@ export default function RecordPaymentModal({
     const data = await invoicesApi.list();
     return data.filter(
       (inv: any) =>
-        inv.status === "pending" ||
-        inv.status === "sent" ||
-        inv.status === "overdue" ||
-        inv.status === "partially_paid"
+        inv.status === "pending" || inv.status === "sent" || inv.status === "overdue" || inv.status === "partially_paid"
     );
   };
 
@@ -63,10 +67,8 @@ export default function RecordPaymentModal({
     if (!selectedInvoice) return toast.error(APP_MESSAGES.invoiceNotSelected);
 
     const paymentAmount = parseFloat(amount);
-    if (!paymentAmount || paymentAmount <= 0)
-      return toast.error(APP_MESSAGES.validAmountRequired);
-    if (paymentAmount > remainingBalance)
-      return toast.error(APP_MESSAGES.amountExceedsBalance);
+    if (!paymentAmount || paymentAmount <= 0) return toast.error(APP_MESSAGES.validAmountRequired);
+    if (paymentAmount > remainingBalance) return toast.error(APP_MESSAGES.amountExceedsBalance);
 
     setLoading(true);
     try {
@@ -78,11 +80,11 @@ export default function RecordPaymentModal({
       });
 
       toast.success(APP_MESSAGES.paymentRecorded);
-      
+
       // ✅ AUTO-REFRESH: notify payments list + invoices list to refetch
-      window.dispatchEvent(new CustomEvent('payment:created'));
-      window.dispatchEvent(new CustomEvent('invoice:updated'));
-      
+      window.dispatchEvent(new CustomEvent("payment:created"));
+      window.dispatchEvent(new CustomEvent("invoice:updated"));
+
       onPaymentRecorded();
       onClose();
     } catch (error: any) {
@@ -95,17 +97,12 @@ export default function RecordPaymentModal({
 
   const renderInvoiceCard = (inv: any) => {
     const balance = Number(inv.amount_due) - Number(inv.amount_paid || 0);
-    const statusStyle = 
-      inv.status === "paid" ? "bg-[var(--color-success-bg)] text-[var(--color-success-text)]" :
-      inv.status === "overdue" ? "bg-[var(--color-danger-bg)] text-[var(--color-danger-text)]" :
-      inv.status === "sent" ? "bg-[var(--color-primary-muted)] text-[var(--color-primary-text)]" :
-      "bg-[var(--color-warning-bg)] text-[var(--color-warning-text)]";
     const clientName = inv.client_name || inv.client?.full_name || "Unknown Client";
     const clientPhone = inv.client_phone || inv.client?.phone || null;
 
     return (
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/5 border border-blue-500/20 flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-ui bg-gradient-to-br from-blue-500/20 to-blue-500/5 border border-blue-500/20 flex items-center justify-center flex-shrink-0">
           <ReceiptText size={16} className="text-blue-600 dark:text-blue-400" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
@@ -113,19 +110,17 @@ export default function RecordPaymentModal({
             <p className="text-sm font-bold text-[var(--color-ink)] truncate">
               {inv.invoice_number || `Invoice #${inv.id}`}
             </p>
-            <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${statusStyle}`}>
-              {inv.status}
-            </span>
+            <StatusBadge {...statusOf(INVOICE_STATUS, inv.status)} size="sm" />
           </div>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-[10px] text-[var(--color-ink-muted)] flex items-center gap-1">
+            <span className="text-2xs text-[var(--color-ink-muted)] flex items-center gap-1">
               <User size={10} aria-hidden="true" />
               {clientName}
             </span>
             {clientPhone && (
               <>
-                <span className="text-[10px] text-[var(--color-ink-subtle)]">•</span>
-                <span className="text-[10px] text-[var(--color-ink-muted)] flex items-center gap-1">
+                <span className="text-2xs text-[var(--color-ink-subtle)]">•</span>
+                <span className="text-2xs text-[var(--color-ink-muted)] flex items-center gap-1">
                   <Phone size={10} aria-hidden="true" />
                   {clientPhone}
                 </span>
@@ -133,11 +128,11 @@ export default function RecordPaymentModal({
             )}
           </div>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-[10px] font-mono text-[var(--color-ink-muted)]">
+            <span className="text-2xs font-mono text-[var(--color-ink-muted)]">
               {inv.booking_number ? `BK: ${inv.booking_number}` : ""}
             </span>
-            <span className="text-[10px] text-[var(--color-ink-subtle)]">•</span>
-            <span className="text-[10px] font-bold text-[var(--color-primary)]">
+            <span className="text-2xs text-[var(--color-ink-subtle)]">•</span>
+            <span className="text-2xs font-bold text-[var(--color-primary)]">
               Balance: {inv.currency_code} {balance.toLocaleString()}
             </span>
           </div>
@@ -151,7 +146,9 @@ export default function RecordPaymentModal({
       open={open}
       onClose={onClose}
       title="Record Offline Payment"
-      subtitle={selectedInvoice ? `For invoice ${selectedInvoice.invoice_number}` : "Select an invoice to record payment"}
+      subtitle={
+        selectedInvoice ? `For invoice ${selectedInvoice.invoice_number}` : "Select an invoice to record payment"
+      }
       size="md"
     >
       <div className="space-y-6">
@@ -173,22 +170,28 @@ export default function RecordPaymentModal({
         />
 
         {selectedInvoice && (
-          <div className="p-5 rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]">
+          <div className="p-5 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]">
             <div className="flex justify-between items-center mb-3">
-              <span className="text-[10px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider">Total Due</span>
+              <span className="text-2xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider">
+                Total Due
+              </span>
               <span className="text-sm font-bold text-[var(--color-ink)]">
                 {selectedInvoice.currency_code} {Number(selectedInvoice.amount_due).toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between items-center mb-3">
-              <span className="text-[10px] font-bold text-[var(--color-ink-muted)] uppercase tracking-wider">Already Paid</span>
+              <span className="text-2xs font-bold text-[var(--color-ink-muted)] uppercase tracking-wider">
+                Already Paid
+              </span>
               <span className="text-sm font-medium text-[var(--color-ink-muted)]">
                 {selectedInvoice.currency_code} {Number(selectedInvoice.amount_paid || 0).toLocaleString()}
               </span>
             </div>
             <div className="border-t border-[var(--color-surface-border)] my-3" />
             <div className="flex justify-between items-center">
-              <span className="text-[10px] font-bold text-[var(--color-primary)] uppercase tracking-wider">Remaining Balance</span>
+              <span className="text-2xs font-bold text-[var(--color-primary)] uppercase tracking-wider">
+                Remaining Balance
+              </span>
               <span className="text-lg font-extrabold text-[var(--color-primary)]">
                 {selectedInvoice.currency_code} {remainingBalance.toLocaleString()}
               </span>
@@ -199,7 +202,9 @@ export default function RecordPaymentModal({
         {selectedInvoice && (
           <>
             <div>
-              <label className={labelClass}>Payment Amount <span className="text-[var(--color-danger)]">*</span></label>
+              <label className={labelClass}>
+                Payment Amount <span className="text-[var(--color-danger)]">*</span>
+              </label>
               <div className="relative">
                 <span className="absolute left-4 top-3.5 text-[var(--color-ink-subtle)] text-sm font-semibold">
                   {selectedInvoice.currency_code}
@@ -220,8 +225,14 @@ export default function RecordPaymentModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className={labelClass}>Method <span className="text-[var(--color-danger)]">*</span></label>
-                <select value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)} className={inputClass}>
+                <label className={labelClass}>
+                  Method <span className="text-[var(--color-danger)]">*</span>
+                </label>
+                <select
+                  value={method}
+                  onChange={(e) => setMethod(e.target.value as PaymentMethod)}
+                  className={inputClass}
+                >
                   <option value="mpesa">M-Pesa</option>
                   <option value="manual">Bank / Cash</option>
                   <option value="card">Card</option>
@@ -229,7 +240,9 @@ export default function RecordPaymentModal({
                 </select>
               </div>
               <div>
-                <label className={labelClass}>Reference <span className="text-[var(--color-danger)]">*</span></label>
+                <label className={labelClass}>
+                  Reference <span className="text-[var(--color-danger)]">*</span>
+                </label>
                 <input
                   type="text"
                   value={reference}
@@ -244,11 +257,24 @@ export default function RecordPaymentModal({
         )}
 
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--color-surface-border)]">
-          <button type="button" onClick={onClose} className="px-5 py-2.5 rounded-xl text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-5 py-2.5 rounded-ui text-sm font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)] transition-all"
+          >
             Cancel
           </button>
-          <button type="button" onClick={handleSubmit} disabled={loading || !selectedInvoice || !amount || !reference} className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] transition-all disabled:opacity-50 disabled:cursor-not-allowed">
-            {loading ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Banknote size={14} aria-hidden="true" />}
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={loading || !selectedInvoice || !amount || !reference}
+            className="flex items-center gap-2 px-6 py-2.5 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-[var(--shadow-md)] hover:shadow-[var(--shadow-lg)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? (
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <Banknote size={14} aria-hidden="true" />
+            )}
             {loading ? "Processing..." : "Record Payment"}
           </button>
         </div>

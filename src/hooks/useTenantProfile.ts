@@ -1,10 +1,10 @@
 // src/hooks/useTenantProfile.ts
-import { useState, useEffect, useCallback } from 'react';
-import { tenantsApi } from '@/lib/api/tenants';
-import type { Tenant } from '@/lib/types';
+import { useState, useEffect, useCallback } from "react";
+import { tenantsApi } from "@/lib/api/tenants";
+import type { Tenant } from "@/lib/types";
 
 // Define the exact tabs we support for strict typing
-export type TenantProfileTab = 'profile' | 'subscription' | 'health';
+export type TenantProfileTab = "profile" | "subscription" | "health";
 
 export interface UseTenantProfileReturn {
   tenant: Tenant | null;
@@ -23,22 +23,22 @@ export function useTenantProfile(tenantId: number | string): UseTenantProfileRet
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<TenantProfileTab>('profile');
+  const [activeTab, setActiveTab] = useState<TenantProfileTab>("profile");
 
   const fetchTenant = useCallback(async () => {
     if (!tenantId) return;
-    
+
     setIsLoading(true);
     setError(null);
-    
+
     try {
       // Fetches the full tenant object including the nested 'profile' and admin snapshot
       const data = await tenantsApi.getById(tenantId);
       setTenant(data);
     } catch (err: any) {
-      console.error('Failed to fetch tenant:', err);
+      console.error("Failed to fetch tenant:", err);
       // Extract FastAPI error detail if available
-      const errorMessage = err?.response?.data?.detail || 'Failed to load tenant profile.';
+      const errorMessage = err?.response?.data?.detail || "Failed to load tenant profile.";
       setError(errorMessage);
     } finally {
       setIsLoading(false);

@@ -14,8 +14,8 @@ import type { PortalAgency } from "@/lib/partner/types";
 function Method({ icon: MethodIcon, title, lines }: { icon: Icon; title: string; lines: string[] }) {
   const empty = lines.length === 0;
   return (
-    <div className="flex min-w-0 items-start gap-4 rounded-2xl border border-surface-border bg-surface-warm p-5">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-sunken text-ink-secondary">
+    <div className="flex min-w-0 items-start gap-4 rounded-ui border border-surface-border bg-surface-warm p-5">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-ui bg-surface-sunken text-ink-secondary">
         <MethodIcon size={20} weight="duotone" aria-hidden="true" />
       </div>
       <div className="min-w-0">
@@ -24,7 +24,10 @@ function Method({ icon: MethodIcon, title, lines }: { icon: Icon; title: string;
           <p className="mt-1 text-sm text-ink-muted">Not added yet</p>
         ) : (
           lines.map((line, i) => (
-            <p key={line} className={`truncate ${i === 0 ? "mt-1 text-sm font-semibold text-ink-primary" : "text-xs text-ink-muted"}`}>
+            <p
+              key={line}
+              className={`truncate ${i === 0 ? "mt-1 text-sm font-semibold text-ink-primary" : "text-xs text-ink-muted"}`}
+            >
               {line}
             </p>
           ))
@@ -40,7 +43,7 @@ export default function PayoutDetailsCard({ agency }: { agency?: PortalAgency })
   const d = details.data;
   const bankLines = d
     ? [d.bank_name, d.bank_account_name, d.bank_account_last4 ? `Account ending ${d.bank_account_last4}` : null].filter(
-        (x): x is string => Boolean(x),
+        (x): x is string => Boolean(x)
       )
     : [];
 

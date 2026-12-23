@@ -1,17 +1,18 @@
 {
   "root": true,
-  "extends": [
-    "next/core-web-vitals",
-    "next/typescript"
-  ],
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "plugins": ["rentalgarage"],
   "rules": {
     // ── BUILD-BLOCKING (error) ────────────────────────────────────────────
     // Dead code: unused imports/vars now fail the build (_ prefix to opt out)
-    "@typescript-eslint/no-unused-vars": ["error", {
-      "argsIgnorePattern": "^_",
-      "varsIgnorePattern": "^_",
-      "ignoreRestSiblings": true
-    }],
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "ignoreRestSiblings": true
+      }
+    ],
     // Empty interface {} / object types fail the build (use Record or a real type)
     "@typescript-eslint/no-empty-object-type": "error",
     // @ts-ignore banned; @ts-expect-error allowed only with a 5+ char explanation
@@ -25,6 +26,26 @@
     "no-alert": "error",
     // Hooks called conditionally = runtime crash. Always error.
     "react-hooks/rules-of-hooks": "error",
+    // Font sizes come from the type scale (src/app/typography.css), never fixed sizes.
+    "no-restricted-syntax": [
+      "error",
+      {
+        "selector": "Literal[value=/(^|[\\s:!])rounded(-(t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee))?-(xs|sm|md|lg|xl|2xl|3xl|\\[)/]",
+        "message": "Use rounded-ui (or rounded-t-ui, rounded-l-ui ...) for corners, or rounded-full for pills and circles. The one corner size is --radius-ui in src/app/globals.css."
+      },
+      {
+        "selector": "TemplateElement[value.raw=/(^|[\\s:!])rounded(-(t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee))?-(xs|sm|md|lg|xl|2xl|3xl|\\[)/]",
+        "message": "Use rounded-ui (or rounded-t-ui, rounded-l-ui ...) for corners, or rounded-full for pills and circles. The one corner size is --radius-ui in src/app/globals.css."
+      },
+      {
+        "selector": "Literal[value=/text-\\[[0-9.]+(px|rem|em)\\]/]",
+        "message": "Use a type-scale class (text-3xs, text-2xs, text-xs, text-sm, text-base …) from src/app/typography.css instead of a fixed font size like text-[10px]."
+      },
+      {
+        "selector": "TemplateElement[value.raw=/text-\\[[0-9.]+(px|rem|em)\\]/]",
+        "message": "Use a type-scale class (text-3xs, text-2xs, text-xs, text-sm, text-base …) from src/app/typography.css instead of a fixed font size like text-[10px]."
+      }
+    ],
 
     // ── CLEANUP PHASE (warn → escalate to "error" after sprint) ────────────
     "@typescript-eslint/no-explicit-any": "warn",
@@ -33,6 +54,9 @@
     "react/no-array-index-key": "warn",
     "no-console": ["warn", { "allow": ["warn", "error"] }],
     "@next/next/no-img-element": "warn",
+    // Raw palette colours (bg-emerald-500 …) bypass the brand: use globals.css tokens,
+    // or ui/StatusBadge + src/lib/status for status pills. Rule lives in eslint-plugin-rentalgarage/.
+    "rentalgarage/no-raw-palette": "warn",
 
     // ── INTENTIONALLY OFF ──────────────────────────────────────────────────
     "react/no-unescaped-entities": "off"

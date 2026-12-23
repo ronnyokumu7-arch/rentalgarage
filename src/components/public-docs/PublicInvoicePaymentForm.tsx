@@ -13,7 +13,11 @@ interface PublicInvoicePaymentFormProps {
   onRecordPayment: (amount: number, method: "mpesa" | "manual", reference: string) => void;
 }
 
-export default function PublicInvoicePaymentForm({ invoice, isPaying, onRecordPayment }: PublicInvoicePaymentFormProps) {
+export default function PublicInvoicePaymentForm({
+  invoice,
+  isPaying,
+  onRecordPayment,
+}: PublicInvoicePaymentFormProps) {
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<"mpesa" | "manual">("mpesa");
   const [reference, setReference] = useState("");
@@ -46,59 +50,59 @@ export default function PublicInvoicePaymentForm({ invoice, isPaying, onRecordPa
   };
 
   const containerStyle: React.CSSProperties = {
-    marginTop: '1.5rem',
-    padding: '1.5rem',
-    background: '#FAF9F7',
-    borderRadius: '0.75rem',
-    border: '1px solid rgba(28, 25, 23, 0.06)',
+    marginTop: "1.5rem",
+    padding: "1.5rem",
+    background: "#FAF9F7",
+    borderRadius: "var(--radius-ui)",
+    border: "1px solid rgba(28, 25, 23, 0.06)",
   };
 
   const titleStyle: React.CSSProperties = {
-    fontSize: '0.875rem',
+    fontSize: "0.875rem",
     fontWeight: 700,
-    color: '#1C1917',
-    marginBottom: '1rem',
+    color: "#1C1917",
+    marginBottom: "1rem",
   };
 
   const labelStyle: React.CSSProperties = {
-    display: 'block',
-    fontSize: '0.75rem',
+    display: "block",
+    fontSize: "0.75rem",
     fontWeight: 600,
-    color: '#57534E',
-    marginBottom: '0.375rem',
+    color: "#57534E",
+    marginBottom: "0.375rem",
   };
 
   const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '0.5rem 0.75rem',
-    borderRadius: '0.5rem',
-    border: '1px solid rgba(28, 25, 23, 0.15)',
-    fontSize: '0.875rem',
-    color: '#1C1917',
-    background: '#FFFFFF',
-    outline: 'none',
-    transition: 'all 0.2s ease',
+    width: "100%",
+    padding: "0.5rem 0.75rem",
+    borderRadius: "var(--radius-ui)",
+    border: "1px solid rgba(28, 25, 23, 0.15)",
+    fontSize: "0.875rem",
+    color: "#1C1917",
+    background: "#FFFFFF",
+    outline: "none",
+    transition: "all 0.2s ease",
   };
 
   const handleFocus = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
-    e.currentTarget.style.borderColor = '#6D28D9';
-    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(109, 40, 217, 0.15)';
+    e.currentTarget.style.borderColor = "#6D28D9";
+    e.currentTarget.style.boxShadow = "0 0 0 3px rgba(109, 40, 217, 0.15)";
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
-    e.currentTarget.style.borderColor = 'rgba(28, 25, 23, 0.15)';
-    e.currentTarget.style.boxShadow = 'none';
+    e.currentTarget.style.borderColor = "rgba(28, 25, 23, 0.15)";
+    e.currentTarget.style.boxShadow = "none";
   };
 
   return (
     <div style={containerStyle}>
       <h4 className="flex items-center gap-2" style={titleStyle}>
-        <CreditCard size={16} style={{ color: '#57534E' }} aria-hidden="true" /> Report a Payment
+        <CreditCard size={16} style={{ color: "#57534E" }} aria-hidden="true" /> Report a Payment
       </h4>
 
       {isPaid ? (
         <div className="text-center py-4">
-          <p className="text-sm font-medium" style={{ color: '#047857' }}>
+          <p className="text-sm font-medium" style={{ color: "#047857" }}>
             This invoice has been fully paid.
           </p>
         </div>
@@ -108,16 +112,16 @@ export default function PublicInvoicePaymentForm({ invoice, isPaying, onRecordPa
           <div
             className="flex items-center justify-between"
             style={{
-              padding: '0.75rem',
-              background: 'rgba(180, 83, 9, 0.05)',
-              border: '1px solid rgba(180, 83, 9, 0.20)',
-              borderRadius: '0.5rem',
+              padding: "0.75rem",
+              background: "rgba(180, 83, 9, 0.05)",
+              border: "1px solid rgba(180, 83, 9, 0.20)",
+              borderRadius: "var(--radius-ui)",
             }}
           >
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#B45309' }}>
+            <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#B45309" }}>
               {pending > 0 ? "Still reportable:" : "Remaining Balance:"}
             </span>
-            <span style={{ fontSize: '0.875rem', fontWeight: 700, color: '#B45309' }}>
+            <span style={{ fontSize: "0.875rem", fontWeight: 700, color: "#B45309" }}>
               {invoice.currency_code} {unreported.toLocaleString()}
             </span>
           </div>
@@ -172,31 +176,37 @@ export default function PublicInvoicePaymentForm({ invoice, isPaying, onRecordPa
           <button
             type="submit"
             disabled={isPaying || unreported <= 0}
-            className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-ui text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             style={{
-              background: 'linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%)',
-              color: '#FFFFFF',
-              boxShadow: '0 4px 12px rgba(109, 40, 217, 0.25)',
-              cursor: isPaying || unreported <= 0 ? 'not-allowed' : 'pointer',
+              background: "linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%)",
+              color: "#FFFFFF",
+              boxShadow: "0 4px 12px rgba(109, 40, 217, 0.25)",
+              cursor: isPaying || unreported <= 0 ? "not-allowed" : "pointer",
               opacity: isPaying || unreported <= 0 ? 0.5 : 1,
             }}
             onMouseEnter={(e) => {
               if (!isPaying && unreported > 0) {
-                e.currentTarget.style.transform = 'translateY(-1px)';
-                e.currentTarget.style.boxShadow = '0 6px 16px rgba(109, 40, 217, 0.35)';
+                e.currentTarget.style.transform = "translateY(-1px)";
+                e.currentTarget.style.boxShadow = "0 6px 16px rgba(109, 40, 217, 0.35)";
               }
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 4px 12px rgba(109, 40, 217, 0.25)';
+              e.currentTarget.style.transform = "translateY(0)";
+              e.currentTarget.style.boxShadow = "0 4px 12px rgba(109, 40, 217, 0.25)";
             }}
           >
             {isPaying ? (
-              <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Submitting report...</>
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Submitting report...
+              </>
             ) : unreported <= 0 ? (
-              <><CreditCard size={16} aria-hidden="true" /> All reported — awaiting confirmation</>
+              <>
+                <CreditCard size={16} aria-hidden="true" /> All reported — awaiting confirmation
+              </>
             ) : (
-              <><CreditCard size={16} aria-hidden="true" /> Make Payment</>
+              <>
+                <CreditCard size={16} aria-hidden="true" /> Make Payment
+              </>
             )}
           </button>
         </form>

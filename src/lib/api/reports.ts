@@ -3,7 +3,7 @@ import apiClient from "@/lib/api-client";
 
 export interface ReportParams {
   start_date?: string; // ISO string
-  end_date?: string;   // ISO string
+  end_date?: string; // ISO string
   format?: "json" | "pdf" | "excel";
 }
 
@@ -27,7 +27,7 @@ export const reportsApi = {
   // ── PDF & Excel Downloads ─────────────────────────────────────────────
   downloadRevenuePdf: (params: ReportParams) =>
     apiClient.get("/reports/revenue", { params: { ...params, format: "pdf" }, responseType: "blob" }),
-    
+
   downloadRevenueExcel: (params: ReportParams) =>
     apiClient.get("/reports/revenue", { params: { ...params, format: "excel" }, responseType: "blob" }),
 

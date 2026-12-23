@@ -14,9 +14,9 @@ interface AuthCardProps {
 export default function AuthCard({ icon: IconCmp, title, subtitle, children, footer }: AuthCardProps) {
   return (
     <div className="force-light min-h-screen flex items-center justify-center p-4 bg-bg">
-      <div className="w-full max-w-md bg-surface rounded-2xl shadow-card p-8 border border-surface-border">
+      <div className="w-full max-w-md bg-surface rounded-ui shadow-card p-8 border border-surface-border">
         <header className="mb-8 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary-muted mb-4">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-ui bg-primary-muted mb-4">
             <IconCmp size={24} className="text-primary" weight="fill" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-bold text-ink-primary tracking-tight">{title}</h1>

@@ -2,7 +2,15 @@
 import apiClient from "@/lib/api-client";
 import { getInvoiceShareUrl } from "@/lib/public-links";
 import type { AxiosRequestConfig } from "axios";
-import type { Invoice, InvoiceCreate, InvoiceUpdate, InvoiceStatus, PaymentMethod, PaginatedResponse, PublicInvoiceView } from "@/lib/types";
+import type {
+  Invoice,
+  InvoiceCreate,
+  InvoiceUpdate,
+  InvoiceStatus,
+  PaymentMethod,
+  PaginatedResponse,
+  PublicInvoiceView,
+} from "@/lib/types";
 
 export interface Quotation {
   id: number;
@@ -83,8 +91,10 @@ export const quotationsApi = {
   list: () => apiClient.get<Quotation[]>("/quotations/").then((r) => r.data),
   create: (payload: QuotationCreate) => apiClient.post<Quotation>("/quotations/", payload).then((r) => r.data),
   publicView: (token: string) => apiClient.get<PublicQuotation>(`/quotations/public/${token}`).then((r) => r.data),
-  acceptPublic: (token: string) => apiClient.post<PublicQuotation>(`/quotations/public/${token}/accept`).then((r) => r.data),
-  continuePublic: (token: string) => apiClient.post<PublicQuotation>(`/quotations/public/${token}/continue`).then((r) => r.data),
+  acceptPublic: (token: string) =>
+    apiClient.post<PublicQuotation>(`/quotations/public/${token}/accept`).then((r) => r.data),
+  continuePublic: (token: string) =>
+    apiClient.post<PublicQuotation>(`/quotations/public/${token}/continue`).then((r) => r.data),
 };
 
 export interface RecordPaymentPayload {
@@ -108,31 +118,25 @@ export const invoicesApi = {
   list: (params?: { status?: InvoiceStatus; booking_id?: number; page?: number; page_size?: number }) =>
     apiClient.get<PaginatedResponse<Invoice>>("/invoices/", { params }).then((r) => r.data.items),
 
-  getById: (id: number) =>
-    apiClient.get<Invoice>(`/invoices/${id}`).then((r) => r.data),
+  getById: (id: number) => apiClient.get<Invoice>(`/invoices/${id}`).then((r) => r.data),
 
-  create: (payload: InvoiceCreate) =>
-    apiClient.post<Invoice>("/invoices/", payload).then((r) => r.data),
+  create: (payload: InvoiceCreate) => apiClient.post<Invoice>("/invoices/", payload).then((r) => r.data),
 
   update: (id: number, payload: InvoiceUpdate) =>
     apiClient.patch<Invoice>(`/invoices/${id}`, payload).then((r) => r.data),
 
-  void: (id: number) =>
-    apiClient.post<Invoice>(`/invoices/${id}/void`).then((r) => r.data),
+  void: (id: number) => apiClient.post<Invoice>(`/invoices/${id}/void`).then((r) => r.data),
 
-  downloadPdf: (id: number) =>
-    apiClient.get(`/invoices/${id}/pdf`, { responseType: "blob", timeout: 60000 }),
+  downloadPdf: (id: number) => apiClient.get(`/invoices/${id}/pdf`, { responseType: "blob", timeout: 60000 }),
 
   // ✅ FIXED: Added share_url to the return type to match the backend response
   generateShareLink: (id: number, config?: AxiosRequestConfig) =>
-    apiClient.post<{ share_token: string; share_url: string; expires_at: string }>(
-      `/invoices/${id}/share-link`,
-      {},
-      config
-    ).then((r) => ({
-      ...r.data,
-      share_url: getInvoiceShareUrl(r.data.share_token, r.data.share_url),
-    })),
+    apiClient
+      .post<{ share_token: string; share_url: string; expires_at: string }>(`/invoices/${id}/share-link`, {}, config)
+      .then((r) => ({
+        ...r.data,
+        share_url: getInvoiceShareUrl(r.data.share_token, r.data.share_url),
+      })),
 
   // ✅ UPDATED: Explicitly type the return as PublicInvoiceView
   getByToken: (token: string, config?: AxiosRequestConfig) =>
@@ -150,7 +154,7 @@ export const invoicesApi = {
   // =============================================================================
   // ✅ LIFECYCLE: Public quotation actions (client-driven, token-scoped, no auth)
   // =============================================================================
-  
+
   /**
    * ✅ Client accepts the quotation:
    *   quotation→invoice (due=start) + booking pending→confirmed +
@@ -165,8 +169,7 @@ export const invoicesApi = {
   /**
    * ✅ Client cancels: booking→cancelled (reason=client_cancelled) + invoice void.
    */
-  cancelPublic: (token: string) =>
-    apiClient.post<Invoice>(`/invoices/public/${token}/cancel`).then((r) => r.data),
+  cancelPublic: (token: string) => apiClient.post<Invoice>(`/invoices/public/${token}/cancel`).then((r) => r.data),
 
   /**
    * ✅ Client reschedules: re-prices server-side + resets to quotation for re-accept.

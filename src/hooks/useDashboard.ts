@@ -21,7 +21,7 @@ export function useDashboard() {
       userId: user?.id,
       tenantId: user?.tenant_id ?? undefined,
     }),
-    [user?.id, user?.tenant_id],
+    [user?.id, user?.tenant_id]
   );
 
   const bookingsQuery = useDashboardBookings(identity);
@@ -31,10 +31,7 @@ export function useDashboard() {
   // ✅ FIX: Removed staleTime: 0. Inherits global 60s staleTime.
   const tasksQuery = useQuery({
     queryKey: dashboardQueryKeys.tasks(identity),
-    queryFn: () =>
-      loadDashboardQuery("tasks", () =>
-        tasksApi.getMyTasks({ page_size: 50 }),
-      ),
+    queryFn: () => loadDashboardQuery("tasks", () => tasksApi.getMyTasks({ page_size: 50 })),
     enabled: identity.userId !== undefined && identity.tenantId !== undefined,
     retry: false,
   });
@@ -58,15 +55,12 @@ export function useDashboard() {
 
   const bookings = useMemo(
     () => (bookingsQuery.data ?? []).slice(0, DASHBOARD_VISIBLE_PAGE_SIZE),
-    [bookingsQuery.data],
+    [bookingsQuery.data]
   );
-  const clients = useMemo(
-    () => (clientsQuery.data ?? []).slice(0, DASHBOARD_VISIBLE_PAGE_SIZE),
-    [clientsQuery.data],
-  );
+  const clients = useMemo(() => (clientsQuery.data ?? []).slice(0, DASHBOARD_VISIBLE_PAGE_SIZE), [clientsQuery.data]);
   const vehicles = useMemo(
     () => (vehiclesQuery.data ?? []).slice(0, DASHBOARD_VISIBLE_PAGE_SIZE),
-    [vehiclesQuery.data],
+    [vehiclesQuery.data]
   );
 
   const tasks = tasksQuery.data ?? [];
@@ -75,19 +69,12 @@ export function useDashboard() {
 
   // ✅ isLoading is true ONLY when there is no cached data (initial load).
   // It will NOT be true during background refetches, preventing spinner flashes.
-  const loading = [
-    bookingsQuery,
-    clientsQuery,
-    vehiclesQuery,
-    tasksQuery,
-    invoicesQuery,
-    paymentsQuery,
-  ].some((query) => query.isLoading);
+  const loading = [bookingsQuery, clientsQuery, vehiclesQuery, tasksQuery, invoicesQuery, paymentsQuery].some(
+    (query) => query.isLoading
+  );
 
   const stats = useMemo(() => {
-    const activeBookings = bookings.filter(
-      (b) => b.status === "active" || b.status === "confirmed"
-    ).length;
+    const activeBookings = bookings.filter((b) => b.status === "active" || b.status === "confirmed").length;
     const completedBookings = bookings.filter((b) => b.status === "completed").length;
     const fleetSize = vehicles.filter((v) => !v.is_archived).length;
     const totalClients = clients.filter((c) => !c.is_archived).length;
@@ -132,15 +119,11 @@ export function useDashboard() {
 
     const dlsExpiring = clients.filter((c) => {
       if (!c.dl_expiry) return false;
-      const days = Math.ceil(
-        (new Date(c.dl_expiry).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-      );
+      const days = Math.ceil((new Date(c.dl_expiry).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
       return days >= 0 && days < 30;
     }).length;
 
-    const overdueReturns = bookings.filter(
-      (b) => b.status === "active" && new Date(b.end_date) < new Date()
-    ).length;
+    const overdueReturns = bookings.filter((b) => b.status === "active" && new Date(b.end_date) < new Date()).length;
 
     return { vehiclesDueService, dlsExpiring, overdueReturns };
   }, [vehicles, clients, bookings]);

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ClientAuthProvider, useClientAuth } from "@/context/ClientAuthProvider";
 import AddEmailBanner from "@/components/client-portal/AddEmailBanner";
+import LiveSync from "@/components/live/LiveSync";
 import {
   SquaresFour as LayoutDashboard,
   Car,
@@ -59,16 +60,14 @@ function ClientSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
           {/* Brand Header */}
           <div className="flex items-center justify-between p-6 border-b border-surface-border">
             <Link href="/client/dashboard" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-brand flex items-center justify-center">
+              <div className="w-8 h-8 rounded-ui bg-gradient-brand flex items-center justify-center">
                 <span className="text-white font-bold text-sm">RG</span>
               </div>
-              <span className="font-display font-bold text-lg text-ink-primary tracking-tight">
-                Rental Garage
-              </span>
+              <span className="font-display font-bold text-lg text-ink-primary tracking-tight">Rental Garage</span>
             </Link>
             <button
               onClick={onClose}
-              className="md:hidden p-1 rounded-lg hover:bg-surface-hover text-ink-muted"
+              className="md:hidden p-1 rounded-ui hover:bg-surface-hover text-ink-muted"
               aria-label="Close menu"
             >
               <X size={20} weight="bold" />
@@ -87,7 +86,7 @@ function ClientSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                   onClick={onClose}
                   aria-current={isActive ? "page" : undefined}
                   className={`
-                    flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all
+                    flex items-center gap-3 px-3 py-2.5 rounded-ui text-sm font-medium transition-all
                     ${
                       isActive
                         ? "bg-primary-muted text-primary"
@@ -109,17 +108,13 @@ function ClientSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                 {client?.full_name?.charAt(0).toUpperCase() || "C"}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-ink-primary truncate">
-                  {client?.full_name || "Client"}
-                </p>
-                <p className="text-xs text-ink-muted truncate">
-                  {client?.email || client?.phone || "No email"}
-                </p>
+                <p className="text-sm font-semibold text-ink-primary truncate">{client?.full_name || "Client"}</p>
+                <p className="text-xs text-ink-muted truncate">{client?.email || client?.phone || "No email"}</p>
               </div>
             </div>
             <button
               onClick={logout}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-danger hover:bg-danger-bg transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-ui text-sm font-medium text-danger hover:bg-danger-bg transition-colors"
             >
               <LogOut size={18} weight="bold" />
               Sign Out
@@ -133,7 +128,7 @@ function ClientSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
 
 // ─── Content gate: loading / temporary failure / page ────────────────────────
 function ClientContent({ children }: { children: React.ReactNode }) {
-  const { isLoading, loadError, retry } = useClientAuth();
+  const { client, isLoading, loadError, retry } = useClientAuth();
 
   if (isLoading) {
     return (
@@ -146,19 +141,14 @@ function ClientContent({ children }: { children: React.ReactNode }) {
   if (loadError) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6">
-        <div className="w-16 h-16 rounded-2xl bg-danger-bg flex items-center justify-center mb-4">
+        <div className="w-16 h-16 rounded-ui bg-danger-bg flex items-center justify-center mb-4">
           <WarningCircle size={32} className="text-danger" weight="fill" />
         </div>
-        <h2 className="text-lg font-bold text-ink font-display mb-2">
-          Couldn't load your account
-        </h2>
+        <h2 className="text-lg font-bold text-ink font-display mb-2">Couldn't load your account</h2>
         <p className="text-sm text-ink-muted mb-6 max-w-md">
           This is usually a temporary connection problem. You're still signed in.
         </p>
-        <button
-          onClick={() => void retry()}
-          className="btn-primary px-4 py-2 rounded-lg text-sm font-semibold"
-        >
+        <button onClick={() => void retry()} className="btn-primary px-4 py-2 rounded-ui text-sm font-semibold">
           Try Again
         </button>
       </div>
@@ -167,6 +157,7 @@ function ClientContent({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <LiveSync audience="client" sessionKey={client?.id ?? null} />
       <AddEmailBanner />
       {children}
     </>
@@ -179,24 +170,19 @@ function ClientShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-screen bg-bg overflow-hidden">
-      <ClientSidebar
-        isOpen={isMobileMenuOpen}
-        onClose={() => setIsMobileMenuOpen(false)}
-      />
+      <ClientSidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Mobile Top Bar */}
         <header className="md:hidden flex items-center justify-between p-4 bg-surface border-b border-surface-border">
           <button
             onClick={() => setIsMobileMenuOpen(true)}
-            className="p-2 rounded-lg hover:bg-surface-hover text-ink-primary"
+            className="p-2 rounded-ui hover:bg-surface-hover text-ink-primary"
             aria-label="Open menu"
           >
             <Menu size={24} weight="bold" />
           </button>
-          <span className="font-display font-bold text-lg text-ink-primary tracking-tight">
-            Rental Garage
-          </span>
+          <span className="font-display font-bold text-lg text-ink-primary tracking-tight">Rental Garage</span>
           <div className="w-10" /> {/* Spacer for centering */}
         </header>
 
@@ -214,9 +200,5 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   const pathname = usePathname();
   const isPublic = pathname === "/client/login" || pathname === "/client/setup";
 
-  return (
-    <ClientAuthProvider>
-      {isPublic ? children : <ClientShell>{children}</ClientShell>}
-    </ClientAuthProvider>
-  );
+  return <ClientAuthProvider>{isPublic ? children : <ClientShell>{children}</ClientShell>}</ClientAuthProvider>;
 }

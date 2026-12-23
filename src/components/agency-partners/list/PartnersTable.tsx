@@ -28,7 +28,7 @@ export default function PartnersTable({ view, loading, onInvite }: PartnersTable
   ];
 
   return (
-    <div className="hidden md:block bg-surface rounded-2xl border border-surface-border shadow-card overflow-hidden">
+    <div className="hidden md:block bg-surface rounded-ui border border-surface-border shadow-card overflow-hidden">
       <ListToolbar
         metrics={metrics}
         search={view.search}

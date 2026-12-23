@@ -11,10 +11,7 @@ export interface TimeRemaining {
  * - less than a minute     → "due now"
  * - `startStr` optional, used to compute the progress percent.
  */
-export function formatTimeRemaining(
-  endStr?: string | null,
-  startStr?: string | null,
-): TimeRemaining | null {
+export function formatTimeRemaining(endStr?: string | null, startStr?: string | null): TimeRemaining | null {
   if (!endStr) return null;
   const end = new Date(endStr).getTime();
   if (Number.isNaN(end)) return null;

@@ -22,11 +22,7 @@ export default function TopBarPageTitle({
     <div className="flex items-center gap-2 min-w-0 max-w-full w-full">
       {/* ✅ Front-facing Car icon renders here with duotone weight */}
       {Icon && (
-        <Icon 
-          size={18} 
-          weight="duotone"
-          className="flex-shrink-0 text-[var(--color-primary)]" aria-hidden="true"
-        />
+        <Icon size={18} weight="duotone" className="flex-shrink-0 text-[var(--color-primary)]" aria-hidden="true" />
       )}
 
       <button
@@ -36,15 +32,12 @@ export default function TopBarPageTitle({
         aria-expanded={expanded}
         aria-label={expanded ? "Collapse page details" : "Expand page details"}
       >
-        <span className="text-[15px] font-bold text-ink tracking-tight leading-tight truncate">
-          {title}
-        </span>
+        <span className="text-base font-bold text-ink tracking-tight leading-tight truncate">{title}</span>
         <ChevronDown
           size={14}
           weight="bold"
-          className={`text-ink-muted flex-shrink-0 transition-transform duration-200 ${
-            expanded ? "rotate-180" : ""
-          }`} aria-hidden="true"
+          className={`text-ink-muted flex-shrink-0 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+          aria-hidden="true"
         />
       </button>
 

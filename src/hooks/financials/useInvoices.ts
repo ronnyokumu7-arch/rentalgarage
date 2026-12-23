@@ -12,57 +12,66 @@ export function useInvoices() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<InvoiceStatus | "all">("all");
   const [currentPage, setCurrentPage] = useState(1);
-  
+
   const pageSize = 10;
 
   // ✅ FIX: Added 'silent' parameter. Background polls skip loading state.
-  const fetchInvoices = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const params = {
-        page_size: 200,
-        ...(statusFilter !== "all" && { status: statusFilter })
-      };
-      
-      const data = await invoicesApi.list(params);
-      setInvoices(data || []);
-    } catch (error) {
-      console.error("Failed to load invoices", error);
-      // Only show error toasts on manual fetches, not silent background polls
-      if (!silent) {
-        toast.error(APP_MESSAGES.toastFailedToLoadInvoices);
+  const fetchInvoices = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const params = {
+          page_size: 200,
+          ...(statusFilter !== "all" && { status: statusFilter }),
+        };
+
+        const data = await invoicesApi.list(params);
+        setInvoices(data || []);
+      } catch (error) {
+        console.error("Failed to load invoices", error);
+        // Only show error toasts on manual fetches, not silent background polls
+        if (!silent) {
+          toast.error(APP_MESSAGES.toastFailedToLoadInvoices);
+        }
+      } finally {
+        if (!silent) setLoading(false);
       }
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [statusFilter]);
+    },
+    [statusFilter]
+  );
 
   // Initial load (LOUD)
   useEffect(() => {
     fetchInvoices(false);
   }, [fetchInvoices]);
 
-  // ✅ Background polling (SILENT) - useLiveRefresh now passes silent=true
-  useLiveRefresh(fetchInvoices, true, 60_000);
+  // Re-reads quietly when invoices change anywhere.
+  useLiveRefresh(fetchInvoices, true, ["invoices"]);
 
   const filteredInvoices = useMemo(() => {
     let result = invoices;
-    
+
     if (statusFilter !== "all") {
-      result = result.filter(i => i.status === statusFilter);
+      result = result.filter((i) => i.status === statusFilter);
     }
-    
+
     if (search) {
       const q = search.toLowerCase();
       result = result.filter(
         (i) =>
           i.invoice_number.toLowerCase().includes(q) ||
           i.booking_id?.toString().includes(q) ||
-          ('booking_ref' in i && String((i as any).booking_ref).toLowerCase().includes(q)) ||
-          ('client_name' in i && String((i as any).client_name).toLowerCase().includes(q))
+          ("booking_ref" in i &&
+            String((i as any).booking_ref)
+              .toLowerCase()
+              .includes(q)) ||
+          ("client_name" in i &&
+            String((i as any).client_name)
+              .toLowerCase()
+              .includes(q))
       );
     }
-    
+
     return result;
   }, [invoices, search, statusFilter]);
 
@@ -72,8 +81,8 @@ export function useInvoices() {
     return filteredInvoices.slice(start, start + pageSize);
   }, [filteredInvoices, currentPage, pageSize]);
 
-  useEffect(() => { 
-    setCurrentPage(1); 
+  useEffect(() => {
+    setCurrentPage(1);
   }, [search, statusFilter]);
 
   const handleDownload = async (id: number) => {
@@ -85,7 +94,7 @@ export function useInvoices() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `Invoice-${id}.pdf`; 
+      link.download = `Invoice-${id}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -103,12 +112,10 @@ export function useInvoices() {
       const res = await invoicesApi.generateShareLink(id, { skipToast: true });
       const fullUrl = `${window.location.origin}/invoice/${res.share_token}`;
 
-      await navigator.clipboard.writeText(fullUrl); 
-      
-      setInvoices(prev => prev.map(i => 
-        i.id === id ? { ...i, share_token: res.share_token } : i
-      ));
-      
+      await navigator.clipboard.writeText(fullUrl);
+
+      setInvoices((prev) => prev.map((i) => (i.id === id ? { ...i, share_token: res.share_token } : i)));
+
       toast.success(APP_MESSAGES.invoiceLinkCopied);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToGenerateLink);
@@ -119,7 +126,7 @@ export function useInvoices() {
     if (!confirmAction("Are you sure you want to void this invoice? This action cannot be undone.")) return;
     try {
       const updated = await invoicesApi.void(id);
-      setInvoices(prev => prev.map(i => i.id === id ? updated : i));
+      setInvoices((prev) => prev.map((i) => (i.id === id ? updated : i)));
       toast.success(APP_MESSAGES.toastInvoiceVoidedSuccessfully);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToVoidInvoice);
@@ -130,11 +137,11 @@ export function useInvoices() {
     filteredInvoices,
     paginatedInvoices,
     loading,
-    search, 
+    search,
     setSearch,
-    statusFilter, 
+    statusFilter,
     setStatusFilter,
-    currentPage, 
+    currentPage,
     setCurrentPage,
     totalPages,
     totalItems: filteredInvoices.length,

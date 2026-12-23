@@ -1,10 +1,21 @@
 // src/components/tenants/BusinessIdentitySection.tsx
 import { APP_MESSAGES } from "@/lib/app-messages";
-import { useState, useEffect } from 'react';
-import { Buildings as Building2, Envelope as Mail, Phone, Hash, MapPin, NotePencil as Edit3, FloppyDisk as Save, X, CircleNotch as Loader2, Globe } from "@phosphor-icons/react/ssr";
+import { useState, useEffect } from "react";
+import {
+  Buildings as Building2,
+  Envelope as Mail,
+  Phone,
+  Hash,
+  MapPin,
+  NotePencil as Edit3,
+  FloppyDisk as Save,
+  X,
+  CircleNotch as Loader2,
+  Globe,
+} from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
-import { tenantProfileApi } from '@/lib/api/tenant-profile';
-import type { Tenant } from '@/lib/types';
+import { tenantProfileApi } from "@/lib/api/tenant-profile";
+import type { Tenant } from "@/lib/types";
 
 interface BusinessIdentitySectionProps {
   tenant: Tenant;
@@ -14,15 +25,15 @@ interface BusinessIdentitySectionProps {
 export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentitySectionProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  
+
   // ✅ FIX: Prioritize tenant.profile data, fallback to base tenant data
   const getInitialData = () => ({
     company_name: tenant.profile?.company_name || tenant.name,
     email: tenant.profile?.email || tenant.admin_email || tenant.email,
-    phone: tenant.profile?.phone || tenant.admin_phone || tenant.phone_number || '',
-    business_location: tenant.profile?.address || '',
-    website: tenant.profile?.website || '',
-    kra_pin: tenant.profile?.tax_number || '',
+    phone: tenant.profile?.phone || tenant.admin_phone || tenant.phone_number || "",
+    business_location: tenant.profile?.address || "",
+    website: tenant.profile?.website || "",
+    kra_pin: tenant.profile?.tax_number || "",
   });
 
   const [formData, setFormData] = useState(getInitialData());
@@ -44,15 +55,15 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
         website: formData.website || undefined,
         kra_pin: formData.kra_pin || undefined,
       });
-      
+
       toast.success(APP_MESSAGES.toastBusinessProfileUpdatedSuccessfully);
       setIsEditing(false);
       onUpdated(); // Refresh parent data
     } catch (error: any) {
       const detail = error?.response?.data?.detail;
-      const errorMsg = Array.isArray(detail) 
-        ? detail.map((e: any) => e.msg).join(', ') 
-        : (detail || 'Failed to update business profile');
+      const errorMsg = Array.isArray(detail)
+        ? detail.map((e: any) => e.msg).join(", ")
+        : detail || "Failed to update business profile";
       toast.error(errorMsg);
     } finally {
       setIsSaving(false);
@@ -65,11 +76,11 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
   };
 
   return (
-    <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+    <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
       {/* Section Header */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/30">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+          <div className="p-2 rounded-ui bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
             <Building2 size={18} aria-hidden="true" />
           </div>
           <div>
@@ -77,7 +88,7 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
             <p className="text-xs text-[var(--color-ink-muted)]">Core company details and contact information</p>
           </div>
         </div>
-        
+
         {/* Action Buttons */}
         <div className="flex items-center gap-2">
           {isEditing ? (
@@ -85,23 +96,27 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
               <button
                 onClick={handleCancel}
                 disabled={isSaving}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-ui text-xs font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] transition-colors disabled:opacity-50"
               >
                 <X size={14} aria-hidden="true" /> Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary)]/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-ui text-xs font-medium text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary)]/90 transition-colors disabled:opacity-50"
               >
-                {isSaving ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Save size={14} aria-hidden="true" />}
-                {isSaving ? 'Saving...' : 'Save'}
+                {isSaving ? (
+                  <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Save size={14} aria-hidden="true" />
+                )}
+                {isSaving ? "Saving..." : "Save"}
               </button>
             </>
           ) : (
             <button
               onClick={() => setIsEditing(true)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-ui text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 transition-colors"
             >
               <Edit3 size={14} aria-hidden="true" /> Edit Details
             </button>
@@ -121,10 +136,10 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
               type="text"
               value={formData.company_name}
               onChange={(e) => setFormData({ ...formData, company_name: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+              className="w-full px-3 py-2 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
             />
           ) : (
-            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{formData.company_name || '—'}</p>
+            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{formData.company_name || "—"}</p>
           )}
         </div>
 
@@ -138,10 +153,10 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
               type="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+              className="w-full px-3 py-2 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
             />
           ) : (
-            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{formData.email || '—'}</p>
+            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{formData.email || "—"}</p>
           )}
         </div>
 
@@ -155,10 +170,10 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
               type="tel"
               value={formData.phone}
               onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+              className="w-full px-3 py-2 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
             />
           ) : (
-            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{formData.phone || '—'}</p>
+            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{formData.phone || "—"}</p>
           )}
         </div>
 
@@ -172,11 +187,11 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
               type="url"
               value={formData.website}
               onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+              className="w-full px-3 py-2 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
               placeholder="https://example.com"
             />
           ) : (
-            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{formData.website || '—'}</p>
+            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{formData.website || "—"}</p>
           )}
         </div>
 
@@ -190,10 +205,10 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
               type="text"
               value={formData.business_location}
               onChange={(e) => setFormData({ ...formData, business_location: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+              className="w-full px-3 py-2 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
             />
           ) : (
-            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{formData.business_location || '—'}</p>
+            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{formData.business_location || "—"}</p>
           )}
         </div>
 
@@ -207,11 +222,11 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
               type="text"
               value={formData.kra_pin}
               onChange={(e) => setFormData({ ...formData, kra_pin: e.target.value.toUpperCase() })}
-              className="w-full px-3 py-2 rounded-lg border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+              className="w-full px-3 py-2 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
               placeholder="A012345678B"
             />
           ) : (
-            <p className="text-sm font-medium text-[var(--color-ink)] py-2 font-mono">{formData.kra_pin || '—'}</p>
+            <p className="text-sm font-medium text-[var(--color-ink)] py-2 font-mono">{formData.kra_pin || "—"}</p>
           )}
         </div>
       </div>
