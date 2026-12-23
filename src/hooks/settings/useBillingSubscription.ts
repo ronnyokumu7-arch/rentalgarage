@@ -80,8 +80,8 @@ export function useBillingSubscription() {
       await subscriptionClient.verifyPayment(payload);
       toast.success(APP_MESSAGES.toastPaymentSubmittedForReviewYourPlanWillBeActivatedUpo);
 
-      // ✅ Immediately refresh to show pending status (foreground fetch)
-      await fetchSubscriptions(false);
+      // Show the pending status without a full-page spinner
+      await fetchSubscriptions(true);
 
       return true;
     } catch (err: any) {

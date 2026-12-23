@@ -5,6 +5,7 @@ import { contractsApi } from "@/lib/api/contracts";
 import type { Contract, ContractStatus } from "@/lib/types";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 
 export function useContracts() {
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -48,10 +49,8 @@ export function useContracts() {
     [statusFilter]
   );
 
-  // Initial load (LOUD)
-  useEffect(() => {
-    fetchContracts(false);
-  }, [fetchContracts]);
+  // First load shows loading; filter/search/tab changes reload quietly.
+  useLoadOnChange(fetchContracts);
 
   // Re-reads quietly when contracts change anywhere.
   useLiveRefresh(fetchContracts, true, ["contracts"]);
@@ -197,8 +196,7 @@ export function useContracts() {
 
       toast.dismiss(loadingToastId);
       toast.success(APP_MESSAGES.contractGenerated);
-      // Manual action -> Loud refetch is fine here
-      await fetchContracts(false);
+      await fetchContracts(true);
       return true;
     } catch (error: any) {
       if (loadingToastId) toast.dismiss(loadingToastId);
@@ -224,6 +222,6 @@ export function useContracts() {
     handleSend,
     handleVoid,
     handleGenerate,
-    refetch: () => fetchContracts(false), // Manual refetch is loud
+    refetch: () => fetchContracts(true), // After an action: re-read quietly (no spinner, list and scroll stay).
   };
 }

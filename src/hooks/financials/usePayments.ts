@@ -4,6 +4,7 @@ import toast from "@/lib/notifications";
 import { paymentsApi } from "@/lib/api/payments";
 import type { Payment, PaymentMethod, PaymentStatus } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 
 type DateRange =
   | "all"
@@ -56,10 +57,8 @@ export function usePayments() {
   // Re-reads quietly when payments change anywhere.
   useLiveRefresh(fetchPayments, true, ["payments"]);
 
-  // Initial load (LOUD)
-  useEffect(() => {
-    fetchPayments(false);
-  }, [fetchPayments]);
+  // First load shows loading; filter/search/tab changes reload quietly.
+  useLoadOnChange(fetchPayments);
 
   // ✅ Event listeners (SILENT) - payment events from other tabs/modals
   useEffect(() => {
@@ -185,6 +184,6 @@ export function usePayments() {
     setCurrentPage,
     totalPages,
     totalItems: filteredPayments.length,
-    refetch: () => fetchPayments(false), // Manual refetch is loud
+    refetch: () => fetchPayments(true), // After an action: re-read quietly (no spinner, list and scroll stay).
   };
 }

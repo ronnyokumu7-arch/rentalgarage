@@ -6,6 +6,7 @@ import { usersApi } from "@/lib/api/users";
 import type { Task, User } from "@/lib/types";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 
 export type TaskTab = "tasks" | "assigned-to" | "completed";
 export type TimeFilter = "" | "today" | "week" | "month";
@@ -83,10 +84,10 @@ export function useTasksList() {
     }
   }, []);
 
+  useLoadOnChange(fetchData);
   useEffect(() => {
-    fetchData();
     fetchUsers();
-  }, [fetchData, fetchUsers]);
+  }, [fetchUsers]);
   useLiveRefresh(fetchData, true, ["tasks"]);
 
   // --- Filtering Logic ---
@@ -294,6 +295,6 @@ export function useTasksList() {
     handleStatusChange,
     handleReopen,
     handleArchive,
-    refetch: fetchData,
+    refetch: () => fetchData(true), // After an action: re-read quietly (no spinner, list and scroll stay).
   };
 }

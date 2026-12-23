@@ -220,6 +220,6 @@ export function useFleetList() {
     availableVehicles,
     rentedVehicles,
     mileageDueCount,
-    refetch: () => fetchVehicles(false), // Manual refetch is loud
+    refetch: () => fetchVehicles(true), // After an action: re-read quietly (no spinner, list and scroll stay).
   };
 }

@@ -5,6 +5,7 @@ import { invoicesApi } from "@/lib/api/invoices";
 import type { Invoice, InvoiceStatus } from "@/lib/types";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 
 export function useInvoices() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -40,10 +41,8 @@ export function useInvoices() {
     [statusFilter]
   );
 
-  // Initial load (LOUD)
-  useEffect(() => {
-    fetchInvoices(false);
-  }, [fetchInvoices]);
+  // First load shows loading; filter/search/tab changes reload quietly.
+  useLoadOnChange(fetchInvoices);
 
   // Re-reads quietly when invoices change anywhere.
   useLiveRefresh(fetchInvoices, true, ["invoices"]);
@@ -148,6 +147,6 @@ export function useInvoices() {
     handleDownload,
     handleCopyLink,
     handleVoid,
-    refetch: () => fetchInvoices(false), // Manual refetch is loud
+    refetch: () => fetchInvoices(true), // After an action: re-read quietly (no spinner, list and scroll stay).
   };
 }

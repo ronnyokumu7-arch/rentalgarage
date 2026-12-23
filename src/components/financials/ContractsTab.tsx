@@ -70,19 +70,7 @@ export default function ContractsTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, searchParams]);
 
-  useEffect(() => {
-    const handleFocus = () => refetch();
-    window.addEventListener("focus", handleFocus);
-    return () => window.removeEventListener("focus", handleFocus);
-  }, [refetch]);
-
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (document.visibilityState === "visible") refetch();
-    };
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => window.removeEventListener("visibilitychange", handleVisibility);
-  }, [refetch]);
+  // Returning to the tab is handled quietly by live sync (useLiveRefresh in useContracts).
 
   const sendAndRefetch = useCallback(
     async (contractId: number) => {

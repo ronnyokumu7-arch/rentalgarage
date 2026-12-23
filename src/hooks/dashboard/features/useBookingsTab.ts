@@ -91,6 +91,6 @@ export function useBookingsTab() {
     setOpenMenuId,
     handleAction,
     closeMenu,
-    refetch: fetchBookings,
+    refetch: () => fetchBookings(true), // After an action: re-read quietly (no spinner, list and scroll stay).
   };
 }

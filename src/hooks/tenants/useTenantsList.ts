@@ -1,10 +1,11 @@
 // src/hooks/tenants/useTenantsList.ts
 import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useRef } from "react";
 import toast from "@/lib/notifications";
 import { tenantsApi } from "@/lib/api/tenants";
 import type { Tenant } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 
 // ✅ All destructive actions flow through the same confirmation modal pipeline.
 // No more window.confirm() (which violates no-alert ESLint rule).
@@ -27,8 +28,11 @@ export const useTenantsList = () => {
   const [showArchived, setShowArchived] = useState(false);
 
   // ✅ Fetch with proper params (backend does the scoping)
+  // Typing fires a reload per keystroke; only the newest reply may land.
+  const latestRequest = useRef(0);
   const fetchTenants = useCallback(
     async (silent = false) => {
+      const request = ++latestRequest.current;
       if (!silent) setLoading(true);
       try {
         const data = await tenantsApi.list({
@@ -38,9 +42,10 @@ export const useTenantsList = () => {
           status: statusFilter !== "ALL" ? (statusFilter as any) : undefined,
           show_archived: showArchived,
         });
+        if (request !== latestRequest.current) return;
         setTenants(data);
       } catch (error: any) {
-        if (!silent)
+        if (!silent && request === latestRequest.current)
           toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastFailedToLoadTenantDirectory);
       } finally {
         if (!silent) setLoading(false);
@@ -49,9 +54,7 @@ export const useTenantsList = () => {
     [searchQuery, statusFilter, showArchived]
   );
 
-  useEffect(() => {
-    fetchTenants();
-  }, [fetchTenants]);
+  useLoadOnChange(fetchTenants);
 
   useLiveRefresh(fetchTenants, true, ["tenants", "subscriptions"]);
 
@@ -80,7 +83,7 @@ export const useTenantsList = () => {
         await tenantsApi.update(tenant.id, { subscription_status: "active" });
         toast.success(APP_MESSAGES.toastSubscriptionActivated);
       }
-      await fetchTenants();
+      await fetchTenants(true);
     } catch (error: any) {
       toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastSubscriptionToggleFailed);
     } finally {
@@ -142,7 +145,7 @@ export const useTenantsList = () => {
           tenants.find((t) => t.id === tenantId)?.name || APP_MESSAGES.toastTenant2
         )
       );
-      await fetchTenants();
+      await fetchTenants(true);
     } catch (error: any) {
       toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastFailedToExtendTrial);
     } finally {
@@ -156,7 +159,7 @@ export const useTenantsList = () => {
     try {
       const result = await tenantsApi.bulkExtendTrials({ days });
       toast.success(APP_MESSAGE_TEMPLATES.activeTrialsExtended(result.updated, days));
-      await fetchTenants();
+      await fetchTenants(true);
       return result;
     } catch (error: any) {
       toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastFailedToExtendTrials);
@@ -197,7 +200,7 @@ export const useTenantsList = () => {
         toast.success(APP_MESSAGE_TEMPLATES.tenantSubscriptionCancelled(tenant.name));
       }
       setPending(null);
-      await fetchTenants();
+      await fetchTenants(true);
     } catch (error: any) {
       toast.error(error?.response?.data?.detail || error?.message || APP_MESSAGES.toastActionFailed);
     } finally {

@@ -170,7 +170,7 @@ export function useUsersList() {
     currentPage,
     setCurrentPage,
     totalPages,
-    refetch: fetchUsers,
+    refetch: () => fetchUsers(true), // After an action: re-read quietly (no spinner, list and scroll stay).
     updateUserLocally,
     removeUserLocally,
     handleSendVerification,

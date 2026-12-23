@@ -2,12 +2,13 @@
 "use client";
 
 import { APP_MESSAGES } from "@/lib/app-messages";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import toast from "@/lib/notifications";
 import { buildCurrentOriginUrl } from "@/lib/public-links";
 import { driversApi } from "@/lib/api/drivers";
 import type { Driver, DriverCreate, DriverListItem, DriverStatus, DriverUpdate } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 import { phoneMatches } from "@/lib/phone";
 
 export function useDrivers() {
@@ -20,8 +21,11 @@ export function useDrivers() {
   const [detailLoading, setDetailLoading] = useState(false);
 
   // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
+  // Typing fires a reload per keystroke; only the newest reply may land.
+  const latestRequest = useRef(0);
   const fetchDrivers = useCallback(
     async (silent = false) => {
+      const request = ++latestRequest.current;
       if (!silent) setLoading(true);
       try {
         const params: any = {
@@ -32,11 +36,12 @@ export function useDrivers() {
         if (search) params.search = search;
 
         const data = await driversApi.list(params);
+        if (request !== latestRequest.current) return;
         setDrivers(data);
       } catch (error: any) {
         console.error("Failed to load drivers:", error);
         // Only show error toasts on manual fetches, not silent background polls
-        if (!silent) {
+        if (!silent && request === latestRequest.current) {
           toast.error(APP_MESSAGES.toastFailedToLoadDrivers);
         }
       } finally {
@@ -49,10 +54,8 @@ export function useDrivers() {
   // Re-reads quietly when drivers change anywhere.
   useLiveRefresh(fetchDrivers, true, ["drivers"]);
 
-  // Initial load (LOUD)
-  useEffect(() => {
-    fetchDrivers(false);
-  }, [fetchDrivers]);
+  // First load shows loading; filter/search/tab changes reload quietly.
+  useLoadOnChange(fetchDrivers);
 
   // ✅ Event listeners (SILENT) - Driver events from other tabs/modals
   useEffect(() => {
@@ -108,7 +111,7 @@ export function useDrivers() {
       window.dispatchEvent(new CustomEvent("driver:created"));
 
       // Manual action -> Loud refetch
-      await fetchDrivers(false);
+      await fetchDrivers(true);
       return true;
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToCreateDriver);
@@ -124,7 +127,7 @@ export function useDrivers() {
       window.dispatchEvent(new CustomEvent("driver:updated", { detail: { driverId: id } }));
 
       // Manual action -> Loud refetch
-      await fetchDrivers(false);
+      await fetchDrivers(true);
       setSelectedDriver(null);
       return true;
     } catch (error: any) {
@@ -141,7 +144,7 @@ export function useDrivers() {
       window.dispatchEvent(new CustomEvent("driver:archived", { detail: { driverId: id } }));
 
       // Manual action -> Loud refetch
-      await fetchDrivers(false);
+      await fetchDrivers(true);
       setSelectedDriver(null);
       return true;
     } catch (error: any) {
@@ -158,7 +161,7 @@ export function useDrivers() {
       window.dispatchEvent(new CustomEvent("driver:restored", { detail: { driverId: id } }));
 
       // Manual action -> Loud refetch
-      await fetchDrivers(false);
+      await fetchDrivers(true);
       return true;
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToRestoreDriver);
@@ -205,7 +208,7 @@ export function useDrivers() {
       window.dispatchEvent(new CustomEvent("driver:verified", { detail: { driverId: id } }));
 
       // Manual action -> Loud refetch
-      await fetchDrivers(false);
+      await fetchDrivers(true);
 
       return true;
     } catch (error: any) {
@@ -235,7 +238,7 @@ export function useDrivers() {
     startVerification,
     reviewDriver,
     refresh: () => fetchDrivers(false), // Manual refresh is loud
-    refetch: () => fetchDrivers(false), // Manual refetch is loud
+    refetch: () => fetchDrivers(true), // After an action: re-read quietly (no spinner, list and scroll stay).
     refetchSilent: () => fetchDrivers(true), // Silent refetch for internal use
   };
 }

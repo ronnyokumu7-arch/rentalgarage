@@ -71,12 +71,13 @@ export default function ClientsPage() {
     return map;
   }, [activeBookings]);
 
+  // Follow the address bar only when it changes (back/forward, links). Reacting
+  // to activeTab too flipped a clicked tab back to the old one for a moment,
+  // remounting and reloading both tabs.
   useEffect(() => {
     const t = searchParams.get("tab") as ClientSegment | null;
-    if (t && VALID_TABS.has(t) && t !== activeTab) {
-      setActiveTab(t);
-    }
-  }, [searchParams, activeTab]);
+    if (t && VALID_TABS.has(t)) setActiveTab(t);
+  }, [searchParams]);
 
   const handleTabChange = (tabId: string) => {
     if (!VALID_TABS.has(tabId as ClientSegment)) return;

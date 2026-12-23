@@ -81,12 +81,13 @@ export default function DriversPage() {
   const initialTab: DriverTab = tabFromUrl && VALID_TABS.has(tabFromUrl) ? tabFromUrl : "company";
   const [activeTab, setActiveTab] = useState<DriverTab>(initialTab);
 
+  // Follow the address bar only when it changes (back/forward, links). Reacting
+  // to activeTab too flipped a clicked tab back to the old one for a moment,
+  // remounting and reloading both tabs.
   useEffect(() => {
     const t = searchParams.get("tab") as DriverTab | null;
-    if (t && VALID_TABS.has(t) && t !== activeTab) {
-      setActiveTab(t);
-    }
-  }, [searchParams, activeTab]);
+    if (t && VALID_TABS.has(t)) setActiveTab(t);
+  }, [searchParams]);
 
   const handleTabChange = (tabId: string) => {
     if (!VALID_TABS.has(tabId as DriverTab)) return;

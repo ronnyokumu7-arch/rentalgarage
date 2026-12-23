@@ -12,6 +12,7 @@ import type { Booking } from "@/lib/types";
 import { endsEarly } from "@/lib/bookings/earlyEnd";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 import { phoneMatches } from "@/lib/phone";
 
 export type ViewMode = "active" | "vault";
@@ -63,9 +64,7 @@ export function useBookingsList() {
   useLiveRefresh(fetchBookings, true, ["bookings"]);
 
   // 1. Initial Load & View Changes (LOUD)
-  useEffect(() => {
-    fetchBookings(false); // Force loading state
-  }, [fetchBookings]);
+  useLoadOnChange(fetchBookings);
 
   // 2. Custom Event Listeners (SILENT)
   // When a modal creates/updates a booking, refresh silently.
@@ -215,7 +214,7 @@ export function useBookingsList() {
       try {
         await bookingsApi.activate(id, { bypass_handover: true });
         toast.success(APP_MESSAGES.tripStartedWithHandoverBypass);
-        await fetchBookings();
+        await fetchBookings(true);
       } catch (error: unknown) {
         toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToStartTrip));
       } finally {
@@ -228,7 +227,7 @@ export function useBookingsList() {
       try {
         await bookingsApi.activate(id);
         toast.success(APP_MESSAGES.toastTripStartedVehicleMarkedAsRented);
-        await fetchBookings();
+        await fetchBookings(true);
       } catch (error: unknown) {
         const msg = getErrorMessage(error, "Failed to start trip");
         if (msg.toLowerCase().includes("handover")) {
@@ -252,7 +251,7 @@ export function useBookingsList() {
       try {
         await bookingsApi.complete(id);
         toast.success(APP_MESSAGES.toastTripCompletedBookingFinalized);
-        await fetchBookings();
+        await fetchBookings(true);
       } catch (error: unknown) {
         toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCompleteTrip));
       } finally {
@@ -266,7 +265,7 @@ export function useBookingsList() {
       try {
         await bookingsApi.cancel(id, { reason: "agency_cancelled" });
         toast.success(APP_MESSAGES.bookingCancelled);
-        await fetchBookings();
+        await fetchBookings(true);
       } catch (error: unknown) {
         toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCancelBooking));
       } finally {
@@ -280,7 +279,7 @@ export function useBookingsList() {
       try {
         await bookingsApi.cancel(id, { reason: "no_show" });
         toast.success(APP_MESSAGES.toastBookingMarkedAsNoShow);
-        await fetchBookings();
+        await fetchBookings(true);
       } catch (error: unknown) {
         toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToMarkAsNoShow));
       } finally {
@@ -337,6 +336,6 @@ export function useBookingsList() {
         setOpenDropdownId(null);
       }
     },
-    refetch: () => fetchBookings(false), // Manual refetch is loud
+    refetch: () => fetchBookings(true), // After an action: re-read quietly (no spinner, list and scroll stay).
   };
 }

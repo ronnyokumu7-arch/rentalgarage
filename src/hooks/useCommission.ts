@@ -42,6 +42,6 @@ export function useCommission() {
   return {
     summary,
     loading,
-    refetch: () => fetchSummary(false), // Manual refetch is loud
+    refetch: () => fetchSummary(true), // After an action: re-read quietly (no spinner, list and scroll stay).
   };
 }

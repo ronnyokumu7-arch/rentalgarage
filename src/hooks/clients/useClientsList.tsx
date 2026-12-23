@@ -9,6 +9,7 @@ import { buildCurrentOriginUrl } from "@/lib/public-links";
 import type { Client } from "@/lib/types";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 import { phoneMatches } from "@/lib/phone";
 
 type ViewMode = "active" | "vault";
@@ -48,10 +49,8 @@ export function useClientsList() {
   // Re-reads quietly when clients change anywhere.
   useLiveRefresh(fetchClients, pathname === "/dashboard/clients", ["clients"]);
 
-  // Initial load (LOUD)
-  useEffect(() => {
-    fetchClients(false);
-  }, [fetchClients]);
+  // First load shows loading; filter/search/tab changes reload quietly.
+  useLoadOnChange(fetchClients);
 
   // ✅ Pathname change (SILENT) - Refreshes data when navigating to the clients page
   useEffect(() => {
@@ -231,6 +230,6 @@ export function useClientsList() {
     handleReactivate,
     handleArchive,
     fetchClients,
-    refetch: () => fetchClients(false), // Manual refetch is loud
+    refetch: () => fetchClients(true), // After an action: re-read quietly (no spinner, list and scroll stay).
   };
 }

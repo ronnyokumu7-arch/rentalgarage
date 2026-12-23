@@ -29,7 +29,7 @@ type TimeFilter = "today" | "week" | "month";
 export default function OverviewTab() {
   // ✅ REMOVED: useRouter (no longer needed for quick actions)
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("today");
-  const { data, loading, error, refetch } = useFinancialOverview();
+  const { data, loading, error, refetch, retry } = useFinancialOverview();
 
   // ✅ NEW: Modal State
   const [isQuotationModalOpen, setIsQuotationModalOpen] = useState(false);
@@ -51,7 +51,7 @@ export default function OverviewTab() {
         <AlertCircle className="w-8 h-8 mb-4" aria-hidden="true" />
         <p className="text-sm font-medium mb-2">Failed to load dashboard data</p>
         <button
-          onClick={refetch}
+          onClick={() => void retry()}
           className="text-xs px-4 py-2 rounded-ui bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-border)] transition-colors"
         >
           Try Again

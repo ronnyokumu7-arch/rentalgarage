@@ -109,6 +109,7 @@ export function useFinancialOverview() {
     data,
     loading,
     error,
-    refetch: () => fetchData(false), // Manual refetch is loud
+    refetch: () => fetchData(true), // After an action: re-read quietly (no spinner, list and scroll stay).
+    retry: () => fetchData(false), // Error screen "Try again": full load, clears the error
   };
 }

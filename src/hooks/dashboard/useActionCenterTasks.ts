@@ -110,6 +110,6 @@ export function useActionCenterTasks() {
     handleComplete,
     handleClaim,
     handleAssign,
-    refetch: fetchTasks,
+    refetch: () => fetchTasks(true), // After an action: re-read quietly (no spinner, list and scroll stay).
   };
 }
