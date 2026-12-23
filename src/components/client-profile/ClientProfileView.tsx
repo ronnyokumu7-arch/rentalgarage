@@ -29,7 +29,8 @@ export default function ClientProfileView({ clientId }: { clientId: number }) {
   const profile = useClientProfile(clientId);
   const overview = useClientOverview(clientId);
   const refresh = () => {
-    void profile.loadClient();
+    // Quiet re-read after an action: the page stays as it is.
+    void profile.loadClient(true);
     overview.reload();
   };
   const actions = useClientActions(profile.clientData, refresh);

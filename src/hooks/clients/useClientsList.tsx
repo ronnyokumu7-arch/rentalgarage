@@ -140,8 +140,8 @@ export function useClientsList() {
         ),
         { duration: 6000 }
       );
-      // Manual action -> Loud refetch
-      await fetchClients(false);
+      // Re-read quietly: the list and scroll stay put.
+      await fetchClients(true);
     } catch (error: any) {
       toast.error(
         error.response?.data?.message || error.response?.data?.detail || APP_MESSAGES.toastFailedToStartVerification
@@ -152,12 +152,14 @@ export function useClientsList() {
     }
   };
 
-  const handleSuspend = async (clientId: number) => {
+  // `confirmed`: the caller already asked (e.g. once for a whole selection).
+  const handleSuspend = async (clientId: number, confirmed = false) => {
+    if (!confirmed && !confirmAction("Suspend this client? They won't be able to book until you reactivate them.")) return;
     setActionLoadingId(clientId);
     try {
       await clientsApi.suspend(clientId);
       toast.success(APP_MESSAGES.toastClientSuspendedSuccessfully);
-      await fetchClients(false);
+      await fetchClients(true);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToSuspendClient);
     } finally {
@@ -179,7 +181,7 @@ export function useClientsList() {
     try {
       await clientsApi.reactivate(clientId);
       toast.success(APP_MESSAGES.toastClientReactivatedSuccessfully);
-      await fetchClients(false);
+      await fetchClients(true);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToReactivateClient);
     } finally {
@@ -188,13 +190,13 @@ export function useClientsList() {
     }
   };
 
-  const handleArchive = async (clientId: number) => {
-    if (!confirmAction("Are you sure you want to archive this client? This will move them to the Vault.")) return;
+  const handleArchive = async (clientId: number, confirmed = false) => {
+    if (!confirmed && !confirmAction("Are you sure you want to archive this client? This will move them to the Vault.")) return;
     setActionLoadingId(clientId);
     try {
       await clientsApi.archive(clientId);
       toast.success(APP_MESSAGES.toastClientArchivedSuccessfully);
-      await fetchClients(false);
+      await fetchClients(true);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToArchiveClient);
     } finally {

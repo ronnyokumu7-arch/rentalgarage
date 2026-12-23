@@ -4,13 +4,12 @@
 import {
   Phone,
   ChatCircle as MessageCircle,
-  CreditCard,
   CheckCircle as CheckCircle2,
   Circle,
   DotsThreeVertical as MoreVertical,
-  ShieldCheck,
 } from "@phosphor-icons/react/ssr";
-import { getInitials, getWhatsAppNumber, getDLStatus } from "./helpers";
+import { getInitials, getWhatsAppNumber } from "./helpers";
+import { licenceStatus, verificationStatus } from "@/lib/status";
 import { getClientDisplayName } from "@/lib/client-name";
 import type { ClientListItem } from "./types";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -46,7 +45,6 @@ export default function ClientRow({
   const isSuspended = client.status === "suspended";
   const displayName = getClientDisplayName(client.full_name);
 
-  const dl = getDLStatus(client.dl_expiry);
   const avatar = clientAvatarStatus(client, client.booking_state);
 
   const renderDL = () => {
@@ -56,7 +54,7 @@ export default function ClientRow({
     if (client.driving_arrangement === "chauffeur") {
       return <StatusBadge {...DRIVING_ARRANGEMENT.chauffeur} size="sm" />;
     }
-    return <StatusBadge look="label" label={dl.label} tone={dl.tone} icon={CreditCard} size="sm" />;
+    return <StatusBadge look="label" size="sm" {...licenceStatus(client.dl_expiry)} />;
   };
 
   return (
@@ -89,44 +87,10 @@ export default function ClientRow({
           <span className="text-sm font-bold text-[var(--color-ink)] truncate tracking-tight">{displayName}</span>
         </div>
 
-        {isVerified ? (
-          <div className="flex items-center gap-3 mt-1 flex-wrap">
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              <CreditCard size={11} className="flex-shrink-0" aria-hidden="true" />
-              ID verified
-            </span>
-            {renderDL()}
-          </div>
-        ) : (
-          <div
-            className={`flex items-center gap-1 mt-1 text-xs font-semibold ${
-              client.verification_status === "rejected"
-                ? "text-rose-600 dark:text-rose-400"
-                : client.verification_status === "under_review"
-                  ? "text-amber-600 dark:text-amber-400"
-                  : client.verification_status === "sent"
-                    ? "text-sky-600 dark:text-sky-400"
-                    : client.status === "pending"
-                      ? "text-violet-600 dark:text-violet-400"
-                      : "text-[var(--color-ink-subtle)]"
-            }`}
-          >
-            {client.verification_status === "rejected" ? (
-              "Verification rejected"
-            ) : client.verification_status === "under_review" ? (
-              "Verification under review"
-            ) : client.verification_status === "sent" ? (
-              "Verification link sent"
-            ) : client.status === "pending" ? (
-              <>
-                <ShieldCheck size={12} className="flex-shrink-0" aria-hidden="true" />
-                Review &amp; verify client
-              </>
-            ) : (
-              "Verification not started"
-            )}
-          </div>
-        )}
+        <div className="flex items-center gap-3 mt-1 flex-wrap">
+          <StatusBadge look="label" size="sm" {...verificationStatus(client)} />
+          {isVerified && renderDL()}
+        </div>
 
         <div className="flex items-center gap-2 mt-1.5 flex-wrap">
           {phone ? (

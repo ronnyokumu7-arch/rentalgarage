@@ -13,33 +13,8 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { useGlobalSearch, type SearchScope } from "@/hooks/useGlobalSearch";
 import type { PageResult, ClientResult, BookingResult, VehicleResult } from "@/hooks/useGlobalSearch";
-
-/* ──────────────────────────────────────────────────────────────────────
-   Status colors
-────────────────────────────────────────────────────────────────────── */
-
-const CLIENT_STATUS: Record<string, string> = {
-  active: "text-emerald-500",
-  pending: "text-amber-500",
-  suspended: "text-rose-500",
-  inactive: "text-gray-500",
-};
-
-const BOOKING_STATUS: Record<string, string> = {
-  pending: "text-amber-500",
-  confirmed: "text-blue-500",
-  active: "text-emerald-500",
-  completed: "text-gray-500",
-  cancelled: "text-rose-500",
-};
-
-const VEHICLE_STATUS: Record<string, string> = {
-  available: "text-emerald-500",
-  rented: "text-blue-500",
-  maintenance: "text-amber-500",
-  pending_activation: "text-amber-500",
-  retired: "text-gray-500",
-};
+import StatusBadge from "@/components/ui/StatusBadge";
+import { BOOKING_STATUS, CLIENT_STATUS, VEHICLE_STATUS, statusOf } from "@/lib/status";
 
 const formatDateShort = (dateStr: string): string => {
   if (!dateStr) return "";
@@ -229,7 +204,6 @@ function PageRow({ result, onClick }: { result: PageResult; onClick: () => void 
 }
 
 function BookingRow({ result, onClick }: { result: BookingResult; onClick: () => void }) {
-  const statusColor = BOOKING_STATUS[result.status] ?? "text-gray-500";
   const meta = [
     result.client_name,
     result.vehicle_plate,
@@ -241,13 +215,11 @@ function BookingRow({ result, onClick }: { result: BookingResult; onClick: () =>
 
   return (
     <button type="button" onClick={onClick} className={ROW_CLASS}>
-      <CalendarDays size={16} weight="light" className="text-blue-500 flex-shrink-0" aria-hidden="true" />
+      <CalendarDays size={16} weight="light" className="text-ink-muted flex-shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-semibold text-ink truncate">{result.booking_number ?? `BK-${result.id}`}</span>
-          <span className={`text-3xs font-bold uppercase tracking-wide ${statusColor} flex-shrink-0`}>
-            {result.status}
-          </span>
+          <StatusBadge look="label" size="sm" className="shrink-0" {...statusOf(BOOKING_STATUS, result.status)} />
         </div>
         {meta && <p className="text-xs text-ink-muted truncate mt-0.5">{meta}</p>}
       </div>
@@ -257,20 +229,17 @@ function BookingRow({ result, onClick }: { result: BookingResult; onClick: () =>
 }
 
 function ClientRow({ result, onClick }: { result: ClientResult; onClick: () => void }) {
-  const statusColor = CLIENT_STATUS[result.status] ?? "text-gray-500";
   const meta = [result.phone, result.email, result.id_number ? `ID ${result.id_number}` : null]
     .filter(Boolean)
     .join(" · ");
 
   return (
     <button type="button" onClick={onClick} className={ROW_CLASS}>
-      <Users size={16} weight="light" className="text-primary flex-shrink-0" aria-hidden="true" />
+      <Users size={16} weight="light" className="text-ink-muted flex-shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-semibold text-ink truncate">{result.full_name}</span>
-          <span className={`text-3xs font-bold uppercase tracking-wide ${statusColor} flex-shrink-0`}>
-            {result.status}
-          </span>
+          <StatusBadge look="label" size="sm" className="shrink-0" {...statusOf(CLIENT_STATUS, result.status)} />
         </div>
         {meta && <p className="text-xs text-ink-muted truncate mt-0.5">{meta}</p>}
       </div>
@@ -280,18 +249,15 @@ function ClientRow({ result, onClick }: { result: ClientResult; onClick: () => v
 }
 
 function VehicleRow({ result, onClick }: { result: VehicleResult; onClick: () => void }) {
-  const statusColor = VEHICLE_STATUS[result.status] ?? "text-gray-500";
   return (
     <button type="button" onClick={onClick} className={ROW_CLASS}>
-      <Car size={16} weight="light" className="text-purple-500 flex-shrink-0" aria-hidden="true" />
+      <Car size={16} weight="light" className="text-ink-muted flex-shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-semibold text-ink truncate">
             {result.make} {result.model}
           </span>
-          <span className={`text-3xs font-bold uppercase tracking-wide ${statusColor} flex-shrink-0`}>
-            {result.status}
-          </span>
+          <StatusBadge look="label" size="sm" className="shrink-0" {...statusOf(VEHICLE_STATUS, result.status)} />
         </div>
         <p className="text-xs text-ink-muted truncate mt-0.5">
           {result.plate_number} · {result.current_mileage} km

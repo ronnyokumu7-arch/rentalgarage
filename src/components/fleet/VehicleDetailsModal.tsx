@@ -1,5 +1,13 @@
 "use client";
 
+import CarInsuranceFields from "@/components/fleet/CarInsuranceFields";
+import {
+  EMPTY_INSURANCE,
+  type InsuranceDraft,
+  insuranceDraftFrom,
+  insurancePayload,
+  insuranceProblems,
+} from "@/lib/fleet/insurance";
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect } from "react";
 import toast from "@/lib/notifications";
@@ -67,6 +75,8 @@ const EMPTY_FORM: FormState = {
 export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSuccess }: VehicleDetailsModalProps) {
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [insurance, setInsurance] = useState<InsuranceDraft>(EMPTY_INSURANCE);
+  const [triedSave, setTriedSave] = useState(false);
 
   useEffect(() => {
     if (!vehicle || !isOpen) return;
@@ -81,18 +91,28 @@ export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSucces
       daily_rate: String(Number(vehicle.daily_rate)),
       deposit_amount: String(Number(vehicle.deposit_amount ?? 0)),
       current_mileage: String(vehicle.current_mileage),
-      next_service_km: vehicle.next_service_km != null ? String(vehicle.next_service_km) : "",
+      next_service_km:
+        vehicle.next_service_km !== null && vehicle.next_service_km !== undefined
+          ? String(vehicle.next_service_km)
+          : "",
       notes: vehicle.notes ?? "",
       supports_airport_transfer: !!vehicle.supports_airport_transfer,
       airport_transfer_base_rate:
-        vehicle.airport_transfer_base_rate != null ? String(Number(vehicle.airport_transfer_base_rate)) : "",
+        vehicle.airport_transfer_base_rate !== null && vehicle.airport_transfer_base_rate !== undefined
+          ? String(Number(vehicle.airport_transfer_base_rate))
+          : "",
       supports_wedding_service: !!vehicle.supports_wedding_service,
-      wedding_base_rate: vehicle.wedding_base_rate != null ? String(Number(vehicle.wedding_base_rate)) : "",
+      wedding_base_rate:
+        vehicle.wedding_base_rate !== null && vehicle.wedding_base_rate !== undefined
+          ? String(Number(vehicle.wedding_base_rate))
+          : "",
       features: vehicle.features ? vehicle.features.join(", ") : "",
       // ✅ NEW: Load insurance fields from vehicle data
       insurance_number: vehicle.insurance_number ?? "",
       insurance_expiry: vehicle.insurance_expiry ?? "",
     });
+    setInsurance(insuranceDraftFrom(vehicle));
+    setTriedSave(false);
   }, [vehicle, isOpen]);
 
   if (!isOpen || !vehicle) return null;
@@ -104,6 +124,11 @@ export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSucces
     const seats = parseSeats(form.seats);
     if (form.seats.trim() && seats === null) {
       toast.error("Seats must be a whole number from 1 to 60.");
+      return;
+    }
+    if (Object.keys(insuranceProblems(insurance)).length > 0) {
+      setTriedSave(true);
+      toast.error("Check the insurance excess.");
       return;
     }
     setLoading(true);
@@ -134,6 +159,7 @@ export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSucces
         // ✅ NEW: Include insurance fields in the update payload
         insurance_number: form.insurance_number.trim() === "" ? null : form.insurance_number.trim(),
         insurance_expiry: form.insurance_expiry.trim() === "" ? null : form.insurance_expiry.trim(),
+        ...insurancePayload(insurance),
       };
 
       await vehiclesApi.update(vehicle.id, {
@@ -331,6 +357,7 @@ export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSucces
                   />
                 </div>
               </div>
+              <CarInsuranceFields value={insurance} onChange={setInsurance} showErrors={triedSave} />
             </div>
 
             {/* Service toggles */}

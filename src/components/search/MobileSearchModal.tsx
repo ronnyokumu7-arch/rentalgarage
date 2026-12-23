@@ -16,6 +16,8 @@ import {
   ArrowUpRight,
 } from "@phosphor-icons/react/ssr";
 import { useGlobalSearch, type SearchScope } from "@/hooks/useGlobalSearch";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { BOOKING_STATUS, CLIENT_STATUS, VEHICLE_STATUS, statusOf, type StatusInfo } from "@/lib/status";
 import OverlayPortal from "@/components/ui/OverlayPortal";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -39,33 +41,6 @@ const SEARCH_SCOPES: SearchScopeDef[] = [
 
 const PER_CATEGORY_PREVIEW = 5;
 const DEBOUNCE_MS = 300;
-
-/* ──────────────────────────────────────────────────────────────────────
-   Status colors
-────────────────────────────────────────────────────────────────────── */
-
-const CLIENT_STATUS: Record<string, string> = {
-  active: "text-emerald-500",
-  pending: "text-amber-500",
-  suspended: "text-rose-500",
-  inactive: "text-gray-500",
-};
-
-const BOOKING_STATUS: Record<string, string> = {
-  pending: "text-amber-500",
-  confirmed: "text-blue-500",
-  active: "text-emerald-500",
-  completed: "text-gray-500",
-  cancelled: "text-rose-500",
-};
-
-const VEHICLE_STATUS: Record<string, string> = {
-  available: "text-emerald-500",
-  rented: "text-blue-500",
-  maintenance: "text-amber-500",
-  pending_activation: "text-amber-500",
-  retired: "text-gray-500",
-};
 
 /* ──────────────────────────────────────────────────────────────────────
    Formatters
@@ -373,7 +348,7 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
                     <FlatRow
                       key={`booking-${b.id}`}
                       icon={CalendarDays}
-                      iconColor="text-blue-500"
+                      iconColor="text-ink-muted"
                       primary={b.booking_number ?? `BK-${b.id}`}
                       secondary={[
                         b.client_name,
@@ -383,8 +358,7 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
                       ]
                         .filter(Boolean)
                         .join(" · ")}
-                      status={b.status}
-                      statusColor={BOOKING_STATUS[b.status] ?? "text-gray-500"}
+                      status={statusOf(BOOKING_STATUS, b.status)}
                       onClick={() => {
                         router.push(`/dashboard/bookings/${b.id}`);
                         onClose();
@@ -404,13 +378,12 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
                     <FlatRow
                       key={`client-${c.id}`}
                       icon={Users}
-                      iconColor="text-primary"
+                      iconColor="text-ink-muted"
                       primary={c.full_name}
                       secondary={[c.phone, c.email, c.id_number ? `ID ${c.id_number}` : null]
                         .filter(Boolean)
                         .join(" · ")}
-                      status={c.status}
-                      statusColor={CLIENT_STATUS[c.status] ?? "text-gray-500"}
+                      status={statusOf(CLIENT_STATUS, c.status)}
                       onClick={() => {
                         router.push(`/dashboard/clients/${c.id}`);
                         onClose();
@@ -430,11 +403,10 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
                     <FlatRow
                       key={`vehicle-${v.id}`}
                       icon={Car}
-                      iconColor="text-purple-500"
+                      iconColor="text-ink-muted"
                       primary={`${v.make} ${v.model}`}
                       secondary={`${v.plate_number} · ${v.current_mileage} km`}
-                      status={v.status}
-                      statusColor={VEHICLE_STATUS[v.status] ?? "text-gray-500"}
+                      status={statusOf(VEHICLE_STATUS, v.status)}
                       onClick={() => {
                         router.push(`/dashboard/fleet/${v.id}`);
                         onClose();
@@ -512,15 +484,13 @@ function FlatRow({
   primary,
   secondary,
   status,
-  statusColor,
   onClick,
 }: {
   icon: React.ElementType;
   iconColor: string;
   primary: string;
   secondary?: string;
-  status?: string;
-  statusColor?: string;
+  status?: StatusInfo;
   onClick: () => void;
 }) {
   return (
@@ -533,9 +503,7 @@ function FlatRow({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-sm font-semibold text-ink truncate">{primary}</span>
-          {status && statusColor && (
-            <span className={`text-3xs font-bold uppercase tracking-wide ${statusColor}`}>{status}</span>
-          )}
+          {status && <StatusBadge look="label" size="sm" className="shrink-0" {...status} />}
         </div>
         {secondary && <p className="text-xs text-ink-muted truncate mt-0.5">{secondary}</p>}
       </div>

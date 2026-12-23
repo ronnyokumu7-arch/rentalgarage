@@ -26,7 +26,7 @@ import AddClientButton from "@/components/client/AddClientButton";
 import ReviewVerificationModal from "@/components/client/ReviewVerificationModal";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { clientAvatarStatus, type ClientBookingState } from "@/lib/clients/avatar";
-import { statusOf, CLIENT_STATUS } from "@/lib/status";
+import { statusOf, CLIENT_STATUS, licenceStatus, verificationStatus } from "@/lib/status";
 import DrivingArrangementPill from "@/components/client/DrivingArrangementPill";
 import Modal from "@/components/ui/Modal";
 import { clientsApi } from "@/lib/api/clients";
@@ -65,19 +65,6 @@ const maskId = (id?: string | null): string | null => {
   return `***${s.slice(-3)}`;
 };
 
-/** Licence state — classified from dl_expiry; falls back to n/a vs Not provided. */
-const licenseState = (client: any) => {
-  if (client.dl_expiry) {
-    const days = Math.ceil((new Date(client.dl_expiry).getTime() - Date.now()) / 86400000);
-    if (days < 0) return { label: "Expired", cls: "text-rose-600 dark:text-rose-400" };
-    if (days <= 30) return { label: `Expires in ${days}d`, cls: "text-amber-600 dark:text-amber-400" };
-    return { label: "Valid", cls: "text-emerald-600 dark:text-emerald-400" };
-  }
-  const isNonDrive = client.driving_arrangement === "own_driver" || client.driving_arrangement === "chauffeur";
-  if (isNonDrive) return { label: "—", cls: "text-[var(--color-ink-subtle)]" };
-  return { label: "Not provided", cls: "text-[var(--color-ink-subtle)] italic" };
-};
-
 /* ──────────────────────────────────────────────────────────────────────
    Props
 ────────────────────────────────────────────────────────────────────── */
@@ -98,6 +85,7 @@ interface DesktopClientsListProps {
   totalPages: number;
   pageSize: number;
   handleVerify: (id: number) => void;
+  handleSuspend: (id: number) => void;
   handleReactivate: (id: number) => void;
   handleArchive: (id: number) => void;
   refetch: () => void;
@@ -122,6 +110,7 @@ export default function DesktopClientsList({
   totalPages,
   pageSize,
   handleVerify,
+  handleSuspend,
   handleReactivate,
   handleArchive,
   refetch,
@@ -227,8 +216,10 @@ export default function DesktopClientsList({
           if (client.verification_status === "under_review") {
             setReviewClientId(client.id);
             setReviewModalOpen(true);
-          } else {
+          } else if (client.verification_status === "rejected" || client.status === "pending") {
             handleVerify(client.id);
+          } else {
+            handleSuspend(client.id);
           }
         },
         disabled:
@@ -380,12 +371,13 @@ export default function DesktopClientsList({
                   cell: ({ row }) => {
                     const client = row.original as any;
                     const masked = client.id_number_masked ?? maskId(client.id_number);
+                    // The number once there is one; until then, where verification stands.
                     return masked ? (
                       <span className="text-sm font-semibold text-[var(--color-ink)] tracking-wide font-mono">
                         {masked}
                       </span>
                     ) : (
-                      <span className="text-sm text-[var(--color-ink-subtle)] italic">Not provided</span>
+                      <StatusBadge look="label" {...verificationStatus(client)} />
                     );
                   },
                 },
@@ -396,8 +388,11 @@ export default function DesktopClientsList({
                   meta: { width: 140 } as ColumnMeta,
                   cell: ({ row }) => {
                     const client = row.original as any;
-                    const state = licenseState(client);
-                    return <span className={`text-sm font-semibold ${state.cls}`}>{state.label}</span>;
+                    // Clients with their own driver or a chauffeur need no licence.
+                    const noLicence =
+                      client.driving_arrangement === "own_driver" || client.driving_arrangement === "chauffeur";
+                    if (noLicence) return <span className="text-sm text-[var(--color-ink-subtle)]">—</span>;
+                    return <StatusBadge look="label" {...licenceStatus(client.dl_expiry, true)} />;
                   },
                 },
                 /* 6. Status — 120px */

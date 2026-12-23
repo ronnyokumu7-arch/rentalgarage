@@ -107,6 +107,16 @@ export default function BusinessPoliciesSettings() {
         <p className="text-xs text-[var(--color-ink-muted)] leading-relaxed">
           Clauses you don't customize inherit the platform default. Saved changes apply to contracts generated
           afterwards.
+          {activeCategory === "agency_policies" && (
+            <>
+              {" "}
+              Each contract fills in <strong className="text-[var(--color-ink)]">{"{insurer}"}</strong>,{" "}
+              <strong className="text-[var(--color-ink)]">{"{cover}"}</strong>,{" "}
+              <strong className="text-[var(--color-ink)]">{"{excess}"}</strong> and{" "}
+              <strong className="text-[var(--color-ink)]">{"{deposit}"}</strong> from its car and booking. Insurance
+              Excess only shows for cars with an excess, and Security Deposit only when there is a deposit.
+            </>
+          )}
         </p>
       </div>
 

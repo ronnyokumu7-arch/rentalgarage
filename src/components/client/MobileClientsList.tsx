@@ -19,6 +19,7 @@ import {
 import { UserPlus } from "@phosphor-icons/react/ssr";
 import { FloatingButton, FloatingDock } from "@/components/ui/FloatingDock";
 import CardGrid, { RowAction } from "@/components/ui/CardGrid";
+import { confirmAction } from "@/lib/utils/confirmAction";
 import ReviewVerificationModal from "@/components/client/ReviewVerificationModal";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import ClientsBanner from "./mobile/ClientsBanner";
@@ -42,8 +43,9 @@ interface MobileClientsListProps {
   filteredClients: any[];
   pendingClients: number;
   handleVerify: (id: number) => void;
-  handleSuspend: (id: number) => void;
-  handleArchive: (id: number) => void;
+  handleSuspend: (id: number, confirmed?: boolean) => void;
+  handleReactivate: (id: number) => void;
+  handleArchive: (id: number, confirmed?: boolean) => void;
   refetch: () => void;
   onAddClient: () => void;
   /**
@@ -68,6 +70,7 @@ export default function MobileClientsList({
   pendingClients,
   handleVerify,
   handleSuspend,
+  handleReactivate,
   handleArchive,
   refetch,
   onAddClient,
@@ -158,16 +161,19 @@ export default function MobileClientsList({
   };
 
   const handleBatchSuspend = () => {
-    if (selected.length === 0) return;
-    selected.forEach((c) => {
-      if (c.status === "active") handleSuspend(c.id);
-    });
+    const targets = selected.filter((c) => c.status === "active");
+    if (targets.length === 0) return;
+    const n = targets.length;
+    if (!confirmAction(`Suspend ${n} client${n === 1 ? "" : "s"}? They won't be able to book until reactivated.`)) return;
+    targets.forEach((c) => handleSuspend(c.id, true));
     clearSelection();
   };
 
   const handleBatchArchive = () => {
     if (selected.length === 0) return;
-    selected.forEach((c) => handleArchive(c.id));
+    const n = selected.length;
+    if (!confirmAction(`Archive ${n} client${n === 1 ? "" : "s"}? They move to the Vault.`)) return;
+    selected.forEach((c) => handleArchive(c.id, true));
     clearSelection();
   };
 
@@ -216,8 +222,10 @@ export default function MobileClientsList({
           if (client.verification_status === "under_review") {
             setReviewClientId(client.id);
             setReviewModalOpen(true);
-          } else {
+          } else if (client.verification_status === "rejected" || client.status === "pending") {
             handleVerify(client.id);
+          } else {
+            handleSuspend(client.id);
           }
         },
         disabled:
@@ -230,7 +238,7 @@ export default function MobileClientsList({
         label: client.status === "suspended" ? "Reactivate Client" : undefined,
         icon: Shield,
         variant: "primary",
-        onClick: () => handleVerify(client.id),
+        onClick: () => handleReactivate(client.id),
         disabled: client.status !== "suspended",
       },
       {

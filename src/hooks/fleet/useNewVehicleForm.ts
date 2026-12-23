@@ -8,6 +8,7 @@ import type { VehicleCreate } from "@/lib/types";
 import { useAuth } from "@/context/auth-context";
 import { useSessionDraft } from "@/hooks/useSessionDraft";
 import { parseSeats } from "@/lib/fleet/body-types";
+import { EMPTY_INSURANCE, type InsuranceDraft, insurancePayload, insuranceProblems } from "@/lib/fleet/insurance";
 
 export const currentYear = new Date().getFullYear();
 export const YEARS = Array.from({ length: currentYear - 2013 + 1 }, (_, i) => currentYear - i);
@@ -40,12 +41,16 @@ export function useNewVehicleForm() {
   const [inspectionFile, setInspectionFile] = useState<File | null>(null);
 
   const [formData, setFormData] = useState({ ...EMPTY_VEHICLE_FORM });
+  // The car's insurer, cover and excess (the contract's Insurance Excess clause).
+  const [insurance, setInsurance] = useState<InsuranceDraft>({ ...EMPTY_INSURANCE });
+  const [triedSave, setTriedSave] = useState(false);
   const [pendingVehicleId, setPendingVehicleId] = useState<number | null>(null);
   const [uploadedSlots, setUploadedSlots] = useState<string[]>([]);
   const vehicleDraftKey = user?.id && user.tenant_id ? `rg:draft:vehicle:${user.tenant_id}:${user.id}` : null;
-  const vehicleDraftData = { formData, pendingVehicleId, uploadedSlots };
+  const vehicleDraftData = { formData, insurance, pendingVehicleId, uploadedSlots };
   const vehicleDraft = useSessionDraft(vehicleDraftKey, vehicleDraftData, (saved) => {
     setFormData({ ...EMPTY_VEHICLE_FORM, ...saved.formData });
+    setInsurance({ ...EMPTY_INSURANCE, ...(saved.insurance ?? {}) });
     setPendingVehicleId(saved.pendingVehicleId);
     setUploadedSlots(saved.uploadedSlots || []);
   });
@@ -58,6 +63,8 @@ export function useNewVehicleForm() {
     if (pendingVehicleId) return;
     vehicleDraft.clear();
     setFormData({ ...EMPTY_VEHICLE_FORM });
+    setInsurance({ ...EMPTY_INSURANCE });
+    setTriedSave(false);
     setInsuranceFile(null);
     setServiceFile(null);
     setInspectionFile(null);
@@ -92,6 +99,11 @@ export function useNewVehicleForm() {
       toast.error("Enter the number of seats (1 to 60).");
       return;
     }
+    if (!pendingVehicleId && Object.keys(insuranceProblems(insurance)).length > 0) {
+      setTriedSave(true);
+      toast.error("Check the insurance excess.");
+      return;
+    }
 
     setLoading(true);
     let savedVehicleId = pendingVehicleId;
@@ -118,6 +130,7 @@ export function useNewVehicleForm() {
         next_service_km: formData.next_service_km ? parseInt(formData.next_service_km) : null,
         insurance_number: formData.insurance_number || null,
         insurance_expiry: formData.insurance_expiry.trim() === "" ? null : formData.insurance_expiry,
+        ...insurancePayload(insurance),
         notes: formData.notes || null,
         features: featuresList, // ✅ NEW: Send as string[] | null
       };
@@ -172,6 +185,9 @@ export function useNewVehicleForm() {
   return {
     loading,
     formData,
+    insurance,
+    setInsurance,
+    triedSave,
     insuranceFile,
     setInsuranceFile: replaceDocument("insurance", setInsuranceFile),
     serviceFile,

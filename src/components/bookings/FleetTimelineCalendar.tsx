@@ -1,6 +1,8 @@
 "use client";
 
-import { TOOLTIP_CARD } from "@/components/ui/Tooltip";
+import { TooltipBubble } from "@/components/ui/Tooltip";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { BOOKING_STATUS, statusOf } from "@/lib/status";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { format, isToday as checkIsToday, startOfDay, endOfDay, isBefore } from "date-fns";
 import {
@@ -37,8 +39,7 @@ interface FleetTimelineCalendarProps {
 interface TooltipState {
   booking: Booking;
   client?: Client | BookingClientRelation | null;
-  x: number;
-  y: number;
+  anchor: DOMRect;
 }
 
 export default function FleetTimelineCalendar({
@@ -149,34 +150,9 @@ export default function FleetTimelineCalendar({
     }
   };
 
-  const getStatusBadgeColor = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case "active":
-        return "bg-[var(--color-bar-success)]";
-      case "confirmed":
-      case "scheduled":
-        return "bg-[var(--color-bar-primary)]";
-      case "pending":
-        return "bg-[var(--color-bar-warning)]";
-      default:
-        return "bg-[var(--color-bar-danger)]";
-    }
-  };
-
   const handleBlockEnter = (e: React.MouseEvent, booking: Booking, client?: Client | BookingClientRelation | null) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const tooltipWidth = 256;
-    const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 1000;
-
-    let x = rect.right + 12;
-    if (x + tooltipWidth > viewportWidth - 12) {
-      x = Math.max(12, rect.left - tooltipWidth - 12);
-    }
-    if (x + tooltipWidth > viewportWidth - 12) {
-      x = Math.max(12, (viewportWidth - tooltipWidth) / 2);
-    }
-
-    setTooltip({ booking, client, x, y: Math.max(12, rect.top) });
+    // The shared tooltip places it (above, flipping and clamping at the edges).
+    setTooltip({ booking, client, anchor: e.currentTarget.getBoundingClientRect() });
   };
 
   const handleBlockLeave = () => setTooltip(null);
@@ -453,37 +429,34 @@ export default function FleetTimelineCalendar({
         )}
       </div>
 
-      {/* Popover Tooltip */}
+      {/* Booking preview — the shared tooltip (inverted, with pointer) */}
       {tooltip && (
-        <div className="fixed z-[9999] pointer-events-none" style={{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }}>
-          <div className={`w-64 p-4 animate-tooltip-in ${TOOLTIP_CARD}`}>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className={`w-2 h-2 rounded-full ${getStatusBadgeColor(tooltip.booking.status)}`}></div>
-                <span className="text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                  {tooltip.booking.status}
-                </span>
-              </div>
-              <span className="text-2xs font-mono font-bold text-[var(--color-ink-subtle)]">
+        <TooltipBubble id="fleet-timeline-preview" anchor={tooltip.anchor}>
+          <div className="w-56 py-1">
+            <div className="flex items-center justify-between gap-3">
+              <StatusBadge {...statusOf(BOOKING_STATUS, tooltip.booking.status)} size="sm" />
+              <span className="font-mono text-2xs font-semibold text-tooltip-ink/60">
                 #{tooltip.booking.booking_number || tooltip.booking.id}
               </span>
             </div>
-            <h4 className="text-sm font-bold text-[var(--color-ink)] truncate mb-1">
+            <p className="mt-2.5 truncate text-sm font-semibold">
               {getClientDisplayName(tooltip.client?.full_name) || "Unknown Client"}
-            </h4>
-            {tooltip.client?.phone && (
-              <p className="text-xs text-[var(--color-ink-muted)] flex items-center gap-1.5 mb-3">
-                <Phone size={10} className="text-[var(--color-primary)]" aria-hidden="true" />
-                <span className="font-mono">{tooltip.client.phone}</span>
-              </p>
-            )}
-            <p className="text-xs text-[var(--color-ink-muted)] flex items-center gap-1.5">
-              <Calendar size={10} aria-hidden="true" />
-              {format(new Date(tooltip.booking.start_date), "MMM d")} -{" "}
-              {format(new Date(tooltip.booking.end_date), "MMM d, yyyy")}
             </p>
+            <div className="mt-1.5 space-y-1 font-normal text-tooltip-ink/70">
+              {tooltip.client?.phone && (
+                <p className="flex items-center gap-1.5">
+                  <Phone size={12} aria-hidden="true" />
+                  <span className="tabular-nums">{tooltip.client.phone}</span>
+                </p>
+              )}
+              <p className="flex items-center gap-1.5">
+                <Calendar size={12} aria-hidden="true" />
+                {format(new Date(tooltip.booking.start_date), "MMM d")} –{" "}
+                {format(new Date(tooltip.booking.end_date), "MMM d, yyyy")}
+              </p>
+            </div>
           </div>
-        </div>
+        </TooltipBubble>
       )}
     </div>
   );

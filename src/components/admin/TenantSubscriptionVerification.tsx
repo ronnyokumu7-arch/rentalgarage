@@ -142,7 +142,7 @@ export default function TenantSubscriptionVerification() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-amber-500/10 text-amber-600 rounded-ui">
+          <div className={`p-2.5 rounded-ui border ${AVATAR_TONE.warning}`}>
             <ShieldCheck size={22} aria-hidden="true" />
           </div>
           <div>
@@ -164,8 +164,8 @@ export default function TenantSubscriptionVerification() {
       <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui overflow-hidden shadow-sm">
         {requests.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-16 text-center">
-            <div className="w-16 h-16 rounded-ui bg-emerald-500/5 border border-emerald-500/10 flex items-center justify-center mb-4">
-              <CheckCircle size={28} className="text-emerald-500" aria-hidden="true" />
+            <div className={`w-16 h-16 rounded-ui border flex items-center justify-center mb-4 ${AVATAR_TONE.success}`}>
+              <CheckCircle size={28} aria-hidden="true" />
             </div>
             <h3 className="text-sm font-bold text-[var(--color-ink)] mb-1">All Caught Up!</h3>
             <p className="text-xs text-[var(--color-ink-muted)] max-w-[240px]">
@@ -224,7 +224,7 @@ export default function TenantSubscriptionVerification() {
                         Reference
                       </span>
                       <span className="flex items-center gap-1.5 font-mono font-bold text-[var(--color-ink)] bg-[var(--color-surface-hover)] px-2 py-1 rounded-ui border border-[var(--color-surface-border)]">
-                        <Smartphone size={12} className="text-emerald-500" aria-hidden="true" />
+                        <Smartphone size={12} className="text-success-text" aria-hidden="true" />
                         {item.reference_code}
                       </span>
                     </div>
@@ -249,13 +249,13 @@ export default function TenantSubscriptionVerification() {
                           value={rejectionReason}
                           onChange={(e) => setRejectionReason(e.target.value)}
                           placeholder="Reason for rejection..."
-                          className="flex-1 px-2 py-1.5 rounded-ui border border-rose-500/30 bg-[var(--color-surface)] text-xs text-[var(--color-ink)] focus:outline-none focus:ring-1 focus:ring-rose-500"
+                          className="flex-1 px-2 py-1.5 rounded-ui border border-danger-border bg-[var(--color-surface)] text-xs text-[var(--color-ink)] focus:outline-none focus:ring-1 focus:ring-danger"
                           autoFocus
                         />
                         <button
                           onClick={() => handleReject(item.id)}
                           disabled={processingId === item.id}
-                          className="p-2 rounded-ui bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-50 transition-all"
+                          className="p-2 rounded-ui bg-danger text-white hover:bg-danger/90 disabled:opacity-50 transition-all"
                         >
                           {processingId === item.id ? (
                             <Loader2 className="animate-spin" size={16} aria-hidden="true" />
@@ -318,10 +318,8 @@ export default function TenantSubscriptionVerification() {
                     cell: ({ row }) => (
                       <div className="flex items-center gap-2">
                         <div
-                          className={`p-1.5 rounded-ui ${
-                            row.original.payment_method === "mpesa"
-                              ? "bg-emerald-500/10 text-emerald-600"
-                              : "bg-blue-500/10 text-blue-600"
+                          className={`p-1.5 rounded-ui border ${
+                            row.original.payment_method === "mpesa" ? AVATAR_TONE.success : AVATAR_TONE.info
                           }`}
                         >
                           {row.original.payment_method === "mpesa" ? (
@@ -357,13 +355,13 @@ export default function TenantSubscriptionVerification() {
                                 value={rejectionReason}
                                 onChange={(e) => setRejectionReason(e.target.value)}
                                 placeholder="Reason..."
-                                className="px-2 py-1.5 rounded-ui border border-rose-500/30 bg-[var(--color-surface)] text-xs text-[var(--color-ink)] focus:outline-none focus:ring-1 focus:ring-rose-500 w-40"
+                                className="px-2 py-1.5 rounded-ui border border-danger-border bg-[var(--color-surface)] text-xs text-[var(--color-ink)] focus:outline-none focus:ring-1 focus:ring-danger w-40"
                                 autoFocus
                               />
                               <button
                                 onClick={() => handleReject(req.id)}
                                 disabled={processingId === req.id}
-                                className="p-2 rounded-ui bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-50 transition-all"
+                                className="p-2 rounded-ui bg-danger text-white hover:bg-danger/90 disabled:opacity-50 transition-all"
                               >
                                 {processingId === req.id ? (
                                   <Loader2 className="animate-spin" size={16} aria-hidden="true" />
@@ -386,7 +384,7 @@ export default function TenantSubscriptionVerification() {
                               <button
                                 onClick={() => handleApprove(req)}
                                 disabled={processingId === req.id}
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-ui bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 disabled:opacity-50 transition-all font-bold text-xs"
+                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-ui border border-success-border bg-success-bg text-success-text hover:brightness-95 disabled:opacity-50 transition-all font-bold text-xs"
                               >
                                 {processingId === req.id ? (
                                   <Loader2 className="animate-spin" size={14} aria-hidden="true" />
@@ -398,7 +396,7 @@ export default function TenantSubscriptionVerification() {
                               <button
                                 onClick={() => setRejectingId(req.id)}
                                 disabled={processingId === req.id}
-                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-ui bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 disabled:opacity-50 transition-all font-bold text-xs"
+                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-ui border border-danger-border bg-danger-bg text-danger-text hover:brightness-95 disabled:opacity-50 transition-all font-bold text-xs"
                               >
                                 <XCircle size={14} aria-hidden="true" />
                                 Reject

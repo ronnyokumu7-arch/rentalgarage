@@ -4,6 +4,7 @@ import { IdentificationBadge } from "@phosphor-icons/react";
 import { format } from "date-fns";
 import EditDetailsButton from "@/components/my-profile/EditDetailsButton";
 import ProfileFact from "@/components/my-profile/ProfileFact";
+import { coverLabel, excessText } from "@/lib/fleet/insurance";
 import PortalCard from "@/components/partner/shared/PortalCard";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { bodyAndSeats } from "@/lib/fleet/body-types";
@@ -43,6 +44,11 @@ export default function VehicleDetailsCard({ vehicle, onEdit }: { vehicle: Vehic
             label="Next service"
             value={v.next_service_km !== null ? `${v.next_service_km.toLocaleString()} km` : null}
           />
+          <ProfileFact
+            label="Insurer"
+            value={[v.insurance_company, coverLabel(v.insurance_cover)].filter(Boolean).join(" · ") || null}
+          />
+          <ProfileFact label="Excess" value={excessText(v) ?? "None"} />
           <ProfileFact label="Insurance policy" value={v.insurance_number} />
           <ProfileFact
             label="Insurance ends"

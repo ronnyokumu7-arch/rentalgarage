@@ -179,7 +179,7 @@ export default function UserManagementSettings() {
                       </div>
                       <p className="text-xs text-[var(--color-ink-muted)] truncate mt-0.5">{user.email}</p>
                     </div>
-                    <StatusDot user={user} />
+                    <StatusBadge {...memberStatus(user)} size="sm" className="shrink-0" />
                   </div>
 
                   {/* Details row */}
@@ -196,7 +196,7 @@ export default function UserManagementSettings() {
                       {user.is_suspended ? (
                         <button
                           onClick={() => handleReactivate(user.id)}
-                          className="p-2 rounded-ui hover:bg-emerald-500/10 text-emerald-600 transition-colors"
+                          className="p-2 rounded-ui hover:bg-success-bg text-success-text transition-colors"
                           title="Reactivate"
                         >
                           <UserCheck size={15} aria-hidden="true" />
@@ -204,7 +204,7 @@ export default function UserManagementSettings() {
                       ) : (
                         <button
                           onClick={() => handleSuspend(user.id)}
-                          className="p-2 rounded-ui hover:bg-amber-500/10 text-amber-600 transition-colors"
+                          className="p-2 rounded-ui hover:bg-warning-bg text-warning-text transition-colors"
                           title="Suspend"
                         >
                           <ShieldAlert size={15} aria-hidden="true" />
@@ -319,7 +319,7 @@ export default function UserManagementSettings() {
                 </form>
               ) : (
                 <div className="p-6 space-y-4 text-center">
-                  <div className="w-14 h-14 rounded-ui bg-emerald-500/10 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400">
+                  <div className="w-14 h-14 rounded-ui bg-success-bg flex items-center justify-center mx-auto text-success-text">
                     <Check size={26} aria-hidden="true" />
                   </div>
                   <h3 className="text-base sm:text-lg font-bold text-[var(--color-ink)]">Invite Ready!</h3>
@@ -362,34 +362,5 @@ export default function UserManagementSettings() {
         </OverlayPortal>
       )}
     </div>
-  );
-}
-
-/* ─── Small inline helper for the mobile status dot ─────────────── */
-
-function StatusDot({ user }: { user: User }) {
-  if (user.is_suspended) {
-    return (
-      <span className="flex items-center gap-1 shrink-0">
-        <span className="w-2 h-2 rounded-full bg-red-500" />
-        <span className="text-3xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">Suspended</span>
-      </span>
-    );
-  }
-  if (user.is_active) {
-    return (
-      <span className="flex items-center gap-1 shrink-0">
-        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-        <span className="text-3xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-          Active
-        </span>
-      </span>
-    );
-  }
-  return (
-    <span className="flex items-center gap-1 shrink-0">
-      <span className="w-2 h-2 rounded-full bg-slate-400" />
-      <span className="text-3xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Inactive</span>
-    </span>
   );
 }

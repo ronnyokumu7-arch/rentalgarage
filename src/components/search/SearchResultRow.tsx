@@ -102,8 +102,8 @@ export function ClientResultRow({ result }: { result: ClientResult }) {
 export function BookingResultRow({ result }: { result: BookingResult }) {
   return (
     <Link href={`/dashboard/bookings/${result.id}`} className={ROW_CLASS}>
-      <div className={`${ICON_TILE_CLASS} bg-blue-500/10 border-blue-500/20`}>
-        <CalendarDays size={14} className="text-blue-500" aria-hidden="true" />
+      <div className={`${ICON_TILE_CLASS} bg-[var(--color-primary-subtle)] border-[var(--color-primary-muted)]`}>
+        <CalendarDays size={14} className="text-[var(--color-primary)]" aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -135,8 +135,8 @@ export function BookingResultRow({ result }: { result: BookingResult }) {
 export function VehicleResultRow({ result }: { result: VehicleResult }) {
   return (
     <Link href={`/dashboard/fleet/${result.id}`} className={ROW_CLASS}>
-      <div className={`${ICON_TILE_CLASS} bg-purple-500/10 border-purple-500/20`}>
-        <Car size={14} className="text-purple-500" aria-hidden="true" />
+      <div className={`${ICON_TILE_CLASS} bg-[var(--color-primary-subtle)] border-[var(--color-primary-muted)]`}>
+        <Car size={14} className="text-[var(--color-primary)]" aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 flex-wrap">

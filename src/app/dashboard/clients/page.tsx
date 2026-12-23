@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import {
   Buildings as Building2,
   User as UserIcon,
@@ -17,10 +17,12 @@ import DesktopClientsList from "@/components/client/DesktopClientsList";
 import AddClientModal from "@/components/client/AddClientModal";
 import { useClientsList } from "@/hooks/clients/useClientsList"; // ✅ SINGLE HOOK
 import { useSetPageHeader } from "@/context/page-header-context";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { bookingsApi } from "@/lib/api/bookings";
 import type { Booking } from "@/lib/types";
 import type { ClientBookingState } from "@/components/client/mobile/types";
 import PageHeader from "@/components/ui/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
 
 type ClientSegment = "individual" | "corporate" | "invites";
 
@@ -44,19 +46,15 @@ export default function ClientsPage() {
   // ✅ Fetch active bookings so we can compute ring states
   const [activeBookings, setActiveBookings] = useState<Booking[]>([]);
 
-  useEffect(() => {
-    let cancelled = false;
+  // Who is booked or on a trip (the avatar rings); kept current quietly.
+  const loadActiveBookings = useCallback(() => {
     bookingsApi
       .list({ page: 1, page_size: 100 })
-      .then((items) => {
-        if (cancelled) return;
-        setActiveBookings(items.filter((b) => b.status === "active" || b.status === "confirmed"));
-      })
+      .then((items) => setActiveBookings(items.filter((b) => b.status === "active" || b.status === "confirmed")))
       .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
   }, []);
+  useEffect(() => loadActiveBookings(), [loadActiveBookings]);
+  useLiveRefresh(loadActiveBookings, true, ["bookings"]);
 
   const clientBookingStateMap = useMemo(() => {
     const map = new Map<number, ClientBookingState>();
@@ -158,34 +156,24 @@ export default function ClientsPage() {
         </div>
       )}
 
+      {/* Corporate accounts aren't built yet: one placeholder on phone and desktop (never the individual list). */}
       {activeTab === "corporate" && (
-        <>
-          <MobileClientsList
-            search={clients.search}
-            setSearch={clients.setSearch}
-            statusFilter={clients.statusFilter}
-            setStatusFilter={clients.setStatusFilter}
-            statusOptions={statusOptions}
-            activeTab={activeTab}
-            handleTabChange={handleTabChange}
-            loading={clients.loading}
-            filteredClients={clients.filteredClients} // ✅ Full list for mobile (no pagination)
-            pendingClients={clients.pendingClients}
-            handleVerify={clients.handleVerify}
-            handleSuspend={clients.handleSuspend}
-            handleArchive={clients.handleArchive}
-            refetch={clients.refetch}
-            onAddClient={() => setAddClientOpen(true)}
-            clientBookingStateMap={clientBookingStateMap}
+        <div className="rounded-ui border border-surface-border bg-surface shadow-[var(--shadow-card)]">
+          <EmptyState
+            icon={Building2}
+            title="Corporate clients are coming soon"
+            description="Company accounts with verified documents, an admin who approves staff trips, and company billing."
+            action={
+              <button
+                type="button"
+                onClick={() => handleTabChange("individual")}
+                className="sm:hidden h-10 px-4 rounded-ui border border-surface-border bg-surface text-sm font-semibold text-ink hover:bg-surface-hover cursor-pointer touch-manipulation"
+              >
+                Back to individual clients
+              </button>
+            }
           />
-          <div className="hidden md:block p-12 text-center bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)]">
-            <Building2 size={48} className="mx-auto text-[var(--color-ink-subtle)] mb-4" aria-hidden="true" />
-            <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">Corporate Client Hub</h3>
-            <p className="text-sm text-[var(--color-ink-muted)] max-w-md mx-auto">
-              Commercial profiles, group company multi-driver billing, agency agreements coming soon.
-            </p>
-          </div>
-        </>
+        </div>
       )}
 
       {activeTab === "individual" && (
@@ -203,6 +191,7 @@ export default function ClientsPage() {
             pendingClients={clients.pendingClients}
             handleVerify={clients.handleVerify}
             handleSuspend={clients.handleSuspend}
+            handleReactivate={clients.handleReactivate}
             handleArchive={clients.handleArchive}
             refetch={clients.refetch}
             onAddClient={() => setAddClientOpen(true)}
@@ -226,6 +215,7 @@ export default function ClientsPage() {
             totalPages={clients.totalPages}
             pageSize={clients.pageSize}
             handleVerify={clients.handleVerify}
+            handleSuspend={clients.handleSuspend}
             handleReactivate={clients.handleReactivate}
             handleArchive={clients.handleArchive}
             refetch={clients.refetch}

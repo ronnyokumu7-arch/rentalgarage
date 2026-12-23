@@ -19,6 +19,8 @@ import {
   Lightning as Zap,
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { AVATAR_TONE, SUBSCRIPTION_STATUS, statusOf } from "@/lib/status";
 
 import { useBillingSubscription } from "@/hooks/settings/useBillingSubscription";
 import { PricingGrid, PlanId, BillingCycle } from "@/components/billing/PricingGrid";
@@ -142,23 +144,19 @@ export default function BillingSubscriptionSettings() {
   const showRedBanner =
     !activeSubscription || ["suspended", "past_due", "cancelled"].includes(activeSubscription.status);
 
-  const statusColor =
-    activeSubscription?.status === "trial"
-      ? "indigo"
-      : activeSubscription?.status === "pending_verification"
-        ? "amber"
-        : "emerald";
+  // The shared subscription status: words, colour and icon from lib/status.
+  const subStatus = statusOf(SUBSCRIPTION_STATUS, activeSubscription?.status);
 
   return (
     <div className="space-y-4 sm:space-y-6 pb-12">
       {/* ─── RED BANNER ─────────────────────────────────────────── */}
 
       {showRedBanner && (
-        <div className="bg-rose-500/10 border border-rose-500/20 rounded-ui p-3 sm:p-4 flex items-start gap-3">
-          <AlertTriangle className="text-rose-500 mt-0.5 shrink-0" size={18} aria-hidden="true" />
+        <div className="bg-danger-bg border border-danger-border rounded-ui p-3 sm:p-4 flex items-start gap-3">
+          <AlertTriangle className="text-danger-text mt-0.5 shrink-0" size={18} aria-hidden="true" />
           <div className="min-w-0">
-            <h3 className="text-sm font-bold text-rose-500">Subscription Inactive</h3>
-            <p className="text-xs text-rose-400 mt-1 leading-relaxed">
+            <h3 className="text-sm font-bold text-danger-text">Subscription Inactive</h3>
+            <p className="text-xs text-danger-text mt-1 leading-relaxed">
               Your workspace currently has{" "}
               {!activeSubscription
                 ? "no active subscription"
@@ -176,46 +174,12 @@ export default function BillingSubscriptionSettings() {
           {/* Row 1: Identity + Status */}
           <div className="flex items-start gap-3.5 mb-5">
             <div
-              className="p-3 rounded-ui shrink-0 shadow-sm"
-              style={{
-                backgroundColor:
-                  statusColor === "emerald"
-                    ? "rgba(16, 185, 129, 0.1)"
-                    : statusColor === "amber"
-                      ? "rgba(245, 158, 11, 0.1)"
-                      : "rgba(99, 102, 241, 0.1)",
-                color: statusColor === "emerald" ? "#10b981" : statusColor === "amber" ? "#f59e0b" : "#6366f1",
-              }}
+              className={`w-12 h-12 rounded-ui border shrink-0 flex items-center justify-center ${AVATAR_TONE[subStatus.tone]}`}
             >
               <ShieldCheck size={22} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 mb-0.5">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    statusColor === "emerald"
-                      ? "bg-emerald-500 animate-pulse"
-                      : statusColor === "amber"
-                        ? "bg-amber-500"
-                        : "bg-indigo-500"
-                  }`}
-                />
-                <span
-                  className={`text-2xs font-bold uppercase tracking-[0.15em] ${
-                    statusColor === "emerald"
-                      ? "text-emerald-500"
-                      : statusColor === "amber"
-                        ? "text-amber-500"
-                        : "text-indigo-500"
-                  }`}
-                >
-                  {activeSubscription.status === "pending_verification"
-                    ? "Pending Approval"
-                    : activeSubscription.status === "trial"
-                      ? "Free Trial"
-                      : "Active Subscription"}
-                </span>
-              </div>
+              <StatusBadge look="label" size="sm" {...subStatus} className="mb-1.5" />
               <h2 className="text-lg sm:text-xl font-bold text-[var(--color-ink)] font-display tracking-tight leading-tight">
                 {activeSubscription.plan === "pro" ? "Pro Fleet" : activeSubscription.plan}
               </h2>
@@ -264,7 +228,7 @@ export default function BillingSubscriptionSettings() {
                   onClick={toggleAutoRenew}
                   disabled={isActionMutating}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 shrink-0 disabled:opacity-50 ${
-                    activeSubscription.auto_renew ? "bg-emerald-500" : "bg-[var(--color-surface-border)]"
+                    activeSubscription.auto_renew ? "bg-success" : "bg-[var(--color-surface-border)]"
                   }`}
                   aria-label="Toggle auto-renew"
                 >
@@ -279,9 +243,9 @@ export default function BillingSubscriptionSettings() {
           )}
 
           {activeSubscription.status === "pending_verification" && (
-            <div className="mt-4 flex items-start gap-2 px-3 py-2.5 rounded-ui bg-amber-500/[0.06] border border-amber-500/20">
-              <Info size={12} className="text-amber-500 mt-0.5 shrink-0" aria-hidden="true" />
-              <p className="text-xs text-amber-600 dark:text-amber-400 leading-relaxed">
+            <div className="mt-4 flex items-start gap-2 px-3 py-2.5 rounded-ui bg-warning-bg border border-warning-border">
+              <Info size={12} className="text-warning-text mt-0.5 shrink-0" aria-hidden="true" />
+              <p className="text-xs text-warning-text leading-relaxed">
                 Awaiting Super Admin approval. Your plan will activate shortly after confirmation.
               </p>
             </div>
@@ -345,8 +309,8 @@ export default function BillingSubscriptionSettings() {
           </button>
 
           {isSubmitted ? (
-            <div className="bg-[var(--color-surface)] border border-emerald-500/30 rounded-ui p-6 sm:p-12 text-center space-y-4">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto">
+            <div className="bg-[var(--color-surface)] border border-success-border rounded-ui p-6 sm:p-12 text-center space-y-4">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-success-bg text-success-text rounded-full flex items-center justify-center mx-auto">
                 <CheckCircle2 size={28} className="sm:hidden" aria-hidden="true" />
                 <CheckCircle2 size={32} className="hidden sm:block" aria-hidden="true" />
               </div>
@@ -409,7 +373,7 @@ export default function BillingSubscriptionSettings() {
                   </div>
 
                   <div className="hidden lg:block">
-                    <div className="flex items-center gap-2 text-indigo-500 text-2xs font-bold uppercase tracking-wider mb-4">
+                    <div className="flex items-center gap-2 text-primary-text text-2xs font-bold uppercase tracking-wider mb-4">
                       <Info size={12} aria-hidden="true" /> Selected Tier
                     </div>
                     <div className="mb-6">
@@ -441,7 +405,7 @@ export default function BillingSubscriptionSettings() {
                       <ul className="space-y-2">
                         {PLAN_FEATURES[selectedPlan]?.map((feature, i) => (
                           <li key={i} className="flex items-start gap-2 text-xs text-[var(--color-ink)]">
-                            <CheckCircle2 size={12} className="text-emerald-500 mt-0.5 shrink-0" aria-hidden="true" />
+                            <CheckCircle2 size={12} className="text-success-text mt-0.5 shrink-0" aria-hidden="true" />
                             {feature}
                           </li>
                         ))}
@@ -454,7 +418,7 @@ export default function BillingSubscriptionSettings() {
                       <ul className="space-y-2">
                         {PLAN_FEATURES[selectedPlan]?.map((feature, i) => (
                           <li key={i} className="flex items-start gap-2 text-xs text-[var(--color-ink)]">
-                            <CheckCircle2 size={12} className="text-emerald-500 mt-0.5 shrink-0" aria-hidden="true" />
+                            <CheckCircle2 size={12} className="text-success-text mt-0.5 shrink-0" aria-hidden="true" />
                             {feature}
                           </li>
                         ))}
@@ -474,7 +438,7 @@ export default function BillingSubscriptionSettings() {
                     onClick={() => setPaymentMethod("mpesa")}
                     className={`p-3 rounded-ui border text-left flex items-center gap-3 transition-all ${
                       paymentMethod === "mpesa"
-                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-500"
+                        ? "border-success-border bg-success-bg text-success-text"
                         : "border-[var(--color-surface-border)] text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)]"
                     }`}
                   >
@@ -503,7 +467,7 @@ export default function BillingSubscriptionSettings() {
                 <form onSubmit={handleSubmitVerification} className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold text-[var(--color-ink)] mb-1.5">
-                      Payment Reference Code <span className="text-rose-500">*</span>
+                      Payment Reference Code <span className="text-danger-text">*</span>
                     </label>
                     <div className="relative">
                       <Receipt

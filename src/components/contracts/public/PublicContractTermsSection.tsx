@@ -182,6 +182,7 @@ function PoliciesTab({
   
   const findPolicy = (key: string) => 
     effectivePolicies?.find(p => p.title.toLowerCase().includes(key.toLowerCase()));
+  const agencyClauses = (effectivePolicies ?? []).filter((p) => p.category === "agency_policies");
 
   return (
     // ✅ Full-width colored section (breaks out of parent padding)
@@ -213,19 +214,18 @@ function PoliciesTab({
 
         {/* ✅ Sub-tabs stretch to max width */}
         <div className="space-y-2 w-full">
-          {CURATED_POLICIES.map((config) => {
-            const livePolicy = findPolicy(config.key);
-            const title = livePolicy?.title || config.key;
-            const content = livePolicy?.content || config.fallback;
-            
-            return (
-              <PolicyAccordionItem 
-                key={config.key} 
-                title={title} 
-                content={content} 
-              />
-            );
-          })}
+          {agencyClauses.length > 0
+            ? // The agency's own Section 4, exactly as in the PDF (its car's excess and
+              // the booking's deposit already filled in by the server).
+              agencyClauses.map((clause, i) => (
+                <PolicyAccordionItem key={clause.clause_key ?? `custom-${i}`} title={clause.title} content={clause.content} />
+              ))
+            : CURATED_POLICIES.map((config) => {
+                const livePolicy = findPolicy(config.key);
+                const title = livePolicy?.title || config.key;
+                const content = livePolicy?.content || config.fallback;
+                return <PolicyAccordionItem key={config.key} title={title} content={content} />;
+              })}
         </div>
 
         {onDownloadPdf && (

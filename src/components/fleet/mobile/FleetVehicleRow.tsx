@@ -12,6 +12,8 @@ import { getVehicleBodyIcon, getVehicleBrandLogoUrl } from "@/components/fleet/v
 import type { Vehicle } from "@/lib/types";
 import { bodyAndSeats } from "@/lib/fleet/body-types";
 import { AVATAR_RING, vehicleStatus } from "@/lib/status";
+import StatusBadge from "@/components/ui/StatusBadge";
+import Label from "@/components/ui/Label";
 
 const formatPlate = (plate: string) => plate.toUpperCase();
 const formatPrice = (amount: number | string) => {
@@ -60,41 +62,17 @@ export default function FleetVehicleRow({
   const statusRing = AVATAR_RING[status.tone];
   const isDarkWithLogo = isMounted && isDark && Boolean(brandLogoUrl);
   const isMuted = item.is_archived || item.status === "retired";
-  const statusBadgeClass = "inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-bold";
-
+  // The shared status pill; a car with no live status but due mileage asks for an update.
   const getInlineStatus = () => {
-    if (item.status === "rented") {
-      return <span className={`${statusBadgeClass} bg-blue-500/10 text-blue-700 dark:text-blue-400`}>Rented</span>;
-    }
-
-    if (item.status === "pending_activation") {
+    const live = ["rented", "pending_activation", "available", "maintenance"].includes(item.status);
+    if (!live && needsMileageAttention) {
       return (
-        <span className={`${statusBadgeClass} bg-violet-500/10 text-violet-700 dark:text-violet-400`}>Pending</span>
+        <Label tone="warning" icon={Wrench} size="sm">
+          Update mileage
+        </Label>
       );
     }
-
-    if (item.status === "available") {
-      return (
-        <span className={`${statusBadgeClass} bg-emerald-500/10 text-emerald-700 dark:text-emerald-400`}>
-          Available
-        </span>
-      );
-    }
-
-    if (item.status === "maintenance") {
-      return <span className={`${statusBadgeClass} bg-amber-500/10 text-amber-700 dark:text-amber-400`}>Garage</span>;
-    }
-
-    if (needsMileageAttention) {
-      return (
-        <span className="flex items-center gap-1 text-2xs font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">
-          <Wrench size={10} className="flex-shrink-0" aria-hidden="true" />
-          Update Mileage
-        </span>
-      );
-    }
-
-    return <span className={`${statusBadgeClass} bg-slate-500/10 text-slate-700 dark:text-slate-400`}>Retired</span>;
+    return <StatusBadge {...status} size="sm" />;
   };
 
   return (
@@ -161,11 +139,7 @@ export default function FleetVehicleRow({
           </span>
 
           {item.next_service_km ? (
-            <span
-              className={`inline-flex items-center gap-1 ${
-                needsMileageAttention ? "text-amber-600 dark:text-amber-400" : ""
-              }`}
-            >
+            <span className={`inline-flex items-center gap-1 ${needsMileageAttention ? "text-warning-text" : ""}`}>
               <Wrench
                 size={11}
                 className={`flex-shrink-0 ${needsMileageAttention ? "" : "text-[var(--color-ink-subtle)]"}`}

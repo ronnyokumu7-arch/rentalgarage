@@ -1,5 +1,6 @@
 // src/components/ui/StatusBadge.tsx
-// The one way to show a status or a short label anywhere in the app.
+// The one way to show a status anywhere in the app (plain labels: <Label>).
+// Its look comes from ui/labelStyle, shared with <Label>.
 // Same look as the fact chips on My Profile: soft brand colour, sentence case, calm weight.
 //
 //   <StatusBadge {...statusOf(BOOKING_STATUS, booking.status)} />
@@ -7,6 +8,14 @@
 //   <StatusBadge look="label" tone="success" label="Available" />
 import type { Icon } from "@phosphor-icons/react";
 import type { StatusTone } from "@/lib/status";
+import {
+  LABEL_DOT,
+  LABEL_ICON_WEIGHT,
+  LABEL_PILL,
+  LABEL_SIZE,
+  LABEL_TEXT,
+  LABEL_WEIGHT,
+} from "@/components/ui/labelStyle";
 
 interface StatusBadgeProps {
   label: string;
@@ -25,37 +34,10 @@ interface StatusBadgeProps {
   className?: string;
 }
 
-const PILL: Record<StatusTone, string> = {
-  success: "border-success-border bg-success-bg text-success-text",
-  brand: "border-primary/20 bg-primary-subtle text-primary-text",
-  warning: "border-warning-border bg-warning-bg text-warning-text",
-  danger: "border-danger-border bg-danger-bg text-danger-text",
-  info: "border-info-border bg-info-bg text-info-text",
-  neutral: "border-surface-border bg-surface-sunken text-ink-secondary",
-};
-
-const TEXT: Record<StatusTone, string> = {
-  success: "text-success-text",
-  brand: "text-primary-text",
-  warning: "text-warning-text",
-  danger: "text-danger-text",
-  info: "text-info-text",
-  neutral: "text-ink-muted",
-};
-
-const DOT: Record<StatusTone, string> = {
-  success: "bg-success",
-  brand: "bg-primary",
-  warning: "bg-warning",
-  danger: "bg-danger",
-  info: "bg-info",
-  neutral: "bg-ink-subtle",
-};
-
-const SIZE = {
-  sm: { text: "gap-1 text-2xs leading-none", pad: "px-2 py-0.5", icon: 12, dot: "size-1.5" },
-  md: { text: "gap-1.5 text-xs", pad: "px-3 py-1", icon: 14, dot: "size-2" },
-} as const;
+const PILL = LABEL_PILL;
+const TEXT = LABEL_TEXT;
+const DOT = LABEL_DOT;
+const SIZE = LABEL_SIZE;
 
 export default function StatusBadge({
   label,
@@ -73,11 +55,11 @@ export default function StatusBadge({
 
   return (
     <span
-      className={`inline-flex max-w-full items-center whitespace-nowrap font-medium ${shape} ${className}`}
+      className={`inline-flex max-w-full items-center whitespace-nowrap ${LABEL_WEIGHT} ${shape} ${className}`}
       title={hint}
     >
       {BadgeIcon ? (
-        <BadgeIcon size={s.icon} weight="bold" className="shrink-0" aria-hidden="true" />
+        <BadgeIcon size={s.icon} weight={LABEL_ICON_WEIGHT} className="shrink-0" aria-hidden="true" />
       ) : (
         dot && (
           <span className={`relative inline-flex shrink-0 ${s.dot}`} aria-hidden="true">

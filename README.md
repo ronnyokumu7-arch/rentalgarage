@@ -328,7 +328,6 @@ This optimizes the app for production with:
 - ✅ `Avatar` - User avatars with fallbacks
 - ✅ `Badge` - Status badges with variants
 - ✅ `BookingCalendar` - Calendar view for bookings
-- ✅ `BookingPreviews` - Booking card previews
 - ✅ `ConfirmDialog` - Confirmation modals
 - ✅ `DataTable` - Sortable, filterable tables with TanStack Table
 - ✅ `DocumentCard` - Document display cards

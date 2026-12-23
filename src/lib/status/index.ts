@@ -15,6 +15,11 @@ import {
   Car,
   CheckCircle,
   CircleNotch,
+  CreditCard,
+  HourglassMedium,
+  IdentificationCard,
+  MinusCircle,
+  ShieldCheck,
   Envelope,
   Shield,
   ShieldWarning,
@@ -127,6 +132,54 @@ export const CLIENT_STATUS: StatusMap<ClientStatus> = {
   inactive: { label: "Inactive", tone: "neutral", icon: Archive },
 };
 
+/** A client's identity check, from verification_status (and a pending account). */
+export function verificationStatus(client: {
+  verification_status?: string | null;
+  status?: string | null;
+}): StatusInfo {
+  switch (client.verification_status) {
+    case "verified":
+      return { label: "ID verified", tone: "success", icon: IdentificationCard };
+    case "rejected":
+      return { label: "Verification rejected", tone: "danger", icon: XCircle };
+    case "under_review":
+      return { label: "Under review", tone: "warning", icon: Eye, hint: "Documents in, waiting for your review" };
+    case "sent":
+      return {
+        label: "Link sent",
+        tone: "info",
+        icon: PaperPlaneTilt,
+        hint: "Waiting for the client to send documents",
+      };
+  }
+  if (client.status === "pending") return { label: "Review & verify", tone: "brand", icon: ShieldCheck };
+  return { label: "Not verified", tone: "neutral", icon: MinusCircle, hint: "Verification not started" };
+}
+
+/**
+ * A driving licence, from its expiry date. `short` drops the "DL" prefix for
+ * places that already say "Driving License" (a table column).
+ */
+export function licenceStatus(dlExpiry?: string | null, short = false): StatusInfo {
+  const dl = short ? "" : "DL ";
+  const cap = (t: string) => (short ? t.charAt(0).toUpperCase() + t.slice(1) : t);
+  const expiry = dlExpiry ? new Date(dlExpiry) : null;
+  if (!expiry || Number.isNaN(expiry.getTime())) {
+    return { label: cap(`${dl}not provided`), tone: "neutral", icon: MinusCircle };
+  }
+  const days = Math.ceil((expiry.getTime() - Date.now()) / 86_400_000);
+  if (days < 0) return { label: cap(`${dl}expired`), tone: "danger", icon: XCircle };
+  if (days <= 30) {
+    const when = days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`;
+    return { label: cap(`${dl}expires ${when}`), tone: "warning", icon: Clock };
+  }
+  return { label: cap(`${dl}valid`), tone: "success", icon: CreditCard };
+}
+
+/** A missing value or a step not reached yet (e.g. driving arrangement not chosen). */
+export const NOT_PROVIDED: StatusInfo = { label: "Not provided", tone: "neutral", icon: MinusCircle };
+export const WAITING: StatusInfo = { label: "Waiting", tone: "neutral", icon: HourglassMedium };
+
 export const TASK_STATUS: StatusMap<TaskStatus> = {
   unassigned: { label: "Unassigned", tone: "warning", icon: UserMinus, hint: "Nobody is on this yet" },
   pending: { label: "To do", tone: "neutral", icon: Clock },
@@ -193,10 +246,17 @@ export function contractStatus(
   return statusOf(CONTRACT_STATUS, status);
 }
 
-export type SubscriptionStatus = "active" | "trial" | "past_due" | "grace" | "suspended" | "cancelled" | "expired";
+export type SubscriptionStatus =
+  "active" | "trial" | "pending_verification" | "past_due" | "grace" | "suspended" | "cancelled" | "expired";
 export const SUBSCRIPTION_STATUS: StatusMap<SubscriptionStatus> = {
   active: { label: "Active", tone: "success", icon: CheckCircle },
   trial: { label: "Trial", tone: "info", icon: Clock },
+  pending_verification: {
+    label: "Pending approval",
+    tone: "warning",
+    icon: Clock,
+    hint: "Payment sent, waiting for approval",
+  },
   past_due: { label: "Past due", tone: "warning", icon: WarningCircle },
   grace: { label: "Grace period", tone: "warning", icon: Clock },
   suspended: { label: "Suspended", tone: "danger", icon: Prohibit },

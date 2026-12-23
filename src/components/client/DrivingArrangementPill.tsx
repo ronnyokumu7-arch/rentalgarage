@@ -3,7 +3,7 @@
 
 import { Car, User, Briefcase } from "@phosphor-icons/react/ssr";
 import StatusBadge from "@/components/ui/StatusBadge";
-import type { StatusInfo } from "@/lib/status";
+import { WAITING, type StatusInfo } from "@/lib/status";
 
 type Arrangement = "self_drive" | "own_driver" | "chauffeur" | "pending" | string;
 
@@ -17,7 +17,7 @@ export const DRIVING_ARRANGEMENT: Record<"self_drive" | "own_driver" | "chauffeu
 export default function DrivingArrangementPill({ arrangement }: { arrangement?: Arrangement | null }) {
   // Pending or missing → "Waiting…" placeholder (italic, muted — same treatment as "Not provided")
   if (!arrangement || arrangement === "pending") {
-    return <span className="italic text-sm text-[var(--color-ink-subtle)]">Waiting…</span>;
+    return <StatusBadge {...WAITING} look="label" hint="Driving arrangement not chosen yet" />;
   }
 
   const info =

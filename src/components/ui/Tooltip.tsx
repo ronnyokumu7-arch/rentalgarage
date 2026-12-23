@@ -18,10 +18,6 @@ import { createPortal } from "react-dom";
 
 export type TooltipSide = "top" | "bottom" | "left" | "right";
 
-/** Light card classes for rich hover cards (booking previews, calendar cards). */
-export const TOOLTIP_CARD =
-  "rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] shadow-[var(--shadow-dropdown)]";
-
 /**
  * Every tooltip: dark in light mode, light in dark mode (the ink and surface
  * tokens swap with the theme).
@@ -111,7 +107,9 @@ export function TooltipArrow({
     <span
       aria-hidden="true"
       className={`absolute h-2 w-2 rotate-45 ${
-        tone === "inverse" ? "border-transparent bg-tooltip" : "border-[var(--color-surface-border)] bg-[var(--color-surface)]"
+        tone === "inverse"
+          ? "border-transparent bg-tooltip"
+          : "border-[var(--color-surface-border)] bg-[var(--color-surface)]"
       } ${edge} ${
         offset === undefined ? (along === "left" ? "left-1/2 -translate-x-1/2" : "top-1/2 -translate-y-1/2") : ""
       }`}

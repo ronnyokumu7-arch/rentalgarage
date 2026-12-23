@@ -247,6 +247,9 @@ export type ClientUpdate = Partial<{
 // ── Vehicles ────────────────────────────────────────────────────────────────
 export type VehicleStatus = "pending_activation" | "available" | "rented" | "maintenance" | "retired"; // ✅ awaiting_mileage removed
 
+/** Must match the backend's InsuranceCover (app/schemas/vehicle.py). */
+export type InsuranceCover = "comprehensive" | "third_party_fire_theft" | "third_party_only";
+
 export interface Vehicle {
   id: number;
   tenant_id: number;
@@ -263,6 +266,12 @@ export interface Vehicle {
   daily_rate: number;
   /** Security deposit a client pays for this car (0 = none). New bookings copy it. */
   deposit_amount?: number | string | null;
+  /** The car's own cover, used in the contract's Insurance Excess clause. */
+  insurance_company?: string | null;
+  insurance_cover?: InsuranceCover | null;
+  /** A fixed excess, or the minimum when excess_percent is set. */
+  excess_amount?: number | string | null;
+  excess_percent?: number | string | null;
   current_mileage: number;
   next_service_km: number | null;
 
@@ -301,6 +310,10 @@ export interface VehicleCreate {
   seats: number;
   daily_rate: number;
   deposit_amount?: number;
+  insurance_company?: string | null;
+  insurance_cover?: InsuranceCover | null;
+  excess_amount?: number | null;
+  excess_percent?: number | null;
   current_mileage?: number;
   next_service_km?: number | null;
   insurance_number?: string | null;
@@ -327,6 +340,10 @@ export interface VehicleUpdate {
   seats?: number;
   daily_rate?: number;
   deposit_amount?: number;
+  insurance_company?: string | null;
+  insurance_cover?: InsuranceCover | null;
+  excess_amount?: number | null;
+  excess_percent?: number | null;
   // ✅ SECURITY: status removed (transitions via lifecycle endpoints only)
   // ✅ SECURITY: doc URLs removed (set via file upload endpoint only)
   current_mileage?: number;

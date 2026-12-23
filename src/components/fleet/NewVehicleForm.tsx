@@ -20,10 +20,15 @@ import {
 import { YEARS } from "@/hooks/fleet/useNewVehicleForm";
 import CarBodySeatsFields from "@/components/forms/CarBodySeatsFields";
 import CarMakeModelFields from "@/components/forms/CarMakeModelFields";
+import CarInsuranceFields from "@/components/fleet/CarInsuranceFields";
+import type { InsuranceDraft } from "@/lib/fleet/insurance";
 
 interface NewVehicleFormProps {
   loading: boolean;
   formData: Record<string, string>;
+  insurance: InsuranceDraft;
+  setInsurance: (next: InsuranceDraft) => void;
+  triedSave?: boolean;
   insuranceFile: File | null;
   setInsuranceFile: (f: File | null) => void;
   serviceFile: File | null;
@@ -48,6 +53,9 @@ const sectionClass = "bg-[var(--color-surface)] rounded-ui border border-[var(--
 export default function NewVehicleForm({
   loading,
   formData,
+  insurance,
+  setInsurance,
+  triedSave,
   insuranceFile,
   setInsuranceFile,
   serviceFile,
@@ -269,6 +277,10 @@ export default function NewVehicleForm({
                 />
               </div>
             </div>
+          </div>
+
+          <div className="mb-3">
+            <CarInsuranceFields value={insurance} onChange={setInsurance} showErrors={triedSave} />
           </div>
 
           <div>

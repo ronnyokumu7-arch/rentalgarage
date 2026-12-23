@@ -14,6 +14,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, TASK_PRIORITY } from "@/lib/status";
+import { LABEL_DOT } from "@/components/ui/labelStyle";
 import type { Task } from "@/lib/types";
 
 interface ActionCenterListProps {
@@ -36,13 +37,6 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = {
   operations: Tag,
   maintenance: Tag,
   other: Tag,
-};
-
-const PRIORITY_DOT_COLORS: Record<string, string> = {
-  urgent: "bg-rose-500 shadow-[0_0_8px_-2px_rgba(244,63,94,0.6)]",
-  high: "bg-amber-500 shadow-[0_0_8px_-2px_rgba(245,158,11,0.6)]",
-  medium: "bg-blue-500 shadow-[0_0_8px_-2px_rgba(59,130,246,0.6)]",
-  low: "bg-[var(--color-ink-subtle)]",
 };
 
 export default function ActionCenterList({
@@ -138,7 +132,7 @@ export default function ActionCenterList({
         ) : displayTasks.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center p-8">
             <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mb-4">
-              <CheckCircle2 size={28} className="text-emerald-500" aria-hidden="true" />
+              <CheckCircle2 size={28} className="text-success-text" aria-hidden="true" />
             </div>
             <p className="text-sm font-bold text-[var(--color-ink)] mb-1">All Caught Up!</p>
             <p className="text-xs text-[var(--color-ink-muted)] max-w-[220px] leading-relaxed">
@@ -152,7 +146,8 @@ export default function ActionCenterList({
             const dateInfo = formatDate(task.due_date);
             const CategoryIcon = CATEGORY_ICONS[task.category] || Tag;
             const isOverdue = dateInfo.isOverdue && !isCompleted;
-            const priorityDotColor = PRIORITY_DOT_COLORS[task.priority] || PRIORITY_DOT_COLORS.low;
+            // Dot colour from the shared priority, the same as its pill.
+            const priorityDotColor = LABEL_DOT[statusOf(TASK_PRIORITY, task.priority).tone];
 
             return (
               <div
@@ -172,7 +167,7 @@ export default function ActionCenterList({
                         className={`w-2.5 h-2.5 rounded-full ring-2 ring-[var(--color-surface)] ${priorityDotColor}`}
                       />
                     ) : (
-                      <CheckCircle2 size={16} className="text-emerald-500" aria-hidden="true" />
+                      <CheckCircle2 size={16} className="text-success-text" aria-hidden="true" />
                     )}
                   </div>
 
@@ -218,7 +213,7 @@ export default function ActionCenterList({
                         onToggleComplete(task.id);
                       }}
                       disabled={updatingId === task.id}
-                      className="flex items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-ui text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500/10 border border-emerald-500/20 transition-all active:scale-95 disabled:opacity-50 flex-shrink-0"
+                      className="flex items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-ui text-xs font-bold text-success-text bg-success-bg hover:brightness-95 border border-success-border transition-all active:scale-95 disabled:opacity-50 flex-shrink-0"
                     >
                       {updatingId === task.id ? (
                         <Clock size={12} className="animate-spin" aria-hidden="true" />
