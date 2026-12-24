@@ -7,12 +7,35 @@ export interface MileageUpdatePayload {
   next_service_km?: number | null;
 }
 
-export const vehiclesApi = {
-  list: (params?: { status?: string; page?: number; page_size?: number; include_archived?: boolean }) =>
-    apiClient.get<PaginatedResponse<Vehicle>>("/vehicles/", { params }).then((r) => r.data.items),
+type VehicleListParams = { status?: string; page?: number; page_size?: number; include_archived?: boolean };
 
-  listArchived: (params?: { status?: string; page?: number; page_size?: number }) =>
-    apiClient.get<PaginatedResponse<Vehicle>>("/vehicles/archived", { params }).then((r) => r.data.items),
+/** Largest page the server gives (app/routers/vehicle/management.py). */
+const MAX_PAGE_SIZE = 200;
+
+/**
+ * Cars from a list endpoint. Asking for a `page` returns just that page; otherwise
+ * every page is fetched, so an agency with more than one page of cars sees them all.
+ */
+async function listCars(url: string, params: VehicleListParams = {}): Promise<Vehicle[]> {
+  if (params.page !== undefined) {
+    return (await apiClient.get<PaginatedResponse<Vehicle>>(url, { params })).data.items;
+  }
+  const pageSize = Math.min(params.page_size ?? MAX_PAGE_SIZE, MAX_PAGE_SIZE);
+  const cars: Vehicle[] = [];
+  for (let page = 1; ; page += 1) {
+    const { data } = await apiClient.get<PaginatedResponse<Vehicle>>(url, {
+      params: { ...params, page, page_size: pageSize },
+    });
+    cars.push(...data.items);
+    // `total` is every car the list holds; stop once we have them (or a page comes back empty).
+    if (data.items.length === 0 || cars.length >= data.total) return cars;
+  }
+}
+
+export const vehiclesApi = {
+  list: (params?: VehicleListParams) => listCars("/vehicles/", params),
+
+  listArchived: (params?: Omit<VehicleListParams, "include_archived">) => listCars("/vehicles/archived", params),
 
   get: (id: number, config?: AxiosRequestConfig) =>
     apiClient.get<Vehicle>(`/vehicles/${id}`, config).then((r) => r.data),
@@ -31,7 +54,8 @@ export const vehiclesApi = {
 
   retire: (id: number) => apiClient.post<Vehicle>(`/vehicles/${id}/retire`).then((r) => r.data),
 
-  archive: (id: number) => apiClient.post<Vehicle>(`/vehicles/${id}/archive`).then((r) => r.data),
+  archive: (id: number, config?: AxiosRequestConfig) =>
+    apiClient.post<Vehicle>(`/vehicles/${id}/archive`, undefined, config).then((r) => r.data),
 
   restore: (id: number) => apiClient.post<Vehicle>(`/vehicles/${id}/restore`).then((r) => r.data),
 

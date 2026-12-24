@@ -38,7 +38,8 @@ export default function VehicleProfileView({ vehicleId }: { vehicleId: number })
   const { vehicle, bookings, loading, error, refetch } = useVehicleDetail(vehicleId);
   const photos = useVehiclePhotos(vehicleId);
   const owner = useVehicleOwner(vehicleId, user?.role === "tenant_admin");
-  const fleet = useFleetList();
+  // Only the actions: this page doesn't load the whole fleet, and after an action it re-reads this car quietly.
+  const fleet = useFleetList({ load: false, onChanged: refetch });
   const [editing, setEditing] = useState<Vehicle | null>(null);
 
   const actionsFor = useVehicleActions({
@@ -46,18 +47,12 @@ export default function VehicleProfileView({ vehicleId }: { vehicleId: number })
     setGarageModalOpen: fleet.setGarageModalOpen,
     setEditVehicle: setEditing,
     setIsEditModalOpen: () => undefined,
-    handleStatusAction: async (id: number, action: string) => {
-      await fleet.handleStatusAction(id, action);
-      refetch();
-    },
+    handleStatusAction: fleet.handleStatusAction,
     handleArchive: async (id: number) => {
       await fleet.handleArchive(id);
       router.push("/dashboard/fleet");
     },
-    handleRetire: async (id: number) => {
-      await fleet.handleRetire(id);
-      refetch();
-    },
+    handleRetire: fleet.handleRetire,
   });
 
   const numbers = useMemo(() => tripNumbers(bookings), [bookings]);
@@ -142,10 +137,7 @@ export default function VehicleProfileView({ vehicleId }: { vehicleId: number })
           fleet.setGarageModalOpen(false);
           fleet.setGarageVehicle(null);
         }}
-        onSave={async (payload) => {
-          await fleet.handleGarageSave(payload);
-          refetch();
-        }}
+        onSave={fleet.handleGarageSave}
       />
     </div>
   );

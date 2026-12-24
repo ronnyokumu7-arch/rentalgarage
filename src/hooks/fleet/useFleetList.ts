@@ -1,17 +1,33 @@
 // src/hooks/fleet/useFleetList.ts
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { confirmAction } from "@/lib/utils/confirmAction";
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import toast from "@/lib/notifications";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle, VehicleStatus } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 export type FleetFilter = VehicleStatus | "" | "mileage_due" | "needs_attention";
 
-export function useFleetList() {
+interface FleetListOptions {
+  /**
+   * Load and keep the fleet list (default true). A car's own page passes false:
+   * it only borrows the actions, so it shouldn't download the whole fleet.
+   */
+  load?: boolean;
+  /** What to re-read after an action. Default: the fleet list, quietly. */
+  onChanged?: () => void | Promise<void>;
+}
+
+/**
+ * The fleet list and its actions. Nothing here ever swaps the page for a
+ * spinner after the first load: actions and live changes re-read quietly, so the
+ * list, scroll, filters and open menus stay where they are.
+ */
+export function useFleetList({ load = true, onChanged }: FleetListOptions = {}) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(load);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<FleetFilter>("");
@@ -39,16 +55,25 @@ export function useFleetList() {
     }
   }, []);
 
-  // Re-reads quietly when cars change anywhere.
-  useLiveRefresh(fetchVehicles, true, ["vehicles"]);
-
-  // Initial load (LOUD)
-  useEffect(() => {
-    fetchVehicles(false);
+  // After an action: re-read quietly (never the loading screen).
+  const onChangedRef = useRef(onChanged);
+  onChangedRef.current = onChanged;
+  const afterChange = useCallback(async () => {
+    if (onChangedRef.current) await onChangedRef.current();
+    else await fetchVehicles(true);
   }, [fetchVehicles]);
+
+  // Re-reads quietly when cars change anywhere.
+  useLiveRefresh(fetchVehicles, load, ["vehicles"]);
+
+  // First load: the only time the loading screen shows.
+  useEffect(() => {
+    if (load) fetchVehicles(false);
+  }, [fetchVehicles, load]);
 
   // ✅ Event listeners (SILENT) - vehicle events from other tabs/modals
   useEffect(() => {
+    if (!load) return;
     const handleVehicleEvent = () => fetchVehicles(true);
     window.addEventListener("vehicle:created", handleVehicleEvent);
     window.addEventListener("vehicle:updated", handleVehicleEvent);
@@ -57,7 +82,7 @@ export function useFleetList() {
       window.removeEventListener("vehicle:created", handleVehicleEvent);
       window.removeEventListener("vehicle:updated", handleVehicleEvent);
     };
-  }, [fetchVehicles]);
+  }, [fetchVehicles, load]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -125,8 +150,7 @@ export function useFleetList() {
         toast.error(APP_MESSAGES.toastActionNotSupported);
         return;
       }
-      // Manual action -> Loud refetch is fine here
-      await fetchVehicles(false);
+      await afterChange();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       const errorMsg = err.response?.data?.detail || "Failed to update vehicle";
@@ -143,7 +167,7 @@ export function useFleetList() {
     try {
       await vehiclesApi.archive(id);
       toast.success(APP_MESSAGES.vehicleArchived);
-      await fetchVehicles(false);
+      await afterChange();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToArchiveVehicle);
@@ -153,13 +177,49 @@ export function useFleetList() {
     }
   };
 
+  /**
+   * Archive several cars (phone select mode): one question for all of them, one quiet
+   * re-read, one summary. Returns false when the user says no, so the selection stays.
+   */
+  const handleArchiveMany = async (cars: Vehicle[]): Promise<boolean> => {
+    if (cars.length === 0) return false;
+    const n = cars.length;
+    const question =
+      n === 1
+        ? `Archive ${cars[0].plate_number}? You can restore it later.`
+        : `Archive these ${n} cars? You can restore them later.`;
+    if (!confirmAction(question)) return false;
+
+    const failed: string[] = [];
+    for (const car of cars) {
+      setActionLoadingId(car.id);
+      try {
+        await vehiclesApi.archive(car.id, { skipToast: true });
+      } catch (error: unknown) {
+        failed.push(`${car.plate_number}: ${getApiErrorMessage(error, "couldn't be archived")}`);
+      }
+    }
+    setActionLoadingId(null);
+    setOpenDropdownId(null);
+    await afterChange();
+
+    const done = n - failed.length;
+    if (done > 0) toast.success(done === 1 ? "1 car archived." : `${done} cars archived.`);
+    if (failed.length > 0) {
+      toast.error(
+        `${failed.length === 1 ? "1 car wasn't" : `${failed.length} cars weren't`} archived. ${failed.join(" · ")}`
+      );
+    }
+    return true;
+  };
+
   const handleRetire = async (id: number) => {
     if (!confirmAction("Are you sure you want to retire this vehicle? This is permanent.")) return;
     setActionLoadingId(id);
     try {
       await vehiclesApi.retire(id);
       toast.success(APP_MESSAGES.toastVehicleRetired);
-      await fetchVehicles(false);
+      await afterChange();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string } } };
       toast.error(err.response?.data?.detail || APP_MESSAGES.toastFailedToRetireVehicle);
@@ -182,7 +242,7 @@ export function useFleetList() {
       }
       setGarageModalOpen(false);
       setGarageVehicle(null);
-      await fetchVehicles(false);
+      await afterChange();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { detail?: string; message?: string } } };
       toast.error(err.response?.data?.message || err.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateMileage);
@@ -211,6 +271,7 @@ export function useFleetList() {
     setOpenDropdownId,
     handleStatusAction,
     handleArchive,
+    handleArchiveMany,
     handleRetire,
     handleGarageSave,
     filteredVehicles,

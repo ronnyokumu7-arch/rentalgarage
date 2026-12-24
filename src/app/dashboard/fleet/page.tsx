@@ -218,6 +218,7 @@ export default function FleetPage() {
             setIsEditModalOpen={setIsEditModalOpen}
             handleStatusAction={handleStatusAction}
             handleArchive={fleet.handleArchive}
+            handleArchiveMany={fleet.handleArchiveMany}
             handleRetire={fleet.handleRetire}
             onAddVehicle={() => router.push("/dashboard/fleet/new")}
           />
@@ -250,7 +251,7 @@ export default function FleetPage() {
       )}
 
       {activeTab === "performance" && (
-        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-12 text-center animate-in fade-in duration-300">
+        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-12 text-center animate-in fade-in animate-duration-300">
           <BarChart3 size={48} className="mx-auto text-[var(--color-ink-subtle)] mb-4" aria-hidden="true" />
           <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">Performance Analytics</h3>
           <p className="text-sm text-[var(--color-ink-muted)] max-w-md mx-auto">
@@ -261,7 +262,7 @@ export default function FleetPage() {
       )}
 
       {activeTab === "garage" && (
-        <div className="space-y-6 animate-in fade-in duration-300">
+        <div className="space-y-6 animate-in fade-in animate-duration-300">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
             <div
               className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-4 sm:p-6 group cursor-pointer hover:border-[var(--color-primary)]/30 transition-all flex flex-row sm:flex-col items-start gap-3.5 sm:gap-0"

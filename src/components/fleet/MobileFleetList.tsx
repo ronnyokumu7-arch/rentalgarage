@@ -46,6 +46,8 @@ interface MobileFleetListProps {
   setIsEditModalOpen: (open: boolean) => void;
   handleStatusAction: (id: number, action: string) => void;
   handleArchive: (id: number) => void;
+  /** Archive the selected cars with one question; false when the user says no. */
+  handleArchiveMany: (cars: Vehicle[]) => Promise<boolean>;
   handleRetire: (id: number) => void;
   onAddVehicle: () => void;
 }
@@ -66,6 +68,7 @@ export default function MobileFleetList({
   setIsEditModalOpen,
   handleStatusAction,
   handleArchive,
+  handleArchiveMany,
   handleRetire,
   onAddVehicle,
 }: MobileFleetListProps) {
@@ -135,7 +138,7 @@ export default function MobileFleetList({
   const toggleSelection = (vehicle: Vehicle) => {
     setSelected((prev) => {
       const exists = prev.some((v) => v.id === vehicle.id);
-      if (exists) return prev.filter((v) => v.id === vehicle.id);
+      if (exists) return prev.filter((v) => v.id !== vehicle.id);
       return [...prev, vehicle];
     });
   };
@@ -189,10 +192,10 @@ export default function MobileFleetList({
   }, [isSelecting]);
 
   // ─── Batch actions ────────────────────────────────────────────────
-  const handleBatchArchive = () => {
+  const handleBatchArchive = async () => {
     if (selected.length === 0) return;
-    selected.forEach((v) => handleArchive(v.id));
-    clearSelection();
+    // One question for all of them; saying no keeps the selection.
+    if (await handleArchiveMany(selected)) clearSelection();
   };
 
   const handleBatchMaintenance = () => {
@@ -382,7 +385,7 @@ export default function MobileFleetList({
   });
 
   return (
-    <div className="md:hidden animate-in fade-in duration-300 relative">
+    <div className="md:hidden animate-in fade-in animate-duration-300 relative">
       <MobilePageToolbar
         sticky
         search={search}
@@ -416,7 +419,7 @@ export default function MobileFleetList({
             { label: "Add to collection", icon: FolderPlus, onClick: handleBatchAddToCollection, primary: true },
             { label: "Update mileage", icon: Gauge, onClick: handleBatchMileage },
             { label: "Send to maintenance", icon: Wrench, onClick: handleBatchMaintenance },
-            { label: "Archive", icon: Archive, onClick: handleBatchArchive },
+            { label: "Archive", icon: Archive, onClick: () => void handleBatchArchive() },
           ],
         }}
       />
