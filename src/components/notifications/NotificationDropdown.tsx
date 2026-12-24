@@ -11,6 +11,7 @@ import {
   useMarkNotificationAsRead,
   useMarkAllNotificationsAsRead,
   useDismissNotification,
+  useClearAllNotifications,
 } from "@/hooks/notifications";
 import NotificationList from "./NotificationList";
 import NotificationFocusView from "./NotificationFocusView";
@@ -33,10 +34,12 @@ export default function NotificationDropdown() {
 
   const { data: listData, isLoading } = useNotifications({ filter, page: 1, per_page: 50 });
   const notifications = listData?.items ?? [];
+  const hasMore = listData?.has_more ?? false;
 
   const markAsReadMutation = useMarkNotificationAsRead();
   const markAllAsReadMutation = useMarkAllNotificationsAsRead();
   const dismissMutation = useDismissNotification();
+  const clearAllMutation = useClearAllNotifications();
 
   const close = () => {
     setIsOpen(false);
@@ -61,14 +64,21 @@ export default function NotificationDropdown() {
     if (selectedNotification?.id === notification.id) setSelectedNotification(null);
   };
 
-  const handleActionClick = () => {
-    const url = getNotificationActionUrl(selectedNotification?.action_url);
-    if (url) {
-      close();
-      router.push(url);
-    } else {
-      close();
-    }
+  // Leave the panel for a page (the main action or a related link).
+  const openPage = (href: string, n?: Notification) => {
+    if (n && !n.is_read) markAsReadMutation.mutate(n.id);
+    close();
+    router.push(href);
+  };
+
+  const handleItemAction = (n: Notification) => {
+    const url = getNotificationActionUrl(n.action_url);
+    if (url) openPage(url, n);
+  };
+
+  const handleClearAll = () => {
+    setSelectedNotification(null);
+    clearAllMutation.mutate();
   };
 
   return (
@@ -77,26 +87,29 @@ export default function NotificationDropdown() {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="relative flex w-9 h-9 rounded-ui items-center justify-center text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink-primary)] transition-all duration-200 active:scale-95"
-        aria-label="Notifications"
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
       >
         <Bell size={20} weight={unreadCount > 0 ? "fill" : "regular"} />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-[var(--status-cancelled)]" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[var(--status-cancelled)]" />
+          <span
+            className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-surface bg-danger px-1 text-3xs font-bold leading-none text-on-brand"
+            data-notification-badge
+          >
+            {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
       </button>
 
       {/* Desktop Popover */}
       {isOpen && (
-        <div className="hidden md:block absolute right-0 mt-2 w-96 rounded-ui shadow-2xl border z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200 bg-[var(--color-surface)] border-[var(--color-surface-border)]">
+        <div className="hidden md:flex md:flex-col absolute right-0 mt-2 w-[26rem] rounded-ui shadow-2xl border z-50 overflow-hidden animate-in fade-in zoom-in-95 animate-duration-200 bg-[var(--color-surface)] border-[var(--color-surface-border)]">
           {selectedNotification ? (
             <NotificationFocusView
               notification={selectedNotification}
               onBack={() => setSelectedNotification(null)}
               onClose={close}
-              onAction={handleActionClick}
+              onAction={() => handleItemAction(selectedNotification)}
+              onOpenLink={(href) => openPage(href)}
               onDismiss={() => handleDismiss(selectedNotification)}
             />
           ) : (
@@ -105,11 +118,14 @@ export default function NotificationDropdown() {
               totalCount={globalTotalCount}
               unreadCount={unreadCount}
               isLoading={isLoading}
+              hasMore={hasMore}
               filter={filter}
               setFilter={setFilter}
               onClose={close}
               onMarkAllRead={() => markAllAsReadMutation.mutate()}
+              onClearAll={handleClearAll}
               onItemTap={handleItemTap}
+              onItemAction={handleItemAction}
               onDismiss={handleDismiss}
             />
           )}
@@ -119,11 +135,11 @@ export default function NotificationDropdown() {
       {/* Mobile Bottom Sheet */}
       {isOpen &&
         createPortal(
-          <div className="md:hidden fixed inset-0 z-[9999] flex flex-col bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="md:hidden fixed inset-0 z-[9999] flex flex-col bg-black/50 backdrop-blur-sm animate-in fade-in animate-duration-200">
             <div className="absolute inset-0 z-0" onClick={close} aria-hidden="true" />
             <div
               ref={sheetRef}
-              className="relative z-10 mt-auto w-full max-h-[90dvh] rounded-t-ui overflow-hidden flex flex-col shadow-2xl animate-in slide-in-from-bottom duration-300 bg-[var(--color-surface)] pb-24 pointer-events-auto"
+              className="relative z-10 mt-auto w-full max-h-[90dvh] rounded-t-ui overflow-hidden flex flex-col shadow-2xl animate-in slide-in-from-bottom animate-duration-300 bg-[var(--color-surface)] pb-24 pointer-events-auto"
             >
               <div className="w-full flex justify-center pt-3 pb-1">
                 <div className="w-12 h-1.5 rounded-full bg-[var(--color-ink-subtle)] opacity-40" />
@@ -134,9 +150,9 @@ export default function NotificationDropdown() {
                   notification={selectedNotification}
                   onBack={() => setSelectedNotification(null)}
                   onClose={close}
-                  onAction={handleActionClick}
+                  onAction={() => handleItemAction(selectedNotification)}
+                  onOpenLink={(href) => openPage(href)}
                   onDismiss={() => handleDismiss(selectedNotification)}
-                  isMobile
                 />
               ) : (
                 <NotificationList
@@ -144,10 +160,13 @@ export default function NotificationDropdown() {
                   totalCount={globalTotalCount}
                   unreadCount={unreadCount}
                   isLoading={isLoading}
+                  hasMore={hasMore}
                   filter={filter}
                   setFilter={setFilter}
                   onMarkAllRead={() => markAllAsReadMutation.mutate()}
+                  onClearAll={handleClearAll}
                   onItemTap={handleItemTap}
+                  onItemAction={handleItemAction}
                   onDismiss={handleDismiss}
                   onClose={close}
                 />

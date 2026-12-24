@@ -1,68 +1,76 @@
+// src/components/notifications/NotificationRow.tsx
+// One notification in the panel: tap to read it in full, a quick link to act on it, X to dismiss.
 "use client";
 
-import { X } from "@phosphor-icons/react";
-import { getTimeAgo, getNotificationIcon } from "@/lib/notifications/helpers";
-import type { Notification } from "@/lib/types"; // ✅ FIX #1: single source of truth
+import { ArrowRight, X } from "@phosphor-icons/react";
+import NotificationIcon from "./NotificationIcon";
+import { actionLabelFor, getNotificationActionUrl, getTimeAgo } from "@/lib/notifications/helpers";
+import type { Notification } from "@/lib/types";
 
 interface NotificationRowProps {
   notification: Notification;
   onTap: () => void;
+  onAction: () => void;
   onDismiss: () => void;
 }
 
-export default function NotificationRow({ notification, onTap, onDismiss }: NotificationRowProps) {
+export default function NotificationRow({ notification: n, onTap, onAction, onDismiss }: NotificationRowProps) {
+  const unread = !n.is_read;
+  const hasAction = Boolean(getNotificationActionUrl(n.action_url));
+
   return (
-    <li className="border-b border-[var(--color-surface-border)] last:border-0 transition-all duration-200 hover:bg-[var(--color-surface-hover)] flex">
+    <li
+      data-notification-row={n.id}
+      className={`group relative border-b border-surface-border-subtle last:border-0 transition-colors hover:bg-surface-hover ${
+        unread ? "bg-primary-subtle/40" : ""
+      }`}
+    >
       <button
         type="button"
         onClick={onTap}
-        className="flex-1 min-w-0 text-left p-4 flex gap-3 items-start"
-        style={{
-          borderLeft: !notification.is_read ? "3px solid var(--color-primary)" : "3px solid transparent",
-        }}
+        className="flex w-full items-start gap-3 py-3.5 pl-4 pr-11 text-left"
+        aria-label={`Open notification: ${n.title}`}
       >
-        {/* Icon Area */}
-        <div className="mt-1 shrink-0">
-          <div
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-              notification.is_read
-                ? "bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)]"
-                : "bg-[var(--color-primary)] text-white shadow-sm"
-            }`}
-          >
-            {/* ✅ FIX #2: real icon from helpers (was a stub returning undefined) */}
-            {getNotificationIcon(notification.type)}
-          </div>
-        </div>
+        <NotificationIcon notification={n} showUnread />
 
-        {/* Content */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-sm font-bold truncate transition-colors text-[var(--color-ink-primary)]">
-              {notification.title}
-            </p>
-            {!notification.is_read && (
-              <span className="w-2 h-2 rounded-full shrink-0 mt-1.5 bg-[var(--color-primary)]" />
-            )}
-          </div>
-          <p className="text-xs mt-1 line-clamp-2 text-[var(--color-ink-muted)]">{notification.message}</p>
-          <p className="text-2xs mt-2 font-medium uppercase tracking-wide text-[var(--color-ink-subtle)]">
-            {/* ✅ FIX #2: getTimeAgo now imported, not duplicated */}
-            {getTimeAgo(notification.created_at)}
-          </p>
-        </div>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline justify-between gap-2">
+            <span
+              className={`truncate text-sm ${unread ? "font-bold text-ink-primary" : "font-semibold text-ink-secondary"}`}
+            >
+              {n.title}
+            </span>
+            <span className="shrink-0 text-2xs font-medium text-ink-muted">{getTimeAgo(n.created_at)}</span>
+          </span>
+          <span
+            className={`mt-0.5 line-clamp-2 text-xs leading-relaxed ${unread ? "text-ink-secondary" : "text-ink-muted"}`}
+          >
+            {n.message}
+          </span>
+        </span>
       </button>
+
+      {hasAction && (
+        <button
+          type="button"
+          onClick={onAction}
+          data-notification-action
+          className="-mt-1.5 mb-3 ml-[4.25rem] inline-flex items-center gap-1 rounded-ui px-1.5 py-1 text-xs font-semibold text-primary-text transition-colors hover:bg-primary-subtle"
+        >
+          {actionLabelFor(n)}
+          <ArrowRight size={12} weight="bold" aria-hidden="true" />
+        </button>
+      )}
+
       <button
         type="button"
-        onClick={(event) => {
-          event.stopPropagation();
-          onDismiss();
-        }}
-        className="self-start mt-3 mr-3 p-1.5 rounded-ui text-[var(--color-ink-subtle)] hover:text-[var(--color-ink-primary)] hover:bg-[var(--color-surface-hover)] transition-colors"
+        onClick={onDismiss}
+        data-notification-dismiss
+        className="absolute right-2.5 top-3 rounded-ui p-1.5 text-ink-muted transition-all hover:bg-surface-active hover:text-ink-primary focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
         aria-label="Dismiss notification"
-        title="Dismiss notification"
+        title="Dismiss"
       >
-        <X size={16} weight="regular" />
+        <X size={14} weight="bold" />
       </button>
     </li>
   );

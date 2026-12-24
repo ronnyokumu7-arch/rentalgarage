@@ -3,6 +3,7 @@ import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "@/lib/notifications";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { VehicleCreate } from "@/lib/types";
 import { useAuth } from "@/context/auth-context";
@@ -170,13 +171,10 @@ export function useNewVehicleForm() {
       toast.success(APP_MESSAGES.toastVehicleSetupComplete);
 
       router.push("/dashboard/fleet");
-    } catch (error: any) {
-      const detail = error.response?.data?.detail;
-      toast.error(
-        savedVehicleId
-          ? APP_MESSAGE_TEMPLATES.vehicleAlreadySaved(savedVehicleId, detail)
-          : detail || APP_MESSAGES.toastFailedToAddVehicle
-      );
+    } catch (error: unknown) {
+      // The server says why (e.g. "KDA 001A is already in your fleet.").
+      const detail = getApiErrorMessage(error, APP_MESSAGES.toastFailedToAddVehicle);
+      toast.error(savedVehicleId ? APP_MESSAGE_TEMPLATES.vehicleAlreadySaved(savedVehicleId, detail) : detail);
     } finally {
       setLoading(false);
     }

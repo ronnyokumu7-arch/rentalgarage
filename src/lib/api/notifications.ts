@@ -87,3 +87,11 @@ export const deleteMultipleNotifications = async (ids: number[]): Promise<void> 
 export const clearReadNotifications = async (): Promise<void> => {
   await api.post("/notifications/clear-read");
 };
+
+/**
+ * Clear the whole feed ("Clear all"): every notification leaves the panel.
+ */
+export const clearAllNotifications = async (): Promise<void> => {
+  // The hook owns the optimistic update and its own error message.
+  await api.post("/notifications/clear-all", undefined, { skipToast: true });
+};

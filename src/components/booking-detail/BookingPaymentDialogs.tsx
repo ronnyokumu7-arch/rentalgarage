@@ -135,7 +135,7 @@ function RecordPaymentDialog({
             placeholder={method === "mpesa" ? "e.g. SLK4H7Q2XB" : "As shown on the statement"}
             value={reference}
             onChange={(e) => setReference(e.target.value)}
-            error={failure?.fieldErrors?.reference}
+            error={failure?.fieldErrors?.reference ? failure.message : undefined}
             hint="So anyone can match it to the statement later."
           />
         )}

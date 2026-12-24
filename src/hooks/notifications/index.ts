@@ -6,6 +6,7 @@ import {
   archiveNotification,
   markAllNotificationsAsRead,
   clearReadNotifications,
+  clearAllNotifications,
   markMultipleNotificationsAsRead,
   deleteMultipleNotifications,
   type GetNotificationsParams,
@@ -148,6 +149,34 @@ export const useDismissNotification = () => {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: notificationKeys.counts() });
       queryClient.invalidateQueries({ queryKey: notificationKeys.lists() });
+    },
+  });
+};
+
+/** "Clear all": empties the panel at once, and puts everything back if the server refuses. */
+export const useClearAllNotifications = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: clearAllNotifications,
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: notificationKeys.all });
+      const previousCounts = queryClient.getQueryData<NotificationCountResponse>(notificationKeys.counts());
+      queryClient.setQueriesData<NotificationListResponse>({ queryKey: notificationKeys.lists() }, (old) =>
+        old ? { ...old, items: [], total: 0, has_more: false } : old
+      );
+      queryClient.setQueryData<NotificationCountResponse>(notificationKeys.counts(), {
+        total_count: 0,
+        unread_count: 0,
+      });
+      return { previousCounts };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previousCounts) queryClient.setQueryData(notificationKeys.counts(), context.previousCounts);
+      toast.error("Couldn't clear your notifications. Please try again.");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: notificationKeys.all });
     },
   });
 };
