@@ -46,7 +46,7 @@ export default function AddUserButton({ onQuickAdd, onInvite }: AddUserButtonPro
       </button>
 
       {menuOpen && (
-        <div className="absolute right-0 top-full mt-2 w-full md:w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-lg z-40 animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 top-full mt-2 w-full md:w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-lg z-40 animate-in fade-in zoom-in-95 animate-duration-150">
           <button
             onClick={handleAddManually}
             className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] transition-colors first:rounded-t-ui"

@@ -92,7 +92,7 @@ export default function AddClientButton({ onClick }: AddClientButtonProps) {
 
       {/* ── Dropdown ── */}
       {menuOpen && (
-        <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 w-full md:w-64 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-lg z-40 animate-in fade-in zoom-in-95 duration-150 overflow-hidden">
+        <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 w-full md:w-64 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-lg z-40 animate-in fade-in zoom-in-95 animate-duration-150 overflow-hidden">
           {CLIENT_OPTIONS.map((opt, idx) => {
             const Icon = opt.icon;
             return (

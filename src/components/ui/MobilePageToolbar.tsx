@@ -159,7 +159,9 @@ export default function MobilePageToolbar({
         className={`${
           sticky
             ? `sticky top-0 z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 py-2.5 bg-bg/90 backdrop-blur-xl border-b transition-[border-color,box-shadow] duration-200 ${
-                raised ? "border-surface-border shadow-[0_8px_16px_-12px_rgba(0,0,0,0.25)]" : "border-transparent"
+                raised
+                  ? "border-surface-border shadow-[0_8px_16px_-12px_color-mix(in_srgb,var(--color-scrim)_25%,transparent)]"
+                  : "border-transparent"
               }`
             : ""
         } ${sticky && flush ? "-mt-4" : ""} ${mobileOnly ? "md:hidden" : ""} ${primaryAction && !isSelecting ? "!mb-0" : ""}`}

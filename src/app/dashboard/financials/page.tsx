@@ -128,7 +128,7 @@ export default function FinancialsPage() {
 
       {/* ─── Tab content ─────────────────────────────────────────── */}
       {/* ✅ FIX: pt-0 on mobile eliminates the gap between TopBar and sticky toolbar */}
-      <div className="animate-in fade-in duration-200 min-h-[400px] pt-0 sm:pt-2">
+      <div className="animate-in fade-in animate-duration-200 min-h-[400px] pt-0 sm:pt-2">
         {activeTab === "overview" && <OverviewTab />}
         {activeTab === "payments" && <PaymentsTab />}
         {activeTab === "invoices" && <InvoicesTab />}

@@ -93,7 +93,7 @@ export default function DesktopDriversList({
   ];
 
   return (
-    <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
+    <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in animate-duration-300">
       <ListToolbar
         metrics={metrics}
         search={search}

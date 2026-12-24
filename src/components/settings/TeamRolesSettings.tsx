@@ -114,7 +114,7 @@ export default function TeamRolesSettings() {
   const currentRoleName = templates.find((t) => t.id === selectedRoleId)?.job_title;
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 animate-in fade-in duration-300">
+    <div className="flex flex-col lg:flex-row gap-6 animate-in fade-in animate-duration-300">
       {/* LEFT PANEL: Role Selector */}
       {/* ✅ On mobile: horizontal pills. On desktop: sidebar list */}
       <div className="w-full lg:w-72 flex-shrink-0">

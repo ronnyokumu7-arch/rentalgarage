@@ -163,7 +163,7 @@ export default function TaskTimelineBar({
         <>
           <OverlayBackdrop onDismiss={handleContextMenuClose} zIndexClassName="z-[60]" />
           <div
-            className="absolute z-[70] w-48 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-xl py-1 animate-in fade-in zoom-in-95 duration-150"
+            className="absolute z-[70] w-48 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-xl py-1 animate-in fade-in zoom-in-95 animate-duration-150"
             style={{
               top: "50%",
               left: "50%",

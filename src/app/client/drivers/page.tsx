@@ -33,6 +33,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, type StatusInfo } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import PageHeader from "@/components/ui/PageHeader";
+import { copyText } from "@/lib/utils/clipboard";
 
 // ─── Shared styles ───────────────────────────────────────────────────────────
 const inputClass =
@@ -230,7 +231,7 @@ export default function ClientDriversPage() {
   const copyLink = async () => {
     if (!linkInfo) return;
     try {
-      await navigator.clipboard.writeText(linkInfo.link.verification_link);
+      await copyText(linkInfo.link.verification_link);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

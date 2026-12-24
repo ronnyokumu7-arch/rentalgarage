@@ -61,7 +61,7 @@ export default function BookingsList({
   const loading = bookingsLoading || isReferenceDataLoading;
 
   return (
-    <div className="md:bg-[var(--color-surface)] md:rounded-ui md:border md:border-[var(--color-surface-border)] md:shadow-[var(--shadow-card)] md:overflow-hidden animate-in fade-in duration-300 font-sans">
+    <div className="md:bg-[var(--color-surface)] md:rounded-ui md:border md:border-[var(--color-surface-border)] md:shadow-[var(--shadow-card)] md:overflow-hidden animate-in fade-in animate-duration-300 font-sans">
       <div className="hidden md:block">
         <BookingsToolbar
           search={search}

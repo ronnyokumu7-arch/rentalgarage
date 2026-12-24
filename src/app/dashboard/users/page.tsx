@@ -94,7 +94,7 @@ export default function UsersPage() {
       </PageHeader>
 
       {/* ─── TAB CONTENT ──────────────────────────────────────────── */}
-      <div className="animate-in fade-in duration-200">
+      <div className="animate-in fade-in animate-duration-200">
         {activeTab === "roster" && <RosterTab />}
         {activeTab === "scheduler" && <SchedulerTab />}
       </div>

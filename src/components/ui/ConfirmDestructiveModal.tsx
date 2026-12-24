@@ -44,7 +44,7 @@ export default function ConfirmDestructiveModal({
           btn: "bg-[var(--color-danger)] hover:opacity-90",
         }
       : {
-          btn: "bg-amber-500 hover:opacity-90",
+          btn: "bg-warning hover:opacity-90",
         };
 
   return (
@@ -73,7 +73,7 @@ export default function ConfirmDestructiveModal({
           <button
             onClick={onConfirm}
             disabled={!canConfirm || loading}
-            className={`btn text-xs flex-1 text-white ${accent.btn}`}
+            className={`btn text-xs flex-1 text-on-brand ${accent.btn}`}
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : null}
             {confirmLabel}

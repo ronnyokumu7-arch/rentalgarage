@@ -405,7 +405,7 @@ export default function BookingForm({ formId, onClose, prefill }: BookingFormPro
               </span>
 
               {showTollInput && (
-                <div className="mt-2 animate-in fade-in slide-in-from-top-1 duration-200">
+                <div className="mt-2 animate-in fade-in slide-in-from-top-1 animate-duration-200">
                   <input
                     type="number"
                     min="0"
@@ -441,7 +441,7 @@ export default function BookingForm({ formId, onClose, prefill }: BookingFormPro
               </span>
 
               {showParkingInput && (
-                <div className="mt-2 animate-in fade-in slide-in-from-top-1 duration-200">
+                <div className="mt-2 animate-in fade-in slide-in-from-top-1 animate-duration-200">
                   <input
                     type="number"
                     min="0"
@@ -477,7 +477,7 @@ export default function BookingForm({ formId, onClose, prefill }: BookingFormPro
               </span>
 
               {showDeliveryInput && (
-                <div className="mt-2 animate-in fade-in slide-in-from-top-1 duration-200">
+                <div className="mt-2 animate-in fade-in slide-in-from-top-1 animate-duration-200">
                   <input
                     type="number"
                     min="0"

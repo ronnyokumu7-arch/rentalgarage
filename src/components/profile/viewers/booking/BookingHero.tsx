@@ -189,7 +189,7 @@ export default function BookingHero({
                 </button>
 
                 {isMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 sm:w-64 rounded-ui sm:rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="absolute right-0 mt-2 w-56 sm:w-64 rounded-ui sm:rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 animate-duration-200">
                     <div className="py-1 sm:py-1.5">
                       {/* Cancel Booking */}
                       {(booking.status === "confirmed" || booking.status === "pending") && (

@@ -195,11 +195,11 @@ export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSucces
   return (
     <OverlayPortal onClose={onClose}>
       <div
-        className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/60 animate-in fade-in duration-200"
+        className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/60 animate-in fade-in animate-duration-200"
         onClick={onClose}
       >
         <div
-          className="w-full sm:max-w-lg bg-[var(--color-surface)] rounded-t-ui sm:rounded-ui border-t sm:border border-[var(--color-surface-border)] shadow-2xl sm:shadow-[var(--shadow-dropdown)] animate-in slide-in-from-bottom sm:zoom-in-95 duration-200 max-h-[90vh] flex flex-col"
+          className="w-full sm:max-w-lg bg-[var(--color-surface)] rounded-t-ui sm:rounded-ui border-t sm:border border-[var(--color-surface-border)] shadow-2xl sm:shadow-[var(--shadow-dropdown)] animate-in slide-in-from-bottom sm:zoom-in-95 sm:slide-in-from-bottom-0 animate-duration-200 max-h-[90vh] flex flex-col"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}

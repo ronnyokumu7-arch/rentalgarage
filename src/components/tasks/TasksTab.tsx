@@ -285,7 +285,7 @@ export default function TasksTab({
     ) : null;
 
   return (
-    <div className="flex flex-col h-full md:bg-[var(--color-surface)] md:rounded-ui md:border md:border-[var(--color-surface-border)] md:shadow-[var(--shadow-card)] animate-in fade-in duration-300">
+    <div className="flex flex-col h-full md:bg-[var(--color-surface)] md:rounded-ui md:border md:border-[var(--color-surface-border)] md:shadow-[var(--shadow-card)] animate-in fade-in animate-duration-300">
       <MobilePageToolbar
         mobileOnly
         search={search}
@@ -629,7 +629,7 @@ export default function TasksTab({
             />
             <div
               data-assign-picker={assignTaskId}
-              className="fixed z-[9999] w-64 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+              className="fixed z-[9999] w-64 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 animate-duration-100"
               style={{ top: assignPos.top, right: assignPos.right }}
               onClick={(e) => e.stopPropagation()}
             >

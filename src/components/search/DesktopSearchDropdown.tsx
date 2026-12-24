@@ -76,7 +76,7 @@ export default function DesktopSearchDropdown({ query, scope, onSubmit, onResult
   };
 
   return (
-    <div className="absolute left-0 right-0 top-[calc(100%+8px)] bg-surface border border-surface-border rounded-ui shadow-[var(--shadow-lg)] z-[9998] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div className="absolute left-0 right-0 top-[calc(100%+8px)] bg-surface border border-surface-border rounded-ui shadow-[var(--shadow-lg)] z-[9998] overflow-hidden animate-in fade-in zoom-in-95 animate-duration-150">
       {/* ── Primary action row — "Search everywhere" ────────────── */}
       <button
         type="button"

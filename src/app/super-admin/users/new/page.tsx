@@ -234,7 +234,7 @@ export default function NewUserPage() {
           <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="p-8 sm:p-10">
             {/* STEP 1: ROLE & ACCESS */}
             {currentStep === 1 && (
-              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <div className="animate-in fade-in slide-in-from-right-4 animate-duration-300">
                 <div className="text-center mb-10">
                   <h2 className="text-2xl font-bold text-[var(--color-ink)]">Select Access Level</h2>
                   <p className="text-sm text-[var(--color-ink-muted)] mt-2">
@@ -356,7 +356,7 @@ export default function NewUserPage() {
 
             {/* STEP 2: IDENTITY & CONTACT */}
             {currentStep === 2 && (
-              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <div className="animate-in fade-in slide-in-from-right-4 animate-duration-300">
                 <div className="text-center mb-10">
                   <h2 className="text-2xl font-bold text-[var(--color-ink)]">Identity & Contact</h2>
                   <p className="text-sm text-[var(--color-ink-muted)] mt-2">
@@ -444,7 +444,7 @@ export default function NewUserPage() {
 
             {/* STEP 3: COMPLIANCE */}
             {currentStep === 3 && (
-              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <div className="animate-in fade-in slide-in-from-right-4 animate-duration-300">
                 <div className="text-center mb-10">
                   <h2 className="text-2xl font-bold text-[var(--color-ink)]">Compliance Details</h2>
                   <p className="text-sm text-[var(--color-ink-muted)] mt-2">
@@ -515,7 +515,7 @@ export default function NewUserPage() {
 
             {/* STEP 4: REVIEW */}
             {currentStep === 4 && (
-              <div className="animate-in fade-in slide-in-from-right-4 duration-300">
+              <div className="animate-in fade-in slide-in-from-right-4 animate-duration-300">
                 <div className="text-center mb-10">
                   <h2 className="text-2xl font-bold text-[var(--color-ink)]">Review & Submit</h2>
                   <p className="text-sm text-[var(--color-ink-muted)] mt-2">

@@ -42,11 +42,14 @@ export default function FleetTourSheet({ isOpen, onClose }: FleetTourSheetProps)
   return (
     <OverlayPortal onClose={() => onClose(false)}>
       <div className="fixed inset-0 z-[100]">
-        <div className="absolute inset-0 bg-black/40 animate-in fade-in duration-300" onClick={() => onClose(false)} />
+        <div
+          className="absolute inset-0 bg-black/40 animate-in fade-in animate-duration-300"
+          onClick={() => onClose(false)}
+        />
 
         <div className="absolute inset-x-0 bottom-0 flex justify-center">
           <div
-            className="bg-[var(--color-surface)] w-full max-w-md rounded-t-ui shadow-2xl animate-in slide-in-from-bottom duration-300 flex flex-col max-h-[85vh]"
+            className="bg-[var(--color-surface)] w-full max-w-md rounded-t-ui shadow-2xl animate-in slide-in-from-bottom animate-duration-300 flex flex-col max-h-[85vh]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-center pt-3 pb-2">

@@ -104,11 +104,11 @@ export default function QuickGarageModal({ vehicle, open, onClose, onSave }: Qui
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
           {/* ✅ COPY FIX: Neutral banner — accurate for ANY vehicle, not just "awaiting" ones */}
-          <div className="p-3.5 sm:p-4 rounded-ui bg-amber-500/10 border border-amber-500/20 flex items-start gap-2.5 sm:gap-3">
-            <Wrench size={18} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="p-3.5 sm:p-4 rounded-ui bg-warning-bg border border-warning-border flex items-start gap-2.5 sm:gap-3">
+            <Wrench size={18} className="text-warning flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <p className="text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-300">Garage Update</p>
-              <p className="text-xs sm:text-xs text-amber-600/80 dark:text-amber-400/80 mt-0.5 sm:mt-1 leading-relaxed">
+              <p className="text-xs sm:text-sm font-semibold text-warning-text">Garage Update</p>
+              <p className="text-xs sm:text-xs text-warning-text/80 mt-0.5 sm:mt-1 leading-relaxed">
                 Record the latest odometer reading and, optionally, the next service interval to keep this vehicle's
                 profile current.
               </p>
@@ -184,7 +184,7 @@ export default function QuickGarageModal({ vehicle, open, onClose, onSave }: Qui
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-ui text-xs sm:text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-[var(--shadow-md)] transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 rounded-ui text-xs sm:text-sm font-bold text-on-brand bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] shadow-[var(--shadow-md)] transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
             >
               {isLoading ? (
                 <Loader2 size={14} className="animate-spin" aria-hidden="true" />

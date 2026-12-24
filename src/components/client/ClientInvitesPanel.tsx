@@ -24,6 +24,7 @@ import OverlayPortal from "@/components/ui/OverlayPortal";
 import StatusBadge from "@/components/ui/StatusBadge";
 import type { StatusInfo } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { copyText } from "@/lib/utils/clipboard";
 
 const sectionClass = "bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-4";
 
@@ -81,7 +82,7 @@ export default function ClientInvitesPanel() {
   };
 
   const handleCopy = async (inv: ClientInvite) => {
-    await navigator.clipboard.writeText(linkFor(inv));
+    await copyText(linkFor(inv));
     setCopied(true);
     toast.success(APP_MESSAGES.linkCopiedShort);
     setTimeout(() => setCopied(false), 2000);

@@ -211,7 +211,7 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
 
   return (
     <OverlayPortal onClose={onClose}>
-      <div className="fixed inset-0 z-[9999] bg-bg flex flex-col sm:hidden animate-in fade-in duration-200">
+      <div className="fixed inset-0 z-[9999] bg-bg flex flex-col sm:hidden animate-in fade-in animate-duration-200">
         {/* ── Header: input + cancel ──────────────────────────────── */}
         <div className="flex items-center gap-2 px-3 pt-3 pb-2 flex-shrink-0">
           <div className="flex-1 flex items-center gap-1.5 h-11 pl-1.5 pr-3 rounded-full bg-surface-hover transition-colors">
@@ -232,7 +232,7 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
               </button>
 
               {showScopeMenu && (
-                <div className="absolute left-0 top-full mt-2 w-48 bg-surface border border-surface-border rounded-ui shadow-[var(--shadow-lg)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute left-0 top-full mt-2 w-48 bg-surface border border-surface-border rounded-ui shadow-[var(--shadow-lg)] z-50 overflow-hidden animate-in fade-in zoom-in-95 animate-duration-150">
                   <div className="px-3 py-2 border-b border-surface-border">
                     <p className="text-2xs font-bold uppercase tracking-wider text-ink-muted">Search in</p>
                   </div>

@@ -19,6 +19,7 @@ import type { Invoice, InvoiceStatus } from "@/lib/types";
 import toast from "@/lib/notifications";
 import Pagination from "@/components/ui/Pagination";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { copyText } from "@/lib/utils/clipboard";
 
 export default function InvoicesTab() {
   const {
@@ -228,9 +229,7 @@ export default function InvoicesTab() {
                     type="button"
                     onClick={async () => {
                       try {
-                        await navigator.clipboard.writeText(
-                          `${window.location.origin}/portal/${quotation.share_token}`
-                        );
+                        await copyText(`${window.location.origin}/portal/${quotation.share_token}`);
                         toast.success(APP_MESSAGES.toastClientPortalLinkCopied);
                       } catch {
                         toast.error(APP_MESSAGES.toastCouldNotCopyTheLink);

@@ -80,7 +80,7 @@ export const FloatingButton = forwardRef<HTMLButtonElement, FloatingButtonProps>
 
 /** The card a floating button's menu opens in (sits just above the button). Add a width (w-64). */
 export const floatingPanel =
-  "overflow-hidden rounded-ui border border-surface-border bg-surface py-1 shadow-xl animate-in fade-in slide-in-from-bottom-2 duration-150";
+  "overflow-hidden rounded-ui border border-surface-border bg-surface py-1 shadow-xl animate-in fade-in slide-in-from-bottom-2 animate-duration-150";
 
 /** One row in a floating menu: a round icon, a title and a short detail. */
 export function FloatingMenuRow({ icon: RowIcon, label, detail }: { icon: Icon; label: string; detail?: string }) {

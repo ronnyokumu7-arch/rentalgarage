@@ -63,7 +63,7 @@ export default function DesktopRosterList({
   onInvite,
 }: DesktopRosterListProps) {
   return (
-    <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
+    <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in animate-duration-300">
       <UsersToolbar
         search={search}
         setSearch={setSearch}

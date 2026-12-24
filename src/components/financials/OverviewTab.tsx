@@ -105,7 +105,7 @@ export default function OverviewTab() {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in animate-duration-500">
       <div className="lg:col-span-2 space-y-6">
         <RevenueOverviewWidget data={data.revenue_overview} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

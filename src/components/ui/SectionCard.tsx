@@ -31,11 +31,11 @@ export default function SectionCard({
   const baseStyles: Record<NonNullable<SectionCardProps["variant"]>, string> = {
     default:
       "bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]",
-    dark: "bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-surface-hover)] border border-white/5",
+    dark: "bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-surface-hover)] border border-surface-border-subtle",
     ghost: "bg-transparent border border-dashed border-[var(--color-surface-border)]",
   };
 
-  const dividerColor = variant === "dark" ? "border-white/[0.08]" : "border-[var(--color-surface-border)]";
+  const dividerColor = variant === "dark" ? "border-surface-border-subtle" : "border-[var(--color-surface-border)]";
 
   const hasHeader = title || subtitle || Icon || actions;
 
@@ -58,7 +58,7 @@ export default function SectionCard({
               <div
                 className={`w-10 h-10 rounded-ui flex items-center justify-center flex-shrink-0 border ${
                   variant === "dark"
-                    ? "bg-white/10 border-white/10 text-[var(--color-primary)]"
+                    ? "bg-surface-hover border-surface-border-subtle text-[var(--color-primary)]"
                     : "bg-[var(--color-primary)]/5 border-[var(--color-primary)]/10 text-[var(--color-primary)]"
                 }`}
               >

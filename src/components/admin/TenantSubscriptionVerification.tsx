@@ -243,7 +243,7 @@ export default function TenantSubscriptionVerification() {
                       </div>
                     )}
                     {rejectingId === item.id && (
-                      <div className="flex items-center gap-2 animate-in fade-in slide-in-from-right-2 duration-200 pt-2">
+                      <div className="flex items-center gap-2 animate-in fade-in slide-in-from-right-2 animate-duration-200 pt-2">
                         <input
                           type="text"
                           value={rejectionReason}
@@ -349,7 +349,7 @@ export default function TenantSubscriptionVerification() {
                       return (
                         <div className="flex items-center justify-end gap-2">
                           {rejectingId === req.id ? (
-                            <div className="flex items-center gap-2 animate-in fade-in slide-in-from-right-2 duration-200">
+                            <div className="flex items-center gap-2 animate-in fade-in slide-in-from-right-2 animate-duration-200">
                               <input
                                 type="text"
                                 value={rejectionReason}

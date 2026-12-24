@@ -151,7 +151,7 @@ export default function ClientsPage() {
       </PageHeader>
 
       {activeTab === "invites" && (
-        <div className="animate-in fade-in duration-300">
+        <div className="animate-in fade-in animate-duration-300">
           <ClientInvitesPanel />
         </div>
       )}

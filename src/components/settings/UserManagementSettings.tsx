@@ -21,6 +21,7 @@ import TeamMembersTable, { memberStatus, type TeamMember } from "@/components/se
 import { AVATAR_TONE } from "@/lib/status";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { copyText } from "@/lib/utils/clipboard";
 
 type User = TeamMember;
 
@@ -83,7 +84,7 @@ export default function UserManagementSettings() {
 
   const copyToClipboard = () => {
     if (inviteLink) {
-      navigator.clipboard.writeText(inviteLink);
+      copyText(inviteLink);
       setCopied(true);
       toast.success(APP_MESSAGES.toastLinkCopiedReadyToShareViaSmsOrWhatsapp);
       setTimeout(() => setCopied(false), 2000);
@@ -119,7 +120,7 @@ export default function UserManagementSettings() {
   }
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-300">
+    <div className="space-y-4 animate-in fade-in animate-duration-300">
       {/* ─── Toolbar ────────────────────────────────────────────── */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -236,7 +237,7 @@ export default function UserManagementSettings() {
       {showInviteModal && (
         <OverlayPortal onClose={() => setShowInviteModal(false)}>
           <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm lg:backdrop-blur-none p-0 sm:p-4">
-            <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-t-ui sm:rounded-ui shadow-2xl w-full max-w-md overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
+            <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-t-ui sm:rounded-ui shadow-2xl w-full max-w-md overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 sm:slide-in-from-bottom-0 animate-duration-200">
               {!inviteLink ? (
                 <form onSubmit={handleInvite} className="p-5 sm:p-6 space-y-4">
                   <div className="flex items-center gap-3">

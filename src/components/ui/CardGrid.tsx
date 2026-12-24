@@ -325,7 +325,7 @@ export default function CardGrid<T>({
                   rounded-ui
                   ${
                     showGlassEffect
-                      ? "bg-[var(--color-surface)]/80 backdrop-blur-xl border border-[var(--color-surface-border)]/70 shadow-[0_8px_32px_rgba(0,0,0,0.08)]"
+                      ? "bg-[var(--color-surface)]/80 backdrop-blur-xl border border-[var(--color-surface-border)]/70 shadow-[var(--shadow-lg)]"
                       : "bg-[var(--color-surface-hover)]/40 border border-[var(--color-surface-border)]"
                   }
                   hover:border-[var(--color-primary)]/30
@@ -432,7 +432,7 @@ export default function CardGrid<T>({
                 <>
                   {/* ✅ Mobile backdrop: stops propagation on BOTH click and touchstart */}
                   <div
-                    className="fixed inset-0 z-[9990] bg-black/60 animate-in fade-in duration-200"
+                    className="fixed inset-0 z-[9990] bg-scrim/60 animate-in fade-in animate-duration-200"
                     onClick={(e) => {
                       e.stopPropagation();
                       e.preventDefault();
@@ -451,7 +451,7 @@ export default function CardGrid<T>({
 
                   <div
                     className="fixed left-0 right-0 z-[9999] bg-[var(--color-surface)] rounded-t-ui border-t border-[var(--color-surface-border)]
-                shadow-[0_-20px_60px_rgba(0,0,0,0.3)]
+                shadow-[0_-20px_60px_color-mix(in_srgb,var(--color-scrim)_30%,transparent)]
                 pb-[calc(env(safe-area-inset-bottom,16px)+16px)]"
                     style={{
                       bottom: 0,
@@ -530,7 +530,7 @@ export default function CardGrid<T>({
                   <div
                     ref={dropdownRef}
                     data-dropdown-menu={openActionId}
-                    className="fixed z-[9999] min-w-[180px] max-w-[280px] bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+                    className="fixed z-[9999] min-w-[180px] max-w-[280px] bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 animate-duration-100"
                     style={{
                       top: dropdownPos.top,
                       right: dropdownPos.right,

@@ -191,7 +191,7 @@ function InviteContent() {
   if (success) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-8 text-center animate-in zoom-in-95 duration-300">
+        <div className="w-full max-w-md bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-8 text-center animate-in zoom-in-95 animate-duration-300">
           <div className="w-16 h-16 rounded-full bg-[var(--color-success-bg)] flex items-center justify-center mx-auto mb-4">
             <CheckCircle size={32} className="text-[var(--color-success-text)]" aria-hidden="true" />
           </div>

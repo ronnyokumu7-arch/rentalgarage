@@ -25,6 +25,7 @@ import { getHomePathForRole } from "@/lib/auth-routing";
 import { useRouter } from "next/navigation";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { COMMISSION_PAYMENT_STATUS, statusOf } from "@/lib/status";
+import { copyText } from "@/lib/utils/clipboard";
 
 export default function CommissionPayPage() {
   const router = useRouter();
@@ -45,10 +46,6 @@ export default function CommissionPayPage() {
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");
 
-  if (authLoading || !isAuthenticated || !user || (user.role !== "tenant_admin" && user.role !== "tenant_staff")) {
-    return <div className="min-h-[60vh]" />;
-  }
-
   // Prefill amount with what's owed once data lands
   useEffect(() => {
     if (info && !amount) {
@@ -57,9 +54,13 @@ export default function CommissionPayPage() {
     }
   }, [info, amount]);
 
+  if (authLoading || !isAuthenticated || !user || (user.role !== "tenant_admin" && user.role !== "tenant_staff")) {
+    return <div className="min-h-[60vh]" />;
+  }
+
   const copy = async (text: string, label: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
       toast.success(APP_MESSAGE_TEMPLATES.commissionLabelCopied(label));
     } catch {
       toast.error(APP_MESSAGES.toastCopyFailed);

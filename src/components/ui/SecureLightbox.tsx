@@ -10,7 +10,7 @@ import {
   ArrowsClockwise as RefreshCw,
   FileText,
 } from "@phosphor-icons/react/ssr";
-import { fetchSignedUrl } from "@/components/ui/SecureImage";
+import { fetchSignedUrl } from "@/lib/api/files";
 import OverlayPortal from "./OverlayPortal";
 
 interface SecureLightboxProps {
@@ -71,9 +71,9 @@ export default function SecureLightbox({ url, title = "Document", onClose }: Sec
 
   return (
     <OverlayPortal onClose={onClose} closeOnEscape={false}>
-      <div className="fixed inset-0 z-[9999] bg-black/70 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="fixed inset-0 z-[9999] bg-scrim/70 flex items-center justify-center p-4" onClick={onClose}>
         <div
-          className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150"
+          className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden animate-in zoom-in-95 animate-duration-150"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
@@ -102,10 +102,10 @@ export default function SecureLightbox({ url, title = "Document", onClose }: Sec
           </div>
 
           {/* Body */}
-          <div className="flex-1 overflow-auto bg-black/40 flex items-center justify-center min-h-[300px]">
+          <div className="flex-1 overflow-auto bg-scrim/40 flex items-center justify-center min-h-[300px]">
             {failed ? (
               <div className="p-8 text-center">
-                <AlertTriangle size={28} className="text-amber-500 mx-auto mb-2" aria-hidden="true" />
+                <AlertTriangle size={28} className="text-warning mx-auto mb-2" aria-hidden="true" />
                 <p className="text-xs text-[var(--color-ink-muted)] mb-4">
                   Unable to load this document. Check your connection and retry.
                 </p>
@@ -113,7 +113,7 @@ export default function SecureLightbox({ url, title = "Document", onClose }: Sec
                   <button
                     type="button"
                     onClick={retry}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-ui bg-[var(--color-primary)] text-white text-xs font-semibold hover:opacity-90 transition-opacity active:scale-95"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-ui bg-[var(--color-primary)] text-on-brand text-xs font-semibold hover:opacity-90 transition-opacity active:scale-95"
                   >
                     <RefreshCw size={12} aria-hidden="true" /> Retry
                   </button>
@@ -141,7 +141,7 @@ export default function SecureLightbox({ url, title = "Document", onClose }: Sec
                   <button
                     type="button"
                     onClick={() => window.open(signedUrl, "_blank")}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-ui bg-[var(--color-primary)] text-white text-xs font-semibold hover:opacity-90 transition-opacity active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-ui bg-[var(--color-primary)] text-on-brand text-xs font-semibold hover:opacity-90 transition-opacity active:scale-95"
                   >
                     <ExternalLink size={12} aria-hidden="true" /> Open PDF
                   </button>

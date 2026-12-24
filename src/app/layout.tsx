@@ -194,6 +194,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {/* Toast Notifications - Premium Styling */}
               <Toaster
                 position="top-right"
+                // Above every overlay (windows 10000, their dropdowns 11001), so a toast raised
+                // inside an open window isn't dimmed by its backdrop.
+                containerStyle={{ zIndex: 12000 }}
                 toastOptions={{
                   duration: 4000,
                   style: {

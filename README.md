@@ -323,40 +323,24 @@ This optimizes the app for production with:
 - ✅ `DashboardShell` - Unified layout wrapper
 
 #### UI Components (40+)
-- ✅ `ActionButtons` - Primary/secondary action buttons
 - ✅ `ActionMenu` - Dropdown action menus
 - ✅ `Avatar` - User avatars with fallbacks
 - ✅ `Badge` - Status badges with variants
-- ✅ `BookingCalendar` - Calendar view for bookings
 - ✅ `ConfirmDialog` - Confirmation modals
 - ✅ `DataTable` - Sortable, filterable tables with TanStack Table
-- ✅ `DocumentCard` - Document display cards
-- ✅ `Drawer` - Slide-out drawers
 - ✅ `EmptyState` - Empty state illustrations
 - ✅ `FilterBar` - Filter controls
 - ✅ `Modal` - Dialog modals
 - ✅ `PageHeader` - Standard page headers
 - ✅ `Pagination` - Table pagination
-- ✅ `ProfileHeader` - User profile headers
-- ✅ `QuickActions` - Quick action buttons
 - ✅ `SearchInput` - Search with debounce
 - ✅ `SectionCard` - Section containers
-- ✅ `ServiceHealthBar` - Service status indicators
 - ✅ `AddressAutocomplete` - Google Maps address input
 - ✅ `ListToolbar` - List view toolbars
 - ✅ `InfoGrid` - Information grids
-- ✅ `FloatingActionBar` - Floating action buttons
 - ✅ `QuickGarageModal` - Quick vehicle selection
 
 #### Form Components
-- ✅ `Input` - Text inputs with validation
-- ✅ `Select` - Dropdown selects
-- ✅ `Textarea` - Multi-line text inputs
-- ✅ `DatePicker` - Date selection
-- ✅ `DateRangePicker` - Date range selection
-- ✅ `SmartInput` - Advanced input with formatting
-- ✅ `FormGroup` - Form field wrappers
-- ✅ `FileUpload` - Drag-and-drop file upload
 - ✅ `PhoneInput` - International phone input
 
 #### Feature-Specific Components

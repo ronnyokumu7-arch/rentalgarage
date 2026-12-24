@@ -85,7 +85,7 @@ export default function BusinessProfileSettings() {
   }
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-300">
+    <div className="space-y-5 animate-in fade-in animate-duration-300">
       <form onSubmit={handleSaveSection}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
           {/* ─── LEFT COLUMN ──────────────────────────────────────── */}

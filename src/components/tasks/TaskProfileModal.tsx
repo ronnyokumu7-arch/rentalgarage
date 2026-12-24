@@ -55,7 +55,7 @@ function RelationChips({
   if (!department && !category && !relationOption) return null;
 
   return (
-    <div className="flex flex-wrap gap-2 mt-3 animate-in fade-in slide-in-from-top-2 duration-200">
+    <div className="flex flex-wrap gap-2 mt-3 animate-in fade-in slide-in-from-top-2 animate-duration-200">
       {department && (
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-ui text-2xs font-semibold bg-[var(--color-primary)]/5 border border-[var(--color-primary)]/20 text-[var(--color-primary)]">
           <Building2 size={10} aria-hidden="true" />
@@ -197,7 +197,7 @@ export default function TaskProfileModal({ open, onClose, editingTask, onSaveSuc
 
   return (
     <OverlayPortal onClose={onClose}>
-      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 animate-in fade-in duration-200">
+      <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 animate-in fade-in animate-duration-200">
         <div className="absolute inset-0 bg-black/40" onClick={onClose} />
 
         <div className="relative w-full max-w-2xl bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-xl)] overflow-hidden flex flex-col max-h-[90vh]">
@@ -419,7 +419,7 @@ export default function TaskProfileModal({ open, onClose, editingTask, onSaveSuc
         {isCategoryOpen && categoryPos && (
           <div
             ref={categoryDropdownRef}
-            className="fixed z-[9999] w-48 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-xl)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
+            className="fixed z-[9999] w-48 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-xl)] overflow-hidden animate-in fade-in slide-in-from-top-2 animate-duration-200"
             style={{ top: categoryPos.top, left: categoryPos.left }}
           >
             <div className="p-1 max-h-60 overflow-y-auto custom-scrollbar">
@@ -449,7 +449,7 @@ export default function TaskProfileModal({ open, onClose, editingTask, onSaveSuc
         {isDepartmentOpen && departmentPos && (
           <div
             ref={departmentDropdownRef}
-            className="fixed z-[9999] w-48 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-xl)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
+            className="fixed z-[9999] w-48 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-xl)] overflow-hidden animate-in fade-in slide-in-from-top-2 animate-duration-200"
             style={{ top: departmentPos.top, left: departmentPos.left }}
           >
             <div className="p-1 max-h-60 overflow-y-auto custom-scrollbar">
@@ -480,7 +480,7 @@ export default function TaskProfileModal({ open, onClose, editingTask, onSaveSuc
         {isLinkOpen && linkPos && (
           <div
             ref={linkDropdownRef}
-            className="fixed z-[9999] w-64 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-xl)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 max-h-60 overflow-y-auto custom-scrollbar"
+            className="fixed z-[9999] w-64 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-xl)] overflow-hidden animate-in fade-in slide-in-from-top-2 animate-duration-200 max-h-60 overflow-y-auto custom-scrollbar"
             style={{ top: linkPos.top, left: linkPos.left }}
           >
             {form.loadingRelations ? (
@@ -513,7 +513,7 @@ export default function TaskProfileModal({ open, onClose, editingTask, onSaveSuc
         {isAssigneeOpen && assigneePos && (
           <div
             ref={assigneeDropdownRef}
-            className="fixed z-[9999] w-64 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-xl)] overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-200 max-h-64 overflow-y-auto custom-scrollbar"
+            className="fixed z-[9999] w-64 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-xl)] overflow-hidden animate-in fade-in slide-in-from-bottom-2 animate-duration-200 max-h-64 overflow-y-auto custom-scrollbar"
             style={{ top: assigneePos.top, left: assigneePos.left }}
           >
             <div className="p-1">

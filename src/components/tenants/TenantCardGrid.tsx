@@ -449,7 +449,7 @@ export default function TenantCardGrid<T>({
               >
                 <>
                   <div
-                    className="fixed inset-0 z-[9990] bg-black/60 animate-in fade-in duration-200"
+                    className="fixed inset-0 z-[9990] bg-black/60 animate-in fade-in animate-duration-200"
                     onClick={() => {
                       setOpenActionId(null);
                       setDropdownPos(null);
@@ -545,7 +545,7 @@ export default function TenantCardGrid<T>({
                   <div
                     ref={dropdownRef}
                     data-dropdown-menu={openActionId}
-                    className="fixed z-[9999] min-w-[180px] max-w-[280px] bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+                    className="fixed z-[9999] min-w-[180px] max-w-[280px] bg-[var(--color-surface)] border border-[var(--color-surface-border)] shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 animate-duration-100"
                     style={{
                       top: dropdownPos.top,
                       right: dropdownPos.right,

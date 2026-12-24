@@ -35,7 +35,7 @@ export function ParentPanel({
   onBack: () => void;
 }) {
   return (
-    <div className="animate-in slide-in-from-right-8 fade-in duration-300 flex flex-col h-full">
+    <div className="animate-in slide-in-from-right-8 fade-in animate-duration-300 flex flex-col h-full">
       <div className="flex items-center gap-3 px-4 pb-4 border-b border-[var(--color-surface-border)] flex-shrink-0">
         <button
           onClick={onBack}

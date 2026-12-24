@@ -342,7 +342,7 @@ export default function SettingsPage() {
 
       {/* ─── MAIN CONTENT ────────────────────────────────────────── */}
       {!activeModule ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in duration-300">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in animate-duration-300">
           {filteredModules.map((module) => {
             const Icon = module.icon;
             const theme = getThemeClasses(module.theme);
@@ -374,7 +374,7 @@ export default function SettingsPage() {
           })}
         </div>
       ) : (
-        <div className="animate-in slide-in-from-right-4 fade-in duration-300">
+        <div className="animate-in slide-in-from-right-4 fade-in animate-duration-300">
           {activeModule.id === "business" ? (
             <BusinessProfileSettings />
           ) : activeModule.id === "policies" ? (

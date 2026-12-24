@@ -143,7 +143,7 @@ export default function UserSettingsDrawer({
         />
 
         <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-          <div className="w-screen max-w-md bg-[var(--color-surface)] border-l border-[var(--color-surface-border)] shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-300">
+          <div className="w-screen max-w-md bg-[var(--color-surface)] border-l border-[var(--color-surface-border)] shadow-2xl flex flex-col justify-between animate-in slide-in-from-right animate-duration-300">
             {/* Header */}
             <div className="p-5 border-b border-[var(--color-surface-border)] bg-[var(--color-surface)] flex items-center justify-between sticky top-0 z-10">
               <div className="flex items-center gap-3">
@@ -339,7 +339,7 @@ export default function UserSettingsDrawer({
                       <span>Deactivate or Remove User</span>
                     </button>
                   ) : (
-                    <div className="bg-rose-500/10 border border-rose-500/30 p-3 rounded-ui space-y-2 animate-in fade-in duration-150">
+                    <div className="bg-rose-500/10 border border-rose-500/30 p-3 rounded-ui space-y-2 animate-in fade-in animate-duration-150">
                       <p className="text-xs font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1">
                         <AlertTriangle size={13} aria-hidden="true" />
                         <span>Confirm Deactivation?</span>

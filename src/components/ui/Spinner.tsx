@@ -1,7 +1,7 @@
 import React from "react";
 
 type SpinnerSize = "xs" | "sm" | "md" | "lg" | "xl";
-type SpinnerColor = "accent" | "white" | "muted" | "inherit";
+type SpinnerColor = "primary" | "white" | "muted" | "inherit";
 
 interface SpinnerProps {
   size?: SpinnerSize;
@@ -21,15 +21,16 @@ const sizeStyles: Record<SpinnerSize, { spinner: string; border: string }> = {
 };
 
 const colorStyles: Record<SpinnerColor, string> = {
-  accent: "border-accent/25 border-t-accent-dark",
-  white: "border-white/25 border-t-white",
+  primary: "border-primary/20 border-t-primary",
+  /** On brand-coloured buttons. */
+  white: "border-on-brand/25 border-t-on-brand",
   muted: "border-ink-subtle/25 border-t-ink-muted",
   inherit: "border-current/25 border-t-current",
 };
 
 export default function Spinner({
   size = "md",
-  color = "accent",
+  color = "primary",
   label,
   centered = false,
   fullPage = false,
@@ -39,7 +40,7 @@ export default function Spinner({
 
   const spinnerEl = (
     <div
-      className={`${spinner} ${border} rounded-full animate-spin ${colorStyles[color]}`}
+      className={`${spinner} ${border} rounded-full animate-spin ${colorStyles[color]} ${label || centered || fullPage ? "" : className}`}
       role="status"
       aria-label={label || "Loading"}
     />

@@ -24,7 +24,7 @@ export default function UserStatsFooter({ user, tasks, onClose: _onClose }: User
   const capacityUtilization = Math.min(100, Math.round((activeTasks.length / 5) * 100));
 
   return (
-    <div className="flex-none px-5 py-3.5 border-t border-[var(--color-surface-border)] bg-[var(--color-surface)]/95 backdrop-blur-sm animate-in slide-in-from-bottom-2 duration-200">
+    <div className="flex-none px-5 py-3.5 border-t border-[var(--color-surface-border)] bg-[var(--color-surface)]/95 backdrop-blur-sm animate-in slide-in-from-bottom-2 animate-duration-200">
       <div className="flex items-center justify-between gap-6">
         {/* Left: User Info */}
         <div className="flex items-center gap-3 min-w-0">

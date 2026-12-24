@@ -22,7 +22,15 @@ export async function refreshStaffSession(): Promise<string | null> {
 declare module "axios" {
   export interface AxiosRequestConfig {
     skipToast?: boolean;
+    /** Keep the success toast but not the error one: for forms that show the server's error themselves. */
+    skipErrorToast?: boolean;
   }
+}
+
+/** True when the api-client already showed this error's message as a toast,
+ *  so a form's own catch shouldn't toast it again. */
+export function errorToastShown(error: unknown): boolean {
+  return Boolean((error as { toastShown?: boolean } | null)?.toastShown);
 }
 
 function isStandardResponse(data: unknown): data is AppToastResponse {
@@ -183,8 +191,14 @@ apiClient.interceptors.response.use(
     if (error.response) {
       error.response.data = normalizeApiErrorBody(responseData) as typeof error.response.data;
     }
-    if (status !== 401 && !originalRequest.skipToast && isStandardResponse(responseData)) {
+    if (
+      status !== 401 &&
+      !originalRequest.skipToast &&
+      !originalRequest.skipErrorToast &&
+      isStandardResponse(responseData)
+    ) {
       showBackendResponse(responseData);
+      (error as AxiosError & { toastShown?: boolean }).toastShown = true;
     }
 
     if (error.code === "ECONNABORTED" && error.message.includes("timeout")) {

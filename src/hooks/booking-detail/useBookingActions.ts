@@ -26,6 +26,7 @@ import { formatMoney } from "@/lib/fleet/constants";
 import type { BookingMoney } from "@/lib/booking-detail/money";
 import toast from "@/lib/notifications";
 import type { Booking, CancellationReason } from "@/lib/types";
+import { copyText } from "@/lib/utils/clipboard";
 
 export type BookingDialog =
   | "edit"
@@ -49,7 +50,7 @@ export interface FormFailure {
 }
 
 async function copy(text: string) {
-  await navigator.clipboard.writeText(text);
+  await copyText(text);
 }
 
 export function useBookingActions(

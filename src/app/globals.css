@@ -22,6 +22,7 @@
   --color-ink-faint: var(--color-ink-faint);
   --color-ink-inverse: var(--color-ink-inverse);
   --color-on-brand: var(--color-on-brand);
+  --color-scrim: var(--color-scrim);
   --color-ink-muted: var(--color-ink-muted);
   --color-ink-primary: var(--color-ink-primary);
   --color-ink-secondary: var(--color-ink-secondary);
@@ -250,12 +251,16 @@
 
   /* ── INK - Exceptional Readability ──────────────────────── */
   --color-ink-primary: #1c1917;
+  /* Alias: ~870 classes use var(--color-ink); it was never defined, so they only inherited. */
+  --color-ink: var(--color-ink-primary);
   --color-ink-secondary: #292524;
   --color-ink-muted: #57534e;
   --color-ink-subtle: #78716c;
   --color-ink-faint: #a8a39e;
   --color-ink-inverse: #faf8f5;
   --color-on-brand: #ffffff; /* text/icons on the brand gradient (as btn-primary) */
+  /* Dims the page behind modals and drawers (use with opacity: bg-scrim/50). Black in both themes. */
+  --color-scrim: #000000;
 
   /* ── STATUS BADGES - Premium Colors ────────────────────── */
   --status-confirmed: #2563eb;
@@ -315,6 +320,8 @@
   --shadow-lg: 0 12px 24px -4px rgba(44, 38, 32, 0.1), 0 4px 6px -4px rgba(44, 38, 32, 0.05);
   --shadow-xl: 0 20px 32px -6px rgba(44, 38, 32, 0.12), 0 8px 12px -6px rgba(44, 38, 32, 0.06);
   --shadow-2xl: 0 25px 50px -12px rgba(44, 38, 32, 0.2);
+  /* Menus, dropdowns, toasts and popovers (was used in 12 files but never defined). */
+  --shadow-dropdown: var(--shadow-lg);
 
   --shadow-card: 0 1px 3px 0 rgba(44, 38, 32, 0.06), 0 1px 2px -1px rgba(44, 38, 32, 0.04);
   --shadow-card-hover: 0 8px 25px -8px rgba(124, 58, 237, 0.12), 0 1px 3px 0 rgba(44, 38, 32, 0.08);
@@ -390,6 +397,7 @@
 
   /* ── INK - Crisp White ──────────────────────────────────── */
   --color-ink-primary: #f5f0eb !important;
+  --color-ink: var(--color-ink-primary);
   --color-ink-secondary: #e8e4de !important;
   --color-ink-muted: #a8a39e !important;
   --color-ink-subtle: #78716c !important;
@@ -453,6 +461,7 @@
   --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.8), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
   --shadow-xl: 0 20px 32px -6px rgba(0, 0, 0, 0.9), 0 8px 12px -6px rgba(0, 0, 0, 0.5);
   --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.95);
+  --shadow-dropdown: var(--shadow-lg);
 
   --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.5), 0 1px 2px -1px rgba(0, 0, 0, 0.4);
   --shadow-card-hover: 0 8px 25px -8px rgba(0, 0, 0, 0.7), 0 1px 3px 0 rgba(0, 0, 0, 0.4);
@@ -899,6 +908,94 @@ html[data-density="comfortable"] {
   }
 }
 
+/* ── Entrance / exit animations ────────────────────────────────
+   Composable classes: `animate-in` (or `animate-out`) runs the animation,
+   the others say what it starts from (or ends at):
+     fade-in / fade-out              opacity 0
+     zoom-in-95 / zoom-out-95        scale 95%
+     slide-in-from-top-2             2 spacing units above (also bottom/left/right;
+     slide-in-from-right             no number = a full width/height away)
+     slide-up                        a little below
+     animate-duration-300            length in ms (default 150ms)
+   They use `transform` in keyframes only, so Tailwind's translate/scale
+   classes (e.g. -translate-x-1/2 centring) still apply underneath.
+   Don't pair them with a bare `duration-*`: without a `transition-*` class
+   that makes every property change glide. Use `animate-duration-*`. */
+@keyframes rg-enter {
+  from {
+    opacity: var(--rg-enter-opacity, 1);
+    transform: translate3d(var(--rg-enter-x, 0), var(--rg-enter-y, 0), 0) scale(var(--rg-enter-scale, 1));
+  }
+}
+
+@keyframes rg-exit {
+  to {
+    opacity: var(--rg-exit-opacity, 1);
+    transform: translate3d(var(--rg-exit-x, 0), var(--rg-exit-y, 0), 0) scale(var(--rg-exit-scale, 1));
+  }
+}
+
+@utility animate-in {
+  animation: rg-enter var(--rg-duration, 150ms) cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+@utility animate-out {
+  animation: rg-exit var(--rg-duration, 150ms) cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@utility animate-duration-* {
+  --rg-duration: calc(--value(integer) * 1ms);
+}
+
+@utility fade-in {
+  --rg-enter-opacity: 0;
+}
+@utility fade-out {
+  --rg-exit-opacity: 0;
+}
+@utility zoom-in-* {
+  --rg-enter-scale: calc(--value(integer) * 1%);
+}
+@utility zoom-out-* {
+  --rg-exit-scale: calc(--value(integer) * 1%);
+}
+
+@utility slide-in-from-top-* {
+  --rg-enter-y: calc(var(--spacing) * --value(integer) * -1);
+}
+@utility slide-in-from-bottom-* {
+  --rg-enter-y: calc(var(--spacing) * --value(integer));
+}
+@utility slide-in-from-left-* {
+  --rg-enter-x: calc(var(--spacing) * --value(integer) * -1);
+}
+@utility slide-in-from-right-* {
+  --rg-enter-x: calc(var(--spacing) * --value(integer));
+}
+@utility slide-in-from-top {
+  --rg-enter-y: -100%;
+}
+@utility slide-in-from-bottom {
+  --rg-enter-y: 100%;
+}
+@utility slide-in-from-left {
+  --rg-enter-x: -100%;
+}
+@utility slide-in-from-right {
+  --rg-enter-x: 100%;
+}
+@utility slide-out-to-top-* {
+  --rg-exit-y: calc(var(--spacing) * --value(integer) * -1);
+}
+@utility slide-up {
+  --rg-enter-y: calc(var(--spacing) * 2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-out {
+    animation-duration: 1ms;
+  }
+}
+
 /* ── Premium Text Gradients ────────────────────────────────── */
 .text-gradient-primary {
   background: linear-gradient(135deg, #a78bfa, #7c3aed, #a78bfa);
@@ -935,6 +1032,7 @@ html[data-density="comfortable"] {
    ════════════════════════════════════════════════════════════ */
 .force-light {
   --color-ink-primary: #1c1917 !important;
+  --color-ink: var(--color-ink-primary);
   --color-ink-secondary: #292524 !important;
   --color-ink-muted: #57534e !important;
   --color-ink-subtle: #78716c !important;

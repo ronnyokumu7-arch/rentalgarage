@@ -295,7 +295,7 @@ export default function MobileClientsList({
 
   return (
     <>
-      <div className="md:hidden animate-in fade-in duration-300 relative">
+      <div className="md:hidden animate-in fade-in animate-duration-300 relative">
         <MobilePageToolbar
           sticky
           search={search}

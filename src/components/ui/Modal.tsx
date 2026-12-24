@@ -72,7 +72,7 @@ export default function Modal({
     <OverlayPortal onClose={onClose}>
       <div className={`fixed inset-0 z-[9999] flex justify-center ${placement}`}>
         <div
-          className="absolute inset-0 bg-black/50 backdrop-blur-sm lg:backdrop-blur-none animate-in fade-in duration-200"
+          className="absolute inset-0 bg-scrim/50 backdrop-blur-sm lg:backdrop-blur-none animate-in fade-in animate-duration-200"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -84,7 +84,7 @@ export default function Modal({
             bg-[var(--color-bg)] border border-[var(--color-surface-border)]
             ${panelShape} shadow-2xl
             ${showDragHandle ? "pb-[env(safe-area-inset-bottom,0px)]" : ""}
-            animate-in slide-in-from-bottom sm:zoom-in-95 sm:slide-in-from-bottom-0 duration-300 ease-out
+            animate-in slide-in-from-bottom sm:zoom-in-95 sm:slide-in-from-bottom-0 animate-duration-300 ease-out
             ${panelClassName}
           `}
           role="dialog"

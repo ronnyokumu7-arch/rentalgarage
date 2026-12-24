@@ -119,7 +119,7 @@ export default function ReturningTodayTabContent({
   }
 
   return (
-    <div className="space-y-2.5 animate-in fade-in duration-200 max-h-[min(55vh,340px)] overflow-y-auto overflow-x-hidden custom-scrollbar pr-1 md:max-h-none md:overflow-visible">
+    <div className="space-y-2.5 animate-in fade-in animate-duration-200 max-h-[min(55vh,340px)] overflow-y-auto overflow-x-hidden custom-scrollbar pr-1 md:max-h-none md:overflow-visible">
       {returns.map((booking) => {
         const overdue = isOverdue(booking);
         const vehicle = booking.vehicle;

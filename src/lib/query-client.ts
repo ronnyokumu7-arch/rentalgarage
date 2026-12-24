@@ -45,16 +45,10 @@ const makeQueryClient = () => {
         retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
       },
       mutations: {
-        // Mutations (POST/PUT/DELETE) also respect the same retry logic
-        retry: (failureCount, error: unknown) => {
-          if (error instanceof AxiosError) {
-            const status = error.response?.status;
-            if (status === 401 || status === 403 || status === 404 || status === 429) {
-              return false;
-            }
-          }
-          return failureCount < 3;
-        },
+        // Never re-send a write by itself. After a network error or a 5xx the
+        // server may already have saved it (a payment, a booking), so a retry
+        // could do it twice. The person retries on purpose instead.
+        retry: false,
       },
     },
   });

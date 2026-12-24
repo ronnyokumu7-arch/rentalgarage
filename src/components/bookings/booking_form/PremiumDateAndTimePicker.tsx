@@ -189,7 +189,7 @@ export default function PremiumDateAndTimePicker({
             onClick={cancelAndClose}
           >
             <div
-              className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-2xl animate-in fade-in zoom-in-95 duration-200"
+              className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-2xl animate-in fade-in zoom-in-95 animate-duration-200"
               onClick={(event) => event.stopPropagation()}
             >
               {/* Header */}

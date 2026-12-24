@@ -91,7 +91,7 @@ export default function Pagination({
               onClick={() => onPageChange(pageNum)}
               className={`min-w-[32px] h-8 rounded-ui text-xs font-medium transition-colors ${
                 isActive
-                  ? "bg-[var(--color-primary)] text-white"
+                  ? "bg-[var(--color-primary)] text-on-brand"
                   : "text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-ink)]"
               }`}
             >

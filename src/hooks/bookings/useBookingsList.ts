@@ -14,6 +14,7 @@ import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 import { phoneMatches } from "@/lib/phone";
+import { copyText } from "@/lib/utils/clipboard";
 
 export type ViewMode = "active" | "vault";
 
@@ -305,7 +306,7 @@ export function useBookingsList() {
           const res = await contractsApi.generateShareLink(contract.id, { skipToast: true });
           shareUrl = getContractShareUrl(res.share_token, res.share_url);
         }
-        await navigator.clipboard.writeText(shareUrl);
+        await copyText(shareUrl);
         toast.success(APP_MESSAGES.contractLinkCopied);
       } catch (error: unknown) {
         toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCopyContractLink));
@@ -328,7 +329,7 @@ export function useBookingsList() {
           return;
         }
         const share = await invoicesApi.generateShareLink(invoice.id, { skipToast: true });
-        await navigator.clipboard.writeText(getInvoiceShareUrl(share.share_token, share.share_url));
+        await copyText(getInvoiceShareUrl(share.share_token, share.share_url));
         toast.success(APP_MESSAGES.invoiceLinkCopied);
       } catch (error: unknown) {
         toast.error(getErrorMessage(error, APP_MESSAGES.toastFailedToCopyInvoiceLink));

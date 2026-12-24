@@ -414,7 +414,7 @@ export default function BillingSubscriptionSettings() {
                   </div>
 
                   {showPlanDetails && (
-                    <div className="lg:hidden mt-3 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui p-4 animate-in slide-in-from-top-2 fade-in duration-200">
+                    <div className="lg:hidden mt-3 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui p-4 animate-in slide-in-from-top-2 fade-in animate-duration-200">
                       <ul className="space-y-2">
                         {PLAN_FEATURES[selectedPlan]?.map((feature, i) => (
                           <li key={i} className="flex items-start gap-2 text-xs text-[var(--color-ink)]">

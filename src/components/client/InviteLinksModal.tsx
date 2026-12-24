@@ -18,6 +18,7 @@ import { clientInvitesApi, ClientInvite } from "@/lib/api/clientInvites";
 import { getApiErrorMessage } from "@/lib/api-error";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Modal from "@/components/ui/Modal";
+import { copyText } from "@/lib/utils/clipboard";
 
 interface InviteLinksModalProps {
   isOpen: boolean;
@@ -71,7 +72,7 @@ export default function InviteLinksModal({ isOpen, onClose }: InviteLinksModalPr
 
   const handleCopy = async (invite: ClientInvite) => {
     try {
-      await navigator.clipboard.writeText(linkFor(invite));
+      await copyText(linkFor(invite));
       setCopiedId(invite.id);
       toast.success(APP_MESSAGES.toastLinkCopied);
       setTimeout(() => setCopiedId(null), 2000);

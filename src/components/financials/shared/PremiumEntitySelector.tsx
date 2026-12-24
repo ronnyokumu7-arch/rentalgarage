@@ -153,7 +153,7 @@ export default function PremiumEntitySelector<T>({
         createPortal(
           <div
             ref={dropdownRef}
-            className="fixed z-[10001] flex flex-col overflow-hidden rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xl)] animate-in fade-in zoom-in-95 duration-200"
+            className="fixed z-[10001] flex flex-col overflow-hidden rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] shadow-[var(--shadow-xl)] animate-in fade-in zoom-in-95 animate-duration-200"
             style={{
               top: dropdownPosition.top,
               left: dropdownPosition.left,

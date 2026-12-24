@@ -12,6 +12,7 @@ import {
   Briefcase,
 } from "@phosphor-icons/react/ssr";
 import Modal from "@/components/ui/Modal";
+import { copyText } from "@/lib/utils/clipboard";
 
 const ADMIN_TITLES = ["Director", "Manager", "HR"];
 const STAFF_DEPARTMENTS: Record<string, string[]> = {
@@ -94,7 +95,7 @@ export default function QuickInviteModal({
 
   const handleCopyCredentials = () => {
     const credentials = `Email: ${formData.email}\nPassword: ${formData.password}`;
-    navigator.clipboard.writeText(credentials);
+    copyText(credentials);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

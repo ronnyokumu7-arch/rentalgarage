@@ -6,6 +6,7 @@ import type { Contract, ContractStatus } from "@/lib/types";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
+import { copyText } from "@/lib/utils/clipboard";
 
 export function useContracts() {
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -138,7 +139,7 @@ export function useContracts() {
     try {
       const res = await contractsApi.generateShareLink(id, { skipToast: true });
       const fullUrl = `${window.location.origin}/contracts/view/${res.share_token}`;
-      await navigator.clipboard.writeText(fullUrl);
+      await copyText(fullUrl);
 
       setContracts((prev) =>
         prev.map((c) => {

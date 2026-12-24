@@ -8,6 +8,7 @@ import { getApiErrorMessage } from "@/lib/api-error";
 import { teamMembersApi } from "@/lib/api/teamMembers";
 import { buildCurrentOriginUrl } from "@/lib/public-links";
 import type { User } from "@/lib/types";
+import { copyText } from "@/lib/utils/clipboard";
 
 export type ConfirmStep = "sign-out" | "suspend" | null;
 
@@ -41,8 +42,8 @@ export function useTeamMemberActions(user: User, onUpdated: (u: User) => void, o
   const sendVerification = () =>
     attempt(async () => {
       const res = await teamMembersApi.sendVerification(user.id);
-      if (res.verification_link && typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(buildCurrentOriginUrl(res.verification_link));
+      if (res.verification_link) {
+        await copyText(buildCurrentOriginUrl(res.verification_link));
         toast.success("The email couldn't be sent, so the verification link is copied. Share it with them.");
       } else {
         toast.success(`Verification email sent to ${user.email}.`);

@@ -96,7 +96,7 @@ export default function OverlayPortal({
 
   return createPortal(
     <div ref={layerRef} className="fixed inset-0 z-[10000]" data-overlay-layer>
-      <div className={`absolute inset-0 bg-black/10 pointer-events-auto ${blurClassName}`} aria-hidden="true" />
+      <div className={`absolute inset-0 bg-scrim/10 pointer-events-auto ${blurClassName}`} aria-hidden="true" />
       <div className="relative z-10 h-full w-full">{children}</div>
     </div>,
     document.body

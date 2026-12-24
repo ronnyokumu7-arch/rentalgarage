@@ -53,7 +53,7 @@ export default function VerifyPage() {
   if (status === "loading") {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-8 text-center animate-in zoom-in-95 duration-300">
+        <div className="w-full max-w-md bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-8 text-center animate-in zoom-in-95 animate-duration-300">
           <div className="w-16 h-16 rounded-full bg-[var(--color-primary)]/10 flex items-center justify-center mx-auto mb-6">
             <Loader2 size={32} className="animate-spin text-[var(--color-primary)]" aria-hidden="true" />
           </div>
@@ -70,7 +70,7 @@ export default function VerifyPage() {
   if (status === "success") {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-8 text-center animate-in zoom-in-95 duration-300">
+        <div className="w-full max-w-md bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-8 text-center animate-in zoom-in-95 animate-duration-300">
           <div className="w-16 h-16 rounded-full bg-[var(--color-success-bg)] flex items-center justify-center mx-auto mb-6">
             <CheckCircle size={32} className="text-[var(--color-success-text)]" aria-hidden="true" />
           </div>
@@ -93,7 +93,7 @@ export default function VerifyPage() {
   // 3. Error State
   return (
     <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-8 text-center animate-in zoom-in-95 duration-300">
+      <div className="w-full max-w-md bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-8 text-center animate-in zoom-in-95 animate-duration-300">
         <div className="w-16 h-16 rounded-full bg-[var(--color-danger-bg)] flex items-center justify-center mx-auto mb-6">
           <AlertCircle size={32} className="text-[var(--color-danger-text)]" aria-hidden="true" />
         </div>

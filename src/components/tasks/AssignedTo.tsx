@@ -210,7 +210,7 @@ export default function AssignedToTab({
   }
 
   return (
-    <div className="flex flex-col h-full md:bg-[var(--color-surface)] md:rounded-ui md:border md:border-[var(--color-surface-border)] md:shadow-[var(--shadow-card)] animate-in fade-in duration-300">
+    <div className="flex flex-col h-full md:bg-[var(--color-surface)] md:rounded-ui md:border md:border-[var(--color-surface-border)] md:shadow-[var(--shadow-card)] animate-in fade-in animate-duration-300">
       <MobilePageToolbar
         mobileOnly
         search={search}

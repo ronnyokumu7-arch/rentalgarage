@@ -76,7 +76,7 @@ export default function InlineVehicleViewer({ vehicle, task, onRefresh }: Inline
       {viewingImage && (
         <OverlayPortal onClose={() => setViewingImage(null)}>
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 p-3 sm:p-4 animate-in fade-in duration-200"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 p-3 sm:p-4 animate-in fade-in animate-duration-200"
             onClick={() => setViewingImage(null)}
           >
             <div

@@ -10,6 +10,7 @@ import type { Driver, DriverCreate, DriverListItem, DriverStatus, DriverUpdate }
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 import { phoneMatches } from "@/lib/phone";
+import { copyText } from "@/lib/utils/clipboard";
 
 export function useDrivers() {
   const [loading, setLoading] = useState(false);
@@ -182,7 +183,7 @@ export function useDrivers() {
             </code>
             <button
               onClick={() => {
-                navigator.clipboard.writeText(verificationLink);
+                copyText(verificationLink);
                 toast.dismiss(t.id);
                 toast.success(APP_MESSAGES.linkCopied);
               }}

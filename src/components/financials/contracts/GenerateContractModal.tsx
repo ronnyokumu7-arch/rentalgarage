@@ -25,6 +25,7 @@ import type { Booking, Contract } from "@/lib/types";
 import toast from "@/lib/notifications";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { BOOKING_STATUS, CONTRACT_STATUS, statusOf } from "@/lib/status";
+import { copyText } from "@/lib/utils/clipboard";
 
 interface GenerateContractModalProps {
   open: boolean;
@@ -124,7 +125,7 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
     try {
       const res = await contractsApi.generateShareLink(existingContract.id, { skipToast: true });
       const fullUrl = getContractShareUrl(res.share_token, res.share_url);
-      await navigator.clipboard.writeText(fullUrl);
+      await copyText(fullUrl);
       toast.success(APP_MESSAGES.contractLinkCopied);
       window.dispatchEvent(new CustomEvent("contract:updated"));
       onGenerated();

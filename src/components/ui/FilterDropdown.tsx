@@ -171,7 +171,7 @@ export default function FilterDropdown({
             />
             <div
               data-dropdown-menu={filterId}
-              className="fixed z-[9999] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+              className="fixed z-[9999] w-56 bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-[var(--shadow-dropdown)] overflow-hidden animate-in fade-in zoom-in-95 animate-duration-100"
               style={{ top: menuPos.top, right: menuPos.right }}
               onClick={(e) => e.stopPropagation()}
             >

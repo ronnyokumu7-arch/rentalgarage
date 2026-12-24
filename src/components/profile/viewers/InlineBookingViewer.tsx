@@ -7,6 +7,7 @@ import BookingHero from "./booking/BookingHero";
 import BookingTripDetails from "./booking/BookingTripDetails";
 import TaskContextBar from "../TaskContextBar";
 import StatusBadge from "@/components/ui/StatusBadge";
+import { copyText } from "@/lib/utils/clipboard";
 
 interface InlineBookingViewerProps {
   booking: Booking;
@@ -42,12 +43,12 @@ export default function InlineBookingViewer({ booking, task, onRefresh }: Inline
 
   const onSendContractWrapper = async () => {
     const url = await handleSendContract();
-    if (url) await navigator.clipboard.writeText(url);
+    if (url) await copyText(url);
   };
 
   const onSendInvoiceWrapper = async () => {
     const url = await handleSendInvoice();
-    if (url) await navigator.clipboard.writeText(url);
+    if (url) await copyText(url);
   };
 
   return (

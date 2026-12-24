@@ -142,7 +142,7 @@ export default function BookingsPage() {
               handleTabChange={handleTabChange}
             />
           </div>
-          <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in duration-300">
+          <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in animate-duration-300">
             <BookingsList
               bookingsData={bookingsData}
               clientMap={clientMap}

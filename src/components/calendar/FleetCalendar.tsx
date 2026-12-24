@@ -71,7 +71,7 @@ export default function FleetCalendar() {
           <>
             <OverlayBackdrop onDismiss={() => setShowFilter(false)} zIndexClassName="z-[9998]" />
             {/* Slide-in Drawer */}
-            <div className="lg:hidden fixed top-0 left-0 bottom-0 z-[9999] w-[85%] max-w-[320px] flex flex-col animate-in slide-in-from-left duration-300">
+            <div className="lg:hidden fixed top-0 left-0 bottom-0 z-[9999] w-[85%] max-w-[320px] flex flex-col animate-in slide-in-from-left animate-duration-300">
               {renderSidebar(true)}
             </div>
           </>

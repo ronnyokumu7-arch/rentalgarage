@@ -107,7 +107,7 @@ export default function MobileDriversList({
   }
 
   return (
-    <div className="md:hidden space-y-3 animate-in fade-in duration-300">
+    <div className="md:hidden space-y-3 animate-in fade-in animate-duration-300">
       <MobilePageToolbar
         search={search}
         onSearchChange={setSearch}

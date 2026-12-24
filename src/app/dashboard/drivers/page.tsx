@@ -373,7 +373,7 @@ export default function DriversPage() {
           />
         </>
       ) : (
-        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-12 flex flex-col items-center justify-center text-center animate-in fade-in duration-300">
+        <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] p-12 flex flex-col items-center justify-center text-center animate-in fade-in animate-duration-300">
           <div className="w-16 h-16 rounded-ui bg-[var(--color-primary-muted)] flex items-center justify-center mb-4">
             <Briefcase size={24} className="text-[var(--color-primary-text)]" aria-hidden="true" />
           </div>

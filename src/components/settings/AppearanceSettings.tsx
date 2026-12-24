@@ -102,7 +102,7 @@ export default function AppearanceSettings() {
   }
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-300">
+    <div className="space-y-4 animate-in fade-in animate-duration-300">
       {/* ─── THEME ─────────────────────────────────────────────── */}
       <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui shadow-sm overflow-hidden">
         <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--color-surface-border)]">

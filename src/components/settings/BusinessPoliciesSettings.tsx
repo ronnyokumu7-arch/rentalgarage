@@ -70,7 +70,7 @@ export default function BusinessPoliciesSettings() {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-5 animate-in fade-in duration-300">
+    <div className="space-y-4 sm:space-y-5 animate-in fade-in animate-duration-300">
       <CancellationRulesCard />
 
       {/* Category switcher */}

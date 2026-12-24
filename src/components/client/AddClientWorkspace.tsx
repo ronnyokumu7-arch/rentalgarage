@@ -25,6 +25,8 @@ import { useSessionDraft } from "@/hooks/useSessionDraft";
 import NewClientForm from "@/components/client/NewClientForm";
 import InviteLinksModal from "@/components/client/InviteLinksModal";
 import toast from "@/lib/notifications";
+import { copyText } from "@/lib/utils/clipboard";
+import { errorToastShown } from "@/lib/api-client";
 
 type Tab = "invite" | "manual";
 
@@ -138,8 +140,9 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
       toast.success(APP_MESSAGES.inviteGenerated);
       window.dispatchEvent(new CustomEvent("client:invite:created"));
       refreshLiveCount();
-    } catch {
-      toast.error(APP_MESSAGES.inviteGenerationFailed);
+    } catch (error: any) {
+      // Don't repeat a message the API client already showed.
+      if (!errorToastShown(error)) toast.error(APP_MESSAGES.inviteGenerationFailed);
     } finally {
       setInviteLoading(false);
     }
@@ -147,7 +150,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
 
   const handleCopy = async () => {
     if (!invite) return;
-    await navigator.clipboard.writeText(linkFor(invite));
+    await copyText(linkFor(invite));
     setCopied(true);
     toast.success(APP_MESSAGES.linkCopiedShort);
     setTimeout(() => setCopied(false), 2000);
@@ -315,7 +318,9 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
       onSuccess?.();
     } catch (error: any) {
       if (error.response?.data?.field_errors) setFieldErrors(error.response.data.field_errors);
-      toast.error(error.response?.data?.message || error.message || APP_MESSAGES.toastFailedToCreateClient);
+      // Don't repeat a message the API client already showed.
+      if (!errorToastShown(error))
+        toast.error(error.response?.data?.message || error.message || APP_MESSAGES.toastFailedToCreateClient);
     } finally {
       setManualLoading(false);
     }

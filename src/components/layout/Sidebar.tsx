@@ -442,7 +442,7 @@ export default function Sidebar({ navItems, isMobile = false, onClose }: Sidebar
             <OverlayBackdrop onDismiss={() => setOpenGroup(null)} zIndexClassName="z-[9998]" />
             <div
               ref={flyoutRef}
-              className="fixed z-[9999] w-[280px] overflow-y-auto animate-in slide-in-from-left-2 fade-in duration-200 custom-scrollbar"
+              className="fixed z-[9999] w-[280px] overflow-y-auto animate-in slide-in-from-left-2 fade-in animate-duration-200 custom-scrollbar"
               style={{
                 left: `${railEdge()}px`,
                 top: `${flyoutPos}px`,

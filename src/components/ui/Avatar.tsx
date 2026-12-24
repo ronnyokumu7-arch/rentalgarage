@@ -109,17 +109,12 @@ export function AvatarGroup({ users, max = 4, size = "sm" }: AvatarGroupProps) {
     <div className="flex items-center">
       {visible.map((user, i) => (
         <div key={i} className="relative" style={{ marginLeft: i === 0 ? 0 : "-8px", zIndex: visible.length - i }}>
-          <Avatar
-            name={user.name}
-            src={user.src}
-            size={size}
-            className="ring-2 ring-surface-card dark:ring-[#18181b]"
-          />
+          <Avatar name={user.name} src={user.src} size={size} className="ring-2 ring-surface" />
         </div>
       ))}
       {remaining > 0 && (
         <div
-          className={`relative ${container} rounded-full bg-surface-hover dark:bg-[#27272a] flex items-center justify-center ${text} font-medium text-ink-muted ring-2 ring-surface-card dark:ring-[#18181b]`}
+          className={`relative ${container} rounded-full bg-surface-hover flex items-center justify-center ${text} font-medium text-ink-muted ring-2 ring-surface`}
           style={{ marginLeft: "-8px", zIndex: 0 }}
         >
           +{remaining}

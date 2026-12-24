@@ -136,7 +136,7 @@ export default function DrivingArrangementSection({
 
       {/* SELF DRIVE: Client's own DL details + upload */}
       {isSelfDrive && (
-        <div className="mt-2 p-4 rounded-ui bg-purple-500/5 border border-purple-500/20 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+        <div className="mt-2 p-4 rounded-ui bg-purple-500/5 border border-purple-500/20 space-y-4 animate-in fade-in slide-in-from-top-2 animate-duration-300">
           <div className="flex items-center gap-2">
             <Car size={14} className="text-purple-500" aria-hidden="true" />
             <h4 className="text-xs font-bold text-[var(--color-ink)]">Your Driving License</h4>
@@ -227,7 +227,7 @@ export default function DrivingArrangementSection({
 
       {/* MY DRIVER: Driver's details + optional uploads */}
       {isOwnDriver && (
-        <div className="mt-2 p-4 rounded-ui bg-blue-500/5 border border-blue-500/20 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+        <div className="mt-2 p-4 rounded-ui bg-blue-500/5 border border-blue-500/20 space-y-4 animate-in fade-in slide-in-from-top-2 animate-duration-300">
           <div className="flex items-center gap-2">
             <UserCheck size={14} className="text-blue-500" aria-hidden="true" />
             <h4 className="text-xs font-bold text-[var(--color-ink)]">Driver Details</h4>
@@ -354,7 +354,7 @@ export default function DrivingArrangementSection({
 
       {/* CHAUFFEUR: informational note */}
       {isChauffeur && (
-        <div className="mt-2 p-4 rounded-ui bg-emerald-500/5 border border-emerald-500/20 flex items-start gap-2.5 animate-in fade-in slide-in-from-top-2 duration-300">
+        <div className="mt-2 p-4 rounded-ui bg-emerald-500/5 border border-emerald-500/20 flex items-start gap-2.5 animate-in fade-in slide-in-from-top-2 animate-duration-300">
           <AlertCircle size={16} className="text-emerald-500 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <p className="text-xs font-bold text-[var(--color-ink)]">Agency will assign a driver</p>

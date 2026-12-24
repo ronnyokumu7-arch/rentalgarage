@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Check, Copy } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
 import type { DriverActions } from "@/hooks/driver-profile/useDriverActions";
+import { copyText } from "@/lib/utils/clipboard";
 
 export default function DriverConfirmModals({ name, actions }: { name: string; actions: DriverActions }) {
   const [copied, setCopied] = useState(false);
@@ -60,7 +61,7 @@ export default function DriverConfirmModals({ name, actions }: { name: string; a
         submittingLabel="Making the link…"
         onSubmit={() => {
           if (!link) return;
-          void navigator.clipboard?.writeText(link);
+          void copyText(link);
           setCopied(true);
           setTimeout(() => setCopied(false), 2000);
         }}

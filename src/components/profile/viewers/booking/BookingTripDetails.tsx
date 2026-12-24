@@ -165,7 +165,7 @@ export default function BookingTripDetails({
 
       {/* TAB CONTENT VIEWS */}
       {activeTab === "trip" ? (
-        <div className="space-y-3.5 sm:space-y-5 animate-in fade-in duration-200">
+        <div className="space-y-3.5 sm:space-y-5 animate-in fade-in animate-duration-200">
           <div className="space-y-3 sm:space-y-4 max-w-2xl">
             {tripFields.map((field) => (
               <div key={field.key} className="min-w-0">
@@ -192,7 +192,7 @@ export default function BookingTripDetails({
           </div>
         </div>
       ) : (
-        <div className="animate-in fade-in duration-200 max-w-xl">
+        <div className="animate-in fade-in animate-duration-200 max-w-xl">
           <ContractLifecycleTracker status={contractStatus} />
         </div>
       )}

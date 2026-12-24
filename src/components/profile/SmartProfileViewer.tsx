@@ -159,19 +159,19 @@ export default function SmartProfileViewer({ task }: SmartProfileViewerProps) {
           <>
             {/* Render Specialized Viewers with consistent wrapper styling */}
             {task.target_type === "client" && clientData && (
-              <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div className="animate-in fade-in slide-in-from-bottom-2 animate-duration-300">
                 <InlineClientViewer client={clientData} taskId={task.id} task={task} onRefresh={fetchData} />
               </div>
             )}
 
             {task.target_type === "vehicle" && vehicleData && (
-              <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div className="animate-in fade-in slide-in-from-bottom-2 animate-duration-300">
                 <InlineVehicleViewer vehicle={vehicleData} task={task} onRefresh={fetchData} />
               </div>
             )}
 
             {task.target_type === "booking" && bookingData && (
-              <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div className="animate-in fade-in slide-in-from-bottom-2 animate-duration-300">
                 <InlineBookingViewer booking={bookingData} task={task} onRefresh={fetchData} />
               </div>
             )}

@@ -33,6 +33,7 @@ import { clientsApi } from "@/lib/api/clients";
 import { getClientDisplayName } from "@/lib/client-name";
 import { useState } from "react";
 import TableLink from "@/components/ui/TableLink";
+import { copyText } from "@/lib/utils/clipboard";
 
 /* ──────────────────────────────────────────────────────────────────────
    Shared config
@@ -150,7 +151,7 @@ export default function DesktopClientsList({
 
   const handleCopyLink = () => {
     if (inviteLink) {
-      navigator.clipboard.writeText(inviteLink);
+      copyText(inviteLink);
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
     }
@@ -246,7 +247,7 @@ export default function DesktopClientsList({
 
   return (
     <>
-      <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in duration-300">
+      <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in animate-duration-300">
         <ListToolbar
           metrics={metrics}
           search={search}

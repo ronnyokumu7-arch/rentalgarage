@@ -6,6 +6,7 @@ import type { Invoice, InvoiceStatus } from "@/lib/types";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
+import { copyText } from "@/lib/utils/clipboard";
 
 export function useInvoices() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -111,7 +112,7 @@ export function useInvoices() {
       const res = await invoicesApi.generateShareLink(id, { skipToast: true });
       const fullUrl = `${window.location.origin}/invoice/${res.share_token}`;
 
-      await navigator.clipboard.writeText(fullUrl);
+      await copyText(fullUrl);
 
       setInvoices((prev) => prev.map((i) => (i.id === id ? { ...i, share_token: res.share_token } : i)));
 

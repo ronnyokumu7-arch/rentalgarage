@@ -23,6 +23,7 @@ import { clientsApi } from "@/lib/api/clients";
 import { driversApi } from "@/lib/api/drivers";
 import toast from "@/lib/notifications";
 import StatusBadge from "@/components/ui/StatusBadge";
+import TextAreaField from "@/components/forms/TextAreaField";
 
 interface ReviewVerificationModalProps {
   isOpen: boolean;
@@ -43,9 +44,14 @@ export default function ReviewVerificationModal({
   const [submitting, setSubmitting] = useState(false);
   const [person, setPerson] = useState<any>(null);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  // Rejecting asks for an optional reason in the window itself (no browser prompt).
+  const [rejecting, setRejecting] = useState(false);
+  const [rejectNotes, setRejectNotes] = useState("");
 
   useEffect(() => {
     if (isOpen && personId) {
+      setRejecting(false);
+      setRejectNotes("");
       loadPersonData();
     }
   }, [isOpen, personId]);
@@ -397,26 +403,48 @@ export default function ReviewVerificationModal({
             </>
           )}
 
+          {rejecting && (
+            <div className="pt-4 border-t border-[var(--color-surface-border)]">
+              <TextAreaField
+                label="Reason for rejecting"
+                hint="Optional. Say what needs fixing, for example a blurry ID photo."
+                rows={3}
+                autoFocus
+                value={rejectNotes}
+                onChange={(e) => setRejectNotes(e.target.value)}
+              />
+            </div>
+          )}
+
           {/* Decision Buttons - Stacked on mobile, side-by-side on desktop */}
           <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-[var(--color-surface-border)]">
-            <button
-              onClick={() => handleDecision("approve")}
-              disabled={submitting || !hasAnyDocuments}
-              className="w-full sm:flex-1 py-3.5 rounded-ui text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
-            >
-              {submitting ? (
-                <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-              ) : (
-                <CheckCircle size={16} aria-hidden="true" />
-              )}
-              Approve Verification
-            </button>
+            {rejecting ? (
+              <button
+                type="button"
+                onClick={() => setRejecting(false)}
+                disabled={submitting}
+                className="w-full sm:flex-1 py-3.5 rounded-ui text-sm font-bold text-ink border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Back
+              </button>
+            ) : (
+              <button
+                onClick={() => handleDecision("approve")}
+                disabled={submitting || !hasAnyDocuments}
+                className="w-full sm:flex-1 py-3.5 rounded-ui text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+              >
+                {submitting ? (
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <CheckCircle size={16} aria-hidden="true" />
+                )}
+                Approve Verification
+              </button>
+            )}
             <button
               onClick={() => {
-                const notes = prompt("Enter rejection reason (optional):");
-                if (notes !== null) {
-                  handleDecision("reject", notes || undefined);
-                }
+                if (!rejecting) return setRejecting(true);
+                handleDecision("reject", rejectNotes.trim() || undefined);
               }}
               disabled={submitting || !hasAnyDocuments}
               className="w-full sm:flex-1 py-3.5 rounded-ui text-sm font-bold text-white bg-red-600 hover:bg-red-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
@@ -426,7 +454,7 @@ export default function ReviewVerificationModal({
               ) : (
                 <XCircle size={16} aria-hidden="true" />
               )}
-              Reject Verification
+              {rejecting ? "Confirm rejection" : "Reject Verification"}
             </button>
           </div>
         </div>

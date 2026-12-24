@@ -8,6 +8,7 @@ import toast from "@/lib/notifications";
 import { clientsApi } from "@/lib/api/clients";
 import type { Client, DrivingArrangement } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { confirmAction } from "@/lib/utils/confirmAction";
 
 /* ──────────────────────────────────────────────────────────────────────
    Form shape
@@ -321,7 +322,7 @@ export function useClientProfile(clientId: number) {
 
   const handleStatusAction = async (action: "suspend" | "reactivate") => {
     if (!clientData) return;
-    if (action === "suspend" && !confirm("Are you sure you want to suspend this client?")) {
+    if (action === "suspend" && !confirmAction("Are you sure you want to suspend this client?")) {
       return;
     }
 
@@ -342,7 +343,7 @@ export function useClientProfile(clientId: number) {
   };
 
   const handleArchive = async () => {
-    if (!confirm("Are you sure you want to archive this client? This will remove them from your active list.")) {
+    if (!confirmAction("Are you sure you want to archive this client? This will remove them from your active list.")) {
       return;
     }
     setActionLoading(true);

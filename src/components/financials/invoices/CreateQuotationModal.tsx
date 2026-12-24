@@ -11,6 +11,7 @@ import { quotationsApi } from "@/lib/api/invoices";
 import type { Vehicle } from "@/lib/types";
 import { useAuth } from "@/context/auth-context";
 import { useSessionDraft } from "@/hooks/useSessionDraft";
+import { copyText } from "@/lib/utils/clipboard";
 
 interface CreateQuotationModalProps {
   open: boolean;
@@ -128,7 +129,7 @@ export default function CreateQuotationModal({ open, onClose, onCreated }: Creat
       });
       const url = `${window.location.origin}/portal/${quotation.share_token}`;
       try {
-        await navigator.clipboard.writeText(url);
+        await copyText(url);
         toast.success(APP_MESSAGES.toastQuotationCreatedAndClientPortalLinkCopied);
       } catch {
         toast.success(APP_MESSAGES.toastQuotationCreatedCopyItsPortalLinkFromTheQuotationsL);

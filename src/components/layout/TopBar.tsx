@@ -271,7 +271,7 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
               </div>
             </div>
 
-            <div className="px-4 pb-4 animate-in fade-in slide-in-from-top-1 duration-200">
+            <div className="px-4 pb-4 animate-in fade-in slide-in-from-top-1 animate-duration-200">
               <p className="text-sm leading-relaxed text-ink-muted">{pageDescription}</p>
             </div>
           </div>
@@ -334,7 +334,7 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
                     </button>
 
                     {showScopeMenu && (
-                      <div className="absolute left-0 top-full mt-2 w-48 bg-surface border border-surface-border rounded-ui shadow-[var(--shadow-dropdown)] z-[9999] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                      <div className="absolute left-0 top-full mt-2 w-48 bg-surface border border-surface-border rounded-ui shadow-[var(--shadow-dropdown)] z-[9999] overflow-hidden animate-in fade-in zoom-in-95 animate-duration-150">
                         <div className="px-3 py-2 border-b border-surface-border">
                           <p className="text-2xs font-bold uppercase tracking-wider text-ink-muted">Search in</p>
                         </div>
@@ -442,7 +442,7 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
                 </button>
 
                 {showUserMenu && (
-                  <div className="absolute right-0 top-[calc(100%+8px)] w-[calc(100vw-2rem)] sm:w-[300px] max-w-[300px] rounded-ui bg-surface border border-surface-border shadow-[var(--shadow-dropdown)] z-[9999] overflow-hidden animate-in slide-up fade-in duration-200">
+                  <div className="absolute right-0 top-[calc(100%+8px)] w-[calc(100vw-2rem)] sm:w-[300px] max-w-[300px] rounded-ui bg-surface border border-surface-border shadow-[var(--shadow-dropdown)] z-[9999] overflow-hidden animate-in slide-up fade-in animate-duration-200">
                     <div className="px-4 pt-4 pb-3 border-b border-surface-border">
                       <div className="flex items-center gap-3">
                         <div className="relative flex-shrink-0">

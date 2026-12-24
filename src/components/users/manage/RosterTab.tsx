@@ -15,6 +15,7 @@ import { confirmAction } from "@/lib/utils/confirmAction";
 import DesktopRosterList from "@/components/users/manage/DesktopRosterList";
 import MobileRosterList from "@/components/users/manage/MobileRosterList";
 import AddUserButton from "@/components/users/AddUserButton";
+import { copyText } from "@/lib/utils/clipboard";
 
 const QuickInviteModal = dynamic(() => import("@/components/users/QuickInviteModal"), {
   ssr: false,
@@ -256,7 +257,7 @@ export default function RosterTab() {
               buildCurrentOriginUrl(response.verification_link)
             )
           : response.shareable_message;
-        await navigator.clipboard.writeText(message);
+        await copyText(message);
         toast.success(APP_MESSAGES.toastVerificationMessageCopiedToClipboard);
       } else {
         toast.success(APP_MESSAGE_TEMPLATES.verificationSent(channel));

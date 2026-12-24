@@ -19,7 +19,7 @@
     "@typescript-eslint/ban-ts-comment": ["error", { "minimumDescriptionLength": 5 }],
     // Auto-fixable hygiene — these fail the build but --fix resolves most instantly
     "prefer-const": "error",
-    "eqeqeq": ["error", "always"],
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
     "no-var": "error",
     // Debug leftovers fail the build
     "no-debugger": "error",

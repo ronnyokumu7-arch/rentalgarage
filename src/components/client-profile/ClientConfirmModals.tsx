@@ -7,6 +7,7 @@ import { Check, Copy } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
 import TextAreaField from "@/components/forms/TextAreaField";
 import type { ClientActions } from "@/hooks/client-profile/useClientActions";
+import { copyText } from "@/lib/utils/clipboard";
 
 export default function ClientConfirmModals({ name, actions }: { name: string; actions: ClientActions }) {
   const [reason, setReason] = useState("");
@@ -70,7 +71,7 @@ export default function ClientConfirmModals({ name, actions }: { name: string; a
         submittingLabel="Making the link…"
         onSubmit={() => {
           if (!link) return;
-          void navigator.clipboard?.writeText(link);
+          void copyText(link);
           setCopied(true);
           setTimeout(() => setCopied(false), 2000);
         }}
