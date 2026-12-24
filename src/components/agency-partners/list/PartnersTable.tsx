@@ -21,16 +21,20 @@ interface PartnersTableProps {
 export default function PartnersTable({ view, loading, onInvite }: PartnersTableProps) {
   const router = useRouter();
   const metrics: ToolbarMetric[] = [
-    { label: "Partners", value: view.counts.total },
-    { label: "Active", value: view.counts.byStatus.active, className: "text-success-text" },
-    { label: "Invited", value: view.counts.byStatus.invited, className: "text-warning-text" },
-    { label: "Cars", value: view.counts.cars },
+    { label: "Active", value: view.counts.byStatus.active, tone: "success", filter: "active" },
+    { label: "Cars", value: view.counts.cars, tone: "info" },
   ];
 
   return (
     <div className="hidden md:block bg-surface rounded-ui border border-surface-border shadow-card overflow-hidden">
       <ListToolbar
         metrics={metrics}
+        attention={{
+          label: "Invited",
+          value: view.counts.byStatus.invited,
+          filter: "invited",
+          tone: "warning",
+        }}
         search={view.search}
         onSearchChange={view.setSearch}
         searchPlaceholder="Search partners…"

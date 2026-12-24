@@ -90,11 +90,24 @@ export function useClientsList() {
     [clients, bookingsQuery.data]
   );
 
+  // "With bookings": a confirmed or active booking (same rule as the avatar's booking ring).
+  const bookedIds = useMemo(
+    () =>
+      new Set(
+        (bookingsQuery.data ?? [])
+          .filter((b) => b.status === "confirmed" || b.status === "active")
+          .map((b) => b.client_id)
+      ),
+    [bookingsQuery.data]
+  );
+
   // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
   const filteredClients = useMemo(() => {
     let result = clients;
     if (view === "active" && statusFilter === "licence_problem") {
       result = result.filter((c) => licenceIds.has(c.id));
+    } else if (view === "active" && statusFilter === "has_booking") {
+      result = result.filter((c) => bookedIds.has(c.id));
     } else if (view === "active" && statusFilter) {
       // The shown status: Active clients with an expired licence count as Inactive.
       result = result.filter((c) => shownClientStatus(c) === statusFilter);
@@ -113,7 +126,7 @@ export function useClientsList() {
       );
     }
     return result;
-  }, [clients, view, statusFilter, search, licenceIds]);
+  }, [clients, view, statusFilter, search, licenceIds, bookedIds]);
 
   // ✅ Desktop pagination slicing
   const totalPages = Math.max(1, Math.ceil(filteredClients.length / pageSize));
@@ -131,6 +144,7 @@ export function useClientsList() {
   const inactiveClients = clients.filter((c) => shownClientStatus(c) === "inactive").length;
   const suspendedClients = clients.filter((c) => c.status === "suspended").length;
   const pendingClients = clients.filter((c) => c.status === "pending").length;
+  const bookedClients = clients.filter((c) => bookedIds.has(c.id)).length;
 
   const handleVerify = async (clientId: number) => {
     setActionLoadingId(clientId);
@@ -243,6 +257,7 @@ export function useClientsList() {
     inactiveClients,
     suspendedClients,
     pendingClients,
+    bookedClients,
     licenceProblemClients: licenceIds.size,
     actionLoadingId,
     openDropdownId,

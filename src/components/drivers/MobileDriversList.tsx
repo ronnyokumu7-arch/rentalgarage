@@ -14,9 +14,10 @@ import {
 } from "@phosphor-icons/react/ssr";
 import CardGrid, { RowAction } from "@/components/ui/CardGrid";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
-import type { DriverListItem, DriverStatus } from "@/lib/types";
+import type { DriverListItem } from "@/lib/types";
+import { driverStatusInfo } from "@/lib/drivers/shownStatus";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { AVATAR_TONE, DRIVER_STATUS, statusOf } from "@/lib/status";
+import { AVATAR_TONE } from "@/lib/status";
 import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
 
 const PAY_LABELS: Record<string, string> = {
@@ -124,7 +125,7 @@ export default function MobileDriversList({
             label: "Status",
             options: statusOptions,
             value: statusFilter || null,
-            onChange: (v) => setStatusFilter((v || "") as DriverStatus | ""),
+            onChange: (v) => setStatusFilter(v || null),
             icon: Filter,
           },
         ]}
@@ -145,7 +146,7 @@ export default function MobileDriversList({
           rowActions={getDriverActions}
           renderCardHeader={({ item }) => {
             // The avatar takes the driver's status colour, the same as their Status pill.
-            const status = statusOf(DRIVER_STATUS, item.status);
+            const status = driverStatusInfo(item);
 
             return (
               <div
@@ -224,12 +225,7 @@ export default function MobileDriversList({
                       </span>
                       <span className={`text-3xs font-bold ${dl.cls}`}>{dl.label}</span>
                     </div>
-                    <StatusBadge
-                      {...statusOf(DRIVER_STATUS, item.status)}
-                      look="label"
-                      size="sm"
-                      className="shrink-0"
-                    />
+                    <StatusBadge {...driverStatusInfo(item)} look="label" size="sm" className="shrink-0" />
                   </div>
                 </div>
               </div>

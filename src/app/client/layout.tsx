@@ -8,6 +8,7 @@ import { ClientAuthProvider, useClientAuth } from "@/context/ClientAuthProvider"
 import AddEmailBanner from "@/components/client-portal/AddEmailBanner";
 import LiveSync from "@/components/live/LiveSync";
 import SiteMark from "@/components/brand/SiteMark";
+import BrandArt from "@/components/brand/BrandArt";
 import { useSiteBrand } from "@/context/site-brand";
 import {
   SquaresFour as LayoutDashboard,
@@ -166,7 +167,8 @@ function ClientContent({ children }: { children: React.ReactNode }) {
 // ─── Main Client Shell ───────────────────────────────────────────────────────
 function ClientShell({ children }: { children: React.ReactNode }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const siteName = useSiteBrand().name;
+  const { name: siteName, art } = useSiteBrand();
+  const hasBrandArt = Boolean(art);
 
   return (
     <div className="flex h-screen bg-bg overflow-hidden">
@@ -182,7 +184,11 @@ function ClientShell({ children }: { children: React.ReactNode }) {
           >
             <Menu size={24} weight="bold" />
           </button>
-          <span className="font-display font-bold text-lg text-ink-primary tracking-tight">{siteName}</span>
+          {hasBrandArt ? (
+            <BrandArt kind="wordmark" className="h-6" priority />
+          ) : (
+            <span className="font-display font-bold text-lg text-ink-primary tracking-tight">{siteName}</span>
+          )}
           <div className="w-10" /> {/* Spacer for centering */}
         </header>
 

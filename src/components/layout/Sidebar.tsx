@@ -53,7 +53,7 @@ const iconMap: Record<string, Icon> = {
 // background; the current page keeps that background, in the brand colour.
 const RAIL_ICON = 26;
 const railButton = (on: boolean) =>
-  `relative flex items-center justify-center w-10 h-10 mx-auto rounded-ui outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-primary/40 ${
+  `rail-btn relative flex items-center justify-center w-10 h-10 mx-auto rounded-ui outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-primary/40 ${
     on ? "bg-primary-muted text-primary" : "text-ink-muted hover:bg-ink-primary/6 hover:text-ink-primary"
   }`;
 
@@ -170,7 +170,7 @@ export default function Sidebar({ navItems, isMobile = false, onClose }: Sidebar
       <aside
         ref={sidebarRef}
         className={`relative z-30 flex flex-col flex-shrink-0 
-                   bg-[var(--color-bg)] 
+                   bg-[var(--color-rail,var(--color-bg))] 
                    border-r border-[var(--color-surface-border)] 
                    transition-colors duration-300
                    ${isMobile ? "w-72 h-full" : "h-full w-full"}`}

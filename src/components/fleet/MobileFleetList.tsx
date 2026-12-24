@@ -81,7 +81,7 @@ export default function MobileFleetList({
     setMounted(true);
   }, []);
 
-  const isDark = mounted && resolvedTheme === "dark";
+  const isDark = mounted && (resolvedTheme === "dark" || resolvedTheme === "premium");
 
   // ─── Selection ────────────────────────────────────────────────────
   const [selected, setSelected] = useState<Vehicle[]>([]);

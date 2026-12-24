@@ -43,6 +43,7 @@ const DATE_OPTIONS: { label: string; value: string }[] = [
 export default function PaymentsTab() {
   const {
     filteredPayments,
+    statusCounts,
     paginatedPayments,
     loading,
     search,
@@ -77,17 +78,17 @@ export default function PaymentsTab() {
     {
       label: "Completed",
       value: "completed",
-      count: filteredPayments.filter((p) => p.status === "completed").length,
+      count: statusCounts.completed ?? 0,
     },
     {
       label: "Pending",
       value: "pending",
-      count: filteredPayments.filter((p) => p.status === "pending").length,
+      count: statusCounts.pending ?? 0,
     },
     {
       label: "Failed",
       value: "failed",
-      count: filteredPayments.filter((p) => p.status === "failed").length,
+      count: statusCounts.failed ?? 0,
     },
   ];
 
@@ -155,21 +156,8 @@ export default function PaymentsTab() {
   };
 
   const metrics: ToolbarMetric[] = [
-    {
-      label: "Completed",
-      value: statusOptions[0].count,
-      className: "text-[var(--color-success-text)]",
-    },
-    {
-      label: "Pending",
-      value: statusOptions[1].count,
-      className: "text-[var(--color-warning-text)]",
-    },
-    {
-      label: "Failed",
-      value: statusOptions[2].count,
-      className: "text-[var(--color-danger-text)]",
-    },
+    { label: "Completed", value: statusOptions[0].count, tone: "success", filter: "completed" },
+    { label: "Failed", value: statusOptions[2].count, tone: "danger", filter: "failed" },
   ];
 
   const filtering = !!search || hasActiveFilter;
@@ -260,6 +248,12 @@ export default function PaymentsTab() {
       <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
         <ListToolbar
           metrics={metrics}
+          attention={{
+            label: "To confirm",
+            value: statusOptions[1].count,
+            filter: "pending",
+            tone: "warning",
+          }}
           search={search}
           onSearchChange={setSearch}
           searchPlaceholder="Search ref or invoice ID..."

@@ -115,22 +115,16 @@ export function generateMetadata(): Metadata {
       ...(images && { images: images.map((image) => image.url) }),
       ...(site.twitterHandle && { creator: site.twitterHandle, site: site.twitterHandle }),
     },
+    // Per brand, so app.royride.com never shows Rental Garage's icon.
     icons: {
       icon: [
-        { url: "/favicon.ico" },
-        { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: site.icons.ico, sizes: "48x48" },
+        { url: site.icons.png16, sizes: "16x16", type: "image/png" },
+        { url: site.icons.png32, sizes: "32x32", type: "image/png" },
       ],
-      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-      other: [
-        {
-          rel: "mask-icon",
-          url: "/safari-pinned-tab.svg",
-          color: "#4338CA",
-        },
-      ],
+      apple: [{ url: site.icons.apple, sizes: "180x180", type: "image/png" }],
     },
-    manifest: "/site.webmanifest",
+    manifest: site.icons.manifest,
     alternates: {
       canonical: site.url,
     },
@@ -186,7 +180,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
 
         {/* Theme Provider for dark/light/system mode */}
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider
+          attribute="class"
+          themes={["light", "dark", "premium"]}
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
           {/* ✅ Syncs the address bar color with the app's resolved theme */}
           <ThemeColorSync />
 

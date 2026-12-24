@@ -20,6 +20,7 @@ export default function ContractsTab() {
 
   const {
     filteredContracts,
+    statusCounts,
     paginatedContracts,
     loading,
     search,
@@ -101,22 +102,13 @@ export default function ContractsTab() {
     [handleVoid, refetch]
   );
 
-  const draftCount = filteredContracts.filter((c) => c.status === "draft").length;
-  const sentCount = filteredContracts.filter((c) => c.status === "sent").length;
-  const signedCount = filteredContracts.filter((c) => c.status === "signed").length;
+  const draftCount = statusCounts.draft ?? 0;
+  const sentCount = statusCounts.sent ?? 0;
+  const signedCount = statusCounts.signed ?? 0;
 
   const metrics: ToolbarMetric[] = [
-    { label: "Draft", value: draftCount },
-    {
-      label: "Sent",
-      value: sentCount,
-      className: "text-[var(--color-primary-text)]",
-    },
-    {
-      label: "Signed",
-      value: signedCount,
-      className: "text-[var(--color-success-text)]",
-    },
+    { label: "Draft", value: draftCount, tone: "neutral", filter: "draft" },
+    { label: "Signed", value: signedCount, tone: "success", filter: "signed" },
   ];
 
   return (
@@ -158,6 +150,12 @@ export default function ContractsTab() {
         <div className="hidden md:block">
           <ListToolbar
             metrics={metrics}
+            attention={{
+              label: "Awaiting signature",
+              value: sentCount,
+              filter: "sent",
+              tone: "warning",
+            }}
             search={search}
             onSearchChange={setSearch}
             searchPlaceholder="Search contract or booking..."

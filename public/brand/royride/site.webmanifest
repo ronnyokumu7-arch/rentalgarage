@@ -1,0 +1,14 @@
+{
+  "name": "Royride Car Hire",
+  "short_name": "Royride",
+  "description": "Book, sign and pay for your Royride car hire online.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#005B7F",
+  "icons": [
+    { "src": "/brand/royride/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/royride/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

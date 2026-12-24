@@ -136,24 +136,24 @@
 }
 
 /* Dark Mode Overrides */
-.dark .flatpickr-calendar,
+:is(.dark, .premium) .flatpickr-calendar,
 [data-theme="dark"] .flatpickr-calendar {
   background: var(--color-surface-dark, #1e293b) !important;
   border-color: var(--color-surface-border-dark, #334155) !important;
 }
 
-.dark .flatpickr-day,
+:is(.dark, .premium) .flatpickr-day,
 [data-theme="dark"] .flatpickr-day {
   color: var(--color-ink-dark, #f1f5f9) !important;
 }
 
-.dark .flatpickr-day:hover,
+:is(.dark, .premium) .flatpickr-day:hover,
 [data-theme="dark"] .flatpickr-day:hover {
   background: var(--color-primary, #4f46e5) !important;
   color: white !important;
 }
 
-.dark .flatpickr-day.selected,
+:is(.dark, .premium) .flatpickr-day.selected,
 [data-theme="dark"] .flatpickr-day.selected {
   background: var(--color-primary, #4f46e5) !important;
   color: white !important;

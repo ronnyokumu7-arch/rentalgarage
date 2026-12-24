@@ -37,6 +37,8 @@ export default function TasksPage() {
     setPriorityFilter,
     categoryFilter,
     setCategoryFilter,
+    quickFilter,
+    setQuickFilter,
     selectedUserId,
     setSelectedUserId,
     currentPage,
@@ -117,6 +119,8 @@ export default function TasksPage() {
             setPriorityFilter={setPriorityFilter}
             categoryFilter={categoryFilter}
             setCategoryFilter={setCategoryFilter}
+            quickFilter={quickFilter}
+            setQuickFilter={setQuickFilter}
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
             pageSize={pageSize}

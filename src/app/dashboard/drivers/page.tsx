@@ -18,6 +18,8 @@ import type { RowAction } from "@/components/ui/DataTable";
 import { useDrivers } from "@/hooks/drivers/useDrivers";
 import { clientsApi } from "@/lib/api/clients";
 import type { DriverListItem, DriverStatus, DriverPayMode, DriverEmploymentType, Client } from "@/lib/types";
+import { shownDriverStatus } from "@/lib/drivers/shownStatus";
+import type { DriverFilter } from "@/hooks/drivers/useDrivers";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import DesktopDriversList from "@/components/drivers/DesktopDriversList";
 import MobileDriversList from "@/components/drivers/MobileDriversList";
@@ -101,6 +103,8 @@ export default function DriversPage() {
   const {
     loading,
     drivers,
+    allDrivers,
+    overdueTripCount,
     search,
     setSearch,
     statusFilter,
@@ -141,26 +145,34 @@ export default function DriversPage() {
 
   useEffect(() => setCurrentPage(1), [search, statusFilter]);
 
+  // Counted from every driver by the shown status (expired licence = Inactive),
+  // so the counts hold while one status is picked.
   const driverMetrics = useMemo(() => {
-    const total = drivers.length;
-    const available = drivers.filter((d) => d.status === "available").length;
-    const onTrip = drivers.filter((d) => d.status === "on_trip").length;
-    return { total, available, onTrip };
-  }, [drivers]);
+    const shown = allDrivers.map(shownDriverStatus);
+    return {
+      total: allDrivers.length,
+      available: shown.filter((s) => s === "available").length,
+      onTrip: shown.filter((s) => s === "on_trip").length,
+      inactive: shown.filter((s) => s === "inactive").length,
+      overdueTrip: overdueTripCount,
+    };
+  }, [allDrivers, overdueTripCount]);
 
   const statusOptions = useMemo(
     () => [
       { label: "Available", value: "available", count: driverMetrics.available },
       { label: "On Trip", value: "on_trip", count: driverMetrics.onTrip },
+      { label: "Inactive", value: "inactive", count: driverMetrics.inactive },
+      { label: "Overdue Trip", value: "overdue_trip", count: driverMetrics.overdueTrip },
       { label: "On Leave", value: "on_leave" },
       { label: "Suspended", value: "suspended" },
     ],
-    [driverMetrics.available, driverMetrics.onTrip]
+    [driverMetrics.available, driverMetrics.onTrip, driverMetrics.inactive, driverMetrics.overdueTrip]
   );
 
   // ✅ Adapter to bridge the hook's strict type with the component's expected type
   const handleSetStatusFilter = (v: string | null) => {
-    setStatusFilter((v || "") as DriverStatus | "");
+    setStatusFilter((v || "") as DriverFilter | "");
   };
 
   const [modalOpen, setModalOpen] = useState(false);

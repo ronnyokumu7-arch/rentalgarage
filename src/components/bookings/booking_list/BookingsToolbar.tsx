@@ -26,15 +26,24 @@ export default function BookingsToolbar({
   attentionOptions = [],
 }: BookingsToolbarProps) {
   const metrics: ToolbarMetric[] = [
-    { label: "New", value: upcomingCount, className: "text-[var(--color-warning-text)]" },
-    { label: "Active", value: activeTripsCount, className: "text-[var(--color-success-text)]" },
-    { label: "Past", value: completedCount, className: "text-[var(--color-ink)]" },
+    { label: "New", value: upcomingCount, tone: "warning", filter: "pending" },
+    { label: "Active", value: activeTripsCount, tone: "success", filter: "active" },
+    { label: "Past", value: completedCount, tone: "neutral", filter: "completed" },
   ];
+  const late = attentionOptions.find((option) => option.value === "late");
 
   return (
     <div className="hidden md:block">
       <ListToolbar
         metrics={metrics}
+        attention={
+          late && {
+            label: "Late",
+            value: late.count,
+            filter: "late",
+            tone: "danger",
+          }
+        }
         search={search}
         onSearchChange={setSearch}
         searchPlaceholder="Search bookings..."

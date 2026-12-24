@@ -24,6 +24,7 @@ import { copyText } from "@/lib/utils/clipboard";
 export default function InvoicesTab() {
   const {
     filteredInvoices,
+    statusCounts,
     paginatedInvoices,
     loading,
     search,
@@ -74,22 +75,15 @@ export default function InvoicesTab() {
     [handleVoid, refetch]
   );
 
-  const draftCount = filteredInvoices.filter((i) => i.status === "draft").length;
-  const sentCount = filteredInvoices.filter((i) => i.status === "sent").length;
-  const paidCount = filteredInvoices.filter((i) => i.status === "paid").length;
+  const draftCount = statusCounts.draft ?? 0;
+  const sentCount = statusCounts.sent ?? 0;
+  const paidCount = statusCounts.paid ?? 0;
+  const overdueCount = statusCounts.overdue ?? 0;
 
   const metrics: ToolbarMetric[] = [
-    { label: "Draft", value: draftCount },
-    {
-      label: "Sent",
-      value: sentCount,
-      className: "text-[var(--color-primary-text)]",
-    },
-    {
-      label: "Paid",
-      value: paidCount,
-      className: "text-[var(--color-success-text)]",
-    },
+    { label: "Draft", value: draftCount, tone: "neutral", filter: "draft" },
+    { label: "Sent", value: sentCount, tone: "info", filter: "sent" },
+    { label: "Paid", value: paidCount, tone: "success", filter: "paid" },
   ];
 
   const openPaymentModal = (invoice: Invoice) => {
@@ -111,9 +105,9 @@ export default function InvoicesTab() {
             options: [
               { label: "Draft", value: "draft", count: draftCount },
               { label: "Sent", value: "sent", count: sentCount },
-              { label: "Partially Paid", value: "partially_paid" },
+              { label: "Partially Paid", value: "partially_paid", count: statusCounts.partially_paid ?? 0 },
               { label: "Paid", value: "paid", count: paidCount },
-              { label: "Overdue", value: "overdue" },
+              { label: "Overdue", value: "overdue", count: overdueCount },
               { label: "Void", value: "void" },
             ],
             value: statusFilter === "all" ? null : statusFilter,
@@ -131,6 +125,12 @@ export default function InvoicesTab() {
         <div className="hidden md:block">
           <ListToolbar
             metrics={metrics}
+            attention={{
+              label: "Overdue",
+              value: overdueCount,
+              filter: "overdue",
+              tone: "danger",
+            }}
             search={search}
             onSearchChange={setSearch}
             searchPlaceholder="Search invoice..."
@@ -141,9 +141,9 @@ export default function InvoicesTab() {
             filterOptions={[
               { label: "Draft", value: "draft", count: draftCount },
               { label: "Sent", value: "sent", count: sentCount },
-              { label: "Partially Paid", value: "partially_paid" },
+              { label: "Partially Paid", value: "partially_paid", count: statusCounts.partially_paid ?? 0 },
               { label: "Paid", value: "paid", count: paidCount },
-              { label: "Overdue", value: "overdue" },
+              { label: "Overdue", value: "overdue", count: overdueCount },
               { label: "Void", value: "void" },
             ]}
             action={

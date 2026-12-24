@@ -23,6 +23,7 @@ import {
   UserPlus,
   Check,
 } from "@phosphor-icons/react/ssr";
+import type { TaskQuickFilter } from "@/hooks/tasks/useTasksList";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import FilterDropdown from "@/components/ui/FilterDropdown";
@@ -48,6 +49,9 @@ interface TasksTabProps {
   setPriorityFilter: (val: string) => void;
   categoryFilter: string;
   setCategoryFilter: (val: string) => void;
+  /** Toolbar badges: only overdue or only unassigned tasks. */
+  quickFilter: TaskQuickFilter;
+  setQuickFilter: (val: TaskQuickFilter) => void;
   currentPage: number;
   setCurrentPage: (page: number | ((prev: number) => number)) => void;
   pageSize: number;
@@ -123,6 +127,8 @@ export default function TasksTab({
   setPriorityFilter,
   categoryFilter,
   setCategoryFilter,
+  quickFilter,
+  setQuickFilter,
   currentPage,
   setCurrentPage,
   pageSize,
@@ -191,9 +197,7 @@ export default function TasksTab({
   const categoryOptions = CATEGORIES.map((c) => ({ label: c.charAt(0).toUpperCase() + c.slice(1), value: c }));
 
   const toolbarMetrics: ToolbarMetric[] = [
-    { label: "Active", value: metrics.totalActive },
-    { label: "Overdue", value: metrics.overdue, className: "text-[var(--color-danger-text)]" },
-    { label: "Unassigned", value: metrics.unassigned, className: "text-[var(--color-warning-text)]" },
+    { label: "Unassigned", value: metrics.unassigned, tone: "warning", filter: "unassigned" },
   ];
 
   const getTaskActions = (task: Task): RowAction<Task>[] => {
@@ -269,7 +273,7 @@ export default function TasksTab({
   }
 
   // Empty list: keep the toolbar so New Task and the search stay reachable.
-  const filtering = !!search || !!priorityFilter || !!categoryFilter;
+  const filtering = !!search || !!priorityFilter || !!categoryFilter || !!quickFilter;
   const emptyState =
     tasks.length === 0 ? (
       <div className="p-12 text-center">
@@ -319,6 +323,14 @@ export default function TasksTab({
       <div className="hidden md:block">
         <ListToolbar
           metrics={toolbarMetrics}
+          attention={{
+            label: "Overdue",
+            value: metrics.overdue,
+            filter: "overdue",
+            tone: "danger",
+          }}
+          badgeValue={quickFilter || null}
+          onBadgeChange={(value) => setQuickFilter((value || "") as TaskQuickFilter)}
           search={search}
           onSearchChange={setSearch}
           searchPlaceholder="Search tasks..."

@@ -21,8 +21,31 @@ export interface SiteBrand {
   logo?: { src: string; width: number; height: number };
   /** Name in the app's top bar, in two tones like the logo. None: the RentalGarage wordmark. */
   appWordmark?: [string, string];
+  /** The brand's own logo art in light/dark versions (components/brand/BrandArt). */
+  art?: { wordmark: ThemedArt; mark: ThemedArt };
+  /** Browser tab, home-screen and install icons (files in /public). */
+  icons: SiteIcons;
   /** What the sign-in pages show. */
   signIn: SignInBrand;
+}
+
+/** One logo, see-through, in two versions: dark letters (light surfaces) and light letters (dark surfaces). */
+export interface ThemedArt {
+  onLight: string;
+  onDark: string;
+  /** Optional version for the Premium theme only (used in its place of onDark). */
+  onPremium?: string;
+  width: number;
+  height: number;
+}
+
+export interface SiteIcons {
+  ico: string;
+  png16: string;
+  png32: string;
+  /** 180×180, no transparency (iOS rounds the corners itself). */
+  apple: string;
+  manifest: string;
 }
 
 export interface SignInBrand {
@@ -51,7 +74,33 @@ export const RENTAL_GARAGE: SiteBrand = {
   description:
     "Enterprise-grade vehicle rental and fleet management platform. Streamline operations, boost revenue, and deliver exceptional service.",
   url: "https://rentalgarage.co.ke",
-  image: { url: "/og-image.jpg", alt: "Rental Garage - Enterprise Fleet Management" },
+  // Full address: page links point at rentalgarage.co.ke (the landing site, a separate
+  // project), but the picture lives in this app.
+  image: { url: "https://app.rentalgarage.co.ke/og-image.png", alt: "Rental Garage - Fleet management for car rental agencies" },
+  // The official logos. The emails use wordmark-on-dark.png too (backend app/core/brand.py).
+  art: {
+    wordmark: {
+      onLight: "/brand/rental-garage/wordmark-on-light.png",
+      onDark: "/brand/rental-garage/wordmark-on-dark.png",
+      // Premium: white "Rental", near-black "Garage" over the purple glow.
+      onPremium: "/brand/rental-garage/wordmark-on-premium.png",
+      width: 824,
+      height: 128,
+    },
+    mark: {
+      onLight: "/brand/rental-garage/mark-on-light.png",
+      onDark: "/brand/rental-garage/mark-on-dark.png",
+      width: 412,
+      height: 256,
+    },
+  },
+  icons: {
+    ico: "/favicon.ico",
+    png16: "/favicon-16x16.png",
+    png32: "/favicon-32x32.png",
+    apple: "/apple-touch-icon.png",
+    manifest: "/site.webmanifest",
+  },
   twitterHandle: "@rentalgarage",
   signIn: {
     initials: "RG",
@@ -77,6 +126,14 @@ export const ROYRIDE: SiteBrand = {
   logo: { src: "/brand/royride-logo.png", width: 724, height: 248 },
   // Typed, not the logo file: that one has a white background (wrong in dark theme).
   appWordmark: ["roy", "ride"],
+  // The blue "ri" and ring from Royride's own logo.
+  icons: {
+    ico: "/brand/royride/favicon.ico",
+    png16: "/brand/royride/favicon-16x16.png",
+    png32: "/brand/royride/favicon-32x32.png",
+    apple: "/brand/royride/apple-touch-icon.png",
+    manifest: "/brand/royride/site.webmanifest",
+  },
   signIn: {
     initials: "R",
     wordmark: ["Roy", "ride"],

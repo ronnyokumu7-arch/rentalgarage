@@ -7,6 +7,7 @@ import Image from "next/image";
 import { ShieldCheck, Lock, Sparkle as Sparkles } from "@phosphor-icons/react/ssr";
 import { motion } from "framer-motion";
 import { useSiteBrand } from "@/context/site-brand";
+import BrandArt from "@/components/brand/BrandArt";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -242,7 +243,7 @@ function TrustBadges() {
 
 export default function AuthLayout({ children }: AuthLayoutProps) {
   // On an agency's own address (e.g. app.royride.com) this shows that agency, not Rental Garage.
-  const { signIn, logo, name: siteName } = useSiteBrand();
+  const { signIn, logo, art, name: siteName } = useSiteBrand();
   const [namePart, accentPart] = signIn.wordmark;
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
@@ -275,6 +276,8 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
               priority
               className="h-12 w-auto rounded-ui"
             />
+          ) : art ? (
+            <BrandArt kind="wordmark" surface="dark" className="h-10" priority />
           ) : (
             <motion.div
               className="flex items-center gap-3"
@@ -440,6 +443,8 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
                 priority
                 className="h-10 w-auto"
               />
+            ) : art ? (
+              <BrandArt kind="wordmark" surface="light" className="h-9" priority />
             ) : (
               <>
                 <div className="auth-brand-mark w-10 h-10 rounded-ui bg-gradient-brand flex items-center justify-center text-white font-bold text-sm">

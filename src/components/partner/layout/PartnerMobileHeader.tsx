@@ -1,10 +1,15 @@
 // src/components/partner/layout/PartnerMobileHeader.tsx
+"use client";
+
 import { List } from "@phosphor-icons/react";
 import ThemeToggle from "@/components/layout/ThemeToggle";
+import BrandArt from "@/components/brand/BrandArt";
+import { useSiteBrand } from "@/context/site-brand";
 
 export default function PartnerMobileHeader({ onOpenMenu }: { onOpenMenu: () => void }) {
+  const { art } = useSiteBrand();
   return (
-    <header className="md:hidden sticky top-0 z-30 flex items-center justify-between p-4 bg-surface border-b border-surface-border">
+    <header className="md:hidden sticky top-0 z-30 flex items-center justify-between p-4 bg-[var(--color-partner-header,var(--color-surface))] backdrop-blur-md border-b border-surface-border">
       <button
         type="button"
         onClick={onOpenMenu}
@@ -13,7 +18,14 @@ export default function PartnerMobileHeader({ onOpenMenu }: { onOpenMenu: () => 
       >
         <List size={24} weight="bold" />
       </button>
-      <span className="font-display font-bold text-lg text-ink-primary tracking-tight">Partner Portal</span>
+      {art ? (
+        <span className="flex flex-col items-center gap-0.5">
+          <BrandArt kind="wordmark" className="h-5" priority />
+          <span className="text-2xs font-semibold uppercase tracking-wider text-primary leading-none">Partner</span>
+        </span>
+      ) : (
+        <span className="font-display font-bold text-lg text-ink-primary tracking-tight">Partner Portal</span>
+      )}
       <ThemeToggle />
     </header>
   );

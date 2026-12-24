@@ -7,8 +7,8 @@ import SiteMark from "@/components/brand/SiteMark";
 import { useSiteBrand } from "@/context/site-brand";
 
 export default function PartnerBrand() {
-  const { name, signIn, logo } = useSiteBrand();
-  if (logo) {
+  const { name, signIn, logo, art } = useSiteBrand();
+  if (logo || art) {
     return (
       <Link href="/partner/dashboard" className="flex flex-col items-start gap-1">
         <SiteMark />

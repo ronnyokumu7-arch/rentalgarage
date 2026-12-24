@@ -53,15 +53,16 @@ function ShellInner({ children, navItems }: { children: ReactNode; navItems: Nav
   };
 
   return (
-    <div className="min-h-screen text-ink flex transition-colors duration-300 bg-bg">
+    <div className="min-h-screen text-ink flex transition-colors duration-300 bg-[var(--color-shell,var(--color-bg))]">
       {/* Desktop Sidebar */}
       {/* Icon rail, VS Code style. Its width is set here only; the sidebar fills it. */}
-      <div className="hidden lg:block fixed inset-y-0 left-0 z-40 w-[50px]">
+      <div className="app-rail-wrap hidden lg:block fixed inset-y-0 left-0 z-40 w-[50px]">
         <Sidebar navItems={navItems} />
       </div>
 
       {/* Main Content — this column owns the scroll */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-[50px] h-screen overflow-hidden">
+      {/* app-canvas: the Premium theme's glow panel (globals.css). */}
+      <div className="app-canvas flex-1 flex flex-col min-w-0 lg:pl-[50px] h-screen overflow-hidden">
         {/* TopBar is sticky within its own column, and the column is the scroll parent */}
         <Topbar pageTitle={header.title} pageDescription={header.description} onInfoClick={header.onInfoClick} />
 

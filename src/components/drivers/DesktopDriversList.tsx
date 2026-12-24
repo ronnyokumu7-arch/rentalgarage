@@ -12,8 +12,9 @@ import {
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { statusOf, DRIVER_STATUS, AVATAR_TONE, licenceStatus } from "@/lib/status";
-import type { DriverListItem, DriverStatus } from "@/lib/types";
+import { AVATAR_TONE, licenceStatus } from "@/lib/status";
+import type { DriverListItem } from "@/lib/types";
+import { driverStatusInfo } from "@/lib/drivers/shownStatus";
 import TableLink from "@/components/ui/TableLink";
 import { COL } from "@/components/ui/tableColumns";
 import { displayPhone } from "@/lib/phone";
@@ -54,7 +55,7 @@ interface DesktopDriversListProps {
   totalPages: number;
   totalItems: number;
   pageSize: number;
-  driverMetrics: { total: number; available: number; onTrip: number };
+  driverMetrics: { total: number; available: number; onTrip: number; inactive: number; overdueTrip: number };
   onAddDriver: () => void;
   onEditDriver: (id: number) => void;
   getDriverActions: (driver: DriverListItem & { verification_status?: string }) => RowAction<DriverListItem>[];
@@ -80,9 +81,16 @@ export default function DesktopDriversList({
   const isFiltering = search.trim() !== "" || statusFilter !== null;
 
   const metrics: ToolbarMetric[] = [
-    { label: "Drivers", value: driverMetrics.total },
-    { label: "Available", value: driverMetrics.available, className: "text-[var(--color-success-text)]" },
-    { label: "On Trip", value: driverMetrics.onTrip, className: "text-[var(--color-primary-text)]" },
+    { label: "Available", value: driverMetrics.available, tone: "success", filter: "available" },
+    { label: "On Trip", value: driverMetrics.onTrip, tone: "brand", filter: "on_trip" },
+    // Only while some Available drivers have an expired licence.
+    ...(driverMetrics.inactive > 0 || statusFilter === "inactive"
+      ? [{ label: "Inactive", value: driverMetrics.inactive, tone: "danger" as const, filter: "inactive" }]
+      : []),
+    // Only while a driver's trip is past its return time.
+    ...(driverMetrics.overdueTrip > 0 || statusFilter === "overdue_trip"
+      ? [{ label: "Overdue Trip", value: driverMetrics.overdueTrip, tone: "warning" as const, filter: "overdue_trip" }]
+      : []),
   ];
 
   return (
@@ -95,7 +103,7 @@ export default function DesktopDriversList({
         filterId="driver-status"
         filterLabel="Status"
         filterValue={statusFilter}
-        onFilterChange={(v) => setStatusFilter(v as DriverStatus | "")}
+        onFilterChange={setStatusFilter}
         filterOptions={statusOptions}
         action={
           <PrimaryActionButton icon={UserPlus} onClick={onAddDriver}>
@@ -148,7 +156,7 @@ export default function DesktopDriversList({
                 cell: ({ row }) => {
                   const driver = row.original;
                   // The avatar takes the driver's status colour, the same as their Status pill.
-                  const status = statusOf(DRIVER_STATUS, driver.status);
+                  const status = driverStatusInfo(driver);
                   return (
                     <div className="flex items-center gap-3 min-w-0">
                       <div
@@ -234,7 +242,7 @@ export default function DesktopDriversList({
                 header: "Status",
                 accessorKey: "status",
                 meta: COL.status,
-                cell: ({ row }) => <StatusBadge look="label" {...statusOf(DRIVER_STATUS, row.original.status)} />,
+                cell: ({ row }) => <StatusBadge look="label" {...driverStatusInfo(row.original)} />,
               },
               /* 7. Joined */
               {

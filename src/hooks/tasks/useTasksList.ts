@@ -27,6 +27,14 @@ const getStartOfWeek = (date: Date) => {
 };
 const getStartOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
 
+export type TaskQuickFilter = "" | "overdue" | "unassigned";
+
+/** Not done and past its due date. */
+export const isOverdue = (task: Task, now = new Date()) =>
+  task.status !== "completed" && !!task.due_date && new Date(task.due_date) < now;
+
+const isUnassigned = (task: Task) => task.status === "unassigned" || task.user_id === null;
+
 export function useTasksList() {
   // --- State: View & Pagination ---
   const [activeTab, setActiveTab] = useState<TaskTab>("tasks");
@@ -39,6 +47,8 @@ export function useTasksList() {
   const [categoryFilter, setCategoryFilter] = useState<string>("");
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("");
+  // Toolbar badges on the Tasks tab: only overdue, or only unassigned.
+  const [quickFilter, setQuickFilter] = useState<TaskQuickFilter>("");
 
   // --- State: Data & UI ---
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -125,12 +135,15 @@ export function useTasksList() {
         (task.description && task.description.toLowerCase().includes(searchLower)) ||
         assigneeName.includes(searchLower);
 
+      if (activeTab === "tasks" && quickFilter === "overdue" && !isOverdue(task, now)) return false;
+      if (activeTab === "tasks" && quickFilter === "unassigned" && !isUnassigned(task)) return false;
+
       const matchesPriority = activeTab === "completed" || !priorityFilter || task.priority === priorityFilter;
       const matchesCategory = activeTab === "completed" || !categoryFilter || task.category === categoryFilter;
 
       return matchesSearch && matchesPriority && matchesCategory;
     });
-  }, [tasks, users, activeTab, selectedUserId, timeFilter, search, priorityFilter, categoryFilter]);
+  }, [tasks, users, activeTab, selectedUserId, timeFilter, search, priorityFilter, categoryFilter, quickFilter]);
 
   // --- Pagination ---
   const totalPages = Math.ceil(filteredTasks.length / pageSize) || 1;
@@ -144,10 +157,8 @@ export function useTasksList() {
     const now = new Date();
 
     const globalActive = tasks.filter((t) => t.status !== "completed").length;
-    const globalOverdue = tasks.filter(
-      (t) => t.status !== "completed" && t.due_date && new Date(t.due_date) < now
-    ).length;
-    const globalUnassigned = tasks.filter((t) => t.status === "unassigned" || t.user_id === null).length;
+    const globalOverdue = tasks.filter((t) => isOverdue(t, now)).length;
+    const globalUnassigned = tasks.filter(isUnassigned).length;
 
     const userMetrics = { total: 0, overdue: 0, completed: 0 };
     if (selectedUserId) {
@@ -262,7 +273,7 @@ export function useTasksList() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, priorityFilter, categoryFilter, selectedUserId, timeFilter, activeTab]);
+  }, [search, priorityFilter, categoryFilter, selectedUserId, timeFilter, activeTab, quickFilter]);
 
   return {
     activeTab,
@@ -281,6 +292,8 @@ export function useTasksList() {
     setSelectedUserId,
     timeFilter,
     setTimeFilter,
+    quickFilter,
+    setQuickFilter,
     loading,
     users,
     tasks,

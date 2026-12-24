@@ -253,7 +253,6 @@ export default function MobileClientsList({
   // Status filter: the statuses (pending and archived are listed separately), then two extra views.
   const filterOptions = [
     ...statusOptions.filter((opt) => opt.value !== "pending" && opt.value !== "inactive"),
-    { label: "With Booking", value: "with_booking" },
     { label: "Archived", value: "inactive" },
   ];
   const placeholder = activeTab === "corporate" ? "Search corporate clients..." : "Search clients...";

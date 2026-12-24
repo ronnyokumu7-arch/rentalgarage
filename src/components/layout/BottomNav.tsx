@@ -80,7 +80,7 @@ export default function BottomNav({ navItems }: BottomNavProps) {
     "var(--color-ink-muted)";
 
   return (
-    <div className="relative bg-[var(--color-surface)]/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.06)]">
+    <div className="app-bottomnav relative bg-[var(--color-surface)]/90 backdrop-blur-xl shadow-[0_-4px_24px_rgba(0,0,0,0.06)]">
       <nav className="relative flex items-center justify-around h-[68px] px-2" aria-label="Primary navigation">
         {/* ✅ Feather-thin masked border — always visible, color reflects active route */}
         <div
@@ -108,7 +108,8 @@ export default function BottomNav({ navItems }: BottomNavProps) {
               aria-label={displayLabel}
             >
               <div
-                className={`flex items-center justify-center px-3.5 py-1.5 rounded-full transition-all duration-200 ${
+                data-active={active || undefined}
+                className={`bottomnav-pill flex items-center justify-center px-3.5 py-1.5 rounded-full transition-all duration-200 ${
                   active
                     ? "text-[var(--color-primary)] bg-[var(--color-primary-muted)]/60"
                     : "text-[var(--color-ink-muted)]"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSiteBrand } from "@/context/site-brand";
+import BrandArt from "@/components/brand/BrandArt";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -71,7 +72,9 @@ interface TopbarProps {
 
 export default function Topbar({ pageTitle, pageDescription, onInfoClick }: TopbarProps) {
   // "All" scope mark: the site's initials (RG, or R on app.royride.com).
-  const brandInitials = useSiteBrand().signIn.initials;
+  const siteBrand = useSiteBrand();
+  const brandInitials = siteBrand.signIn.initials;
+  const hasBrandArt = Boolean(siteBrand.art);
   const { user, tenant, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
@@ -214,6 +217,7 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
 
   const renderScopeMark = (scope: SearchScope, size: number = 13) => {
     if (scope.isBrand) {
+      if (hasBrandArt) return <BrandArt kind="mark" className="h-3 flex-shrink-0" />;
       return (
         <span
           className="text-primary font-black flex items-center justify-center flex-shrink-0"
@@ -241,7 +245,7 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
     <>
       <header
         className={`
-          sticky top-0 z-40 bg-bg
+          sticky top-0 z-40 bg-[var(--color-topbar,var(--color-bg))]
           transition-all duration-300
           sm:h-16
           ${hasPageHeader && mobileHeaderExpanded ? "h-auto" : "h-14"}
@@ -262,7 +266,7 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
               </div>
 
               <div className="flex items-center gap-1.5 flex-shrink-0">
-                <ThemeToggle />
+                <ThemeToggle saveToAccount />
                 <NotificationDropdown /> {/* ✅ Mobile Expanded Header */}
                 <button
                   onClick={() => setMobileSearchOpen(true)}
@@ -429,7 +433,7 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0 ml-auto">
-              <ThemeToggle />
+              <ThemeToggle saveToAccount />
               <div className="w-px h-6 bg-surface-border mx-0.5 sm:mx-1" />
               <NotificationDropdown /> {/* ✅ Desktop Header */}
               <div className="w-px h-6 bg-surface-border mx-0.5 sm:mx-1 hidden lg:block" />

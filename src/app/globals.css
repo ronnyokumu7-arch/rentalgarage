@@ -4,6 +4,10 @@
 /* Type scale: every font size (text-3xs … text-6xl) is defined here. */
 @import "./typography.css";
 
+/* dark: utilities follow the theme picked in the app (a class on <html>), not the
+   computer's setting. Premium is a dark theme too. */
+@custom-variant dark (&:where(.dark, .dark *, .premium, .premium *));
+
 /* Brand tokens -> Tailwind utilities (bg-*, text-*, border-*, ring-*, with hover:/focus:/opacity).
    "reference": no variables are emitted here; values come from the :root / .dark blocks below,
    so dark mode keeps working and no new colours can be introduced. */
@@ -234,6 +238,8 @@
   --color-bg: #f7f4f0;
   --color-bg-elevated: #f0ede8;
   --color-bg-gradient: linear-gradient(160deg, #f7f4f0 0%, #f0ede8 50%, #e8e4de 100%);
+  /* Desktop frame around the app panel */
+  --color-shell: #ebe6df;
 
   --color-surface: #ffffff;
   --color-surface-warm: #fdfcfa;
@@ -372,7 +378,8 @@
    🌙 DARK MODE - VS Code Premium
    ═══════════════════════════════════════════════════════════ */
 
-.dark {
+.dark,
+.premium {
   /* ── PRIMARY - Glowing Purple ──────────────────────────── */
   --color-primary: #a78bfa;
   --color-primary-hover: #8b5cf6;
@@ -396,6 +403,8 @@
   --color-bg: #0e0c0a;
   --color-bg-elevated: #1a1714;
   --color-bg-gradient: linear-gradient(160deg, #0e0c0a 0%, #1a1714 50%, #221f1b 100%);
+  /* Desktop frame around the app panel */
+  --color-shell: #080706;
 
   --color-surface: #1a1714;
   --color-surface-warm: #221f1b;
@@ -502,6 +511,201 @@
 
   --shadow-focus: 0 0 0 2px #1a1714, 0 0 0 4px #a78bfa;
   --shadow-focus-ring: 0 0 0 3px rgba(167, 139, 250, 0.3);
+}
+
+/* ══════════════════════════════════════════════════════════
+   ✨ PREMIUM - dark, with a brand glow (purple + gold)
+   Everything from Dark above, then these on top. The glow sits
+   behind the top of the app frame (.app-canvas), Canva-style.
+   ═══════════════════════════════════════════════════════════ */
+
+.premium {
+  --color-bg: #0c0a12;
+  --color-bg-elevated: #15121d;
+  --color-bg-gradient: linear-gradient(160deg, #0c0a12 0%, #15121d 50%, #1d1928 100%);
+
+  --color-surface: #16131f;
+  --color-surface-warm: #1c1827;
+  --color-surface-hover: #241f31;
+  --color-surface-active: #2b2539;
+  --color-surface-sunken: #100e17;
+
+  --color-surface-border: rgba(237, 233, 254, 0.07);
+  --color-surface-border-strong: rgba(237, 233, 254, 0.12);
+  --color-surface-border-subtle: rgba(237, 233, 254, 0.04);
+
+  /* App frame (DashboardShell): the outer frame and icon rail sit a shade darker than the
+     canvas, and the top bar is see-through so the glow shows behind it. Other themes
+     leave these unset, so the frame falls back to --color-bg. */
+  --color-rail: #08070c;
+  --color-shell: #08070c;
+  --color-topbar: transparent;
+  --color-partner-header: rgba(8, 7, 12, 0.78);
+  /* The page header sits on the glow; it turns glassy only once it sticks while scrolling. */
+  --color-pageheader: transparent;
+
+  /* Buttons and cards: richer brand purple, a soft glow, and a hairline top highlight. */
+  --color-primary-gradient: linear-gradient(135deg, #9d6bff 0%, #7c3aed 55%, #5b21b6 100%);
+  --shadow-btn-primary:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 6px 20px -6px rgba(139, 92, 246, 0.7);
+  --shadow-card:
+    inset 0 1px 0 rgba(237, 233, 254, 0.04), 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+  --shadow-card-hover:
+    inset 0 1px 0 rgba(237, 233, 254, 0.06), 0 10px 30px -10px rgba(124, 58, 237, 0.35), 0 1px 3px rgba(0, 0, 0, 0.5);
+  --color-canvas-glow:
+    radial-gradient(60% 540px at 12% -140px, rgba(124, 58, 237, 0.75), transparent 70%),
+    radial-gradient(42% 460px at 90% -120px, rgba(245, 158, 11, 0.42), transparent 70%),
+    radial-gradient(95% 680px at 50% -280px, rgba(109, 40, 217, 0.6), transparent 75%),
+    radial-gradient(50% 480px at 100% 105%, rgba(124, 58, 237, 0.2), transparent 70%);
+}
+
+.premium .app-canvas {
+  background: var(--color-canvas-glow), var(--color-bg) !important;
+}
+/* The page header, once stuck while scrolling: solid, not frosted glass. It paints the
+   same glow as the panel, both pinned to the screen, so it blends into the background
+   and nothing shows through it. (It only sticks on desktop.) */
+@media (min-width: 1024px) {
+  .premium .app-canvas {
+    background-attachment: fixed !important;
+  }
+  .premium [data-stuck] {
+    background: var(--color-canvas-glow), var(--color-bg) !important;
+    background-attachment: fixed !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Page titles: a soft light-to-lavender sheen. */
+.premium .page-title {
+  background: linear-gradient(90deg, #f5f3ff 0%, #ddd6fe 55%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+/* Current sidebar item (Dark and Premium): no colour fill, just a soft light behind it. */
+:is(.dark, .premium) .rail-btn[aria-current="page"] {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(255, 255, 255, 0.02) 55%,
+    rgba(255, 255, 255, 0) 100%
+  ) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 16px -6px rgba(255, 255, 255, 0.08);
+}
+:is(.dark, .premium) .rail-btn[aria-current="page"] svg {
+  color: #ffffff !important;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.25));
+}
+
+/* Partner portal: the page scrolls, so the glow panel scrolls with it (like Canva).
+   Desktop, every theme: a rounded panel beside the sidebar. */
+.premium .partner-canvas {
+  background: var(--color-canvas-glow), var(--color-bg) !important;
+}
+@media (min-width: 768px) {
+  .partner-canvas {
+    background-color: var(--color-bg);
+    margin: 8px 8px 8px 0;
+    min-height: calc(100vh - 16px);
+    border-radius: var(--radius-ui);
+    border: 1px solid var(--color-surface-border);
+  }
+}
+:is(.dark, .premium) .partner-nav-item[aria-current="page"] {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(255, 255, 255, 0.02) 55%,
+    rgba(255, 255, 255, 0) 100%
+  ) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 16px -6px rgba(255, 255, 255, 0.08);
+}
+:is(.dark, .premium) .partner-nav-item[aria-current="page"] svg {
+  color: #ffffff !important;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.25));
+}
+
+/* Phone bottom nav: dark glass with a purple-to-gold hairline on top; the current
+   tab is a glowing brand pill. */
+.premium .app-bottomnav {
+  background: rgba(8, 7, 12, 0.82) !important;
+  box-shadow: 0 -10px 30px -12px rgba(124, 58, 237, 0.35);
+}
+.premium .app-bottomnav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(167, 139, 250, 0.7) 30%,
+    rgba(251, 191, 36, 0.6) 75%,
+    transparent
+  );
+  z-index: 1;
+}
+.premium .bottomnav-pill[data-active] {
+  background: var(--color-primary-gradient) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px -4px rgba(139, 92, 246, 0.8);
+}
+
+/* Desktop, every theme: the stuck page header's background reaches the panel walls
+   (over the page's 2rem side gutter), so content never peeks past its edges while
+   scrolling. Background only: the header's text and buttons don't move. */
+@media (min-width: 1024px) {
+  [data-stuck]::before {
+    content: "";
+    position: absolute;
+    inset: 0 -2rem;
+    z-index: -1;
+    background: inherit;
+    pointer-events: none;
+  }
+  /* Below it, a short fade in the same background: content melts away as it slides
+     under the header, instead of a hard shadow line. */
+  [data-stuck]::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: -2rem;
+    right: -2rem;
+    height: 1.5rem;
+    background: inherit;
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+    mask-image: linear-gradient(to bottom, #000, transparent);
+    pointer-events: none;
+  }
+}
+
+/* Desktop, every theme: one rounded panel from top to bottom, with the icon rail
+   inside it (like VS Code's activity bar), on the darker --color-shell frame. The
+   panel keeps its 50px left padding for the rail, and the rail sits over that strip.
+   Premium: the rail is see-through with a faint tint, so the glow runs behind it. */
+@media (min-width: 1024px) {
+  .app-canvas {
+    background-color: var(--color-bg);
+    margin: 8px;
+    height: calc(100vh - 16px) !important;
+    border-radius: var(--radius-ui);
+    border: 1px solid var(--color-surface-border);
+  }
+  .app-rail-wrap {
+    top: 9px;
+    bottom: 9px;
+    left: 9px;
+    border-radius: var(--radius-ui) 0 0 var(--radius-ui);
+    overflow: hidden;
+  }
+  .premium .app-rail-wrap > aside {
+    background: rgba(8, 7, 12, 0.35) !important;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -1144,4 +1348,26 @@ body[data-pullup-open="true"] [data-fab-stack] {
   opacity: 0 !important;
   pointer-events: none !important;
   transform: translateY(20px) !important;
+}
+
+/* Brand logo in two versions (components/brand/BrandArt): dark letters on the
+   light theme, light letters on the dark theme. The theme is a class on <html>. */
+.brand-art-dark {
+  display: none;
+}
+:is(.dark, .premium) .brand-art-light {
+  display: none;
+}
+:is(.dark, .premium) .brand-art-dark {
+  display: block;
+}
+/* Premium has its own logo version where the brand gives one (see BrandArt). */
+.brand-art-premium {
+  display: none;
+}
+.premium .brand-art-premium {
+  display: block;
+}
+.premium .brand-art-not-premium {
+  display: none;
 }

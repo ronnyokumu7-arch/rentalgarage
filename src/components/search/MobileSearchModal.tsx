@@ -2,6 +2,7 @@
 "use client";
 
 import { useSiteBrand } from "@/context/site-brand";
+import BrandArt from "@/components/brand/BrandArt";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -78,7 +79,9 @@ interface MobileSearchModalProps {
 
 export default function MobileSearchModal({ open, onClose }: MobileSearchModalProps) {
   // "All" scope mark: the site's initials (RG, or R on app.royride.com).
-  const brandInitials = useSiteBrand().signIn.initials;
+  const siteBrand = useSiteBrand();
+  const brandInitials = siteBrand.signIn.initials;
+  const hasBrandArt = Boolean(siteBrand.art);
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -163,6 +166,7 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
   // Scope mark renderer
   const renderScopeMark = (scope: SearchScopeDef, size: number = 12) => {
     if (scope.isBrand) {
+      if (hasBrandArt) return <BrandArt kind="mark" className="h-3 flex-shrink-0" />;
       return (
         <span
           className="text-primary font-black flex items-center justify-center flex-shrink-0"

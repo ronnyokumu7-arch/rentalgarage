@@ -250,6 +250,7 @@ export default function FleetPage() {
             totalPages={fleet.totalPages}
             filteredVehicles={fleet.filteredVehicles}
             paginatedVehicles={fleet.paginatedVehicles}
+            vehicles={fleet.vehicles}
             totalVehicles={fleet.totalVehicles}
             availableVehicles={fleet.availableVehicles}
             rentedVehicles={fleet.rentedVehicles}

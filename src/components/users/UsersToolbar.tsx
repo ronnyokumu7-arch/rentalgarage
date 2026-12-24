@@ -24,16 +24,15 @@ export default function UsersToolbar({
   departmentFilter,
   setDepartmentFilter,
   departmentOptions,
-  totalUsers,
+  totalUsers: _totalUsers,
   activeUsers,
   inactiveUsers,
   onQuickAdd,
   onInvite,
 }: UsersToolbarProps) {
   const metrics: ToolbarMetric[] = [
-    { label: "Team", value: totalUsers },
-    { label: "Active", value: activeUsers, className: "text-[var(--color-success-text)]" },
-    { label: "Inactive", value: inactiveUsers, className: "text-[var(--color-danger-text)]" },
+    { label: "Active", value: activeUsers, tone: "success" },
+    { label: "Inactive", value: inactiveUsers, tone: "danger" },
   ];
 
   // ✅ Single Category filter — Executive first, then departments.

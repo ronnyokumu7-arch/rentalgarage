@@ -128,7 +128,7 @@ export default function PageHeader({
     <div
       ref={ref}
       data-stuck={stuck || undefined}
-      className={`mb-6 lg:sticky lg:top-0 lg:z-30 lg:-mt-4 lg:pt-4 bg-bg ${className}`}
+      className={`mb-6 lg:sticky lg:top-0 lg:z-30 lg:-mt-4 lg:pt-4 bg-[var(--color-pageheader,var(--color-bg))] backdrop-blur-md ${className}`}
     >
       {/* Breadcrumb */}
       {breadcrumb.length > 0 && (
@@ -169,7 +169,9 @@ export default function PageHeader({
             </div>
           )}
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold text-ink-primary leading-tight truncate">{title}</h1>
+            <h1 className="page-title text-xl sm:text-2xl font-bold text-ink-primary leading-tight truncate">
+              {title}
+            </h1>
             {subtitle && <p className="text-sm text-ink-muted mt-0.5 leading-snug break-words">{subtitle}</p>}
           </div>
         </div>
@@ -196,12 +198,8 @@ export default function PageHeader({
         )}
       </div>
 
-      {/* Divider — gains a soft shadow once the header is frozen and content slides under it */}
-      <div
-        className={`mt-4 h-px bg-surface-border transition-shadow duration-200 ${
-          stuck ? "lg:shadow-[var(--shadow-md)]" : ""
-        }`}
-      />
+      {/* Divider. Once the header is frozen, content fades out beneath it (globals.css, [data-stuck]::after). */}
+      <div className="mt-4 h-px bg-surface-border" />
     </div>
   );
 }

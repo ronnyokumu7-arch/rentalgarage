@@ -21,7 +21,7 @@ export default function ThemeColorSync() {
   useEffect(() => {
     if (!resolvedTheme) return;
 
-    const color = resolvedTheme === "dark" ? "#0E0C0A" : "#F7F4F0";
+    const color = resolvedTheme === "premium" ? "#08070C" : resolvedTheme === "dark" ? "#0E0C0A" : "#F7F4F0";
 
     // Remove any stale media-scoped tags (left over from a previous render
     // before this fix was in place, or from any other source injecting them).

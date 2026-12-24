@@ -7,12 +7,34 @@ import { confirmAction } from "@/lib/utils/confirmAction";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 import { copyText } from "@/lib/utils/clipboard";
+import { useStatusCounts } from "@/hooks/useStatusCounts";
+
+const matchesSearch = (invoice: Invoice, search: string) => {
+  if (!search) return true;
+  const q = search.toLowerCase();
+  return (
+    invoice.invoice_number.toLowerCase().includes(q) ||
+    !!invoice.booking_id?.toString().includes(q) ||
+    ("booking_ref" in invoice &&
+      String((invoice as any).booking_ref)
+        .toLowerCase()
+        .includes(q)) ||
+    ("client_name" in invoice &&
+      String((invoice as any).client_name)
+        .toLowerCase()
+        .includes(q))
+  );
+};
+
+const invoiceStatusOf = (invoice: Invoice) => invoice.status;
 
 export function useInvoices() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<InvoiceStatus | "all">("all");
+  // Which status the rows were fetched for, so the toolbar counts know a full list.
+  const [fetchedFor, setFetchedFor] = useState<InvoiceStatus | "all">("all");
   const [currentPage, setCurrentPage] = useState(1);
 
   const pageSize = 10;
@@ -29,6 +51,7 @@ export function useInvoices() {
 
         const data = await invoicesApi.list(params);
         setInvoices(data || []);
+        setFetchedFor(statusFilter);
       } catch (error) {
         console.error("Failed to load invoices", error);
         // Only show error toasts on manual fetches, not silent background polls
@@ -48,32 +71,28 @@ export function useInvoices() {
   // Re-reads quietly when invoices change anywhere.
   useLiveRefresh(fetchInvoices, true, ["invoices"]);
 
+  const matchesOtherFilters = useCallback((i: Invoice) => matchesSearch(i, search), [search]);
+  const { counts: statusCounts, rowsForAll } = useStatusCounts({
+    rows: invoices,
+    rowsUnfiltered: fetchedFor === "all",
+    statusFilter,
+    statusOf: invoiceStatusOf,
+    matches: matchesOtherFilters,
+  });
+
   const filteredInvoices = useMemo(() => {
-    let result = invoices;
+    let result = rowsForAll;
 
     if (statusFilter !== "all") {
       result = result.filter((i) => i.status === statusFilter);
     }
 
     if (search) {
-      const q = search.toLowerCase();
-      result = result.filter(
-        (i) =>
-          i.invoice_number.toLowerCase().includes(q) ||
-          i.booking_id?.toString().includes(q) ||
-          ("booking_ref" in i &&
-            String((i as any).booking_ref)
-              .toLowerCase()
-              .includes(q)) ||
-          ("client_name" in i &&
-            String((i as any).client_name)
-              .toLowerCase()
-              .includes(q))
-      );
+      result = result.filter((i) => matchesSearch(i, search));
     }
 
     return result;
-  }, [invoices, search, statusFilter]);
+  }, [rowsForAll, search, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredInvoices.length / pageSize));
   const paginatedInvoices = useMemo(() => {
@@ -135,6 +154,7 @@ export function useInvoices() {
 
   return {
     filteredInvoices,
+    statusCounts,
     paginatedInvoices,
     loading,
     search,

@@ -7,12 +7,31 @@ import { confirmAction } from "@/lib/utils/confirmAction";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 import { copyText } from "@/lib/utils/clipboard";
+import { useStatusCounts } from "@/hooks/useStatusCounts";
+
+const contractStatusOf = (contract: Contract) => contract.status as string;
+
+const matchesSearch = (c: Contract, search: string) => {
+  if (!search) return true;
+  const q = search.toLowerCase();
+  return (
+    c.contract_number.toLowerCase().includes(q) ||
+    !!(c.booking_number && c.booking_number.toLowerCase().includes(q)) ||
+    !!c.booking_id?.toString().includes(q) ||
+    ("booking_ref" in c &&
+      String((c as any).booking_ref)
+        .toLowerCase()
+        .includes(q))
+  );
+};
 
 export function useContracts() {
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ContractStatus | "all">("all");
+  // Which status the rows were fetched for, so the toolbar counts know a full list.
+  const [fetchedFor, setFetchedFor] = useState<ContractStatus | "all">("all");
   const [currentPage, setCurrentPage] = useState(1);
 
   const pageSize = 10;
@@ -38,6 +57,7 @@ export function useContracts() {
         });
 
         setContracts(normalizedData);
+        setFetchedFor(statusFilter);
       } catch {
         // Only show error toasts on manual fetches, not silent background polls
         if (!silent) {
@@ -57,29 +77,28 @@ export function useContracts() {
   useLiveRefresh(fetchContracts, true, ["contracts"]);
 
   // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
+  const matchesOtherFilters = useCallback((c: Contract) => matchesSearch(c, search), [search]);
+  const { counts: statusCounts, rowsForAll } = useStatusCounts({
+    rows: contracts,
+    rowsUnfiltered: fetchedFor === "all",
+    statusFilter,
+    statusOf: contractStatusOf,
+    matches: matchesOtherFilters,
+  });
+
   const filteredContracts = useMemo(() => {
-    let result = contracts;
+    let result = rowsForAll;
 
     if (statusFilter !== "all") {
       result = result.filter((c) => c.status === statusFilter);
     }
 
     if (search) {
-      const q = search.toLowerCase();
-      result = result.filter(
-        (c) =>
-          c.contract_number.toLowerCase().includes(q) ||
-          (c.booking_number && c.booking_number.toLowerCase().includes(q)) ||
-          c.booking_id?.toString().includes(q) ||
-          ("booking_ref" in c &&
-            String((c as any).booking_ref)
-              .toLowerCase()
-              .includes(q))
-      );
+      result = result.filter((c) => matchesSearch(c, search));
     }
 
     return result;
-  }, [contracts, search, statusFilter]);
+  }, [rowsForAll, search, statusFilter]);
 
   // ✅ Desktop pagination slicing
   const totalPages = Math.max(1, Math.ceil(filteredContracts.length / pageSize));
@@ -208,6 +227,7 @@ export function useContracts() {
 
   return {
     filteredContracts,
+    statusCounts,
     paginatedContracts,
     loading,
     search,

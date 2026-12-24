@@ -70,6 +70,8 @@ interface DesktopFleetListProps {
   totalPages: number;
   filteredVehicles: Vehicle[];
   paginatedVehicles: Vehicle[];
+  /** Every car (not just the filtered ones), so the counts hold while filtering. */
+  vehicles: Vehicle[];
   totalVehicles: number;
   availableVehicles: number;
   rentedVehicles: number;
@@ -96,10 +98,10 @@ export default function DesktopFleetList({
   totalPages,
   filteredVehicles,
   paginatedVehicles,
+  vehicles,
   totalVehicles: _totalVehicles,
   availableVehicles,
   rentedVehicles,
-  mileageDueCount = 0,
   setGarageVehicle,
   setGarageModalOpen,
   handleStatusAction,
@@ -109,25 +111,27 @@ export default function DesktopFleetList({
 }: DesktopFleetListProps) {
   const router = useRouter();
 
-  const garageVehiclesCount = useMemo(
-    () => filteredVehicles.filter((v) => v.mileage_due || v.status === "maintenance").length,
-    [filteredVehicles]
+  const garageCount = useMemo(() => vehicles.filter((v) => v.status === "maintenance").length, [vehicles]);
+  // Same rule as the "Needs Attention" filter: awaiting activation or a mileage update.
+  const needsAttentionCount = useMemo(
+    () => vehicles.filter((v) => v.status === "pending_activation" || v.mileage_due === true).length,
+    [vehicles]
   );
 
-  // ✅ Metrics for the shared ListToolbar
+  // Badges for the shared ListToolbar; each one filters the table.
   const metrics: ToolbarMetric[] = [
-    { label: "Available", value: availableVehicles, className: "text-blue-500" },
-    { label: "Rented", value: rentedVehicles, className: "text-emerald-500" },
-    { label: "Garage", value: garageVehiclesCount, className: "text-amber-500" },
-    ...(mileageDueCount > 0 ? [{ label: "Update Mileage", value: mileageDueCount, className: "text-orange-500" }] : []),
+    { label: "Available", value: availableVehicles, tone: "success", filter: "available" },
+    { label: "Rented", value: rentedVehicles, tone: "brand", filter: "rented" },
+    { label: "Garage", value: garageCount, tone: "warning", filter: "maintenance" },
   ];
 
   // ✅ Filter options for the shared ListToolbar
   const filterOptions: { label: string; value: FleetFilter; count: number }[] = [
     ...FLEET_FILTER_OPTIONS.filter((opt) => opt.value !== "").map((opt) => ({
       ...opt,
-      count: filteredVehicles.filter((vehicle) => vehicle.status === opt.value).length,
+      count: vehicles.filter((vehicle) => vehicle.status === opt.value).length,
     })),
+    { label: "Needs Attention", value: "needs_attention", count: needsAttentionCount },
     ...attentionOptions,
   ];
 
@@ -221,6 +225,12 @@ export default function DesktopFleetList({
       {/* ✅ Shared ListToolbar replaces the inline toolbar */}
       <ListToolbar
         metrics={metrics}
+        attention={{
+          label: "Needs attention",
+          value: needsAttentionCount,
+          filter: "needs_attention",
+          tone: "warning",
+        }}
         search={search}
         onSearchChange={setSearch}
         searchPlaceholder="Search make, model, plate..."

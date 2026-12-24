@@ -94,8 +94,13 @@ export default function ClientsPage() {
   // Counts match the Status pills and the filter: an Active client whose
   // licence has expired counts as Inactive (lib/clients/shownStatus).
   const clientMetrics = useMemo(
-    () => ({ total: clients.totalClients, active: clients.activeClients, inactive: clients.inactiveClients }),
-    [clients.totalClients, clients.activeClients, clients.inactiveClients]
+    () => ({
+      total: clients.totalClients,
+      active: clients.activeClients,
+      inactive: clients.inactiveClients,
+      booked: clients.bookedClients,
+    }),
+    [clients.totalClients, clients.activeClients, clients.inactiveClients, clients.bookedClients]
   );
 
   const statusOptions = useMemo(
@@ -104,6 +109,7 @@ export default function ClientsPage() {
       { label: "Pending", value: "pending", count: clients.pendingClients },
       { label: "Suspended", value: "suspended", count: clients.suspendedClients },
       { label: "Inactive", value: "inactive", count: clients.inactiveClients },
+      { label: "With Booking", value: "has_booking", count: clients.bookedClients },
       // Needs Attention group (Dashboard "See all" opens it via ?status=).
       ...(clients.licenceProblemClients > 0 || clients.statusFilter === "licence_problem"
         ? [{ label: "Licence problem", value: "licence_problem", count: clients.licenceProblemClients }]
@@ -114,6 +120,7 @@ export default function ClientsPage() {
       clients.pendingClients,
       clients.suspendedClients,
       clients.inactiveClients,
+      clients.bookedClients,
       clients.licenceProblemClients,
       clients.statusFilter,
     ]

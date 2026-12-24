@@ -6,17 +6,27 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import toast from "@/lib/notifications";
 import { buildCurrentOriginUrl } from "@/lib/public-links";
 import { driversApi } from "@/lib/api/drivers";
-import type { Driver, DriverCreate, DriverListItem, DriverStatus, DriverUpdate } from "@/lib/types";
+import type { Driver, DriverCreate, DriverListItem, DriverUpdate } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 import { phoneMatches } from "@/lib/phone";
 import { copyText } from "@/lib/utils/clipboard";
+import { shownDriverStatus, type ShownDriverStatus } from "@/lib/drivers/shownStatus";
+import { useAuth } from "@/context/auth-context";
+import { useDashboardBookings } from "@/hooks/dashboard/dashboardQueries";
+import { lateReturns } from "@/lib/attention/rules";
+
+/** A status, or "overdue_trip": driving a booking that is past its return time. */
+export type DriverFilter = ShownDriverStatus | "overdue_trip";
 
 export function useDrivers() {
   const [loading, setLoading] = useState(false);
   const [drivers, setDrivers] = useState<DriverListItem[]>([]);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<DriverStatus | "">("");
+  // Filtered here, not by the server: the shown status (lib/drivers/shownStatus) turns an
+  // Available driver with an expired licence into Inactive, and the toolbar counts
+  // need every driver while one status is picked.
+  const [statusFilter, setStatusFilter] = useState<DriverFilter | "">("");
 
   const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -33,7 +43,6 @@ export function useDrivers() {
           page: 1,
           page_size: 200,
         };
-        if (statusFilter) params.status = statusFilter;
         if (search) params.search = search;
 
         const data = await driversApi.list(params);
@@ -49,7 +58,7 @@ export function useDrivers() {
         if (!silent) setLoading(false);
       }
     },
-    [statusFilter, search]
+    [search]
   );
 
   // Re-reads quietly when drivers change anywhere.
@@ -76,18 +85,33 @@ export function useDrivers() {
     };
   }, [fetchDrivers]);
 
-  // Filter locally (for instant search feel)
+  // Drivers on a late trip: the Dashboard's late-return rule (shared, cached bookings query).
+  const { user } = useAuth();
+  const bookingsQuery = useDashboardBookings({ userId: user?.id, tenantId: user?.tenant_id ?? undefined });
+  const overdueTripIds = useMemo(() => {
+    const bookings = bookingsQuery.data ?? [];
+    const late = new Set(lateReturns(bookings).map((b) => b.id));
+    return new Set(bookings.filter((b) => late.has(b.id) && b.driver_id).map((b) => b.driver_id as number));
+  }, [bookingsQuery.data]);
+
+  // Filter locally (instant status switches and search feel)
   const filteredDrivers = useMemo(() => {
-    if (!search.trim()) return drivers;
+    const byStatus =
+      statusFilter === "overdue_trip"
+        ? drivers.filter((d) => overdueTripIds.has(d.id))
+        : statusFilter
+          ? drivers.filter((d) => shownDriverStatus(d) === statusFilter)
+          : drivers;
+    if (!search.trim()) return byStatus;
     const q = search.toLowerCase();
-    return drivers.filter(
+    return byStatus.filter(
       (d) =>
         d.full_name.toLowerCase().includes(q) ||
         phoneMatches(d.phone, q) ||
         d.id_number_masked?.toLowerCase().includes(q) ||
         d.dl_number_masked?.toLowerCase().includes(q)
     );
-  }, [drivers, search]);
+  }, [drivers, search, statusFilter, overdueTripIds]);
 
   // Fetch full detail
   const loadDriverDetail = async (id: number) => {
@@ -224,6 +248,7 @@ export function useDrivers() {
     loading,
     drivers: filteredDrivers,
     allDrivers: drivers,
+    overdueTripCount: drivers.filter((d) => overdueTripIds.has(d.id)).length,
     search,
     setSearch,
     statusFilter,

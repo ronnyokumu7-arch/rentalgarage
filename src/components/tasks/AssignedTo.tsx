@@ -22,6 +22,7 @@ import {
   ArrowCounterClockwise as RotateCcw,
   Funnel as Filter,
 } from "@phosphor-icons/react/ssr";
+import { isOverdue } from "@/hooks/tasks/useTasksList";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import FilterDropdown from "@/components/ui/FilterDropdown";
@@ -89,6 +90,7 @@ const STATUS_FILTER_OPTIONS = [
   { label: "In Review", value: "in_review" },
   { label: "Blocked", value: "blocked" },
   { label: "Completed", value: "completed" },
+  { label: "Overdue", value: "overdue" },
 ];
 
 const formatDate = (dateStr: string | null) => {
@@ -128,7 +130,7 @@ export default function AssignedToTab({
   tasks: _tasks,
   users,
   loading,
-  metrics,
+  metrics: _metrics,
   search,
   setSearch,
   priorityFilter,
@@ -154,13 +156,19 @@ export default function AssignedToTab({
   const [statusFilter, setStatusFilter] = useState<string>("");
   const visibleTasks = useMemo(() => {
     if (!statusFilter) return filteredTasks;
+    if (statusFilter === "overdue") return filteredTasks.filter((t) => isOverdue(t));
     return filteredTasks.filter((t) => t.status === statusFilter);
   }, [filteredTasks, statusFilter]);
 
+  // Counted from the tasks in view (all assigned, or the chosen team member's).
+  const overdueCount = filteredTasks.filter((t) => isOverdue(t)).length;
   const toolbarMetrics: ToolbarMetric[] = [
-    { label: "Total", value: metrics.user.total },
-    { label: "Overdue", value: metrics.user.overdue, className: "text-rose-500" },
-    { label: "Completed", value: metrics.user.completed, className: "text-emerald-500" },
+    {
+      label: "Completed",
+      value: filteredTasks.filter((t) => t.status === "completed").length,
+      tone: "success",
+      filter: "completed",
+    },
   ];
 
   const getTaskActions = (task: Task): RowAction<Task>[] => {
@@ -246,6 +254,9 @@ export default function AssignedToTab({
       <div className="hidden md:block">
         <ListToolbar
           metrics={toolbarMetrics}
+          attention={{ label: "Overdue", value: overdueCount, filter: "overdue", tone: "danger" }}
+          badgeValue={statusFilter || null}
+          onBadgeChange={(value) => setStatusFilter(value || "")}
           search={search}
           onSearchChange={setSearch}
           searchPlaceholder="Search tasks..."

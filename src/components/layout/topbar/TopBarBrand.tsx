@@ -1,10 +1,11 @@
 // src/components/layout/topbar/TopBarBrand.tsx
-// The name at the left of the app's top bar: RentalGarage, or on an agency's own
+// The name at the left of the app's top bar: the RentalGarage logo, or on an agency's own
 // address (app.royride.com) that agency's name in its two logo tones.
 "use client";
 
 import Link from "next/link";
 import { useAuth } from "@/context/auth-context";
+import BrandArt from "@/components/brand/BrandArt";
 import { useSiteBrand } from "@/context/site-brand";
 import { getHomePathForRole } from "@/lib/auth-routing";
 
@@ -24,12 +25,7 @@ export default function TopBarBrand() {
           <span className="text-info-text">{appWordmark[1]}</span>
         </span>
       ) : (
-        <span className="text-xl sm:text-2xl font-medium text-ink tracking-tight leading-none" aria-hidden="true">
-          Rental
-          <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary-hover)]">
-            Garage
-          </span>
-        </span>
+        <BrandArt kind="wordmark" className="h-6 sm:h-7" priority />
       )}
     </Link>
   );

@@ -12,7 +12,7 @@ export default function PartnerSidebar({ isOpen, onClose }: { isOpen: boolean; o
     <>
       {isOpen && <OverlayBackdrop onDismiss={onClose} zIndexClassName="z-40 md:hidden" hiddenFromAssistiveTech />}
       <aside
-        className={`fixed top-0 left-0 z-50 h-full w-64 bg-surface border-r border-surface-border transform transition-transform duration-300 ease-in-out md:translate-x-0 md:sticky md:top-0 md:h-screen md:shrink-0 md:z-auto ${
+        className={`fixed top-0 left-0 z-50 h-full w-64 bg-[var(--color-rail,var(--color-surface))] border-r border-surface-border transform transition-transform duration-300 ease-in-out md:translate-x-0 md:sticky md:top-0 md:h-screen md:shrink-0 md:z-auto ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

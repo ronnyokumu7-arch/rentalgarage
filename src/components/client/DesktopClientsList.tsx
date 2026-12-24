@@ -8,11 +8,8 @@ import {
   Phone,
   User,
   Archive,
-  Funnel as Filter,
   Shield,
-  ShieldWarning as ShieldAlert,
   CircleNotch as Loader2,
-  ArrowRight,
   Clock,
   ChatCircle as MessageCircle,
   PhoneCall,
@@ -82,7 +79,7 @@ interface DesktopClientsListProps {
   filteredClients: any[];
   paginatedClients: any[];
   pendingClients: number;
-  clientMetrics: { total: number; active: number; inactive: number };
+  clientMetrics: { total: number; active: number; inactive: number; booked: number };
   currentPage: number;
   setCurrentPage: (p: number) => void;
   totalPages: number;
@@ -131,9 +128,12 @@ export default function DesktopClientsList({
   const [copySuccess, setCopySuccess] = useState(false);
 
   const metrics: ToolbarMetric[] = [
-    { label: "Clients", value: clientMetrics.total },
-    { label: "Active", value: clientMetrics.active, className: "text-[var(--color-success-text)]" },
-    { label: "Inactive", value: clientMetrics.inactive, className: "text-[var(--color-danger-text)]" },
+    { label: "Active", value: clientMetrics.active, tone: "success", filter: "active" },
+    { label: "Inactive", value: clientMetrics.inactive, tone: "danger", filter: "inactive" },
+    // Only while some clients have a confirmed or active booking.
+    ...(clientMetrics.booked > 0 || statusFilter === "has_booking"
+      ? [{ label: "With Booking", value: clientMetrics.booked, tone: "info" as const, filter: "has_booking" }]
+      : []),
   ];
 
   // ✅ Portal Invite Handler
@@ -252,6 +252,12 @@ export default function DesktopClientsList({
       <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] animate-in fade-in animate-duration-300">
         <ListToolbar
           metrics={metrics}
+          attention={{
+            label: "Pending Review",
+            value: loading ? 0 : pendingClients,
+            filter: "pending",
+            tone: "warning",
+          }}
           search={search}
           onSearchChange={setSearch}
           searchPlaceholder="Search clients..."
@@ -262,34 +268,6 @@ export default function DesktopClientsList({
           filterOptions={statusOptions}
           action={<AddClientButton onClick={onAddClient} />}
         />
-
-        {!loading && pendingClients > 0 && statusFilter !== "pending" && (
-          <button
-            type="button"
-            onClick={() => setStatusFilter("pending")}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-amber-500/10 border-b border-amber-500/20 text-amber-700 dark:text-amber-400 hover:bg-amber-500/15 transition-colors text-sm font-semibold"
-          >
-            <ShieldAlert size={16} aria-hidden="true" />
-            {pendingClients} {pendingClients === 1 ? "client" : "clients"} awaiting your review
-            <ArrowRight size={14} className="opacity-70" aria-hidden="true" />
-          </button>
-        )}
-
-        {!loading && statusFilter === "pending" && (
-          <div className="w-full flex items-center justify-between px-4 py-3 bg-blue-500/10 border-b border-blue-500/20 text-blue-700 dark:text-blue-400 text-sm font-semibold">
-            <span className="flex items-center gap-2">
-              <Filter size={14} aria-hidden="true" />
-              Viewing {filteredClients.length} pending {filteredClients.length === 1 ? "client" : "clients"}
-            </span>
-            <button
-              type="button"
-              onClick={() => setStatusFilter(null)}
-              className="text-xs font-bold px-2 py-1 rounded-ui bg-blue-500/20 hover:bg-blue-500/30 transition-colors"
-            >
-              Clear Filter
-            </button>
-          </div>
-        )}
 
         {loading ? (
           <div className="p-12 text-center text-[var(--color-ink-muted)] flex items-center justify-center gap-2">

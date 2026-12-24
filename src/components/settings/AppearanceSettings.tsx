@@ -3,20 +3,31 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import {
   Monitor,
   Sun,
   Moon,
+  Sparkle,
   SquaresFour as LayoutGrid,
   TextAlignJustify as AlignJustify,
   Check,
   CircleNotch as Loader2,
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
-import { userPreferencesApi, type UserPreferences } from "@/lib/api/user-preferences";
+import { userPreferencesApi, type ThemeChoice, type UserPreferences } from "@/lib/api/user-preferences";
+
+const THEMES: { id: ThemeChoice; label: string; icon: typeof Sun }[] = [
+  { id: "light", label: "Light", icon: Sun },
+  { id: "dark", label: "Dark", icon: Moon },
+  { id: "premium", label: "Premium", icon: Sparkle },
+  { id: "system", label: "System", icon: Monitor },
+];
 import { FloatingDock } from "@/components/ui/FloatingDock";
 
 export default function AppearanceSettings() {
+  // The theme in use on this device is the source of truth; the account copy just follows it.
+  const { theme: currentTheme, setTheme } = useTheme();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [preferences, setPreferences] = useState<UserPreferences>({
@@ -29,7 +40,8 @@ export default function AppearanceSettings() {
       try {
         const data = await userPreferencesApi.get();
         setPreferences(data);
-        applyTheme(data.theme);
+        // Not re-applying the saved theme here: it would undo a choice made with the
+        // top-bar button on this device.
         applyDensity(data.density);
       } catch (error: any) {
         toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToLoadPreferences);
@@ -40,22 +52,6 @@ export default function AppearanceSettings() {
     fetchPreferences();
   }, []);
 
-  const applyTheme = (theme: "light" | "dark" | "system") => {
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else if (theme === "light") {
-      root.classList.remove("dark");
-    } else {
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      if (prefersDark) root.classList.add("dark");
-      else root.classList.remove("dark");
-    }
-    try {
-      localStorage.setItem("theme", theme);
-    } catch {}
-  };
-
   const applyDensity = (density: "comfortable" | "compact") => {
     document.documentElement.setAttribute("data-density", density);
     try {
@@ -63,16 +59,19 @@ export default function AppearanceSettings() {
     } catch {}
   };
 
-  const handleThemeChange = async (theme: "light" | "dark" | "system") => {
-    if (theme === preferences.theme) return;
+  // Switches at once (same switch as the top-bar button), then saves to the account
+  // quietly: the theme has already changed on this device, so a failed save (e.g. a
+  // server that doesn't know the theme yet) is not an error for the user.
+  const handleThemeChange = async (theme: ThemeChoice) => {
+    if (theme === activeTheme) return;
+    setTheme(theme);
+    setPreferences((prev) => ({ ...prev, theme }));
+    toast.success(APP_MESSAGES.toastThemeUpdated);
     setIsSaving(true);
     try {
-      await userPreferencesApi.update({ theme });
-      setPreferences((prev) => ({ ...prev, theme }));
-      applyTheme(theme);
-      toast.success(APP_MESSAGES.toastThemeUpdated);
-    } catch (error: any) {
-      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToUpdateTheme);
+      await userPreferencesApi.update({ theme }, { quiet: true });
+    } catch {
+      // Kept on this device; the account copy catches up next time a save works.
     } finally {
       setIsSaving(false);
     }
@@ -92,6 +91,8 @@ export default function AppearanceSettings() {
       setIsSaving(false);
     }
   };
+
+  const activeTheme = (currentTheme as ThemeChoice | undefined) ?? preferences.theme;
 
   if (isLoading) {
     return (
@@ -113,11 +114,9 @@ export default function AppearanceSettings() {
         </div>
 
         <div className="p-3 sm:p-4">
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            {(["light", "dark", "system"] as const).map((t) => {
-              const Icon = t === "light" ? Sun : t === "dark" ? Moon : Monitor;
-              const isActive = preferences.theme === t;
-              const label = t === "light" ? "Light" : t === "dark" ? "Dark" : "System";
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+            {THEMES.map(({ id: t, label, icon: Icon }) => {
+              const isActive = activeTheme === t;
               return (
                 <button
                   key={t}

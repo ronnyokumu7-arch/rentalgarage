@@ -5,6 +5,7 @@ import { paymentsApi } from "@/lib/api/payments";
 import type { Payment, PaymentMethod, PaymentStatus } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
+import { useStatusCounts } from "@/hooks/useStatusCounts";
 
 type DateRange =
   | "all"
@@ -17,12 +18,16 @@ type DateRange =
   | "last_6_months"
   | "last_year";
 
+const paymentStatusOf = (payment: Payment) => payment.status as string;
+
 export function usePayments() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [methodFilter, setMethodFilter] = useState<PaymentMethod | "all">("all");
   const [statusFilter, setStatusFilter] = useState<PaymentStatus | "all">("all");
+  // Which status the rows were fetched for, so the toolbar counts know a full list.
+  const [fetchedFor, setFetchedFor] = useState<PaymentStatus | "all">("all");
   const [dateFilter, setDateFilter] = useState<DateRange>("all");
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -41,6 +46,7 @@ export function usePayments() {
 
         const data = await paymentsApi.list(params);
         setPayments(data || []);
+        setFetchedFor(statusFilter);
       } catch (error) {
         console.error("Failed to load payments", error);
         // Only show error toasts on manual fetches, not silent background polls
@@ -117,8 +123,42 @@ export function usePayments() {
   }, [dateFilter]);
 
   // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
+  const matchesOtherFilters = useCallback(
+    (p: Payment) => {
+      if (methodFilter !== "all" && p.method !== methodFilter) return false;
+      if (search) {
+        const q = search.toLowerCase();
+        const hit =
+          ((p as any).client_name &&
+            String((p as any).client_name)
+              .toLowerCase()
+              .includes(q)) ||
+          (p.reference && p.reference.toLowerCase().includes(q)) ||
+          p.invoice_id.toString().includes(q) ||
+          ((p as any).invoice_number &&
+            String((p as any).invoice_number)
+              .toLowerCase()
+              .includes(q));
+        if (!hit) return false;
+      }
+      if (dateFilter !== "all" && getDateRange) {
+        const paymentDate = new Date(p.paid_at || p.created_at);
+        if (paymentDate < getDateRange.start || paymentDate >= getDateRange.end) return false;
+      }
+      return true;
+    },
+    [methodFilter, search, dateFilter, getDateRange]
+  );
+  const { counts: statusCounts, rowsForAll } = useStatusCounts({
+    rows: payments,
+    rowsUnfiltered: fetchedFor === "all",
+    statusFilter,
+    statusOf: paymentStatusOf,
+    matches: matchesOtherFilters,
+  });
+
   const filteredPayments = useMemo(() => {
-    let result = payments;
+    let result = rowsForAll;
 
     if (methodFilter !== "all") {
       result = result.filter((p) => p.method === methodFilter);
@@ -154,7 +194,9 @@ export function usePayments() {
     }
 
     return result;
-  }, [payments, search, methodFilter, statusFilter, dateFilter, getDateRange]);
+  }, [rowsForAll, search, methodFilter, statusFilter, dateFilter, getDateRange]);
+
+  // Every filter but status, for the toolbar's status counts.
 
   // ✅ Desktop pagination slicing
   const totalPages = Math.max(1, Math.ceil(filteredPayments.length / pageSize));
@@ -170,6 +212,7 @@ export function usePayments() {
 
   return {
     filteredPayments,
+    statusCounts,
     paginatedPayments,
     loading,
     search,
