@@ -23,8 +23,7 @@ interface ClientAuthState {
 }
 
 interface ClientAuthContextType extends ClientAuthState {
-  login: (tenant_id: number, identifier: string, password: string) => Promise<void>;
-  /** Shared login link: finish with the emailed pass and the chosen agency's password. */
+  /** Finish signing in with the pass from the emailed code and the chosen agency. */
   loginWithTicket: (ticket: string, tenant_id: number) => Promise<void>;
   logout: () => void;
   changePassword: (current_password: string, new_password: string) => Promise<void>;
@@ -170,17 +169,19 @@ export function ClientAuthProvider({ children }: { children: ReactNode }) {
     router.push("/client/dashboard");
   };
 
-  const login = async (tenant_id: number, identifier: string, password: string) => {
-    const { access_token, client } = await clientsApi.login({ tenant_id, login_identifier: identifier, password });
-    startSession(access_token, client);
-  };
-
   const loginWithTicket = async (ticket: string, tenant_id: number) => {
     const { access_token, client } = await clientPortalLoginApi.complete(ticket, tenant_id);
     startSession(access_token, client);
   };
 
   const logout = () => {
+    // Tell the server first (while this pass still works): it ends the portal on every device.
+    // Fire-and-forget so signing out is instant even when offline.
+    // The pass is attached here because the request goes out after it's cleared below.
+    const pass = getToken();
+    if (pass) {
+      apiClient.post("/clients/me/logout", null, { headers: { Authorization: `Bearer ${pass}` } }).catch(() => {});
+    }
     removeToken();
     setState({
       client: null,
@@ -193,7 +194,17 @@ export function ClientAuthProvider({ children }: { children: ReactNode }) {
   };
 
   const changePassword = async (current_password: string, new_password: string) => {
-    await apiClient.patch("/clients/me/password", { current_password, new_password });
+    const res = await apiClient.patch(
+      "/clients/me/password",
+      { current_password, new_password },
+      { skipToast: true }, // the card says it in place
+    );
+    // Other devices are signed out; this one keeps going on the fresh pass.
+    const fresh = res.data?.access_token;
+    if (typeof fresh === "string" && fresh) {
+      setToken(fresh);
+      setState((s) => ({ ...s, token: fresh }));
+    }
   };
 
   const updateClient = useCallback((next: PortalClient) => {
@@ -202,7 +213,7 @@ export function ClientAuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <ClientAuthContext.Provider
-      value={{ ...state, login, loginWithTicket, logout, changePassword, updateClient, retry: bootstrap }}
+      value={{ ...state, loginWithTicket, logout, changePassword, updateClient, retry: bootstrap }}
     >
       {children}
     </ClientAuthContext.Provider>

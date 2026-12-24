@@ -38,9 +38,10 @@ export function useClientActions(client: Client | null, onChanged: () => void) {
     },
     invite: () =>
       attempt(async (id) => {
-        setConfirming("invite");
-        const res = await clientsApi.inviteToPortal({ client_id: id, channel: "sms" });
+        // Emailed to the client; needs their email on file (the API explains if it's missing).
+        const res = await clientsApi.inviteToPortal({ client_id: id, channel: "email" });
         setInviteLink(res.setup_url);
+        setConfirming("invite");
       }),
     suspend: (reason: string) =>
       attempt(async (id) => {

@@ -137,7 +137,9 @@ apiClient.interceptors.response.use(
     const isAuthRequest =
       originalRequest?.url?.includes("/auth/refresh") ||
       originalRequest?.url?.includes("/clients/login") ||
-      originalRequest?.url?.includes("/clients/setup-portal");
+      originalRequest?.url?.includes("/clients/password/") ||
+      originalRequest?.url?.includes("/clients/setup-portal") ||
+      originalRequest?.url?.includes("/clients/me/logout");
 
     if (
       status === 401 &&

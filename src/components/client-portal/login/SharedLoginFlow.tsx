@@ -1,15 +1,15 @@
 // src/components/client-portal/login/SharedLoginFlow.tsx
-// The shared login page: email + password → emailed code → agency (if several).
+// The client portal sign-in: email + password → emailed code → agency (if several).
 "use client";
 
 import FormAlert from "@/components/auth/FormAlert";
-import { useSharedLogin } from "@/hooks/client-portal/useSharedLogin";
+import { useSharedLogin, type SharedLoginOptions } from "@/hooks/client-portal/useSharedLogin";
 import LoginAgencyStep from "./LoginAgencyStep";
 import LoginCodeStep from "./LoginCodeStep";
 import LoginCredentialsStep from "./LoginCredentialsStep";
 
-export default function SharedLoginFlow() {
-  const flow = useSharedLogin();
+export default function SharedLoginFlow(options: SharedLoginOptions = {}) {
+  const flow = useSharedLogin(options);
 
   switch (flow.step) {
     case "code":
@@ -44,8 +44,8 @@ export default function SharedLoginFlow() {
       return (
         <div className="space-y-4">
           <FormAlert tone="warning">
-            We couldn&apos;t find a portal account you can open with these details. Use the login link your agency sent
-            you, or ask them to check your details.
+            We couldn&apos;t find a portal account you can open with these details. Ask your agency to check the email
+            on your account, or to send you a new invite.
           </FormAlert>
           <p className="text-center text-xs">
             <button type="button" onClick={flow.startOver} className="text-primary font-semibold hover:underline">

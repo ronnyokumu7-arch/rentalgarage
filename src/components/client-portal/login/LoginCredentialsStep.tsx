@@ -1,7 +1,8 @@
 // src/components/client-portal/login/LoginCredentialsStep.tsx
-// Shared login, step 1: email and password.
+// Sign-in, step 1: email and password.
 import type { FormEvent } from "react";
 import { Envelope } from "@phosphor-icons/react";
+import AuthFooterLink from "@/components/auth/AuthFooterLink";
 import AuthTextField from "@/components/auth/AuthTextField";
 import FormAlert from "@/components/auth/FormAlert";
 import PasswordField from "@/components/auth/PasswordField";
@@ -55,9 +56,9 @@ export default function LoginCredentialsStep({
         Continue
       </SubmitButton>
 
-      <p className="text-center text-xs text-ink-subtle">
-        No email on your account? Use the login link your agency sent you.
-      </p>
+      <div className="text-center text-xs">
+        <AuthFooterLink href="/client/forgot-password" label="Forgot password?" />
+      </div>
     </form>
   );
 }

@@ -198,7 +198,9 @@ function ClientShell({ children }: { children: React.ReactNode }) {
 // ─── Layout Export ───────────────────────────────────────────────────────────
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isPublic = pathname === "/client/login" || pathname === "/client/setup";
+  const isPublic = ["/client/login", "/client/setup", "/client/forgot-password", "/client/reset-password"].includes(
+    pathname ?? ""
+  );
 
   return <ClientAuthProvider>{isPublic ? children : <ClientShell>{children}</ClientShell>}</ClientAuthProvider>;
 }

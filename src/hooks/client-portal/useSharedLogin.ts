@@ -1,9 +1,11 @@
 // src/hooks/client-portal/useSharedLogin.ts
-// Shared login page: email + password → emailed code (skipped on a remembered
-// device) → agency, when the same email and password open more than one.
+// The client portal sign-in (the only one): email + password → emailed code
+// (skipped on a remembered device) → agency, when the same email and password
+// open more than one. An agency's own link passes `preferTenantId` so that
+// agency opens straight away; setup passes `prefill` to go straight to the code.
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useClientAuth } from "@/context/ClientAuthProvider";
 import { useFormSubmission } from "@/hooks/useFormSubmission";
 import { clientPortalLoginApi, rememberedDevice, type AgencyChoice } from "@/lib/api/clientPortalLogin";
@@ -12,13 +14,20 @@ export type SharedLoginStep = "credentials" | "code" | "agency" | "no-accounts";
 
 const RESEND_WAIT_SECONDS = 30;
 
-export function useSharedLogin() {
+export interface SharedLoginOptions {
+  /** The agency from the link: opened without asking when the account is there. */
+  preferTenantId?: number | null;
+  /** Just set up: sign in with these at once (the code step comes next). */
+  prefill?: { email: string; password: string } | null;
+}
+
+export function useSharedLogin({ preferTenantId = null, prefill = null }: SharedLoginOptions = {}) {
   const { loginWithTicket } = useClientAuth();
   const submission = useFormSubmission();
 
   const [step, setStep] = useState<SharedLoginStep>("credentials");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(prefill?.email ?? "");
+  const [password, setPassword] = useState(prefill?.password ?? "");
   const [challengeId, setChallengeId] = useState("");
   const [sentMessage, setSentMessage] = useState("");
   const [code, setCode] = useState("");
@@ -38,8 +47,9 @@ export function useSharedLogin() {
   const openAccounts = useCallback(
     async (pass: string, found: AgencyChoice[]) => {
       setPassword("");
-      if (found.length === 1) {
-        await loginWithTicket(pass, found[0].tenant_id);
+      const preferred = found.find((a) => a.tenant_id === preferTenantId);
+      if (found.length === 1 || preferred) {
+        await loginWithTicket(pass, (preferred ?? found[0]).tenant_id);
         return;
       }
       setTicket(pass);
@@ -47,7 +57,7 @@ export function useSharedLogin() {
       setTenantId(null);
       setStep(found.length ? "agency" : "no-accounts");
     },
-    [loginWithTicket]
+    [loginWithTicket, preferTenantId]
   );
 
   const start = useCallback(
@@ -66,6 +76,14 @@ export function useSharedLogin() {
       }),
     [email, password, submission, openAccounts]
   );
+
+  // Coming from setup: send the first code straight away (once).
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!prefill || autoStarted.current) return;
+    autoStarted.current = true;
+    void start();
+  }, [prefill, start]);
 
   const submitCredentials = (event: FormEvent) => {
     event.preventDefault();

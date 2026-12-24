@@ -1,5 +1,5 @@
 // src/lib/api/clientPortalLogin.ts
-// Shared client-portal login (email + password + emailed code) and email confirmation.
+// Client-portal sign-in (email + password + emailed code), forgot/reset password and email confirmation.
 import apiClient from "@/lib/api-client";
 import type { PortalClient } from "@/lib/api/clients";
 
@@ -57,6 +57,22 @@ export const clientPortalLoginApi = {
   /** Step 3. Open the chosen agency's account with the pass. */
   complete: (ticket: string, tenant_id: number) =>
     apiClient.post<PortalLoginResult>("/clients/login/complete", { ticket, tenant_id }, quiet).then((r) => r.data),
+
+  /** "Forgot password": the same reply whether or not the email has an account. */
+  forgotPassword: (email: string) =>
+    apiClient
+      .post<{ type: string; title: string; message: string }>("/clients/password/forgot", { email }, quiet)
+      .then((r) => r.data),
+
+  /** Set a new password from the emailed link. Signs the client out everywhere. */
+  resetPassword: (email: string, token: string, new_password: string) =>
+    apiClient
+      .post<{ type: string; title: string; message: string }>(
+        "/clients/password/reset",
+        { email, token, new_password },
+        quiet
+      )
+      .then((r) => r.data),
 
   /** Name and logo for an agency's own login link. */
   agencyBrand: (tenantId: number) =>

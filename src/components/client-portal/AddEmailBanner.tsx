@@ -1,5 +1,5 @@
 // src/components/client-portal/AddEmailBanner.tsx
-// Nudges clients without an email to add one (it unlocks the shared login link).
+// Clients without an email must add one: email is the only way to sign in.
 "use client";
 
 import { useEffect, useState } from "react";
@@ -31,7 +31,7 @@ export default function AddEmailBanner() {
     <div className="mb-6 flex items-start sm:items-center gap-3 p-4 rounded-ui border border-info-border bg-info-bg">
       <Envelope size={20} weight="bold" className="text-info shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
       <p className="flex-1 text-sm text-ink-primary">
-        <span className="font-semibold">Add your email</span> to sign in from anywhere, without your agency&apos;s link.
+        <span className="font-semibold">Add your email</span> now. You&apos;ll need it to sign in next time.
       </p>
       <Link href="/client/profile#email" className="btn-primary px-3 py-1.5 rounded-ui text-xs font-semibold shrink-0">
         Add Email

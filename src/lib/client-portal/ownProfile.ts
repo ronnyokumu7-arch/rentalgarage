@@ -54,11 +54,11 @@ export function ownReadiness(c: PortalClient, agency: string): ClientReadiness {
   const items: ProtectionItem[] = [
     verificationItem(c, agency),
     c.email
-      ? { key: "email", label: "Email added", detail: "You can sign in from anywhere with a code.", done: true }
+      ? { key: "email", label: "Email added", detail: "You sign in with it and a code.", done: true }
       : {
           key: "email",
           label: "No email yet",
-          detail: "Add one so you can sign in without your agency's link.",
+          detail: "You'll need it to sign in next time.",
           done: false,
           fixHref: "#email",
           fixLabel: "Add your email",

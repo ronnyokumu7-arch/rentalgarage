@@ -282,33 +282,20 @@ export const clientsApi = {
 
   // ── ✅ Portal Auth & Driver Linking ────────────────────────────────────────
 
+  // Clients sign in with email + password + an emailed code only (lib/api/clientPortalLogin.ts).
+
   /**
-   * Authenticate a client for the portal.
-   * Strictly requires tenant_id to ensure clients only log into their specific agency.
+   * Invite link: choose the portal password. No pass is issued; the client then
+   * signs in with the returned email, the new password and an emailed code.
    */
-  login: (data: { tenant_id: number; login_identifier: string; password: string }) =>
+  setupPortal: (data: { token: string; client_id: number; tenant_id: number; password: string }) =>
     apiClient
-      .post<{
-        access_token: string;
-        token_type: string;
-        client: Client;
-      }>("/clients/login", data)
+      .post<{ email: string; tenant_id: number }>("/clients/setup-portal", data, { skipToast: true })
       .then((r) => r.data),
 
   /**
-   * Complete the portal setup for an existing client using an invite token.
-   */
-  setupPortal: (data: { token: string; client_id: number; tenant_id: number; identifier: string; password: string }) =>
-    apiClient
-      .post<{
-        access_token: string;
-        token_type: string;
-        client: Client;
-      }>("/clients/setup-portal", data)
-      .then((r) => r.data),
-
-  /**
-   * Staff endpoint: Generate a secure setup link for an existing client.
+   * Staff endpoint: email the client a setup link (48 hours). Needs their email on file;
+   * the link is returned too so it can be copied.
    */
   inviteToPortal: (data: { client_id: number; channel?: "sms" | "email" }) =>
     apiClient

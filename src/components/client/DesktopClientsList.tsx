@@ -141,7 +141,7 @@ export default function DesktopClientsList({
     setIsInviting(true);
     setCopySuccess(false);
     try {
-      const res = await clientsApi.inviteToPortal({ client_id: clientId, channel: "sms" });
+      const res = await clientsApi.inviteToPortal({ client_id: clientId, channel: "email" });
       setInviteLink(res.setup_url);
       setInviteModalOpen(true);
     } catch (err) {
@@ -434,8 +434,8 @@ export default function DesktopClientsList({
           setInviteLink("");
           setCopySuccess(false);
         }}
-        title="Portal Invite Link"
-        subtitle="Send this secure link to the client via WhatsApp or SMS. It expires in 48 hours."
+        title="Portal Invite Sent"
+        subtitle="We emailed the client a link to choose a password. It expires in 48 hours. You can also copy it and send it yourself."
         size="sm"
       >
         <div className="space-y-4">

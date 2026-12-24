@@ -33,8 +33,8 @@ export default function EmailCard({ email }: { email: string | null }) {
           <p className="text-sm text-ink-primary font-medium truncate">{email ?? "No email yet"}</p>
           <p className="text-xs text-ink-muted mt-0.5">
             {email
-              ? "Lets you sign in from anywhere with a code sent to this address."
-              : "Add one to sign in from anywhere, without your agency's link."}
+              ? "You sign in with this address. Your sign-in codes are sent here."
+              : "Add one now: you'll need it to sign in next time."}
           </p>
         </div>
       </div>

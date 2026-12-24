@@ -1,5 +1,5 @@
 // src/components/client-profile/ClientConfirmModals.tsx
-// Second looks for suspending and archiving a client, and the portal invite link.
+// Second looks for suspending and archiving a client, and the emailed portal invite (link can be copied).
 "use client";
 
 import { useState } from "react";
@@ -64,8 +64,8 @@ export default function ClientConfirmModals({ name, actions }: { name: string; a
       <FormModal
         open
         onClose={close}
-        title="Portal invite link"
-        subtitle="Send this to them on WhatsApp or SMS. It works for 48 hours."
+        title="Portal invite sent"
+        subtitle="We emailed them a link to choose a password. It works for 48 hours. You can also copy it and send it yourself."
         submitLabel={copied ? "Copied" : "Copy link"}
         submitting={!link}
         submittingLabel="Making the link…"

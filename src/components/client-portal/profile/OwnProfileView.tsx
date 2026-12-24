@@ -95,7 +95,7 @@ function OwnProfile({ client }: { client: PortalClient }) {
             form={password}
             neverAsks={agency}
             description="The password you use to sign in to this portal."
-            successText="Password changed. Use the new one next time you sign in."
+            successText="Password changed. Any other phone or computer you were signed in on has been signed out."
           />
         </div>
       </div>

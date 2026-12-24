@@ -1,234 +1,77 @@
 // src/app/client/setup/page.tsx
+// Opened from the portal invite email: /client/setup?token=…&client_id=…&tenant_id=…
+// Step 1: choose a password. Step 2: the normal sign-in carries on by itself
+// (a code goes to the client's email), so the first sign-in proves the inbox.
 "use client";
 
-import { useState, useEffect, FormEvent, Suspense } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { clientsApi } from "@/lib/api/clients";
-import { UserPlus, Lock, IdentificationCard, WarningCircle, CheckCircle } from "@phosphor-icons/react";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { UserPlus } from "@phosphor-icons/react";
+import AuthCard from "@/components/auth/AuthCard";
+import AuthFooterLink from "@/components/auth/AuthFooterLink";
+import FormAlert from "@/components/auth/FormAlert";
+import NewPasswordFields from "@/components/auth/NewPasswordFields";
+import SubmitButton from "@/components/auth/SubmitButton";
+import SharedLoginFlow from "@/components/client-portal/login/SharedLoginFlow";
+import InvalidLinkNotice from "@/components/partner/auth/InvalidLinkNotice";
+import { useClientPortalSetup } from "@/hooks/client-portal/useClientPortalSetup";
 
-function PortalSetupForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+const toId = (value: string | null) => {
+  const id = value ? Number.parseInt(value, 10) : NaN;
+  return Number.isInteger(id) && id > 0 ? id : null;
+};
 
-  const token = searchParams.get("token");
-  const clientIdParam = searchParams.get("client_id");
-  const tenantIdParam = searchParams.get("tenant_id");
+function PortalSetupContent() {
+  const params = useSearchParams();
+  const form = useClientPortalSetup(params.get("token"), toId(params.get("client_id")), toId(params.get("tenant_id")));
 
-  const clientId = clientIdParam ? parseInt(clientIdParam, 10) : NaN;
-  const tenantId = tenantIdParam ? parseInt(tenantIdParam, 10) : NaN;
-  const isValidLink = !!token && Number.isInteger(clientId) && Number.isInteger(tenantId);
-
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [isDone, setIsDone] = useState(false);
-
-  const loginHref = Number.isInteger(tenantId) ? `/client/login?tenant_id=${tenantId}` : "/client/login";
-
-  // After activation, forward to login (agency badge pre-filled).
-  useEffect(() => {
-    if (!isDone) return;
-    const t = setTimeout(() => router.push(loginHref), 2500);
-    return () => clearTimeout(t);
-  }, [isDone, router, loginHref]);
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError("");
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
-      return;
-    }
-    if (password.length > 128) {
-      setError("Password must be 128 characters or fewer.");
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      await clientsApi.setupPortal({
-        token: token as string,
-        client_id: clientId,
-        tenant_id: tenantId,
-        identifier: identifier.trim(),
-        password,
-      });
-      localStorage.setItem("rm_tenant_id", String(tenantId));
-      setIsDone(true);
-    } catch (err: any) {
-      const data = err?.response?.data;
-      const detail = data?.message || (typeof data?.detail === "string" ? data.detail : null);
-      setError(detail || "Setup failed. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // ── Invalid / incomplete link ──────────────────────────────────────────────
-  if (!isValidLink) {
+  if (form.done) {
     return (
-      <div className="force-light min-h-screen flex items-center justify-center p-4 bg-bg">
-        <div className="w-full max-w-md bg-surface rounded-ui shadow-card p-8 border border-surface-border text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-ui bg-danger-bg mb-4">
-            <WarningCircle size={24} className="text-danger" weight="fill" />
-          </div>
-          <h1 className="text-xl font-bold text-ink-primary tracking-tight mb-2">Invalid Setup Link</h1>
-          <p className="text-sm text-ink-muted mb-6">
-            This link is missing information or has expired. Contact your agency for a new invite.
-          </p>
-          <Link
-            href="/client/login"
-            className="btn-primary inline-block w-full py-2.5 rounded-ui font-semibold text-sm"
-          >
-            Go to Login
-          </Link>
+      <AuthCard icon={UserPlus} title="Account Ready" subtitle="One last step: the code we've emailed you.">
+        <div className="space-y-4">
+          <FormAlert tone="success">Your password is set. You&apos;ll sign in with {form.done.email}.</FormAlert>
+          <SharedLoginFlow preferTenantId={form.done.tenant_id} prefill={form.done} />
         </div>
-      </div>
+      </AuthCard>
     );
   }
 
-  // ── Success ────────────────────────────────────────────────────────────────
-  if (isDone) {
-    return (
-      <div className="force-light min-h-screen flex items-center justify-center p-4 bg-bg">
-        <div className="w-full max-w-md bg-surface rounded-ui shadow-card p-8 border border-surface-border text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-ui bg-success-bg mb-4">
-            <CheckCircle size={24} className="text-success" weight="fill" />
-          </div>
-          <h1 className="text-xl font-bold text-ink-primary tracking-tight mb-2">Account Activated</h1>
-          <p className="text-sm text-ink-muted mb-6">Your portal account is ready. Taking you to the login page…</p>
-          <Link href={loginHref} className="btn-primary inline-block w-full py-2.5 rounded-ui font-semibold text-sm">
-            Continue to Login
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  // ── Setup form ─────────────────────────────────────────────────────────────
   return (
-    <div className="force-light min-h-screen flex items-center justify-center p-4 bg-bg">
-      <div className="w-full max-w-md bg-surface rounded-ui shadow-card p-8 border border-surface-border">
-        <div className="mb-8 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-ui bg-primary-muted mb-4">
-            <UserPlus size={24} className="text-primary" weight="fill" />
-          </div>
-          <h1 className="text-2xl font-bold text-ink-primary tracking-tight">Complete Your Setup</h1>
-          <p className="text-ink-muted mt-2 text-sm">Verify your identity to activate your client portal account.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="block text-2xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
-              Phone Number or ID Number
-            </label>
-            <div className="relative">
-              <IdentificationCard
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint"
-                weight="bold"
-              />
-              <input
-                type="text"
-                value={identifier}
-                onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="e.g. +2547... or ID Number"
-                maxLength={100}
-                className="w-full pl-10 pr-3 py-2.5 rounded-ui border border-surface-border bg-surface text-ink-primary placeholder-ink-faint focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all text-sm"
-                required
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-2xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
-              Create Password
-            </label>
-            <div className="relative">
-              <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" weight="bold" />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 8 characters"
-                autoComplete="new-password"
-                maxLength={128}
-                className="w-full pl-10 pr-3 py-2.5 rounded-ui border border-surface-border bg-surface text-ink-primary placeholder-ink-faint focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all text-sm"
-                required
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-2xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5">
-              Confirm Password
-            </label>
-            <div className="relative">
-              <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" weight="bold" />
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter your password"
-                autoComplete="new-password"
-                maxLength={128}
-                className="w-full pl-10 pr-3 py-2.5 rounded-ui border border-surface-border bg-surface text-ink-primary placeholder-ink-faint focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all text-sm"
-                required
-              />
-            </div>
-          </div>
-
-          {error && (
-            <div className="p-3 rounded-ui bg-danger-bg border border-danger-border text-danger-text text-xs font-medium flex items-start gap-2">
-              <WarningCircle size={16} weight="fill" className="shrink-0 mt-0.5" />
-              <p>{error}</p>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="btn-primary w-full py-2.5 rounded-ui font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          >
-            {isLoading ? (
-              <>
-                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                Activating...
-              </>
-            ) : (
-              <>
-                Activate Account <CheckCircle size={18} weight="bold" />
-              </>
-            )}
-          </button>
+    <AuthCard
+      icon={UserPlus}
+      title="Set Up Your Portal"
+      subtitle="Choose a password. You'll sign in with your email, this password and a code we email you."
+      footer={<AuthFooterLink prompt="Already set up?" href="/client/login" label="Sign in" />}
+    >
+      {!form.linkIsComplete ? (
+        <InvalidLinkNotice
+          message="This setup link is incomplete. Open the link from your invite email again, or ask your agency for a new one."
+          action={{ href: "/client/login", label: "Go to sign in" }}
+        />
+      ) : (
+        <form onSubmit={form.onSubmit} className="space-y-4">
+          <NewPasswordFields
+            password={form.password}
+            onPasswordChange={form.setPassword}
+            confirm={form.confirm}
+            onConfirmChange={form.setConfirm}
+            mismatch={form.mismatch}
+            error={form.fieldErrors.password}
+          />
+          {form.error && <FormAlert tone="error">{form.error}</FormAlert>}
+          <SubmitButton loading={form.submitting} loadingLabel="Setting up..." disabled={!form.isValid}>
+            Set Password
+          </SubmitButton>
         </form>
-
-        <div className="mt-8 text-center space-y-2">
-          <p className="text-xs text-ink-subtle">
-            Already activated?{" "}
-            <Link href={loginHref} className="text-primary font-semibold hover:underline">
-              Sign in
-            </Link>
-          </p>
-          <p className="text-xs text-ink-subtle">Having trouble? Contact your agency administrator.</p>
-        </div>
-      </div>
-    </div>
+      )}
+    </AuthCard>
   );
 }
 
-export default function PortalSetupPage() {
+export default function ClientPortalSetupPage() {
   return (
     <Suspense fallback={null}>
-      <PortalSetupForm />
+      <PortalSetupContent />
     </Suspense>
   );
 }
