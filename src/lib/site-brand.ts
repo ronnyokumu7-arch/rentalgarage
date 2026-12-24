@@ -19,6 +19,8 @@ export interface SiteBrand {
   twitterHandle?: string;
   /** The brand's own logo (wide), shown instead of the initials square. */
   logo?: { src: string; width: number; height: number };
+  /** Name in the app's top bar, in two tones like the logo. None: the RentalGarage wordmark. */
+  appWordmark?: [string, string];
   /** What the sign-in pages show. */
   signIn: SignInBrand;
 }
@@ -73,8 +75,10 @@ export const ROYRIDE: SiteBrand = {
   url: "https://app.royride.com",
   image: { url: "/brand/royride-og.png", alt: "Royride Car Hire" },
   logo: { src: "/brand/royride-logo.png", width: 724, height: 248 },
+  // Typed, not the logo file: that one has a white background (wrong in dark theme).
+  appWordmark: ["roy", "ride"],
   signIn: {
-    initials: "RR",
+    initials: "R",
     wordmark: ["Roy", "ride"],
     tagline: "Car Hire",
     heading: ["Welcome to", "Royride"],

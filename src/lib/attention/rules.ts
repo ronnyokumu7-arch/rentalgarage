@@ -1,0 +1,221 @@
+// src/lib/attention/rules.ts
+// What "Needs Attention" counts, in one place. The Dashboard widget lists these,
+// and the Bookings, Clients and Fleet pages filter by the same rules when opened
+// from its "View all" links (?status=late, licence, service_due, insurance…), so
+// the widget and the filtered list always agree.
+import type { Booking, Client, Vehicle } from "@/lib/types";
+
+/** The categories, most urgent first (the widget opens on the first with items). */
+export type AttentionKind = "late" | "insurance" | "licences" | "refunds" | "service";
+
+/** Status-filter values the list pages accept for these categories. */
+export const ATTENTION_FILTER = {
+  late: "late",
+  refunds: "refund_owed",
+  licences: "licence_problem",
+  service: "service_due",
+  insurance: "insurance_problem",
+} as const;
+
+/** "Soon" for licences and insurance. */
+export const EXPIRY_SOON_DAYS = 7;
+const MS_PER_DAY = 86_400_000;
+
+/** Bookings that still need a valid licence. */
+const LIVE_BOOKING = new Set(["pending", "confirmed", "active"]);
+
+const parseDate = (value: string | null | undefined): Date | null => {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+
+const startOfToday = () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+
+/** Whole days from today to the date: 0 = today, negative = past. */
+const daysFromToday = (date: Date) => {
+  const day = new Date(date);
+  day.setHours(0, 0, 0, 0);
+  return Math.round((day.getTime() - startOfToday().getTime()) / MS_PER_DAY);
+};
+
+/* ── Late returns ───────────────────────────────────────────────────── */
+
+export interface LateReturn {
+  id: number;
+  booking_number: string | null;
+  client_name: string | null;
+  client_phone: string | null;
+  vehicle_name: string | null;
+  vehicle_plate: string | null;
+  due_at: string;
+  late_minutes: number;
+}
+
+/** Trips still out after the car was due back, latest first. */
+export function lateReturns(bookings: Booking[], now = Date.now()): LateReturn[] {
+  return bookings
+    .flatMap((b) => {
+      if (b.status !== "active" || b.is_archived) return [];
+      const due = parseDate(b.scheduled_return_at ?? b.end_date);
+      if (!due || due.getTime() >= now) return [];
+      return [
+        {
+          id: b.id,
+          booking_number: b.booking_number ?? null,
+          client_name: b.client_name ?? b.client?.full_name ?? null,
+          client_phone: b.client_phone ?? b.client?.phone ?? null,
+          vehicle_name: b.vehicle_name ?? (b.vehicle ? `${b.vehicle.make} ${b.vehicle.model}` : null),
+          vehicle_plate: b.vehicle_plate ?? b.vehicle?.plate_number ?? null,
+          due_at: due.toISOString(),
+          late_minutes: Math.floor((now - due.getTime()) / 60_000),
+        },
+      ];
+    })
+    .sort((a, b) => b.late_minutes - a.late_minutes);
+}
+
+/* ── Service ────────────────────────────────────────────────────────── */
+
+export interface ServiceDue {
+  id: number;
+  plate_number: string;
+  vehicle_name: string;
+  /** Return mileage not logged yet (after a trip). */
+  mileage_missing: boolean;
+  /** Km past the service point; null when only the mileage is missing. */
+  km_over: number | null;
+}
+
+/** Cars past their service mileage, or waiting for the return mileage. */
+export function serviceDue(vehicles: Vehicle[]): ServiceDue[] {
+  return vehicles
+    .flatMap((v) => {
+      if (v.is_archived) return [];
+      const over =
+        v.next_service_km !== null && v.next_service_km !== undefined && v.current_mileage >= v.next_service_km
+          ? v.current_mileage - v.next_service_km
+          : null;
+      if (over === null && !v.mileage_due) return [];
+      return [
+        {
+          id: v.id,
+          plate_number: v.plate_number,
+          vehicle_name: `${v.make} ${v.model}`,
+          mileage_missing: Boolean(v.mileage_due),
+          km_over: over,
+        },
+      ];
+    })
+    .sort((a, b) => (b.km_over ?? -1) - (a.km_over ?? -1));
+}
+
+/* ── Insurance ──────────────────────────────────────────────────────── */
+
+export interface InsuranceAlert {
+  id: number;
+  plate_number: string;
+  vehicle_name: string;
+  expires_on: string;
+  /** 0 = today, negative = days since it ran out. */
+  days_left: number;
+}
+
+/** Cars in the fleet whose insurance has run out or runs out within a week. */
+export function insuranceAlerts(vehicles: Vehicle[]): InsuranceAlert[] {
+  return vehicles
+    .flatMap((v) => {
+      if (v.is_archived || v.status === "retired") return [];
+      const expiry = parseDate(v.insurance_expiry);
+      if (!expiry) return [];
+      const days = daysFromToday(expiry);
+      if (days > EXPIRY_SOON_DAYS) return [];
+      return [
+        {
+          id: v.id,
+          plate_number: v.plate_number,
+          vehicle_name: `${v.make} ${v.model}`,
+          expires_on: expiry.toISOString(),
+          days_left: days,
+        },
+      ];
+    })
+    .sort((a, b) => a.days_left - b.days_left);
+}
+
+/* ── Licences ───────────────────────────────────────────────────────── */
+
+export interface LicenceAlert {
+  id: number;
+  client_name: string;
+  client_phone: string | null;
+  /** Whose licence: the client's own (self-drive) or the driver they bring. */
+  whose: "client" | "driver";
+  expires_on: string;
+  /** 0 = today, negative = days since it ran out. */
+  days_left: number;
+  /** The booking it gets in the way of, if any. */
+  booking_id: number | null;
+  booking_number: string | null;
+  booking_ends: string | null;
+}
+
+/**
+ * Licences that matter now: a client with an upcoming or active booking whose
+ * licence has run out or runs out before the trip ends, plus anyone whose licence
+ * runs out within a week. Old clients with no bookings don't count. Self-drive
+ * clients need their own licence; clients who bring a driver need the driver's;
+ * chauffeur clients need none.
+ */
+export function licenceAlerts(clients: Client[], bookings: Booking[]): LicenceAlert[] {
+  const liveByClient = new Map<number, Booking[]>();
+  for (const b of bookings) {
+    if (b.is_archived || !LIVE_BOOKING.has(b.status)) continue;
+    const list = liveByClient.get(b.client_id) ?? [];
+    list.push(b);
+    liveByClient.set(b.client_id, list);
+  }
+
+  return clients
+    .flatMap((c) => {
+      if (c.is_archived) return [];
+      const raw =
+        c.driving_arrangement === "self_drive"
+          ? c.dl_expiry
+          : c.driving_arrangement === "own_driver"
+            ? c.driver?.dl_expiry
+            : null;
+      const expiry = parseDate(raw);
+      if (!expiry) return [];
+      const days = daysFromToday(expiry);
+
+      // The first live booking that ends after the licence runs out.
+      const blocked = (liveByClient.get(c.id) ?? [])
+        .filter((b) => {
+          const ends = parseDate(b.end_date);
+          return ends !== null && ends.getTime() > expiry.getTime();
+        })
+        .sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime())[0];
+
+      const soon = days >= 0 && days <= EXPIRY_SOON_DAYS;
+      if (!blocked && !soon) return [];
+      return [
+        {
+          id: c.id,
+          client_name: c.full_name,
+          client_phone: c.phone ?? null,
+          whose: c.driving_arrangement === "self_drive" ? ("client" as const) : ("driver" as const),
+          expires_on: expiry.toISOString(),
+          days_left: days,
+          booking_id: blocked?.id ?? null,
+          booking_number: blocked?.booking_number ?? null,
+          booking_ends: blocked?.end_date ?? null,
+        },
+      ];
+    })
+    .sort((a, b) => Number(b.booking_id !== null) - Number(a.booking_id !== null) || a.days_left - b.days_left);
+}

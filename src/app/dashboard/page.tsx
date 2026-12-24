@@ -31,7 +31,8 @@ import DesktopStatCard from "@/components/dashboard/DesktopStatCard";
 import MobileStatsCarousel from "@/components/dashboard/MobileStatsCarousel";
 import { MobileHeroEarnings } from "@/components/dashboard/MobileDashboardCards";
 import MobileCarouselCard from "@/components/dashboard/mobile-carousel/MobileCarouselCard";
-import { DesktopFleetStatus, DesktopAlerts } from "@/components/dashboard/DesktopSidePanels";
+import { DesktopFleetStatus } from "@/components/dashboard/DesktopSidePanels";
+import NeedsAttentionWidget from "@/components/dashboard/attention/NeedsAttentionWidget";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import PageHeader from "@/components/ui/PageHeader";
 
@@ -208,7 +209,10 @@ export default function DashboardPage() {
                   </div>
                 )}
 
-                <MobileCarouselCard vehicles={vehicles} alerts={alerts} />
+                <MobileCarouselCard vehicles={vehicles} />
+
+                {/* Phones: shown only when something needs sorting out. */}
+                {alerts.totalCount > 0 && <NeedsAttentionWidget alerts={alerts} />}
 
                 {/* ✅ SWAPPED: Action Center now comes before Recent Activity */}
                 <ActionCenterWidget />
@@ -338,7 +342,7 @@ export default function DashboardPage() {
                     <ActionCenterWidget />
                   </div>
                   <div className="space-y-6">
-                    <DesktopAlerts alerts={alerts} />
+                    <NeedsAttentionWidget alerts={alerts} />
                     <RecentActivityWidget includeBookings />
                     <DesktopFleetStatus vehicles={vehicles} />
                   </div>

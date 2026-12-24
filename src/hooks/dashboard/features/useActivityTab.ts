@@ -1,7 +1,7 @@
 // src/hooks/dashboard/features/useActivityTab.ts
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { activityLogsApi } from "@/lib/api/activityLogs";
 import { useActivityMapper } from "@/hooks/useActivityMapper";
 import type { ActivityData } from "@/components/dashboard/UnifiedActivityCard";
@@ -35,51 +35,59 @@ const getDateRange = (filter: TimeFilter): { start_date: string; end_date: strin
   };
 };
 
+// One fetch covers all three ranges (from the earlier of the week's and the
+// month's start), so switching Today / This week / This month only filters
+// what is already here: no request, no spinner, no jump.
+const MAX_ITEMS = 100;
+
 export function useActivityTab(initialFilter: TimeFilter = "week", { includeBookings = false } = {}) {
-  const [activities, setActivities] = useState<ActivityData[]>([]);
+  const [all, setAll] = useState<ActivityData[]>([]);
   const [loading, setLoading] = useState(true);
   const [timeFilter, setTimeFilter] = useState<TimeFilter>(initialFilter);
 
   // ✅ Use a ref to keep the mapper stable (prevents infinite loop)
   const mapperRef = useRef(useActivityMapper());
 
-  const fetchActivities = useCallback(async (filter: TimeFilter, silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const { start_date, end_date } = getDateRange(filter);
+  const fetchActivities = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const week = getDateRange("week");
+        const month = getDateRange("month");
+        const start_date = week.start_date < month.start_date ? week.start_date : month.start_date;
 
-      const response = await activityLogsApi.list({
-        start_date,
-        end_date,
-        recent_activity_only: true,
-        include_bookings: includeBookings,
-        sort_by_priority: false,
-        page: 1,
-        page_size: 50,
-      });
+        const response = await activityLogsApi.list({
+          start_date,
+          end_date: week.end_date,
+          recent_activity_only: true,
+          include_bookings: includeBookings,
+          sort_by_priority: false,
+          page: 1,
+          page_size: MAX_ITEMS,
+        });
 
-      // ✅ MAP the raw ActivityLog objects to ActivityData
-      const mappedActivities = (response.items || []).map((activity) => mapperRef.current.mapActivity(activity));
-
-      setActivities(mappedActivities);
-    } catch (e) {
-      console.error("Failed to fetch activity logs:", e);
-      if (!silent) setActivities([]);
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [includeBookings]);
+        setAll((response.items || []).map((activity) => mapperRef.current.mapActivity(activity)));
+      } catch (e) {
+        console.error("Failed to fetch activity logs:", e);
+        if (!silent) setAll([]);
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [includeBookings]
+  );
 
   useEffect(() => {
-    fetchActivities(timeFilter);
-  }, [timeFilter, fetchActivities]);
+    fetchActivities();
+  }, [fetchActivities]);
 
-  const refetch = useCallback(
-    (silent = false) => {
-      fetchActivities(timeFilter, silent);
-    },
-    [fetchActivities, timeFilter]
-  );
+  // The chosen range, newest first (as the server sends them).
+  const activities = useMemo(() => {
+    const from = new Date(getDateRange(timeFilter).start_date).getTime();
+    return all.filter((a) => new Date(a.timestamp).getTime() >= from);
+  }, [all, timeFilter]);
+
+  const refetch = useCallback((silent = false) => fetchActivities(silent), [fetchActivities]);
 
   useLiveRefresh(refetch, true, ["activity"]);
 

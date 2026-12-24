@@ -1,6 +1,7 @@
 // src/components/fleet/MobileFleetList.tsx
 "use client";
 
+import type { FleetFilter } from "@/hooks/fleet/useFleetList";
 import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useTheme } from "next-themes";
@@ -27,14 +28,14 @@ import FleetBanners from "@/components/fleet/mobile/FleetBanners";
 import FleetSection from "@/components/fleet/mobile/FleetSection";
 import type { FleetSectionData } from "@/components/fleet/mobile/types";
 import { getCollections, type VehicleCollection } from "@/lib/collections";
-import type { Vehicle, VehicleStatus } from "@/lib/types";
+import type { Vehicle } from "@/lib/types";
 
 interface MobileFleetListProps {
   loading: boolean;
   search: string;
   setSearch: (v: string) => void;
-  statusFilter: VehicleStatus | "" | "mileage_due" | "needs_attention";
-  setStatusFilter: (v: VehicleStatus | "" | "mileage_due" | "needs_attention") => void;
+  statusFilter: FleetFilter;
+  setStatusFilter: (v: FleetFilter) => void;
   statusOptions: { label: string; value: string; count: number }[];
   activeTab: string;
   handleTabChange: (tab: string) => void;
@@ -408,7 +409,7 @@ export default function MobileFleetList({
             label: "Status",
             options: statusFilterOptions,
             value: statusFilter || null,
-            onChange: (v) => setStatusFilter((v ?? "") as VehicleStatus | ""),
+            onChange: (v) => setStatusFilter((v ?? "") as FleetFilter),
             icon: Funnel,
           },
         ]}

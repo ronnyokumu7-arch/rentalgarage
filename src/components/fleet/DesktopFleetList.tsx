@@ -1,6 +1,7 @@
 // src/components/fleet/DesktopFleetList.tsx
 "use client";
 
+import type { FleetFilter } from "@/hooks/fleet/useFleetList";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import {
@@ -59,8 +60,10 @@ interface DesktopFleetListProps {
   loading: boolean;
   search: string;
   setSearch: (v: string) => void;
-  statusFilter: VehicleStatus | "" | "mileage_due" | "needs_attention";
-  setStatusFilter: (v: VehicleStatus | "" | "mileage_due" | "needs_attention") => void;
+  statusFilter: FleetFilter;
+  setStatusFilter: (v: FleetFilter) => void;
+  /** Needs Attention groups to offer in the Status filter (only those with cars). */
+  attentionOptions?: { label: string; value: FleetFilter; count: number }[];
   currentPage: number;
   setCurrentPage: (p: number) => void;
   pageSize: number;
@@ -86,6 +89,7 @@ export default function DesktopFleetList({
   setSearch,
   statusFilter,
   setStatusFilter,
+  attentionOptions = [],
   currentPage,
   setCurrentPage,
   pageSize,
@@ -119,10 +123,13 @@ export default function DesktopFleetList({
   ];
 
   // ✅ Filter options for the shared ListToolbar
-  const filterOptions = FLEET_FILTER_OPTIONS.filter((opt) => opt.value !== "").map((opt) => ({
-    ...opt,
-    count: filteredVehicles.filter((vehicle) => vehicle.status === opt.value).length,
-  }));
+  const filterOptions: { label: string; value: FleetFilter; count: number }[] = [
+    ...FLEET_FILTER_OPTIONS.filter((opt) => opt.value !== "").map((opt) => ({
+      ...opt,
+      count: filteredVehicles.filter((vehicle) => vehicle.status === opt.value).length,
+    })),
+    ...attentionOptions,
+  ];
 
   const getVehicleActions = (vehicle: Vehicle): RowAction<Vehicle>[] => {
     const actions: RowAction<Vehicle>[] = [
@@ -221,7 +228,7 @@ export default function DesktopFleetList({
         filterLabel="Status"
         filterValue={statusFilter || null}
         onFilterChange={(value) =>
-          setStatusFilter((value || "") as VehicleStatus | "" | "mileage_due" | "needs_attention")
+          setStatusFilter((value || "") as FleetFilter)
         }
         filterOptions={filterOptions}
         filterIcon={Filter}

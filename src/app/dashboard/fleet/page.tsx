@@ -1,6 +1,8 @@
 // src/app/dashboard/fleet/page.tsx
 "use client";
 
+import { useStatusFromUrl } from "@/hooks/useStatusFromUrl";
+import type { FleetFilter } from "@/hooks/fleet/useFleetList";
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -45,6 +47,8 @@ const TABS: TabItem[] = [
 
 const MOBILE_TABS: TabItem[] = TABS.filter((t) => !t.hiddenOnMobile);
 const VALID_TABS = new Set<TabMode>(["fleet", "performance", "garage"]);
+
+const ATTENTION_STATUSES = ["service_due", "insurance_problem"] as const;
 
 export default function FleetPage() {
   const router = useRouter();
@@ -100,6 +104,16 @@ export default function FleetPage() {
   // Which car is out on which booking stays current as bookings change.
   useLiveRefresh(fetchActiveRentals, true, ["bookings"]);
 
+  // Needs Attention groups (Dashboard "See all" opens these via ?status=).
+  const attentionOptions = useMemo(
+    () => [
+      { value: "service_due" as const, label: "Service due", count: fleet.serviceDueCount },
+      { value: "insurance_problem" as const, label: "Insurance", count: fleet.insuranceProblemCount },
+    ],
+    [fleet.serviceDueCount, fleet.insuranceProblemCount]
+  );
+  useStatusFromUrl((v) => fleet.setStatusFilter(v as FleetFilter), ATTENTION_STATUSES);
+
   // ✅ Derived status options computed ONCE from the full vehicle list
   const statusOptions = useMemo(() => {
     const opts = [
@@ -123,8 +137,8 @@ export default function FleetPage() {
     });
 
     // ✅ FILTER: Remove any option with 0 count so the pill disappears when empty
-    return mappedOpts.filter((o) => o.count > 0);
-  }, [fleet.vehicles]); // ✅ Depend on fleet.vehicles so counts remain stable during search
+    return [...mappedOpts, ...attentionOptions].filter((o) => o.count > 0);
+  }, [fleet.vehicles, attentionOptions]); // ✅ Depend on fleet.vehicles so counts remain stable during search
 
   const handleGarageSave = useCallback(
     async (payload: { current_mileage: number; next_service_km?: number | null }) => {
@@ -229,6 +243,7 @@ export default function FleetPage() {
             setSearch={fleet.setSearch}
             statusFilter={fleet.statusFilter}
             setStatusFilter={fleet.setStatusFilter}
+            attentionOptions={attentionOptions.filter((o) => o.count > 0 || fleet.statusFilter === o.value)}
             currentPage={fleet.currentPage}
             setCurrentPage={fleet.setCurrentPage}
             pageSize={fleet.pageSize}

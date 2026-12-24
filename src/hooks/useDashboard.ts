@@ -1,5 +1,5 @@
 // src/hooks/useDashboard.ts
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/auth-context";
 import { tasksApi } from "@/lib/api/tasks";
@@ -67,11 +67,16 @@ export function useDashboard() {
   const invoices = useMemo(() => invoicesQuery.data ?? [], [invoicesQuery.data]);
   const payments = useMemo(() => paymentsQuery.data ?? [], [paymentsQuery.data]);
 
-  // ✅ isLoading is true ONLY when there is no cached data (initial load).
-  // It will NOT be true during background refetches, preventing spinner flashes.
-  const loading = [bookingsQuery, clientsQuery, vehiclesQuery, tasksQuery, invoicesQuery, paymentsQuery].some(
+  // The page spinner is for the first load only. A query that failed retries
+  // when the page mounts and counts as loading again; if that put the spinner
+  // back, the page would unmount and remount for ever (a fetch loop that
+  // floods the server). Once the first load is over, the page stays.
+  const firstLoad = [bookingsQuery, clientsQuery, vehiclesQuery, tasksQuery, invoicesQuery, paymentsQuery].some(
     (query) => query.isLoading
   );
+  const loadedOnce = useRef(false);
+  if (!firstLoad) loadedOnce.current = true;
+  const loading = firstLoad && !loadedOnce.current;
 
   const stats = useMemo(() => {
     const activeBookings = bookings.filter((b) => b.status === "active" || b.status === "confirmed").length;

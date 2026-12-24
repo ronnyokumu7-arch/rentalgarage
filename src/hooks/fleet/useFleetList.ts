@@ -7,8 +7,16 @@ import { getApiErrorMessage } from "@/lib/api-error";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle, VehicleStatus } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { insuranceAlerts, serviceDue } from "@/lib/attention/rules";
 
-export type FleetFilter = VehicleStatus | "" | "mileage_due" | "needs_attention";
+/** Statuses, plus the Dashboard's Needs Attention groups (lib/attention/rules). */
+export type FleetFilter =
+  | VehicleStatus
+  | ""
+  | "mileage_due"
+  | "needs_attention"
+  | "service_due"
+  | "insurance_problem";
 
 interface FleetListOptions {
   /**
@@ -88,6 +96,10 @@ export function useFleetList({ load = true, onChanged }: FleetListOptions = {}) 
     setCurrentPage(1);
   }, [search, statusFilter]);
 
+  // Same rules as Needs Attention, so its "See all" lists exactly those cars.
+  const serviceIds = useMemo(() => new Set(serviceDue(vehicles).map((v) => v.id)), [vehicles]);
+  const insuranceIds = useMemo(() => new Set(insuranceAlerts(vehicles).map((v) => v.id)), [vehicles]);
+
   const filteredVehicles = useMemo(() => {
     const filtered = vehicles.filter((v) => {
       const searchLower = search.toLowerCase();
@@ -99,6 +111,10 @@ export function useFleetList({ load = true, onChanged }: FleetListOptions = {}) 
       let matchesStatus = true;
       if (statusFilter === "needs_attention") {
         matchesStatus = v.status === "pending_activation" || v.mileage_due === true;
+      } else if (statusFilter === "service_due") {
+        matchesStatus = serviceIds.has(v.id);
+      } else if (statusFilter === "insurance_problem") {
+        matchesStatus = insuranceIds.has(v.id);
       } else if (statusFilter === "mileage_due") {
         matchesStatus = v.mileage_due;
       } else if (statusFilter !== "") {
@@ -113,7 +129,7 @@ export function useFleetList({ load = true, onChanged }: FleetListOptions = {}) 
       const bRetired = b.status === "retired" ? 1 : 0;
       return aRetired - bRetired;
     });
-  }, [vehicles, search, statusFilter]);
+  }, [vehicles, search, statusFilter, serviceIds, insuranceIds]);
 
   const paginatedVehicles = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
@@ -259,6 +275,8 @@ export function useFleetList({ load = true, onChanged }: FleetListOptions = {}) 
     setSearch,
     statusFilter,
     setStatusFilter,
+    serviceDueCount: serviceIds.size,
+    insuranceProblemCount: insuranceIds.size,
     currentPage,
     setCurrentPage,
     pageSize,

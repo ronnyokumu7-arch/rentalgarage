@@ -6,21 +6,18 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, PushPin as Pin } from "@phosphor-icons/react/ssr";
 
 import MobileFleetStatusSlide, { type CarouselVehicle } from "./MobileFleetStatusSlide";
-import MobileAlertsSlide from "./MobileAlertsSlide";
 import MobilePromoSlide, { PROMOS, PROMO_DISMISS_KEY_PREFIX, type Promo } from "./MobilePromoSlide";
-import type { NeedsAttentionData } from "@/hooks/dashboard/useNeedsAttention";
 
 const ROTATION_INTERVAL_MS = 6000;
 
-type SlideKey = "alerts" | "fleet" | "promo";
+// Needs Attention is its own widget on the Dashboard, not a slide.
+type SlideKey = "fleet" | "promo";
 
 interface MobileCarouselCardProps {
   vehicles: CarouselVehicle[];
-  alerts: NeedsAttentionData;
 }
 
-export default function MobileCarouselCard({ vehicles, alerts }: MobileCarouselCardProps) {
-  const hasAlerts = alerts.totalCount > 0;
+export default function MobileCarouselCard({ vehicles }: MobileCarouselCardProps) {
 
   const [dismissedPromoIds, setDismissedPromoIds] = useState<string[]>([]);
   useEffect(() => {
@@ -34,7 +31,6 @@ export default function MobileCarouselCard({ vehicles, alerts }: MobileCarouselC
   const activePromos: Promo[] = PROMOS.filter((p) => !dismissedPromoIds.includes(p.id));
 
   const slides: SlideKey[] = [];
-  if (hasAlerts) slides.push("alerts");
   slides.push("fleet");
   if (activePromos.length > 0) slides.push("promo");
 
@@ -177,7 +173,6 @@ export default function MobileCarouselCard({ vehicles, alerts }: MobileCarouselC
             className="flex flex-col"
           >
             {activeSlide === "fleet" && <MobileFleetStatusSlide vehicles={vehicles} />}
-            {activeSlide === "alerts" && <MobileAlertsSlide alerts={alerts} />}
             {activeSlide === "promo" && activePromos[0] && <MobilePromoSlide promo={activePromos[0]} />}
           </motion.div>
         </AnimatePresence>

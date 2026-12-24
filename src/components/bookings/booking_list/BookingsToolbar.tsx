@@ -11,6 +11,8 @@ interface BookingsToolbarProps {
   upcomingCount: number;
   activeTripsCount: number;
   completedCount: number;
+  /** Needs Attention groups ("Late return", "Refund owed"), shown when they have bookings. */
+  attentionOptions?: { label: string; value: string; count: number }[];
 }
 
 export default function BookingsToolbar({
@@ -21,6 +23,7 @@ export default function BookingsToolbar({
   upcomingCount,
   activeTripsCount,
   completedCount,
+  attentionOptions = [],
 }: BookingsToolbarProps) {
   const metrics: ToolbarMetric[] = [
     { label: "New", value: upcomingCount, className: "text-[var(--color-warning-text)]" },
@@ -47,6 +50,7 @@ export default function BookingsToolbar({
           { label: "Cancelled", value: "cancelled" },
           { label: "No Show", value: "no_show" },
           { label: "Awaiting Mileage", value: "awaiting_mileage" },
+          ...attentionOptions,
         ]}
         action={<NewBookingButton />}
       />

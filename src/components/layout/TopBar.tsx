@@ -1,5 +1,6 @@
 "use client";
 
+import { useSiteBrand } from "@/context/site-brand";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -69,6 +70,8 @@ interface TopbarProps {
 }
 
 export default function Topbar({ pageTitle, pageDescription, onInfoClick }: TopbarProps) {
+  // "All" scope mark: the site's initials (RG, or R on app.royride.com).
+  const brandInitials = useSiteBrand().signIn.initials;
   const { user, tenant, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
@@ -220,7 +223,7 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
             lineHeight: 1,
           }}
         >
-          RG
+          {brandInitials}
         </span>
       );
     }

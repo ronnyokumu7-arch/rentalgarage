@@ -15,6 +15,8 @@ import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 import { phoneMatches } from "@/lib/phone";
 import { copyText } from "@/lib/utils/clipboard";
+import { lateReturns } from "@/lib/attention/rules";
+import { useOwedRefunds } from "@/hooks/dashboard/useOwedRefunds";
 
 export type ViewMode = "active" | "vault";
 
@@ -107,6 +109,19 @@ export function useBookingsList() {
     [bookings]
   );
 
+  // Needs Attention groups (same rules as the Dashboard): "late" and "refund_owed".
+  const { refunds } = useOwedRefunds();
+  const lateIds = useMemo(() => new Set(lateReturns(bookings).map((b) => b.id)), [bookings]);
+  const refundIds = useMemo(() => new Set(refunds.map((r) => r.booking_id)), [refunds]);
+  const attentionOptions = useMemo(
+    () =>
+      [
+        { label: "Late return", value: "late", count: lateIds.size },
+        { label: "Refund owed", value: "refund_owed", count: refundIds.size },
+      ].filter((o) => o.count > 0 || statusFilter === o.value),
+    [lateIds, refundIds, statusFilter]
+  );
+
   const filteredBookings = useMemo(() => {
     let result = bookings;
     if (view === "active") {
@@ -114,7 +129,11 @@ export function useBookingsList() {
     } else {
       result = result.filter((b) => b.is_archived);
     }
-    if (statusFilter) {
+    if (statusFilter === "late") {
+      result = result.filter((b) => lateIds.has(b.id));
+    } else if (statusFilter === "refund_owed") {
+      result = result.filter((b) => refundIds.has(b.id));
+    } else if (statusFilter) {
       result = result.filter((b) => b.status === statusFilter);
     }
     if (search) {
@@ -148,7 +167,7 @@ export function useBookingsList() {
       const bT = new Date(b.created_at).getTime() || 0;
       return bT - aT || b.id - a.id;
     });
-  }, [bookings, view, statusFilter, search]);
+  }, [bookings, view, statusFilter, search, lateIds, refundIds]);
 
   const paginatedBookings = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
@@ -191,6 +210,7 @@ export function useBookingsList() {
     setSearch,
     statusFilter,
     setStatusFilter,
+    attentionOptions,
     currentPage,
     setCurrentPage,
     pageSize,

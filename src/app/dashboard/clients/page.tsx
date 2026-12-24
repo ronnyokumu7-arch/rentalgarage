@@ -24,6 +24,7 @@ import type { ClientBookingState } from "@/components/client/mobile/types";
 import PageHeader from "@/components/ui/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
 import Button from "@/components/ui/Button";
+import { useStatusFromUrl } from "@/hooks/useStatusFromUrl";
 
 type ClientSegment = "individual" | "corporate" | "invites";
 
@@ -103,9 +104,21 @@ export default function ClientsPage() {
       { label: "Pending", value: "pending", count: clients.pendingClients },
       { label: "Suspended", value: "suspended", count: clients.suspendedClients },
       { label: "Inactive", value: "inactive", count: clients.inactiveClients },
+      // Needs Attention group (Dashboard "See all" opens it via ?status=).
+      ...(clients.licenceProblemClients > 0 || clients.statusFilter === "licence_problem"
+        ? [{ label: "Licence problem", value: "licence_problem", count: clients.licenceProblemClients }]
+        : []),
     ],
-    [clients.activeClients, clients.pendingClients, clients.suspendedClients, clients.inactiveClients]
+    [
+      clients.activeClients,
+      clients.pendingClients,
+      clients.suspendedClients,
+      clients.inactiveClients,
+      clients.licenceProblemClients,
+      clients.statusFilter,
+    ]
   );
+  useStatusFromUrl(clients.setStatusFilter, ["licence_problem"]);
 
   const currentTabInfo = useMemo(() => {
     if (activeTab === "individual") {

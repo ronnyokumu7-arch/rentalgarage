@@ -16,6 +16,7 @@ import MobileFloatingSegment from "@/components/ui/MobileFloatingSegment";
 import { useSetPageHeader } from "@/context/page-header-context";
 import PageHeader from "@/components/ui/PageHeader";
 import { useFocusFromUrl } from "@/hooks/useFocusFromUrl";
+import { useStatusFromUrl } from "@/hooks/useStatusFromUrl";
 
 const TABS = [
   { id: "list", label: "Reservations", icon: LayoutList },
@@ -124,8 +125,11 @@ export default function BookingsPage() {
         value: "awaiting_mileage",
         count: filtered.filter((b) => (b.status as string) === "awaiting_mileage").length,
       },
+      // Needs Attention groups (Dashboard "See all" opens these via ?status=).
+      ...bookingsData.attentionOptions,
     ];
-  }, [bookingsData.filteredBookings]);
+  }, [bookingsData.filteredBookings, bookingsData.attentionOptions]);
+  useStatusFromUrl(bookingsData.setStatusFilter, ["late", "refund_owed"]);
 
   return (
     <div className="space-y-4 sm:space-y-6">

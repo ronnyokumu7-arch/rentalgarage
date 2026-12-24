@@ -41,6 +41,7 @@ export default function BookingsList({
     upcomingCount,
     activeTripsCount,
     completedCount,
+    attentionOptions,
     handleConfirm,
     handleStartTrip,
     handleCompleteTrip,
@@ -74,6 +75,7 @@ export default function BookingsList({
           upcomingCount={upcomingCount}
           activeTripsCount={activeTripsCount}
           completedCount={completedCount}
+          attentionOptions={attentionOptions}
         />
       </div>
 

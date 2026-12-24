@@ -1,15 +1,15 @@
 // src/components/fleet/mobile/FleetBanners.tsx
 "use client";
 
+import type { FleetFilter } from "@/hooks/fleet/useFleetList";
 import { WarningCircle } from "@phosphor-icons/react/ssr";
-import type { VehicleStatus } from "@/lib/types";
 
 interface FleetBannersProps {
   loading: boolean;
   needsAttentionCount: number;
   filteredVehicles: { id: number }[]; // Simplified for length check
-  statusFilter: VehicleStatus | "" | "mileage_due" | "needs_attention";
-  setStatusFilter: (v: VehicleStatus | "" | "mileage_due" | "needs_attention") => void;
+  statusFilter: FleetFilter;
+  setStatusFilter: (v: FleetFilter) => void;
   hidden: boolean;
 }
 

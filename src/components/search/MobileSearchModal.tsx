@@ -1,6 +1,7 @@
 // src/components/search/MobileSearchModal.tsx
 "use client";
 
+import { useSiteBrand } from "@/context/site-brand";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -76,6 +77,8 @@ interface MobileSearchModalProps {
 ────────────────────────────────────────────────────────────────────── */
 
 export default function MobileSearchModal({ open, onClose }: MobileSearchModalProps) {
+  // "All" scope mark: the site's initials (RG, or R on app.royride.com).
+  const brandInitials = useSiteBrand().signIn.initials;
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -169,7 +172,7 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
             lineHeight: 1,
           }}
         >
-          RG
+          {brandInitials}
         </span>
       );
     }

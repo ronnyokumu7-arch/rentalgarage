@@ -12,6 +12,9 @@ import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 import { shownClientStatus } from "@/lib/clients/shownStatus";
 import { phoneMatches } from "@/lib/phone";
+import { useAuth } from "@/context/auth-context";
+import { useDashboardBookings } from "@/hooks/dashboard/dashboardQueries";
+import { licenceAlerts } from "@/lib/attention/rules";
 import { copyText } from "@/lib/utils/clipboard";
 
 type ViewMode = "active" | "vault";
@@ -78,10 +81,21 @@ export function useClientsList() {
     };
   }, [pathname, fetchClients]);
 
+  // "Licence problem" = the Dashboard's Needs Attention rule (it needs bookings:
+  // a licence that runs out before an upcoming trip ends). Shared, cached query.
+  const { user } = useAuth();
+  const bookingsQuery = useDashboardBookings({ userId: user?.id, tenantId: user?.tenant_id ?? undefined });
+  const licenceIds = useMemo(
+    () => new Set(licenceAlerts(clients, bookingsQuery.data ?? []).map((c) => c.id)),
+    [clients, bookingsQuery.data]
+  );
+
   // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
   const filteredClients = useMemo(() => {
     let result = clients;
-    if (view === "active" && statusFilter) {
+    if (view === "active" && statusFilter === "licence_problem") {
+      result = result.filter((c) => licenceIds.has(c.id));
+    } else if (view === "active" && statusFilter) {
       // The shown status: Active clients with an expired licence count as Inactive.
       result = result.filter((c) => shownClientStatus(c) === statusFilter);
     }
@@ -99,7 +113,7 @@ export function useClientsList() {
       );
     }
     return result;
-  }, [clients, view, statusFilter, search]);
+  }, [clients, view, statusFilter, search, licenceIds]);
 
   // ✅ Desktop pagination slicing
   const totalPages = Math.max(1, Math.ceil(filteredClients.length / pageSize));
@@ -229,6 +243,7 @@ export function useClientsList() {
     inactiveClients,
     suspendedClients,
     pendingClients,
+    licenceProblemClients: licenceIds.size,
     actionLoadingId,
     openDropdownId,
     setOpenDropdownId,
