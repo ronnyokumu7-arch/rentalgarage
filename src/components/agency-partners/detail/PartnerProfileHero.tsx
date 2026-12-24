@@ -7,23 +7,19 @@ import {
   ArrowCounterClockwise,
   CalendarCheck,
   Car,
-  ChatCircle,
   CheckCircle,
   Clock,
   Envelope,
   FileText,
   LinkSimple,
   PencilSimple,
-  Phone,
   Prohibit,
   WarningCircle,
 } from "@phosphor-icons/react";
 import { format } from "date-fns";
 import ProfileHero, { type HeroFact } from "@/components/my-profile/ProfileHero";
-import ProfileMenu, {
-  profileRoundButton as roundButton,
-  type ProfileMenuItem,
-} from "@/components/my-profile/ProfileMenu";
+import ContactButtons from "@/components/my-profile/ContactButtons";
+import ProfileMenu, { type ProfileMenuItem } from "@/components/my-profile/ProfileMenu";
 import Avatar from "@/components/ui/Avatar";
 import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import type { PartnerDetail } from "@/lib/agency-partners/types";
@@ -47,7 +43,11 @@ function facts({ partner, agreement, vehicles }: PartnerDetail, contracts: Partn
     list.push({ icon: FileText, label: "Contract out for signing", tone: "warning" });
 
   if (agreement?.status === "active")
-    list.push({ icon: CalendarCheck, label: `Partner since ${format(new Date(agreement.starts_on), "MMM yyyy")}` });
+    list.push({
+      icon: CalendarCheck,
+      label: `Partner since ${format(new Date(agreement.starts_on), "MMM yyyy")}`,
+      besideSubtitle: true,
+    });
   list.push({ icon: Car, label: `${vehicles.length} car${vehicles.length === 1 ? "" : "s"}` });
   return list;
 }
@@ -93,27 +93,16 @@ export default function PartnerProfileHero({
       protectionLabel="Partnership"
       levelText={READY_WORDS}
       ringHref="#ready"
+      // Phones: the score sits in the banner and the ⋮ menu beside the name.
+      phoneLayout="banner"
+      phoneMenu={<ProfileMenu label="Partner actions" items={items} />}
       photo={<Avatar name={partner.full_name} size="2xl" />}
       actions={
         <div id="partner-actions" className="flex scroll-mt-24 items-center gap-2">
-          {digits && (
-            <>
-              <a href={`tel:${digits}`} aria-label={`Call ${partner.full_name}`} title="Call" className={roundButton}>
-                <Phone size={18} weight="bold" aria-hidden="true" />
-              </a>
-              <a
-                href={`https://wa.me/${digits.replace(/^\+/, "")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`WhatsApp ${partner.full_name}`}
-                title="WhatsApp"
-                className={roundButton}
-              >
-                <ChatCircle size={18} weight="bold" aria-hidden="true" />
-              </a>
-            </>
-          )}
-          <ProfileMenu label="Partner actions" items={items} />
+          {digits && <ContactButtons digits={digits} name={partner.full_name} />}
+          <div className="hidden sm:block">
+            <ProfileMenu label="Partner actions" items={items} />
+          </div>
         </div>
       }
     />

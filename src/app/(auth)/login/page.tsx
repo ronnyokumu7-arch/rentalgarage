@@ -17,9 +17,11 @@ import StaffCodeStep from "@/components/auth/StaffCodeStep";
 import type { LoginCodeChallenge } from "@/lib/types";
 import { getApiErrorMessage } from "@/lib/api-error";
 import "@/app/login.css";
+import { useSiteBrand } from "@/context/site-brand";
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const siteBrand = useSiteBrand();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -259,19 +261,21 @@ export default function LoginPage() {
         </motion.form>
       )}
 
-      {/* Footer */}
-      <motion.div variants={fadeInUp} className="pt-2">
-        <p className="text-left text-sm text-gray-600 dark:text-gray-400">
-          Don't have an account?{" "}
-          <Link
-            href="/register"
-            className="font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors inline-flex items-center gap-0.5 group"
-          >
-            Get started
-            <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-          </Link>
-        </p>
-      </motion.div>
+      {/* Footer: signing up makes a new agency, so never on an agency's own address */}
+      {siteBrand.signIn.allowAgencySignUp && (
+        <motion.div variants={fadeInUp} className="pt-2">
+          <p className="text-left text-sm text-gray-600 dark:text-gray-400">
+            Don't have an account?{" "}
+            <Link
+              href="/register"
+              className="font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors inline-flex items-center gap-0.5 group"
+            >
+              Get started
+              <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+            </Link>
+          </p>
+        </motion.div>
+      )}
     </motion.div>
   );
 }

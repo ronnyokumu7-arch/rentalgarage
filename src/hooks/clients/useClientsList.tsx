@@ -10,6 +10,7 @@ import type { Client } from "@/lib/types";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
+import { shownClientStatus } from "@/lib/clients/shownStatus";
 import { phoneMatches } from "@/lib/phone";
 import { copyText } from "@/lib/utils/clipboard";
 
@@ -81,7 +82,8 @@ export function useClientsList() {
   const filteredClients = useMemo(() => {
     let result = clients;
     if (view === "active" && statusFilter) {
-      result = result.filter((c) => c.status === statusFilter);
+      // The shown status: Active clients with an expired licence count as Inactive.
+      result = result.filter((c) => shownClientStatus(c) === statusFilter);
     }
     if (search) {
       const q = search.toLowerCase();
@@ -111,7 +113,8 @@ export function useClientsList() {
   }, [search, statusFilter, view]);
 
   const totalClients = clients.length;
-  const activeClients = clients.filter((c) => c.status === "active").length;
+  const activeClients = clients.filter((c) => shownClientStatus(c) === "active").length;
+  const inactiveClients = clients.filter((c) => shownClientStatus(c) === "inactive").length;
   const suspendedClients = clients.filter((c) => c.status === "suspended").length;
   const pendingClients = clients.filter((c) => c.status === "pending").length;
 
@@ -223,6 +226,7 @@ export function useClientsList() {
     totalPages,
     totalClients,
     activeClients,
+    inactiveClients,
     suspendedClients,
     pendingClients,
     actionLoadingId,

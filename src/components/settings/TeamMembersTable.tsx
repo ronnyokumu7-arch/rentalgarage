@@ -7,6 +7,7 @@ import DataTable, { type ColumnMeta, type RowAction } from "@/components/ui/Data
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, type StatusInfo } from "@/lib/status";
 import TableLink from "@/components/ui/TableLink";
+import { memberEmail, NO_EMAIL_YET } from "@/lib/team/memberEmail";
 
 export interface TeamMember {
   id: number;
@@ -64,7 +65,7 @@ export default function TeamMembersTable({ users, getInitials, onSuspend, onReac
                 </TableLink>
                 {!u.is_onboarded && <StatusBadge label="Pending" tone="warning" size="sm" />}
               </div>
-              <div className="text-xs text-[var(--color-ink-muted)] truncate">{u.email}</div>
+              <div className="text-xs text-[var(--color-ink-muted)] truncate">{memberEmail(u.email) ?? NO_EMAIL_YET}</div>
             </div>
           </div>
         );

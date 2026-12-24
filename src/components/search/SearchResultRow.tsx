@@ -13,7 +13,8 @@ import {
 } from "@phosphor-icons/react/ssr";
 import type { ClientResult, BookingResult, VehicleResult, PageResult } from "@/hooks/useGlobalSearch";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { BOOKING_STATUS, CLIENT_STATUS, VEHICLE_STATUS, statusOf } from "@/lib/status";
+import { BOOKING_STATUS, VEHICLE_STATUS, statusOf } from "@/lib/status";
+import { memberEmail } from "@/lib/team/memberEmail";
 
 const formatDateShort = (dateStr: string): string => {
   if (!dateStr) return "—";
@@ -72,7 +73,7 @@ export function ClientResultRow({ result }: { result: ClientResult }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-sm font-semibold text-[var(--color-ink)] truncate">{result.full_name}</span>
-          <StatusBadge {...statusOf(CLIENT_STATUS, result.status)} size="sm" />
+          <StatusBadge {...result.status_info} size="sm" />
         </div>
         <div className="flex items-center gap-2 mt-0.5 flex-wrap text-xs text-[var(--color-ink-muted)]">
           {result.phone && (
@@ -81,7 +82,7 @@ export function ClientResultRow({ result }: { result: ClientResult }) {
               <span className="truncate">{result.phone}</span>
             </span>
           )}
-          {result.email && (
+          {memberEmail(result.email) && (
             <span className="flex items-center gap-1">
               <Mail size={10} aria-hidden="true" />
               <span className="truncate">{result.email}</span>

@@ -14,7 +14,7 @@ import {
 import { useGlobalSearch, type SearchScope } from "@/hooks/useGlobalSearch";
 import type { PageResult, ClientResult, BookingResult, VehicleResult } from "@/hooks/useGlobalSearch";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { BOOKING_STATUS, CLIENT_STATUS, VEHICLE_STATUS, statusOf } from "@/lib/status";
+import { BOOKING_STATUS, VEHICLE_STATUS, statusOf } from "@/lib/status";
 
 const formatDateShort = (dateStr: string): string => {
   if (!dateStr) return "";
@@ -239,7 +239,7 @@ function ClientRow({ result, onClick }: { result: ClientResult; onClick: () => v
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-semibold text-ink truncate">{result.full_name}</span>
-          <StatusBadge look="label" size="sm" className="shrink-0" {...statusOf(CLIENT_STATUS, result.status)} />
+          <StatusBadge look="label" size="sm" className="shrink-0" {...result.status_info} />
         </div>
         {meta && <p className="text-xs text-ink-muted truncate mt-0.5">{meta}</p>}
       </div>

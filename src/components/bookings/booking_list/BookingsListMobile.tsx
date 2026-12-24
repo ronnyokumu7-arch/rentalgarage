@@ -27,6 +27,7 @@ interface BookingsListMobileProps {
   statusOptions: { label: string; value: string; count?: number }[];
   activeTab: string;
   handleTabChange: (tab: string) => void;
+  highlightId?: number | null;
 }
 
 const getClient = (map: Map<number, Client>, id: number) => map.get(id) || map.get(Number(id));
@@ -42,6 +43,7 @@ export default function BookingsListMobile({
   statusFilter,
   setStatusFilter,
   statusOptions,
+  highlightId = null,
 }: BookingsListMobileProps) {
   const router = useRouter();
 
@@ -180,6 +182,7 @@ export default function BookingsListMobile({
                   client={client}
                   vehicle={vehicle}
                   paymentPill={paymentPill}
+                  highlighted={highlightId != null && String(item.id) === String(highlightId)}
                   onClick={() => {
                     const trigger = document.querySelector(
                       `[data-card-actions="${item.id}"] button`

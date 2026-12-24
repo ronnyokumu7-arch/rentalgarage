@@ -10,6 +10,10 @@ export interface HeroFact {
   icon: Icon;
   label: string;
   tone?: "success" | "warning" | "neutral";
+  /** Tooltip with the reason, e.g. why a client shows as Inactive. */
+  hint?: string;
+  /** Banner layout on phones: show this pill on the subtitle line instead of the list. */
+  besideSubtitle?: boolean;
 }
 
 interface ProfileHeroProps {
@@ -33,6 +37,13 @@ interface ProfileHeroProps {
   levelText?: Record<AccountProtection["level"], string>;
   /** Where the ring links to; defaults to the protection card. */
   ringHref?: string;
+  /**
+   * Phones only, "banner": the ring sits inside the purple banner (gold, no card of its own),
+   * `phoneMenu` sits beside the name, and the actions row spans the full width.
+   */
+  phoneLayout?: "banner";
+  /** With phoneLayout "banner": the ⋮ menu shown to the right of the name on phones. */
+  phoneMenu?: ReactNode;
 }
 
 const LEVEL_TEXT = { strong: "Strong", good: "Good", attention: "Needs attention" } as const;
@@ -42,6 +53,19 @@ const FACT_TONE = {
   warning: "border-warning-border bg-warning-bg text-warning-text",
   neutral: "border-surface-border bg-surface-sunken text-ink-secondary",
 } as const;
+
+function FactPill({ fact, className = "" }: { fact: HeroFact; className?: string }) {
+  const { icon: FactIcon, label, tone = "neutral", hint } = fact;
+  return (
+    <span
+      title={hint}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${FACT_TONE[tone]} ${className}`}
+    >
+      <FactIcon size={14} weight="bold" aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
 
 export default function ProfileHero({
   name,
@@ -55,7 +79,14 @@ export default function ProfileHero({
   protectionLabel = "Account protection",
   levelText = LEVEL_TEXT,
   ringHref = "#protection",
+  phoneLayout,
+  phoneMenu,
 }: ProfileHeroProps) {
+  const banner = phoneLayout === "banner";
+  /** Pills that sit on the subtitle line on phones (banner layout only). */
+  const moved = (fact: HeroFact) => banner && Boolean(subtitle) && Boolean(fact.besideSubtitle);
+  const besideSubtitle = facts.filter(moved);
+  const levelWord = protection ? (protection.ready ? levelText[protection.level] : "Checking...") : "";
   return (
     <section className="min-w-0 rounded-ui border border-surface-border bg-surface shadow-card">
       <div className="relative h-28 overflow-hidden rounded-t-ui bg-gradient-brand sm:h-36">
@@ -78,6 +109,27 @@ export default function ProfileHero({
         <p className="relative px-6 pt-5 text-xs font-semibold uppercase tracking-widest text-on-brand/85 sm:px-8 sm:pt-6">
           {eyebrow}
         </p>
+        {protection && banner && (
+          // Centred on the right of the banner; on very narrow phones a little smaller and up top, clear of the photo.
+          <a
+            href={ringHref}
+            className="absolute right-5 top-1/2 flex -translate-y-1/2 items-center gap-3 rounded-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-brand/60 max-[380px]:right-4 max-[380px]:top-3 max-[380px]:translate-y-0 max-[380px]:gap-2 sm:hidden"
+          >
+            <ProtectionRing
+              score={protection.score}
+              total={protection.total}
+              level={protection.level}
+              onBrand
+              sizeClass="h-16 w-16 max-[380px]:h-12 max-[380px]:w-12"
+            />
+            <span className="min-w-0">
+              <span className="block text-xs font-medium text-on-brand/80 max-[380px]:text-2xs">{protectionLabel}</span>
+              <span className="block text-base font-bold text-secondary-light drop-shadow-sm max-[380px]:text-sm">
+                {levelWord}
+              </span>
+            </span>
+          </a>
+        )}
       </div>
 
       <div className="px-6 pb-6 sm:px-8 sm:pb-8">
@@ -87,17 +139,26 @@ export default function ProfileHero({
             {photoAction}
           </div>
 
-          <div className="min-w-0 flex-1 sm:pb-1">
-            <h1 className="truncate text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl" title={name}>
-              {name}
-            </h1>
-            {subtitle && <p className="mt-1 truncate text-sm text-ink-muted">{subtitle}</p>}
+          <div className="flex min-w-0 flex-1 items-center gap-3 sm:pb-1">
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl" title={name}>
+                {name}
+              </h1>
+              {subtitle && (
+                <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                  <p className="min-w-0 truncate text-sm text-ink-muted">{subtitle}</p>
+                  {banner &&
+                    besideSubtitle.map((fact) => <FactPill key={fact.label} fact={fact} className="sm:hidden" />)}
+                </div>
+              )}
+            </div>
+            {banner && phoneMenu && <div className="shrink-0 sm:hidden">{phoneMenu}</div>}
           </div>
 
           {protection && (
             <a
               href={ringHref}
-              className="flex items-center gap-3 rounded-ui border border-surface-border bg-surface-sunken px-4 py-3 transition-colors hover:border-surface-border-strong"
+              className={`${banner ? "hidden sm:flex" : "flex"} items-center gap-3 rounded-ui border border-surface-border bg-surface-sunken px-4 py-3 transition-colors hover:border-surface-border-strong`}
             >
               <ProtectionRing score={protection.score} total={protection.total} level={protection.level} />
               <span className="min-w-0">
@@ -105,7 +166,7 @@ export default function ProfileHero({
                 <span
                   className={`block text-base font-bold ${protection.ready ? LEVEL_TONE[protection.level] : "text-ink-subtle"}`}
                 >
-                  {protection.ready ? levelText[protection.level] : "Checking..."}
+                  {levelWord}
                 </span>
               </span>
             </a>
@@ -115,17 +176,13 @@ export default function ProfileHero({
         {(facts.length > 0 || actions) && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <ul className="flex flex-wrap gap-2">
-              {facts.map(({ icon: FactIcon, label, tone = "neutral" }) => (
-                <li
-                  key={label}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${FACT_TONE[tone]}`}
-                >
-                  <FactIcon size={14} weight="bold" aria-hidden="true" />
-                  {label}
+              {facts.map((fact) => (
+                <li key={fact.label} className={moved(fact) ? "hidden sm:flex" : "flex"}>
+                  <FactPill fact={fact} />
                 </li>
               ))}
             </ul>
-            {actions && <div className="shrink-0">{actions}</div>}
+            {actions && <div className={banner ? "w-full sm:w-auto sm:shrink-0" : "shrink-0"}>{actions}</div>}
           </div>
         )}
       </div>

@@ -17,6 +17,7 @@ import type { Booking, Client, Vehicle } from "@/lib/types";
 import type { BookingPaymentPill } from "./types";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, BOOKING_STATUS, statusOf } from "@/lib/status";
+import { useCallback } from "react";
 
 interface BookingRowProps {
   item: Booking;
@@ -26,9 +27,14 @@ interface BookingRowProps {
   vehicle?: Vehicle;
   paymentPill: BookingPaymentPill;
   onClick: () => void;
+  /** Linked from Recent Activity: marked and scrolled into view. */
+  highlighted?: boolean;
 }
 
-export default function BookingRow({ item, index, total, client, vehicle, paymentPill, onClick }: BookingRowProps) {
+export default function BookingRow({ item, index, total, client, vehicle, paymentPill, onClick, highlighted = false }: BookingRowProps) {
+  const scrollIntoViewOnce = useCallback((el: HTMLDivElement | null) => {
+    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, []);
   // The avatar takes the booking status colour, the same as the desktop list.
   const status = statusOf(BOOKING_STATUS, item.status);
   const clientName = getClientDisplayName(client?.full_name) || `Client #${item.client_id}`;
@@ -40,7 +46,12 @@ export default function BookingRow({ item, index, total, client, vehicle, paymen
   return (
     <div
       onClick={onClick}
-      className="relative flex flex-col w-full py-3.5 px-3 transition-colors cursor-pointer select-none hover:bg-[var(--color-surface-hover)]/40"
+      data-highlighted={highlighted || undefined}
+      aria-current={highlighted || undefined}
+      ref={highlighted ? scrollIntoViewOnce : undefined}
+      className={`relative flex flex-col w-full py-3.5 px-3 transition-colors cursor-pointer select-none hover:bg-[var(--color-surface-hover)]/40 ${
+        highlighted ? "bg-primary-subtle/60 shadow-[inset_3px_0_0_var(--color-primary)]" : ""
+      }`}
     >
       {index !== total - 1 && (
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-px bg-gradient-to-r from-transparent via-[var(--color-surface-border)] to-transparent" />

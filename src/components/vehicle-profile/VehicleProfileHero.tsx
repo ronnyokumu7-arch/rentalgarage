@@ -1,7 +1,7 @@
 // src/components/vehicle-profile/VehicleProfileHero.tsx
 // The top of a car's page: its cover photo, name, status at a glance and how road-ready it is.
-// Same layout as a booking's top: the "⋮" sits on the title row; on phones the
-// main button goes full width under the title.
+// Same layout as a booking's top: the "⋮" sits on the title row. On phones the
+// main button is left out: its action sits in the ⋮ menu instead.
 "use client";
 
 import type { ReactNode } from "react";
@@ -25,7 +25,7 @@ interface Props {
   cover: VehiclePhoto | null;
   photoCount: number;
   readiness: RoadReady;
-  /** The main button (New Booking). Beside the menu on wider screens, full width under the title on phones. */
+  /** The main button (New Booking), beside the menu on wider screens; phones offer it in the menu. */
   primary: ReactNode;
   /** The "⋮" menu: always on the title's row, at the right. */
   menu: ReactNode;
@@ -159,7 +159,6 @@ export default function VehicleProfileHero({ vehicle, cover, photoCount, readine
             {menu}
           </div>
         </div>
-        {primary && <div className="mt-4 sm:hidden">{primary}</div>}
 
         <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:items-center sm:justify-between">
           <ul className="flex flex-wrap gap-2">

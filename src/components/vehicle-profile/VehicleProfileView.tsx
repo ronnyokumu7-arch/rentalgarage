@@ -5,8 +5,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Car, SealCheck } from "@phosphor-icons/react";
-import { NewBookingButton } from "@/components/bookings/NewBookingButton";
+import { ArrowLeft, CalendarPlus, Car, SealCheck } from "@phosphor-icons/react";
+import { NewBookingButton, useNewBookingChoices } from "@/components/bookings/NewBookingButton";
 import ChecklistCard from "@/components/my-profile/ChecklistCard";
 import VehicleDetailsModal from "@/components/fleet/VehicleDetailsModal";
 import QuickGarageModal from "@/components/ui/QuickGarageModal";
@@ -41,6 +41,8 @@ export default function VehicleProfileView({ vehicleId }: { vehicleId: number })
   // Only the actions: this page doesn't load the whole fleet, and after an action it re-reads this car quietly.
   const fleet = useFleetList({ load: false, onChanged: refetch });
   const [editing, setEditing] = useState<Vehicle | null>(null);
+  // Phones: "New booking" lives in the ⋮ menu instead of a big button.
+  const booking = useNewBookingChoices({ vehicleId });
 
   const actionsFor = useVehicleActions({
     setGarageVehicle: fleet.setGarageVehicle,
@@ -96,7 +98,28 @@ export default function VehicleProfileView({ vehicleId }: { vehicleId: number })
         photoCount={photos.photos?.length ?? 0}
         readiness={readiness}
         primary={bookable ? <NewBookingButton prefill={{ vehicleId: vehicle.id }} /> : null}
-        menu={<VehicleActionsMenu vehicle={vehicle} actions={menu} />}
+        menu={
+          <VehicleActionsMenu
+            vehicle={vehicle}
+            actions={menu}
+            lead={
+              bookable
+                ? [
+                    {
+                      icon: CalendarPlus,
+                      label: "New booking",
+                      phoneOnly: true,
+                      onClick: () => undefined,
+                      next: {
+                        prompt: "What kind of booking?",
+                        items: booking.options.map((o) => ({ icon: o.icon, label: o.label, onClick: o.onSelect })),
+                      },
+                    },
+                  ]
+                : []
+            }
+          />
+        }
       />
 
       <VehicleKeyNumbers numbers={numbers} />
@@ -139,6 +162,7 @@ export default function VehicleProfileView({ vehicleId }: { vehicleId: number })
         }}
         onSave={fleet.handleGarageSave}
       />
+      {booking.modals}
     </div>
   );
 }

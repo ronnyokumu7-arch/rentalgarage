@@ -1,25 +1,33 @@
 // src/lib/env.ts
 import { z } from "zod";
 
-const envSchema = z.object({
-  // Must be a proper URL; falls back to the live backend if unset
-  NEXT_PUBLIC_API_URL: z.string().url().default("https://rental-manager-backend-live.onrender.com/api/v1"),
+// Only `next dev` on your own computer may fall back to the live backend.
+// Every real build (Vercel production, previews, any copy of the project)
+// must set NEXT_PUBLIC_API_URL itself, so a copy without it fails to build
+// instead of quietly talking to the live server.
+const DEV_FALLBACK_API_URL = "https://rental-manager-backend-live.onrender.com/api/v1";
 
+const envSchema = z.object({
+  NEXT_PUBLIC_API_URL: z.string().url(),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
 // Next.js only puts NEXT_PUBLIC_* values into browser code when they are
 // written out in full like this; reading the whole process.env object
-// gives the browser nothing, so it would always fall back to the default.
-// An empty value counts as unset so it can't break the app on load.
+// gives the browser nothing. An empty value counts as unset.
+const nodeEnv = process.env.NODE_ENV;
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || (nodeEnv === "development" ? DEV_FALLBACK_API_URL : undefined);
+
 const parsed = envSchema.safeParse({
-  NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || undefined,
-  NODE_ENV: process.env.NODE_ENV,
+  NEXT_PUBLIC_API_URL: apiUrl,
+  NODE_ENV: nodeEnv,
 });
 
 if (!parsed.success) {
   console.error("❌ Invalid environment variables:", parsed.error.flatten().fieldErrors);
-  throw new Error("Invalid environment variables. Check your .env file.");
+  throw new Error(
+    "NEXT_PUBLIC_API_URL is missing or not a valid URL. Set it in this project's environment variables (Vercel: Settings → Environment Variables) for every environment you build."
+  );
 }
 
 export const env = parsed.data;

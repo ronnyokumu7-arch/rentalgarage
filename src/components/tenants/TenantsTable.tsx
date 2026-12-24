@@ -23,6 +23,8 @@ import {
 } from "@phosphor-icons/react/ssr";
 import type { Tenant } from "@/lib/types";
 import TenantCardGrid from "@/components/tenants/TenantCardGrid";
+import { COL } from "@/components/ui/tableColumns";
+import { displayPhone } from "@/lib/phone";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import OverlayPortal from "@/components/ui/OverlayPortal";
 import ListToolbar from "@/components/ui/ListToolbar";
@@ -31,6 +33,8 @@ import type { FilterOption } from "@/components/ui/FilterDropdown";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, SUBSCRIPTION_STATUS, type StatusInfo } from "@/lib/status";
 import TableLink from "@/components/ui/TableLink";
+import Button from "@/components/ui/Button";
+import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
 
 const STATUS_OPTIONS: FilterOption[] = [
   { label: "Active", value: "ACTIVE" },
@@ -243,24 +247,19 @@ export function TenantsTable({
         primaryAction={
           <div className="flex gap-2">
             {!isVaultView && (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                icon={Calendar}
                 onClick={() => setBulkExtendOpen(true)}
                 disabled={loading || bulkExtendLoading}
-                className="flex-1 h-10 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-ink)] text-sm font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1"
               >
-                <Calendar size={16} aria-hidden="true" />
                 Extend Trials
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
-              onClick={() => router.push("/super-admin/agencies/new")}
-              className="flex-1 h-10 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99]"
-            >
-              <Plus size={16} weight="bold" aria-hidden="true" />
+            <Button icon={Plus} onClick={() => router.push("/super-admin/agencies/new")} className="flex-1">
               Onboard New
-            </button>
+            </Button>
           </div>
         }
       />
@@ -279,26 +278,20 @@ export function TenantsTable({
           filterIcon={Filter}
           extraActions={
             !isVaultView && (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                icon={Calendar}
                 onClick={() => setBulkExtendOpen(true)}
                 disabled={loading || bulkExtendLoading}
-                className="h-10 px-4 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-hover)] text-[var(--color-ink)] text-sm font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
               >
-                <Calendar size={16} aria-hidden="true" />
                 Extend All Trials
-              </button>
+              </Button>
             )
           }
           action={
-            <button
-              type="button"
-              onClick={() => router.push("/super-admin/agencies/new")}
-              className="w-full sm:w-auto h-10 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.98]"
-            >
-              <Plus size={16} weight="bold" aria-hidden="true" />
+            <PrimaryActionButton icon={Plus} onClick={() => router.push("/super-admin/agencies/new")}>
               Onboard New
-            </button>
+            </PrimaryActionButton>
           }
         />
       </div>
@@ -408,6 +401,7 @@ export function TenantsTable({
               {
                 header: "Organization",
                 accessorKey: "name",
+                meta: COL.identityFlex,
                 cell: ({ row }) => {
                   const tenant = row.original;
                   return (
@@ -418,12 +412,13 @@ export function TenantsTable({
                       >
                         <Building2 size={18} aria-hidden="true" />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <TableLink href={`/super-admin/agencies/${tenant.id}`}>
                           {tenant.name}
                         </TableLink>
                         <div className="flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)] mt-0.5">
-                          <Mail size={12} aria-hidden="true" /> {tenant.email}
+                          <Mail size={12} className="shrink-0" aria-hidden="true" />
+                          <span className="truncate">{tenant.email}</span>
                         </div>
                         {tenant.profile?.tax_number && (
                           <div className="text-2xs text-[var(--color-ink-subtle)] font-mono mt-0.5">
@@ -438,6 +433,7 @@ export function TenantsTable({
               {
                 header: "Admin Contact",
                 accessorKey: "admin_name",
+                meta: { width: 220 },
                 cell: ({ row }) => (
                   <div className="space-y-1.5 text-xs text-[var(--color-ink-muted)]">
                     <div className="flex items-center gap-1.5">
@@ -450,7 +446,7 @@ export function TenantsTable({
                         href={`tel:${String(row.original.admin_phone).replace(/\s/g, "")}`}
                         leading={<Phone size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
                       >
-                        {row.original.admin_phone}
+                        {displayPhone(row.original.admin_phone)}
                       </TableLink>
                     ) : (
                       <div className="flex items-center gap-1.5">
@@ -464,6 +460,7 @@ export function TenantsTable({
               {
                 header: "Plan",
                 accessorKey: "plan",
+                meta: COL.label,
                 cell: ({ row }) => (
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]">
                     <CreditCard size={12} aria-hidden="true" />
@@ -474,6 +471,7 @@ export function TenantsTable({
               {
                 header: "Status",
                 accessorKey: "effective_status",
+                meta: COL.status,
                 cell: ({ row }) => getStatusBadge(row.original),
               },
             ]}

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { FileText, Signature as FileSignature, Funnel } from "@phosphor-icons/react/ssr";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import { useSearchParams, useRouter } from "next/navigation";
+import { useFocusFromUrl } from "@/hooks/useFocusFromUrl";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import { useContracts } from "@/hooks/financials/useContracts";
 import ContractsTable from "./contracts/ContractsTable";
@@ -35,6 +36,16 @@ export default function ContractsTab() {
     handleVoid,
     refetch,
   } = useContracts();
+
+  // A contract a Recent Activity card points at (?contract=ID): highlighted below.
+  const focusId = useFocusFromUrl({
+    param: "contract",
+    items: filteredContracts,
+    loading,
+    pageSize: 10,
+    setCurrentPage,
+    filtersKey: `${search}|${statusFilter}`,
+  });
 
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [_generateForId, setGenerateForId] = useState<number | null>(null);
@@ -194,6 +205,7 @@ export default function ContractsTab() {
             <ContractsTable
               data={paginatedContracts as any}
               allData={filteredContracts as any}
+              highlightId={focusId}
               onDownload={handleDownload}
               onCopyLink={handleCopyLink}
               onSend={sendAndRefetch}

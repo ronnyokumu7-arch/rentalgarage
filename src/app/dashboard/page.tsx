@@ -212,7 +212,7 @@ export default function DashboardPage() {
 
                 {/* ✅ SWAPPED: Action Center now comes before Recent Activity */}
                 <ActionCenterWidget />
-                <RecentActivityWidget />
+                <RecentActivityWidget includeBookings />
               </div>
             ) : (
               <>
@@ -339,7 +339,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="space-y-6">
                     <DesktopAlerts alerts={alerts} />
-                    <RecentActivityWidget />
+                    <RecentActivityWidget includeBookings />
                     <DesktopFleetStatus vehicles={vehicles} />
                   </div>
                 </div>

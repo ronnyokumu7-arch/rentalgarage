@@ -23,6 +23,7 @@ import type { Booking } from "@/lib/types";
 import type { ClientBookingState } from "@/components/client/mobile/types";
 import PageHeader from "@/components/ui/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
+import Button from "@/components/ui/Button";
 
 type ClientSegment = "individual" | "corporate" | "invites";
 
@@ -89,26 +90,21 @@ export default function ClientsPage() {
   // ✅ SINGLE INSTANCE of the base hook (fixes the double-fetch / out-of-sync bug)
   const clients = useClientsList();
 
-  // ✅ Derived metrics computed ONCE from the single filtered list
-  const clientMetrics = useMemo(() => {
-    const total = clients.filteredClients.length;
-    const active = clients.filteredClients.filter(
-      (c) => c.status !== "suspended" && (c as any).bookingsCount > 0
-    ).length;
-    const inactive = clients.filteredClients.filter(
-      (c) => c.status === "suspended" || (c as any).bookingsCount === 0
-    ).length;
-    return { total, active, inactive };
-  }, [clients.filteredClients]);
+  // Counts match the Status pills and the filter: an Active client whose
+  // licence has expired counts as Inactive (lib/clients/shownStatus).
+  const clientMetrics = useMemo(
+    () => ({ total: clients.totalClients, active: clients.activeClients, inactive: clients.inactiveClients }),
+    [clients.totalClients, clients.activeClients, clients.inactiveClients]
+  );
 
   const statusOptions = useMemo(
     () => [
-      { label: "Active", value: "active", count: clientMetrics.active },
+      { label: "Active", value: "active", count: clients.activeClients },
       { label: "Pending", value: "pending", count: clients.pendingClients },
-      { label: "Suspended", value: "suspended", count: clientMetrics.inactive },
-      { label: "Inactive", value: "inactive", count: clientMetrics.inactive },
+      { label: "Suspended", value: "suspended", count: clients.suspendedClients },
+      { label: "Inactive", value: "inactive", count: clients.inactiveClients },
     ],
-    [clientMetrics.active, clientMetrics.inactive, clients.pendingClients]
+    [clients.activeClients, clients.pendingClients, clients.suspendedClients, clients.inactiveClients]
   );
 
   const currentTabInfo = useMemo(() => {
@@ -164,13 +160,9 @@ export default function ClientsPage() {
             title="Corporate clients are coming soon"
             description="Company accounts with verified documents, an admin who approves staff trips, and company billing."
             action={
-              <button
-                type="button"
-                onClick={() => handleTabChange("individual")}
-                className="sm:hidden h-10 px-4 rounded-ui border border-surface-border bg-surface text-sm font-semibold text-ink hover:bg-surface-hover cursor-pointer touch-manipulation"
-              >
+              <Button variant="secondary" onClick={() => handleTabChange("individual")} className="sm:hidden">
                 Back to individual clients
-              </button>
+              </Button>
             }
           />
         </div>

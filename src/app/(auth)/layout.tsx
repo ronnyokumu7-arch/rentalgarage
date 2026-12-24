@@ -3,8 +3,10 @@
 
 import { ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ShieldCheck, Lock, Sparkle as Sparkles } from "@phosphor-icons/react/ssr";
 import { motion } from "framer-motion";
+import { useSiteBrand } from "@/context/site-brand";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -239,6 +241,9 @@ function TrustBadges() {
 }
 
 export default function AuthLayout({ children }: AuthLayoutProps) {
+  // On an agency's own address (e.g. app.royride.com) this shows that agency, not Rental Garage.
+  const { signIn, logo, name: siteName } = useSiteBrand();
+  const [namePart, accentPart] = signIn.wordmark;
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
       {/* ── LEFT PANEL - Premium Brand Experience (ALWAYS DARK) ──────────── */}
@@ -261,29 +266,41 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
         >
-          <motion.div
-            className="flex items-center gap-3"
-            whileHover={{ scale: 1.02 }}
-            transition={{ type: "spring", stiffness: 300, damping: 25 }}
-          >
+          {logo ? (
+            <Image
+              src={logo.src}
+              width={logo.width}
+              height={logo.height}
+              alt={siteName}
+              priority
+              className="h-12 w-auto rounded-ui"
+            />
+          ) : (
             <motion.div
-              className="w-12 h-12 rounded-ui bg-gradient-brand flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-primary/30 border border-white/10 backdrop-blur-sm"
-              whileHover={{
-                rotate: [-5, 5, -5, 0],
-                transition: { duration: 0.5 },
-              }}
+              className="flex items-center gap-3"
+              whileHover={{ scale: 1.02 }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
             >
-              RG
+              <motion.div
+                className="w-12 h-12 rounded-ui bg-gradient-brand flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-primary/30 border border-white/10 backdrop-blur-sm"
+                whileHover={{
+                  rotate: [-5, 5, -5, 0],
+                  transition: { duration: 0.5 },
+                }}
+              >
+                {signIn.initials}
+              </motion.div>
+              <div>
+                <span className="text-white font-bold text-xl tracking-tight block">
+                  {namePart}
+                  <span className="text-[var(--color-primary)]">{accentPart}</span>
+                </span>
+                <span className="text-[var(--color-ink-muted)] text-2xs font-medium tracking-[0.15em] uppercase">
+                  {signIn.tagline}
+                </span>
+              </div>
             </motion.div>
-            <div>
-              <span className="text-white font-bold text-xl tracking-tight block">
-                Rental<span className="text-[var(--color-primary)]">Garage</span>
-              </span>
-              <span className="text-[var(--color-ink-muted)] text-2xs font-medium tracking-[0.15em] uppercase">
-                Enterprise Fleet Management
-              </span>
-            </div>
-          </motion.div>
+          )}
         </motion.div>
 
         {/* Hero Content - Premium Typography */}
@@ -302,9 +319,9 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4, duration: 0.6 }}
               >
-                <span className="text-white">Fleet</span>
+                <span className="text-white">{signIn.heading[0]}</span>
                 <br />
-                <span className="text-white">Management</span>
+                <span className="text-white">{signIn.heading[1]}</span>
               </motion.h1>
 
               <motion.div
@@ -342,7 +359,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
                     WebkitTextFillColor: "transparent",
                   }}
                 >
-                  Reimagined
+                  {signIn.headingAccent}
                 </motion.span>
                 <motion.span
                   className="text-4xl lg:text-5xl font-bold text-white/80"
@@ -365,16 +382,17 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.5, duration: 0.6 }}
               >
-                The all-in-one platform for modern rental agencies. Streamline operations, boost revenue, and deliver
-                exceptional service.
+                {signIn.intro}
               </motion.p>
             </div>
 
-            {/* Trust Badges */}
-            <TrustBadges />
-
-            {/* Stats */}
-            <AnimatedStats />
+            {/* Rental Garage's own badges and stats: never on an agency's address */}
+            {signIn.showPlatformProof && (
+              <>
+                <TrustBadges />
+                <AnimatedStats />
+              </>
+            )}
           </motion.div>
         </div>
 
@@ -385,7 +403,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8, duration: 0.6 }}
         >
-          <span className="text-[var(--color-ink-faint)]">© 2026 Rental Garage. All rights reserved.</span>
+          <span className="text-[var(--color-ink-faint)]">© 2026 {signIn.copyrightName}. All rights reserved.</span>
           <div className="flex items-center gap-4 text-[var(--color-ink-faint)]">
             <Link href="/privacy" className="hover:text-[var(--color-ink-muted)] transition-colors">
               Privacy
@@ -413,12 +431,26 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.4 }}
           >
-            <div className="auth-brand-mark w-10 h-10 rounded-ui bg-gradient-brand flex items-center justify-center text-white font-bold text-sm">
-              RG
-            </div>
-            <span className="text-[#1C1917] font-bold text-xl tracking-tight">
-              Rental<span className="text-[#7C3AED]">Garage</span>
-            </span>
+            {logo ? (
+              <Image
+                src={logo.src}
+                width={logo.width}
+                height={logo.height}
+                alt={siteName}
+                priority
+                className="h-10 w-auto"
+              />
+            ) : (
+              <>
+                <div className="auth-brand-mark w-10 h-10 rounded-ui bg-gradient-brand flex items-center justify-center text-white font-bold text-sm">
+                  {signIn.initials}
+                </div>
+                <span className="text-[#1C1917] font-bold text-xl tracking-tight">
+                  {namePart}
+                  <span className="text-[#7C3AED]">{accentPart}</span>
+                </span>
+              </>
+            )}
           </motion.div>
 
           {children}

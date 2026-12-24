@@ -17,6 +17,7 @@ import toast from "@/lib/notifications";
 // ✅ Import the official type directly from the API client
 import { subscriptionsApi, SubscriptionRequest } from "@/lib/api/subscriptions";
 import CardGrid from "@/components/ui/CardGrid";
+import { COL } from "@/components/ui/tableColumns";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { AVATAR_TONE, type StatusInfo } from "@/lib/status";
@@ -287,6 +288,7 @@ export default function TenantSubscriptionVerification() {
                   {
                     header: "Tenant",
                     accessorKey: "tenant_name",
+                    meta: COL.identityFlex,
                     cell: ({ row }) => (
                       <div className="flex flex-col">
                         <TableLink href={`/super-admin/agencies/${row.original.tenant_id}`}>
@@ -301,6 +303,7 @@ export default function TenantSubscriptionVerification() {
                   {
                     header: "Plan & Cycle",
                     accessorKey: "target_plan",
+                    meta: { width: 180 },
                     cell: ({ row }) => (
                       <div className="flex flex-col gap-0.5">
                         <span className="font-bold text-[var(--color-ink)] capitalize">
@@ -315,6 +318,7 @@ export default function TenantSubscriptionVerification() {
                   {
                     header: "Payment Reference",
                     accessorKey: "reference_code",
+                    meta: { width: 170 },
                     cell: ({ row }) => (
                       <div className="flex items-center gap-2">
                         <div
@@ -337,6 +341,7 @@ export default function TenantSubscriptionVerification() {
                   {
                     header: "Submitted",
                     accessorKey: "created_at",
+                    meta: COL.date,
                     cell: ({ row }) => (
                       <span className="text-[var(--color-ink-muted)]">{formatDate(row.original.created_at)}</span>
                     ),
@@ -344,6 +349,7 @@ export default function TenantSubscriptionVerification() {
                   {
                     header: "Actions",
                     accessorKey: "actions",
+                    meta: { width: 280, align: "right" },
                     cell: ({ row }) => {
                       const req = row.original;
                       return (

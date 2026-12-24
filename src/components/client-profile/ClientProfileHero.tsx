@@ -9,6 +9,7 @@ import ProfileHero, { type HeroFact } from "@/components/my-profile/ProfileHero"
 import Avatar from "@/components/ui/Avatar";
 import SecureImage from "@/components/ui/SecureImage";
 import type { ClientReadiness } from "@/lib/client-profile/readiness";
+import { clientStatusInfo, expiredLicence } from "@/lib/clients/shownStatus";
 import type { Client } from "@/lib/types";
 
 const ARRANGEMENT: Record<string, string> = {
@@ -22,6 +23,8 @@ const READY_WORDS = { strong: "Ready", good: "Almost ready", attention: "Not rea
 function facts(c: Client): HeroFact[] {
   const list: HeroFact[] = [];
   if (c.status === "suspended") list.push({ icon: Prohibit, label: "Suspended", tone: "warning" });
+  else if (c.status === "active" && expiredLicence(c))
+    list.push({ icon: Clock, label: "Inactive", tone: "warning", hint: clientStatusInfo(c).hint });
   else if (c.status === "active") list.push({ icon: CheckCircle, label: "Active", tone: "success" });
   else list.push({ icon: Clock, label: c.status === "inactive" ? "Inactive" : "Pending", tone: "warning" });
 
@@ -33,7 +36,11 @@ function facts(c: Client): HeroFact[] {
   else list.push({ icon: WarningCircle, label: "Not verified", tone: "warning" });
 
   if (c.is_flagged) list.push({ icon: Flag, label: "Flagged", tone: "warning" });
-  list.push({ icon: CalendarCheck, label: `Client since ${format(new Date(c.created_at), "MMM yyyy")}` });
+  list.push({
+    icon: CalendarCheck,
+    label: `Client since ${format(new Date(c.created_at), "MMM yyyy")}`,
+    besideSubtitle: true,
+  });
   if (c.last_login_at)
     list.push({
       icon: Clock,
@@ -46,10 +53,13 @@ export default function ClientProfileHero({
   client,
   readiness,
   actions,
+  phoneMenu,
 }: {
   client: Client;
   readiness: ClientReadiness;
   actions: ReactNode;
+  /** The ⋮ menu, shown beside the name on phones. */
+  phoneMenu?: ReactNode;
 }) {
   const name = [client.first_name, client.last_name].filter(Boolean).join(" ") || client.full_name;
   const initials = <Avatar name={name} size="2xl" />;
@@ -64,6 +74,9 @@ export default function ClientProfileHero({
       levelText={READY_WORDS}
       ringHref="#ready"
       actions={actions}
+      // Phones: the score sits in the banner and the ⋮ menu beside the name.
+      phoneLayout="banner"
+      phoneMenu={phoneMenu}
       photo={
         client.avatar_image ? (
           <SecureImage

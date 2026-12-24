@@ -11,6 +11,7 @@ import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import FilterDropdown from "@/components/ui/FilterDropdown";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import { usePayments } from "@/hooks/financials/usePayments";
+import { useFocusFromUrl } from "@/hooks/useFocusFromUrl";
 import PaymentsTable from "./payments/PaymentsTable";
 import type { PaymentStatus } from "@/lib/types";
 import { paymentsApi } from "@/lib/api/payments";
@@ -57,6 +58,16 @@ export default function PaymentsTab() {
     totalPages,
     totalItems,
   } = usePayments();
+
+  // A payment a Recent Activity card points at (?payment=ID): highlighted below.
+  const focusId = useFocusFromUrl({
+    param: "payment",
+    items: filteredPayments,
+    loading,
+    pageSize: 10,
+    setCurrentPage,
+    filtersKey: `${search}|${methodFilter}|${statusFilter}|${dateFilter}`,
+  });
 
   const [confirmingPaymentId, setConfirmingPaymentId] = useState<number | null>(null);
 
@@ -237,6 +248,7 @@ export default function PaymentsTab() {
               onIssueRefund={() => {}}
               onConfirmPayment={handleConfirmPayment}
               confirmingPaymentId={confirmingPaymentId}
+              highlightId={focusId}
             />
           )}
         </div>
@@ -294,6 +306,7 @@ export default function PaymentsTab() {
               onIssueRefund={() => {}}
               onConfirmPayment={handleConfirmPayment}
               confirmingPaymentId={confirmingPaymentId}
+              highlightId={focusId}
             />
 
             {totalItems > 10 && (

@@ -11,6 +11,7 @@ import PlateBadge from "@/components/partner/shared/PlateBadge";
 import { TRIP_STATUS, dueBackText, money, shortDateTime } from "@/lib/partner/format";
 import type { PortalTrip } from "@/lib/partner/types";
 import TableLink from "@/components/ui/TableLink";
+import { flexCol } from "@/components/ui/tableColumns";
 
 function StatusCell({ trip }: { trip: PortalTrip }) {
   const status = TRIP_STATUS[trip.status];
@@ -33,17 +34,16 @@ function TripCell({ trip }: { trip: PortalTrip }) {
 
 function CarCell({ trip }: { trip: PortalTrip }) {
   if (!trip.plate_number) return <span className="text-xs text-ink-muted">Former car</span>;
+  // Name on top, plate underneath, so neither is cut off.
   return (
-    <div className="flex min-w-0 items-center gap-2">
-      <PlateBadge plate={trip.plate_number} />
+    <div className="flex min-w-0 flex-col items-start gap-1">
       {trip.car_name &&
         (trip.vehicle_id ? (
-          <TableLink href={`/partner/cars/${trip.vehicle_id}`}>
-            {trip.car_name}
-          </TableLink>
+          <TableLink href={`/partner/cars/${trip.vehicle_id}`}>{trip.car_name}</TableLink>
         ) : (
-          <span className="truncate text-xs text-ink-muted">{trip.car_name}</span>
+          <span className="truncate text-sm text-ink-muted">{trip.car_name}</span>
         ))}
+      <PlateBadge plate={trip.plate_number} />
     </div>
   );
 }
@@ -75,35 +75,32 @@ export default function TripsTable({ trips }: { trips: PortalTrip[] }) {
         id: "trip",
         header: "Trip",
         cell: ({ row }) => <TripCell trip={row.original} />,
-        meta: { flex: true, minWidth: 180 },
+        meta: flexCol(200),
       },
       { id: "car", header: "Car", cell: ({ row }) => <CarCell trip={row.original} />, meta: { width: 220 } },
       { id: "dates", header: "When", cell: ({ row }) => <DatesCell trip={row.original} />, meta: { width: 215 } },
-      { id: "status", header: "Status", cell: ({ row }) => <StatusCell trip={row.original} />, meta: { width: 135 } },
+      { id: "status", header: "Status", cell: ({ row }) => <StatusCell trip={row.original} />, meta: { width: 140 } },
       {
-        id: "days",
-        header: "Days paid",
-        cell: ({ row }) =>
-          row.original.rate_type === "monthly" ? (
-            <span className="text-sm text-ink-subtle">—</span>
-          ) : (
-            <span className="text-sm text-ink-secondary">
-              <span className="tabular-nums">{row.original.days_earned}</span>{" "}
-              {row.original.status === "active" ? "so far" : row.original.days_earned === 1 ? "day" : "days"}
-            </span>
-          ),
-        meta: { align: "right", width: 100 },
-      },
-      {
+        // What the trip earned, the days it was paid for underneath.
         id: "earned",
         header: "You earned",
         cell: ({ row }) =>
           row.original.rate_type === "monthly" ? (
             <span className="text-sm text-ink-muted">In your monthly pay</span>
           ) : (
-            <span className="text-sm font-bold tabular-nums text-success-text">+{money(row.original.earned)}</span>
+            <div className="flex flex-col items-end">
+              <span className="text-sm font-bold tabular-nums text-success-text">+{money(row.original.earned)}</span>
+              <span className="whitespace-nowrap text-xs text-ink-muted">
+                <span className="tabular-nums">{row.original.days_earned}</span>{" "}
+                {row.original.status === "active"
+                  ? "days so far"
+                  : row.original.days_earned === 1
+                    ? "day paid"
+                    : "days paid"}
+              </span>
+            </div>
           ),
-        meta: { align: "right", width: 175 },
+        meta: { align: "right", width: 150 },
       },
     ],
     []

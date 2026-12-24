@@ -13,6 +13,7 @@ import {
   CarProfile as CarFront,
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
+import { COL } from "@/components/ui/tableColumns";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, vehicleStatus } from "@/lib/status";
@@ -20,6 +21,7 @@ import { formatPlate } from "@/lib/fleet/constants";
 import { bodyAndSeats } from "@/lib/fleet/body-types";
 import type { Vehicle, VehicleStatus, Booking } from "@/lib/types";
 import TableLink from "@/components/ui/TableLink";
+import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
 
 /* ──────────────────────────────────────────────────────────────────────
    Static config
@@ -224,13 +226,9 @@ export default function DesktopFleetList({
         filterOptions={filterOptions}
         filterIcon={Filter}
         action={
-          <button
-            onClick={onAddVehicle}
-            className="h-10 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0"
-          >
-            <CarFront size={14} weight="bold" aria-hidden="true" />
+          <PrimaryActionButton icon={CarFront} onClick={onAddVehicle}>
             Add Vehicle
-          </button>
+          </PrimaryActionButton>
         }
       />
 
@@ -250,11 +248,11 @@ export default function DesktopFleetList({
         <DataTable
           data={paginatedVehicles}
           columns={[
-            /* 1. Vehicle — fixed 260px */
+            /* 1. Vehicle — stretches: make & model, body and seats underneath */
             {
-              header: "Vehicle Type",
+              header: "Vehicle",
               accessorKey: "make",
-              meta: { width: 260 } as ColumnMeta,
+              meta: COL.identityFlex,
               cell: ({ row }) => {
                 const v = row.original;
 
@@ -288,67 +286,55 @@ export default function DesktopFleetList({
                 );
               },
             },
-            /* 2. Plate — flex */
+            /* 2. Plate */
             {
-              header: "Plate Number",
+              header: "Plate",
               accessorKey: "plate_number",
-              meta: { flex: true, minWidth: 130 } as ColumnMeta,
+              meta: COL.ref,
               cell: ({ row }) => (
                 <span className="text-sm font-semibold text-[var(--color-ink)] font-mono">
                   {formatPlate(row.original.plate_number)}
                 </span>
               ),
             },
-            /* 3. Mileage — cell right-aligned (header left) */
+            /* 3. Mileage — right */
             {
-              header: "Current Mileage",
+              header: "Mileage",
               accessorKey: "current_mileage",
-              meta: { width: 130 } as ColumnMeta,
+              meta: { width: 140, align: "right" } as ColumnMeta,
               cell: ({ row }) => (
-                <div className="flex justify-end">
-                  <span className="font-mono text-sm text-[var(--color-ink)] tabular-nums">
-                    {formatMileage(row.original.current_mileage)}
-                  </span>
-                </div>
+                <span className="font-mono text-sm text-[var(--color-ink)] tabular-nums">
+                  {formatMileage(row.original.current_mileage)}
+                </span>
               ),
             },
-            /* 4. Next Service — cell right-aligned (header left) */
+            /* 4. Next service — right */
             {
-              header: "Next Service Km",
+              header: "Next Service",
               accessorKey: "next_service_km",
-              meta: { width: 130 } as ColumnMeta,
+              meta: { width: 140, align: "right" } as ColumnMeta,
               cell: ({ row }) => (
-                <div className="flex justify-end">
-                  <span className="font-mono text-sm text-[var(--color-ink-muted)] tabular-nums">
-                    {row.original.next_service_km ? formatMileage(row.original.next_service_km) : "—"}
-                  </span>
-                </div>
+                <span className="font-mono text-sm text-[var(--color-ink-muted)] tabular-nums">
+                  {row.original.next_service_km ? formatMileage(row.original.next_service_km) : "—"}
+                </span>
               ),
             },
-            /* 5. Status — cell right-aligned (header left) — icon + text (no pill) */
+            /* 5. Status — icon + text (no pill) */
             {
-              header: "Vehicle Status",
+              header: "Status",
               accessorKey: "status",
-              meta: { width: 130 } as ColumnMeta,
+              meta: COL.status,
               cell: ({ row }) => {
                 const v = row.original;
-                return (
-                  <div className="flex justify-end">
-                    <StatusBadge look="label" {...vehicleStatus(v.status, v.is_archived)} />
-                  </div>
-                );
+                return <StatusBadge look="label" {...vehicleStatus(v.status, v.is_archived)} />;
               },
             },
-            /* 6. Rate — cell right-aligned (header left) — 2,500/day (no KES) */
+            /* 6. Daily rate — right — 2,500/day (no KES) */
             {
-              header: "Rental Cost",
+              header: "Daily Rate",
               accessorKey: "daily_rate",
-              meta: { width: 140 } as ColumnMeta,
-              cell: ({ row }) => (
-                <div className="flex justify-end">
-                  <CurrencyAmount amount={row.original.daily_rate} per="day" />
-                </div>
-              ),
+              meta: COL.money,
+              cell: ({ row }) => <CurrencyAmount amount={row.original.daily_rate} per="day" />,
             },
           ]}
           rowActions={getVehicleActions}

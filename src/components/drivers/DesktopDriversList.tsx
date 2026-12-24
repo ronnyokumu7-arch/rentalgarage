@@ -12,25 +12,18 @@ import {
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { statusOf, DRIVER_STATUS, AVATAR_TONE } from "@/lib/status";
+import { statusOf, DRIVER_STATUS, AVATAR_TONE, licenceStatus } from "@/lib/status";
 import type { DriverListItem, DriverStatus } from "@/lib/types";
 import TableLink from "@/components/ui/TableLink";
+import { COL } from "@/components/ui/tableColumns";
+import { displayPhone } from "@/lib/phone";
+import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
 
 /* — same helpers — */
 const PAY_LABELS: Record<string, string> = {
   commission: "Commission",
   fixed_per_job: "Fixed / Job",
   payroll: "Payroll",
-};
-
-const dlState = (expiry?: string | null) => {
-  if (!expiry) {
-    return { label: "Not provided", cls: "text-[var(--color-ink-subtle)] italic" };
-  }
-  const days = Math.ceil((new Date(expiry).getTime() - Date.now()) / 86400000);
-  if (days < 0) return { label: "Expired", cls: "text-rose-600 dark:text-rose-400" };
-  if (days <= 30) return { label: `Expires in ${days}d`, cls: "text-amber-600 dark:text-amber-400" };
-  return { label: "Valid", cls: "text-emerald-600 dark:text-emerald-400" };
 };
 
 const formatDate = (dateStr?: string | null) => {
@@ -105,13 +98,9 @@ export default function DesktopDriversList({
         onFilterChange={(v) => setStatusFilter(v as DriverStatus | "")}
         filterOptions={statusOptions}
         action={
-          <button
-            onClick={onAddDriver}
-            className="h-10 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm flex-shrink-0 active:scale-[0.98]"
-          >
-            <UserPlus size={16} weight="bold" aria-hidden="true" />
-            <span className="hidden sm:inline">Add Driver</span>
-          </button>
+          <PrimaryActionButton icon={UserPlus} onClick={onAddDriver}>
+            Add Driver
+          </PrimaryActionButton>
         }
       />
 
@@ -151,11 +140,11 @@ export default function DesktopDriversList({
           <DataTable
             data={paginatedDrivers}
             columns={[
-              /* 1. Driver — flex — avatar + name link */
+              /* 1. Driver — stretches: avatar + name */
               {
                 header: "Driver",
                 accessorKey: "full_name",
-                meta: { flex: true, minWidth: 220 } as ColumnMeta,
+                meta: COL.identityFlex,
                 cell: ({ row }) => {
                   const driver = row.original;
                   // The avatar takes the driver's status colour, the same as their Status pill.
@@ -169,21 +158,17 @@ export default function DesktopDriversList({
                         <User size={16} weight="regular" aria-hidden="true" />
                       </div>
                       <div className="min-w-0 flex flex-col">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <TableLink href={`/dashboard/drivers/${driver.id}`}>
-                            {driver.full_name}
-                          </TableLink>
-                        </div>
+                        <TableLink href={`/dashboard/drivers/${driver.id}`}>{driver.full_name}</TableLink>
                       </div>
                     </div>
                   );
                 },
               },
-              /* 2. Phone — 150px */
+              /* 2. Phone */
               {
                 header: "Phone",
                 accessorKey: "phone",
-                meta: { width: 150 } as ColumnMeta,
+                meta: COL.phone,
                 cell: ({ row }) =>
                   row.original.phone ? (
                     <TableLink
@@ -191,23 +176,13 @@ export default function DesktopDriversList({
                       href={`tel:${String(row.original.phone).replace(/\s/g, "")}`}
                       leading={<Phone size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
                     >
-                      {row.original.phone}
+                      {displayPhone(row.original.phone)}
                     </TableLink>
                   ) : (
                     <span className="text-sm text-ink-subtle">—</span>
                   ),
               },
-              /* 3. Driving License — 130px — status only */
-              {
-                header: "Driving License",
-                accessorKey: "dl_expiry",
-                meta: { width: 130 } as ColumnMeta,
-                cell: ({ row }) => {
-                  const dl = dlState(row.original.dl_expiry);
-                  return <span className={`text-sm font-semibold ${dl.cls}`}>{dl.label}</span>;
-                },
-              },
-              /* 4. National ID — 140px — masked, dash when absent */
+              /* 3. National ID — masked, dash when absent */
               {
                 header: "National ID",
                 accessorKey: "id_number_masked",
@@ -221,52 +196,51 @@ export default function DesktopDriversList({
                     <span className="text-sm text-[var(--color-ink-subtle)]">—</span>
                   ),
               },
-              /* 5. Rate — 130px — right-aligned */
+              /* 4. Driving licence — status only */
               {
-                header: "Rate",
+                header: "Driving License",
+                accessorKey: "dl_expiry",
+                meta: { width: 140 } as ColumnMeta,
+                // Same label as the Clients table.
+                cell: ({ row }) => <StatusBadge look="label" {...licenceStatus(row.original.dl_expiry, true)} />,
+              },
+              /* 5. Pay — rate, how it is paid underneath; right */
+              {
+                header: "Pay",
                 id: "rate",
-                meta: { width: 130 } as ColumnMeta,
+                meta: COL.money,
                 cell: ({ row }) => {
                   const rate = getRate(row.original);
-                  if (rate === null || isNaN(rate)) {
-                    return (
-                      <div className="flex justify-end">
-                        <span className="text-sm text-[var(--color-ink-subtle)]">—</span>
-                      </div>
-                    );
-                  }
+                  const mode = PAY_LABELS[row.original.pay_mode];
                   return (
-                    <div className="flex justify-end">
-                      <span className="text-sm font-semibold text-[var(--color-ink)] tabular-nums whitespace-nowrap">
-                        KES {rate.toLocaleString()}
-                      </span>
+                    <div className="flex flex-col items-end">
+                      {rate === null || isNaN(rate) ? (
+                        // No rate (e.g. payroll): the pay type alone says it.
+                        <span className="text-sm text-ink-secondary">{mode ?? "—"}</span>
+                      ) : (
+                        <>
+                          <span className="text-sm font-semibold text-[var(--color-ink)] tabular-nums whitespace-nowrap">
+                            KES {rate.toLocaleString()}
+                          </span>
+                          {mode && <span className="truncate text-xs text-ink-muted">{mode}</span>}
+                        </>
+                      )}
                     </div>
                   );
                 },
               },
-              /* 6. Pay Type — 130px */
-              {
-                header: "Pay Type",
-                accessorKey: "pay_mode",
-                meta: { width: 130 } as ColumnMeta,
-                cell: ({ row }) => (
-                  <span className="text-sm text-[var(--color-ink-muted)]">
-                    {PAY_LABELS[row.original.pay_mode] || "—"}
-                  </span>
-                ),
-              },
-              /* 7. Status — 120px — StatusBadge (icon + text) */
+              /* 6. Status — StatusBadge (icon + text) */
               {
                 header: "Status",
                 accessorKey: "status",
-                meta: { width: 130 } as ColumnMeta,
+                meta: COL.status,
                 cell: ({ row }) => <StatusBadge look="label" {...statusOf(DRIVER_STATUS, row.original.status)} />,
               },
-              /* 8. Date Joined — 130px */
+              /* 7. Joined */
               {
-                header: "Date Joined",
+                header: "Joined",
                 accessorKey: "created_at",
-                meta: { width: 130 } as ColumnMeta,
+                meta: COL.date,
                 cell: ({ row }) => (
                   <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">
                     {formatDate(row.original.created_at)}

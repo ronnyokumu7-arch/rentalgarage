@@ -25,6 +25,8 @@ interface CardGridProps<T> {
   renderCardBody: (props: CardRenderProps<T>) => React.ReactNode;
   renderCardFooter?: (props: CardRenderProps<T>) => React.ReactNode;
   getCardId: (item: T) => string | number;
+  /** A card to mark and scroll into view, e.g. the contract a link points at. */
+  highlightId?: string | number | null;
   rowActions?: ((item: T) => RowAction<T>[]) | RowAction<T>[];
   emptyMessage?: string;
   emptySubMessage?: string;
@@ -48,6 +50,7 @@ export default function CardGrid<T>({
   renderCardBody,
   renderCardFooter,
   getCardId,
+  highlightId = null,
   rowActions,
   emptyMessage = "No items found",
   emptySubMessage = "Try adjusting your filters",
@@ -64,6 +67,11 @@ export default function CardGrid<T>({
   showGlassEffect = false,
   renderActionSheetBadge,
 }: CardGridProps<T>) {
+  // Scrolls the highlighted card into view when it first appears (a stable
+  // callback ref runs on mount, not on every render).
+  const scrollIntoViewOnce = useCallback((el: HTMLDivElement | null) => {
+    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, []);
   const [openActionId, setOpenActionId] = useState<string | number | null>(null);
   const [dropdownPos, setDropdownPos] = useState<{ top: number; right: number } | null>(null);
   const [touchAnchor, setTouchAnchor] = useState<{ x: number; y: number } | null>(null);
@@ -318,10 +326,16 @@ export default function CardGrid<T>({
                 const actions = rowActions && (typeof rowActions === "function" ? rowActions(item) : rowActions);
                 const hasActions = actions && actions.length > 0;
 
+                const highlighted = highlightId != null && String(id) === String(highlightId);
+
                 return (
                   <div
                     key={id}
+                    data-highlighted={highlighted || undefined}
+                    aria-current={highlighted || undefined}
+                    ref={highlighted ? scrollIntoViewOnce : undefined}
                     className={`
+                  ${highlighted ? "ring-2 ring-primary/60 !border-primary" : ""}
                   rounded-ui
                   ${
                     showGlassEffect

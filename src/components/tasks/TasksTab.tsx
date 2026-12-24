@@ -35,6 +35,7 @@ import { statusOf, TASK_STATUS, AVATAR_TONE } from "@/lib/status";
 import { getDueDateState } from "@/components/tasks/dueDateState";
 import type { Task, User } from "@/lib/types";
 import TableLink from "@/components/ui/TableLink";
+import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
 
 interface TasksTabProps {
   tasks: Task[];
@@ -310,14 +311,9 @@ export default function TasksTab({
           },
         ]}
         primaryAction={
-          <button
-            type="button"
-            onClick={onOpenCreateModal}
-            className="w-full h-10 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-[0.99]"
-          >
-            <Plus size={16} weight="bold" aria-hidden="true" />
+          <PrimaryActionButton icon={Plus} onClick={onOpenCreateModal} fullWidth>
             New Task
-          </button>
+          </PrimaryActionButton>
         }
       />
       <div className="hidden md:block">
@@ -343,13 +339,9 @@ export default function TasksTab({
             />
           }
           action={
-            <button
-              onClick={onOpenCreateModal}
-              className="h-10 px-4 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm flex-shrink-0 cursor-pointer touch-manipulation active:scale-[0.98]"
-            >
-              <Plus size={14} weight="bold" aria-hidden="true" />
+            <PrimaryActionButton icon={Plus} onClick={onOpenCreateModal}>
               New Task
-            </button>
+            </PrimaryActionButton>
           }
         />
       </div>

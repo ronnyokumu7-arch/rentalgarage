@@ -4,6 +4,7 @@
 import UsersToolbar from "@/components/users/UsersToolbar";
 import UsersTable from "@/components/users/UsersTable";
 import type { User } from "@/lib/types";
+import type { TeamRoleChoice } from "@/components/users/RoleChoiceSummary";
 
 interface DesktopRosterListProps {
   users: User[];
@@ -30,8 +31,8 @@ interface DesktopRosterListProps {
   totalUsers: number;
   activeUsers: number;
   inactiveUsers: number;
-  onQuickAdd: () => void;
-  onInvite: () => void;
+  onQuickAdd: (role: TeamRoleChoice) => void;
+  onInvite: (role: TeamRoleChoice) => void;
 }
 
 export default function DesktopRosterList({

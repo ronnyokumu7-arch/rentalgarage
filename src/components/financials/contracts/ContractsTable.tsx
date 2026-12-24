@@ -13,6 +13,7 @@ import {
   User,
   CaretRight as ChevronRight,
   ArrowUpRight,
+  Phone,
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
@@ -20,6 +21,8 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, contractStatus } from "@/lib/status";
 import type { ContractStatus } from "@/lib/types";
 import TableLink from "@/components/ui/TableLink";
+import { COL, flexCol } from "@/components/ui/tableColumns";
+import { displayPhone } from "@/lib/phone";
 
 export type { ContractStatus } from "@/lib/types";
 
@@ -50,6 +53,8 @@ interface ContractsTableProps {
   onSend: (id: number) => void;
   onVoid: (id: number) => void;
   onGenerate?: (bookingId: number) => void;
+  /** A contract to highlight and scroll to (from a link). */
+  highlightId?: number | null;
 }
 
 const formatDateShort = (dateStr?: string) => {
@@ -75,6 +80,7 @@ export default function ContractsTable({
   onSend,
   onVoid,
   onGenerate,
+  highlightId = null,
 }: ContractsTableProps) {
   const router = useRouter();
 
@@ -152,6 +158,7 @@ export default function ContractsTable({
         <CardGrid
           data={mobileItems}
           getCardId={(c) => c.id}
+          highlightId={highlightId}
           compact={true}
           showGlassEffect={true}
           cardClassName="!p-3 hover:!border-[var(--color-primary)]/40 hover:shadow-[0_12px_40px_rgba(0,0,0,0.1)] transition-all duration-300"
@@ -262,49 +269,68 @@ export default function ContractsTable({
       <div className="hidden md:block">
         <DataTable
           data={data}
+          highlightRowId={highlightId}
           columns={[
-            /* 1. Booking Ref — flex */
+            /* 1. Contract — fixed: contract number, booking underneath */
             {
-              header: "Booking Ref",
+              header: "Contract",
               accessorKey: "booking_number",
-              meta: { flex: true, minWidth: 140 } as ColumnMeta,
+              meta: { width: 240 } as ColumnMeta,
               cell: ({ row }) => {
                 const c = row.original;
-                const tooltip = c.contract_number ? `Contract ${c.contract_number}` : undefined;
-                const bookingRef = c.booking_number ? `#${c.booking_number}` : "—";
-
+                const status = contractStatus(c.status, c.signed_by_client, c.handover_signed_at);
+                const number = c.contract_number || (c.booking_number ? `#${c.booking_number}` : `Contract ${c.id}`);
                 return (
-                  <div className="min-w-0" title={tooltip}>
-                    {c.booking_id ? (
-                      <TableLink
-                        href={`/dashboard/bookings/${c.booking_id}`}
-                       
-                        className="font-mono"
-                      >
-                        {bookingRef}
-                      </TableLink>
-                    ) : (
-                      <span className="text-sm text-[var(--color-ink-muted)] font-mono">—</span>
-                    )}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-9 h-9 rounded-full border flex items-center justify-center flex-shrink-0 ${AVATAR_TONE[status.tone]}`}
+                      title={status.label}
+                    >
+                      <FileText size={16} aria-hidden="true" />
+                    </div>
+                    <div className="flex min-w-0 flex-col">
+                      {c.booking_id ? (
+                        <TableLink href={`/dashboard/bookings/${c.booking_id}`} className="font-mono">
+                          {number}
+                        </TableLink>
+                      ) : (
+                        <span className="truncate font-mono text-sm font-semibold text-ink-primary">{number}</span>
+                      )}
+                      <span className="truncate text-xs text-ink-muted">
+                        {c.booking_number ? `Booking #${c.booking_number}` : "No booking linked"}
+                      </span>
+                    </div>
                   </div>
                 );
               },
             },
-            /* 2. Client — 220px */
+            /* 2. Client — stretches: name, phone underneath */
             {
               header: "Client",
               accessorKey: "client_name",
-              meta: { width: 220 } as ColumnMeta,
+              meta: flexCol(220),
               cell: ({ row }) => {
-                const { client_id: clientId, client_name: clientName } = row.original;
-                return clientId && clientName ? (
-                  <TableLink href={`/dashboard/clients/${clientId}`}>
-                    {clientName}
-                  </TableLink>
-                ) : (
-                  <span className="text-sm text-[var(--color-ink-muted)] truncate">
-                    {clientName || "Unassigned Client"}
-                  </span>
+                const { client_id: clientId, client_name: clientName, client_phone: phone } = row.original;
+                return (
+                  <div className="flex min-w-0 flex-col">
+                    {clientId && clientName ? (
+                      <TableLink href={`/dashboard/clients/${clientId}`}>{clientName}</TableLink>
+                    ) : (
+                      <span className="text-sm text-[var(--color-ink-muted)] truncate">
+                        {clientName || "Unassigned Client"}
+                      </span>
+                    )}
+                    {phone && (
+                      <TableLink
+                        variant="contact"
+                        href={`tel:${phone.replace(/\s/g, "")}`}
+                        className="text-xs"
+                        leading={<Phone size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
+                      >
+                        {displayPhone(phone)}
+                      </TableLink>
+                    )}
+                  </div>
                 );
               },
             },
@@ -324,30 +350,30 @@ export default function ContractsTable({
                 />
               ),
             },
-            /* 4. Date Sent — 130px */
+            /* 4. Created */
             {
-              header: "Date Sent",
+              // The API keeps no "sent" date: this is when the contract was made. The status says if it was sent.
+              header: "Created",
               id: "date_sent",
-              meta: { width: 130 } as ColumnMeta,
-              cell: ({ row }) => {
-                const c = row.original as any;
-                const sent = c.sent_at ?? c.created_at;
-                return (
-                  <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">{formatDate(sent)}</span>
-                );
-              },
+              meta: COL.date,
+              cell: ({ row }) => (
+                <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">
+                  {formatDate(row.original.created_at)}
+                </span>
+              ),
             },
             /* 5. Date Signed — 130px */
             {
-              header: "Date Signed",
+              header: "Signed",
               accessorKey: "signed_at",
-              meta: { width: 130 } as ColumnMeta,
+              meta: COL.date,
               cell: ({ row }) => {
                 const c = row.original;
-                return (
-                  <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">
-                    {formatDate(c.signed_at || c.created_at)}
-                  </span>
+                // Only a real signing date; an unsigned contract says so.
+                return c.signed_at ? (
+                  <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">{formatDate(c.signed_at)}</span>
+                ) : (
+                  <span className="text-sm text-ink-subtle whitespace-nowrap">Not signed</span>
                 );
               },
             },

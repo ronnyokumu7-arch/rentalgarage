@@ -40,7 +40,11 @@ function facts(d: Driver): HeroFact[] {
   else list.push({ icon: WarningCircle, label: "Not verified", tone: "warning" });
 
   if (d.user_id) list.push({ icon: UserCircle, label: "Has a team account" });
-  list.push({ icon: CalendarCheck, label: `Driver since ${format(new Date(d.created_at), "MMM yyyy")}` });
+  list.push({
+    icon: CalendarCheck,
+    label: `Driver since ${format(new Date(d.created_at), "MMM yyyy")}`,
+    besideSubtitle: true,
+  });
   return list;
 }
 
@@ -48,10 +52,13 @@ export default function DriverProfileHero({
   driver,
   readiness,
   actions,
+  phoneMenu,
 }: {
   driver: Driver;
   readiness: ClientReadiness;
   actions: ReactNode;
+  /** The ⋮ menu, shown beside the name on phones. */
+  phoneMenu?: ReactNode;
 }) {
   const initials = <Avatar name={driver.full_name} size="2xl" />;
   return (
@@ -65,6 +72,9 @@ export default function DriverProfileHero({
       levelText={READY_WORDS}
       ringHref="#ready"
       actions={actions}
+      // Phones: the score sits in the banner and the ⋮ menu beside the name.
+      phoneLayout="banner"
+      phoneMenu={phoneMenu}
       photo={
         driver.profile_photo_key ? (
           <SecureImage

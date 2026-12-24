@@ -21,7 +21,7 @@ import type { Client, Task } from "@/lib/types";
 import TaskContextBar from "../TaskContextBar";
 import OverlayPortal from "@/components/ui/OverlayPortal";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { CLIENT_STATUS, statusOf } from "@/lib/status";
+import { clientStatusInfo } from "@/lib/clients/shownStatus";
 
 interface InlineClientViewerProps {
   client: Client;
@@ -98,7 +98,7 @@ export default function InlineClientViewer({ client, taskId, task, onRefresh: _o
             </div>
             <div className="min-w-0">
               <h2 className="text-sm sm:text-base font-bold text-[var(--color-ink)] truncate">{client.full_name}</h2>
-              <StatusBadge {...statusOf(CLIENT_STATUS, client.status)} size="sm" />
+              <StatusBadge {...clientStatusInfo(client)} size="sm" />
             </div>
           </div>
 

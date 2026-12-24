@@ -35,7 +35,7 @@ const getDateRange = (filter: TimeFilter): { start_date: string; end_date: strin
   };
 };
 
-export function useActivityTab(initialFilter: TimeFilter = "week") {
+export function useActivityTab(initialFilter: TimeFilter = "week", { includeBookings = false } = {}) {
   const [activities, setActivities] = useState<ActivityData[]>([]);
   const [loading, setLoading] = useState(true);
   const [timeFilter, setTimeFilter] = useState<TimeFilter>(initialFilter);
@@ -52,6 +52,7 @@ export function useActivityTab(initialFilter: TimeFilter = "week") {
         start_date,
         end_date,
         recent_activity_only: true,
+        include_bookings: includeBookings,
         sort_by_priority: false,
         page: 1,
         page_size: 50,
@@ -67,7 +68,7 @@ export function useActivityTab(initialFilter: TimeFilter = "week") {
     } finally {
       if (!silent) setLoading(false);
     }
-  }, []); // ✅ Empty dependency array = only runs once
+  }, [includeBookings]);
 
   useEffect(() => {
     fetchActivities(timeFilter);

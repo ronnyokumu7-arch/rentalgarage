@@ -5,7 +5,7 @@
 
 import { useId, type FormEvent, type ReactNode } from "react";
 import Modal from "@/components/ui/Modal";
-import Spinner from "@/components/ui/Spinner";
+import Button from "@/components/ui/Button";
 import FormAlert from "@/components/auth/FormAlert";
 
 interface FormModalProps {
@@ -61,24 +61,18 @@ export default function FormModal({
       closeDisabled={submitting}
       footer={
         <div className="flex items-center justify-end gap-3 px-5 py-4 sm:px-6">
-          <button
-            type="button"
-            onClick={close}
-            disabled={submitting}
-            className="rounded-ui border border-surface-border px-4 py-2.5 text-sm font-semibold text-ink-secondary transition-colors hover:bg-surface-hover disabled:opacity-50"
-          >
+          <Button variant="secondary" onClick={close} disabled={submitting}>
             {cancelLabel}
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             form={formId}
-            disabled={submitting || submitDisabled}
-            aria-busy={submitting}
-            className={`${tone === "danger" ? "btn-danger" : "btn-primary"} flex items-center gap-2 rounded-ui px-5 py-2.5 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed`}
+            variant={tone === "danger" ? "danger" : "primary"}
+            loading={submitting}
+            disabled={submitDisabled}
           >
-            {submitting && <Spinner size="sm" color="white" />}
             {submitting ? submittingLabel : submitLabel}
-          </button>
+          </Button>
         </div>
       }
     >

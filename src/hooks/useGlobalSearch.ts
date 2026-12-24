@@ -3,6 +3,8 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { clientsApi } from "@/lib/api/clients";
+import { clientStatusInfo, shownClientStatus } from "@/lib/clients/shownStatus";
+import type { StatusInfo } from "@/lib/status";
 import { bookingsApi } from "@/lib/api/bookings";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import { useAuth } from "@/context/auth-context";
@@ -24,7 +26,10 @@ export interface ClientResult {
   full_name: string;
   phone: string | null;
   email: string | null;
+  /** The shown status: Active with an expired licence reads Inactive (lib/clients/shownStatus). */
   status: string;
+  /** The pill for that status, with the reason in its tooltip. */
+  status_info: StatusInfo;
   id_number: string | null;
 }
 
@@ -158,7 +163,7 @@ function clientHasStatus(c: Client, statuses: Set<string>): boolean {
   const verificationStatuses = new Set(statusesForEntity("client_verification").map((s) => s.value));
   for (const s of statuses) {
     if (verificationStatuses.has(s) && c.verification_status === s) return true;
-    if (c.status === s) return true;
+    if (shownClientStatus(c) === s) return true;
   }
   return false;
 }
@@ -388,7 +393,8 @@ export function useGlobalSearch(query: string): UseGlobalSearchReturn {
         full_name: c.full_name,
         phone: c.phone ?? null,
         email: c.email ?? null,
-        status: c.status,
+        status: shownClientStatus(c),
+        status_info: clientStatusInfo(c),
         id_number: c.id_number ?? null,
       }));
 

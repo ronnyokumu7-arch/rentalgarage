@@ -9,6 +9,8 @@ import FormAlert from "@/components/auth/FormAlert";
 import PartnerLoginForm from "@/components/partner/auth/PartnerLoginForm";
 import { usePartnerAuth } from "@/context/PartnerAuthProvider";
 import { safePartnerRedirect } from "@/lib/partner/routes";
+import { useSiteBrand } from "@/context/site-brand";
+import { isPlatformSite } from "@/lib/site-brand";
 
 const REASONS: Record<string, string> = {
   session_expired: "Your session has ended. Please sign in again.",
@@ -21,6 +23,9 @@ function PartnerLoginContent() {
   const { isAuthenticated } = usePartnerAuth();
   const redirectTo = params.get("callbackUrl");
   const reason = REASONS[params.get("reason") ?? ""];
+  // On an agency's own address (e.g. app.royride.com) the portal carries that agency's name.
+  const site = useSiteBrand();
+  const title = isPlatformSite(site) ? "Partner Portal" : `${site.name} Partner Portal`;
 
   // A saved session (restored silently) skips the form.
   useEffect(() => {
@@ -28,7 +33,7 @@ function PartnerLoginContent() {
   }, [isAuthenticated, redirectTo, router]);
 
   return (
-    <AuthCard icon={Handshake} title="Partner Portal" subtitle="Sign in to follow your vehicles and earnings.">
+    <AuthCard icon={Handshake} title={title} subtitle="Sign in to follow your vehicles and earnings.">
       {reason && (
         <div className="mb-5">
           <FormAlert tone="info">{reason}</FormAlert>

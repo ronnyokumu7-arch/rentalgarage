@@ -14,6 +14,7 @@ import { CAR_STATE, dueBackText, formatDay, money } from "@/lib/partner/format";
 import { per } from "@/lib/partner/pay";
 import type { PortalCar } from "@/lib/partner/types";
 import TableLink from "@/components/ui/TableLink";
+import { COL, flexCol } from "@/components/ui/tableColumns";
 
 function CarCell({ car }: { car: PortalCar }) {
   return (
@@ -70,38 +71,41 @@ export default function CarsTable({ cars }: { cars: PortalCar[] }) {
         id: "car",
         header: "Car",
         cell: ({ row }) => <CarCell car={row.original} />,
-        meta: { flex: true, minWidth: 240 },
+        meta: flexCol(220),
       },
-      { id: "status", header: "Status", cell: ({ row }) => <StatusCell car={row.original} />, meta: { width: 150 } },
-      { id: "now", header: "Right now", cell: ({ row }) => <RightNowCell car={row.original} />, meta: { width: 260 } },
+      { id: "status", header: "Status", cell: ({ row }) => <StatusCell car={row.original} />, meta: COL.status },
+      { id: "now", header: "Right now", cell: ({ row }) => <RightNowCell car={row.original} />, meta: { width: 240 } },
       {
         id: "rate",
         header: "Your rate",
         cell: ({ row }) => (
-          <span className="text-sm tabular-nums text-ink-secondary">
-            {money(row.original.daily_rate)}{" "}
+          <div className="flex flex-col items-end">
+            <span className="text-sm tabular-nums text-ink-secondary">{money(row.original.daily_rate)}</span>
             <span className="text-xs text-ink-muted">{per(row.original.rate_type)}</span>
-          </span>
+          </div>
         ),
-        meta: { align: "right", width: 190 },
+        meta: { align: "right", width: 150 },
       },
       {
+        // This cycle on top, all time underneath.
         id: "cycle",
-        header: "This cycle",
-        cell: ({ row }) => amount(row.original.earned_this_cycle, true),
-        meta: { align: "right", width: 160 },
-      },
-      {
-        id: "total",
-        header: "All time",
-        cell: ({ row }) => amount(row.original.earned_total),
+        header: "Earned",
+        cell: ({ row }) => (
+          <div className="flex flex-col items-end">
+            {amount(row.original.earned_this_cycle, true)}
+            <span className="whitespace-nowrap text-xs tabular-nums text-ink-muted">
+              {money(row.original.earned_total)} all time
+            </span>
+          </div>
+        ),
         meta: { align: "right", width: 170 },
       },
       {
         id: "trips",
         header: "Trips",
         cell: ({ row }) => <span className="text-sm tabular-nums text-ink-secondary">{row.original.trips_total}</span>,
-        meta: { align: "right", width: 90 },
+        // The partner portal's table is narrower than the agency's: shown once it fits.
+        meta: { ...COL.count, hideBelow: 1020 },
       },
       {
         id: "since",
@@ -109,7 +113,7 @@ export default function CarsTable({ cars }: { cars: PortalCar[] }) {
         cell: ({ row }) => (
           <span className="whitespace-nowrap text-xs text-ink-muted">{formatDay(row.original.with_partner_since)}</span>
         ),
-        meta: { align: "right", width: 170 },
+        meta: { align: "right", width: 150, hideBelow: 1170 },
       },
     ],
     []

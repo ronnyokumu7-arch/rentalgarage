@@ -7,7 +7,6 @@ import {
   User as UserIcon,
   Envelope as Mail,
   Phone,
-  Buildings as Building2,
   Shield,
   ShieldWarning as ShieldAlert,
   Briefcase,
@@ -19,18 +18,23 @@ import {
   Star,
   CaretRight as ChevronRight,
 } from "@phosphor-icons/react/ssr";
-import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
+import DataTable, { RowAction } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, userStatus } from "@/lib/status";
 import type { User } from "@/lib/types";
 import TableLink from "@/components/ui/TableLink";
+import { COL } from "@/components/ui/tableColumns";
+import { displayPhone } from "@/lib/phone";
+import { memberEmail, NO_EMAIL_YET } from "@/lib/team/memberEmail";
 
 // Helpers
 const getRoleDisplay = (role: string, department?: string | null, jobTitle?: string | null) => {
   if (role === "super_admin") return "System Admin";
   if (jobTitle) return jobTitle;
   if (department) return department;
+  // An admin without a job title (often the agency owner) is still an admin.
+  if (role === "tenant_admin") return "Admin";
   return "Unassigned";
 };
 
@@ -101,15 +105,19 @@ export default function UsersTable({
         icon: UserIcon,
         onClick: () => router.push(`/dashboard/users/${user.id}`),
       },
-      {
+    ];
+    // An invite not accepted yet has only a stand-in address: nothing to mail.
+    const hasEmail = !!memberEmail(user.email);
+    if (hasEmail) {
+      actions.push({
         label: "Send Reset Link",
         icon: KeyRound,
         variant: "default",
         onClick: () => onResetLink(user.id),
-      },
-    ];
+      });
+    }
 
-    if (user.email_verified) {
+    if (hasEmail && user.email_verified) {
       actions.push({
         label: "Email Verified",
         icon: CheckCircle,
@@ -117,7 +125,7 @@ export default function UsersTable({
         disabled: true,
         onClick: () => {},
       });
-    } else {
+    } else if (hasEmail) {
       actions.push({
         label: "Send Email Verification",
         icon: Mail,
@@ -219,12 +227,18 @@ export default function UsersTable({
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-bold text-[var(--color-ink)] truncate">{item.full_name}</span>
                     </div>
-                    <div className="flex items-center gap-0.5 mt-0.5">
-                      <Building2 size={9} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                      <span className="text-3xs text-[var(--color-ink-muted)] truncate">
-                        {item.department || "Unassigned"}
-                      </span>
-                    </div>
+                    {/* The role, as in the desktop Role column (no department). */}
+                    {(() => {
+                      const { color, Icon } = getRoleStyle(item.role, item.job_title);
+                      return (
+                        <div className={`flex items-center gap-1 mt-0.5 min-w-0 ${color}`}>
+                          <Icon size={10} className="flex-shrink-0" aria-hidden="true" />
+                          <span className="text-3xs font-semibold truncate">
+                            {getRoleDisplay(item.role, item.department, item.job_title)}
+                          </span>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
 
@@ -252,7 +266,7 @@ export default function UsersTable({
                     <Mail size={10} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-[var(--color-ink)] truncate leading-tight">
-                        {item.email}
+                        {memberEmail(item.email) ?? NO_EMAIL_YET}
                       </p>
                       <span className="text-3xs text-[var(--color-ink-muted)] font-medium">
                         {emailVerified ? "✓ Verified" : "Pending"}
@@ -308,15 +322,16 @@ export default function UsersTable({
         <DataTable
           data={users}
           columns={[
-            /* 1. Name — fixed 240px */
+            /* 1. Member — stretches (the email is the longest text): avatar, name, email underneath */
             {
-              header: "Name",
+              header: "Member",
               accessorKey: "full_name",
-              meta: { width: 240 } as ColumnMeta,
+              meta: COL.identityFlex,
               cell: ({ row }) => {
                 const user = row.original;
                 // The avatar takes the member's status colour, the same as their Status pill.
                 const status = userStatus(user);
+                const email = memberEmail(user.email);
                 return (
                   <div className="flex items-center gap-3 min-w-0">
                     <div
@@ -325,43 +340,42 @@ export default function UsersTable({
                     >
                       <UserIcon size={16} aria-hidden="true" />
                     </div>
-                    <div className="min-w-0">
+                    <div className="flex min-w-0 flex-col">
                       <TableLink href={`/dashboard/users/${user.id}`}>{user.full_name}</TableLink>
+                      {email ? (
+                        <TableLink variant="contact" href={`mailto:${email}`} className="text-xs">
+                          {email}
+                        </TableLink>
+                      ) : (
+                        <span className="truncate text-xs italic text-ink-subtle">{NO_EMAIL_YET}</span>
+                      )}
                     </div>
                   </div>
                 );
               },
             },
-            /* 2. Email — flex — mailto link */
+            /* 2. Role — job title */
             {
-              header: "Email",
-              accessorKey: "email",
-              meta: { flex: true, minWidth: 220 } as ColumnMeta,
+              header: "Role",
+              accessorKey: "role",
+              meta: { width: 190 },
               cell: ({ row }) => {
                 const user = row.original;
-                if (!user.email) {
-                  return (
-                    <span className="flex items-center gap-1.5 text-sm text-[var(--color-ink-subtle)] italic">
-                      <Mail size={12} className="flex-shrink-0" aria-hidden="true" />—
-                    </span>
-                  );
-                }
+                const displayRole = getRoleDisplay(user.role, user.department, user.job_title);
+                const { color, Icon } = getRoleStyle(user.role, user.job_title);
                 return (
-                  <TableLink
-                    variant="contact"
-                    href={`mailto:${user.email}`}
-                    leading={<Mail size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
-                  >
-                    {user.email}
-                  </TableLink>
+                  <span className={`flex min-w-0 items-center gap-1.5 text-sm font-semibold ${color}`}>
+                    <Icon size={14} weight="regular" className="shrink-0" aria-hidden="true" />
+                    <span className="truncate">{displayRole}</span>
+                  </span>
                 );
               },
             },
-            /* 3. Phone — 150px — icon always present, dash when missing */
+            /* 3. Phone — icon always present, dash when missing */
             {
               header: "Phone",
               accessorKey: "phone_number",
-              meta: { width: 150 } as ColumnMeta,
+              meta: COL.phone,
               cell: ({ row }) => {
                 const user = row.original;
                 return user.phone_number ? (
@@ -370,7 +384,7 @@ export default function UsersTable({
                     href={`tel:${String(user.phone_number).replace(/\s/g, "")}`}
                     leading={<Phone size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
                   >
-                    {user.phone_number}
+                    {displayPhone(user.phone_number)}
                   </TableLink>
                 ) : (
                   <span className="flex items-center gap-1.5 text-sm text-ink-subtle">
@@ -379,54 +393,18 @@ export default function UsersTable({
                 );
               },
             },
-            /* 4. Role — 140px */
-            {
-              header: "Role",
-              accessorKey: "role",
-              meta: { width: 140 } as ColumnMeta,
-              cell: ({ row }) => {
-                const user = row.original;
-                const displayRole = getRoleDisplay(user.role, user.department, user.job_title);
-                const { color, Icon } = getRoleStyle(user.role, user.job_title);
-                return (
-                  <div className={`flex items-center gap-2 text-sm font-medium ${color}`}>
-                    <Icon size={14} weight="regular" aria-hidden="true" />
-                    <span className="truncate">{displayRole}</span>
-                  </div>
-                );
-              },
-            },
-            /* 5. Department — 150px — icon always present, dash when missing */
-            {
-              header: "Department",
-              accessorKey: "department",
-              meta: { width: 150 } as ColumnMeta,
-              cell: ({ row }) => {
-                const user = row.original;
-                return (
-                  <div className="flex items-center gap-2 text-sm">
-                    <Building2 size={14} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                    {user.department ? (
-                      <span className="font-medium text-[var(--color-ink)] truncate">{user.department}</span>
-                    ) : (
-                      <span className="text-[var(--color-ink-subtle)]">—</span>
-                    )}
-                  </div>
-                );
-              },
-            },
-            /* 6. Status — 130px */
+            /* 4. Status */
             {
               header: "Status",
               accessorKey: "status",
-              meta: { width: 150 } as ColumnMeta,
+              meta: COL.status,
               cell: ({ row }) => <StatusBadge look="label" {...userStatus(row.original)} />,
             },
-            /* 7. Date Joined — 130px */
+            /* 5. Joined */
             {
-              header: "Date Joined",
+              header: "Joined",
               accessorKey: "created_at",
-              meta: { width: 130 } as ColumnMeta,
+              meta: COL.date,
               cell: ({ row }) => (
                 <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">
                   {formatDate(row.original.created_at)}

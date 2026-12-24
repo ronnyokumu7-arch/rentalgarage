@@ -11,7 +11,8 @@ import { contractsApi } from "@/lib/api/contracts";
 import { paymentsApi } from "@/lib/api/payments";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import { formatMoney } from "@/lib/fleet/constants";
-import { BOOKING_STATUS, CLIENT_STATUS, CONTRACT_STATUS, PAYMENT_STATUS, statusOf, vehicleStatus } from "@/lib/status";
+import { clientStatusInfo } from "@/lib/clients/shownStatus";
+import { BOOKING_STATUS, CONTRACT_STATUS, PAYMENT_STATUS, statusOf, vehicleStatus } from "@/lib/status";
 import type { Booking, Client, Contract, Notification, Payment, Vehicle } from "@/lib/types";
 
 type Fact = { label: string; value: ReactNode };
@@ -67,7 +68,7 @@ async function load(kind: RecordKind, id: number): Promise<Fact[]> {
     case "client": {
       const c: Client = await clientsApi.get(id, quiet);
       return [
-        { label: "Status", value: <StatusBadge size="sm" {...statusOf(CLIENT_STATUS, c.status)} /> },
+        { label: "Status", value: <StatusBadge size="sm" {...clientStatusInfo(c)} /> },
         { label: "Name", value: c.full_name },
         c.phone && { label: "Phone", value: c.phone },
         c.email && { label: "Email", value: c.email },

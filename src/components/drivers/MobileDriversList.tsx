@@ -17,6 +17,7 @@ import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import type { DriverListItem, DriverStatus } from "@/lib/types";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, DRIVER_STATUS, statusOf } from "@/lib/status";
+import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
 
 const PAY_LABELS: Record<string, string> = {
   commission: "Commission",
@@ -128,13 +129,9 @@ export default function MobileDriversList({
           },
         ]}
         primaryAction={
-          <button
-            onClick={onAddDriver}
-            className="w-full h-10 rounded-ui bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-[0.99]"
-          >
-            <UserPlus size={16} weight="bold" aria-hidden="true" />
+          <PrimaryActionButton icon={UserPlus} onClick={onAddDriver} fullWidth>
             Add Driver
-          </button>
+          </PrimaryActionButton>
         }
       />
       <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">

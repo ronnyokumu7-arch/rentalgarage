@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import apiClient from "@/lib/api-client";
-import { activityLogsApi, type ActivityLog } from "@/lib/api/activityLogs";
+import type { ActivityLog } from "@/lib/api/activityLogs";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 // =====================================================
@@ -45,7 +45,8 @@ export interface FinancialOverviewData {
   revenue_overview: RevenueOverview;
   invoice_status: InvoiceStatusSummary;
   contract_health: ContractHealth;
-  recent_activity: ActivityItem[];
+  /** Sent by the API but not used: the Recent Activity widget loads its own. */
+  recent_activity?: unknown[];
 }
 
 // =====================================================
@@ -68,22 +69,8 @@ export function useFinancialOverview() {
       const response = await apiClient.get<FinancialOverviewData>("/financials/overview", { skipToast: true });
       const overviewData = response.data;
 
-      // ✅ 2. Fetch recent activity from our new activityLogsApi
-      const activityResponse = await activityLogsApi.list(
-        {
-          recent_activity_only: true,
-          page: 1,
-          page_size: 10,
-          sort_by_priority: false,
-        },
-        { skipToast: true }
-      );
-
-      // ✅ 3. Set RAW ActivityLog objects (ActivityFeed will map them)
-      setData({
-        ...overviewData,
-        recent_activity: activityResponse.items || [],
-      });
+      // Recent activity is loaded by the Recent Activity widget itself.
+      setData(overviewData);
     } catch (err: any) {
       console.error("Failed to fetch financial overview:", err);
       // Only update error state on manual fetches to prevent clearing valid errors during background polls

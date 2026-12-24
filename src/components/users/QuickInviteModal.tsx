@@ -12,6 +12,7 @@ import {
   Briefcase,
 } from "@phosphor-icons/react/ssr";
 import Modal from "@/components/ui/Modal";
+import RoleChoiceSummary, { type TeamRoleChoice } from "@/components/users/RoleChoiceSummary";
 import { copyText } from "@/lib/utils/clipboard";
 
 const ADMIN_TITLES = ["Director", "Manager", "HR"];
@@ -37,6 +38,8 @@ interface QuickInviteModalProps {
   }) => Promise<void>;
   loading: boolean;
   successMessage: string | null;
+  /** Role already chosen in the Add Member menu: skip asking for it. */
+  initialRole?: TeamRoleChoice | null;
 }
 
 export default function QuickInviteModal({
@@ -45,8 +48,11 @@ export default function QuickInviteModal({
   onSubmit,
   loading,
   successMessage,
+  initialRole = null,
 }: QuickInviteModalProps) {
   const [roleType, setRoleType] = useState<RoleType>(null);
+  // True while the role picked in the menu is shown as a summary instead of the cards.
+  const [roleLocked, setRoleLocked] = useState(false);
   const [department, setDepartment] = useState("");
   const [jobTitle, setJobTitle] = useState("");
   const [formData, setFormData] = useState({
@@ -57,9 +63,18 @@ export default function QuickInviteModal({
   });
   const [copied, setCopied] = useState(false);
 
+  // Start from the role picked in the menu, if any.
+  useEffect(() => {
+    if (isOpen) {
+      setRoleType(initialRole);
+      setRoleLocked(!!initialRole);
+    }
+  }, [isOpen, initialRole]);
+
   // Reset form when modal opens/closes
   useEffect(() => {
     if (!isOpen) {
+      setRoleLocked(false);
       setRoleType(null);
       setDepartment("");
       setJobTitle("");
@@ -149,51 +164,55 @@ export default function QuickInviteModal({
             <label className="block text-xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-2">
               Access Level <span className="text-[var(--color-danger)]">*</span>
             </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setRoleType("admin");
-                  setDepartment("");
-                  setJobTitle("");
-                }}
-                className={`p-3 rounded-ui border-2 text-left transition-all ${
-                  roleType === "admin"
-                    ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
-                    : "border-[var(--color-surface-border)] bg-[var(--color-surface-hover)] hover:border-[var(--color-surface-border-strong)]"
-                }`}
-              >
-                <Shield
-                  className={`mb-1.5 ${roleType === "admin" ? "text-[var(--color-primary)]" : "text-[var(--color-ink-subtle)]"}`}
-                  size={18}
-                  aria-hidden="true"
-                />
-                <p className="text-sm font-bold text-[var(--color-ink)]">Admin</p>
-                <p className="text-2xs text-[var(--color-ink-muted)] mt-0.5">Leadership & management</p>
-              </button>
+            {roleLocked && roleType ? (
+              <RoleChoiceSummary role={roleType} onChange={() => setRoleLocked(false)} />
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRoleType("admin");
+                    setDepartment("");
+                    setJobTitle("");
+                  }}
+                  className={`p-3 rounded-ui border-2 text-left transition-all ${
+                    roleType === "admin"
+                      ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
+                      : "border-[var(--color-surface-border)] bg-[var(--color-surface-hover)] hover:border-[var(--color-surface-border-strong)]"
+                  }`}
+                >
+                  <Shield
+                    className={`mb-1.5 ${roleType === "admin" ? "text-[var(--color-primary)]" : "text-[var(--color-ink-subtle)]"}`}
+                    size={18}
+                    aria-hidden="true"
+                  />
+                  <p className="text-sm font-bold text-[var(--color-ink)]">Admin</p>
+                  <p className="text-2xs text-[var(--color-ink-muted)] mt-0.5">Leadership & management</p>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setRoleType("staff");
-                  setDepartment("");
-                  setJobTitle("");
-                }}
-                className={`p-3 rounded-ui border-2 text-left transition-all ${
-                  roleType === "staff"
-                    ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
-                    : "border-[var(--color-surface-border)] bg-[var(--color-surface-hover)] hover:border-[var(--color-surface-border-strong)]"
-                }`}
-              >
-                <Briefcase
-                  className={`mb-1.5 ${roleType === "staff" ? "text-[var(--color-primary)]" : "text-[var(--color-ink-subtle)]"}`}
-                  size={18}
-                  aria-hidden="true"
-                />
-                <p className="text-sm font-bold text-[var(--color-ink)]">Operational Staff</p>
-                <p className="text-2xs text-[var(--color-ink-muted)] mt-0.5">Day-to-day operations</p>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRoleType("staff");
+                    setDepartment("");
+                    setJobTitle("");
+                  }}
+                  className={`p-3 rounded-ui border-2 text-left transition-all ${
+                    roleType === "staff"
+                      ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
+                      : "border-[var(--color-surface-border)] bg-[var(--color-surface-hover)] hover:border-[var(--color-surface-border-strong)]"
+                  }`}
+                >
+                  <Briefcase
+                    className={`mb-1.5 ${roleType === "staff" ? "text-[var(--color-primary)]" : "text-[var(--color-ink-subtle)]"}`}
+                    size={18}
+                    aria-hidden="true"
+                  />
+                  <p className="text-sm font-bold text-[var(--color-ink)]">Operational Staff</p>
+                  <p className="text-2xs text-[var(--color-ink-muted)] mt-0.5">Day-to-day operations</p>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Conditional Role Fields */}

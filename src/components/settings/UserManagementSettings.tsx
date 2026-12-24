@@ -22,6 +22,7 @@ import { AVATAR_TONE } from "@/lib/status";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { copyText } from "@/lib/utils/clipboard";
+import { memberEmail, NO_EMAIL_YET } from "@/lib/team/memberEmail";
 
 type User = TeamMember;
 
@@ -178,7 +179,9 @@ export default function UserManagementSettings() {
                         <p className="text-sm font-bold text-[var(--color-ink)] truncate">{user.full_name}</p>
                         {isPending && <StatusBadge label="Pending" tone="warning" size="sm" />}
                       </div>
-                      <p className="text-xs text-[var(--color-ink-muted)] truncate mt-0.5">{user.email}</p>
+                      <p className="text-xs text-[var(--color-ink-muted)] truncate mt-0.5">
+                        {memberEmail(user.email) ?? NO_EMAIL_YET}
+                      </p>
                     </div>
                     <StatusBadge {...memberStatus(user)} size="sm" className="shrink-0" />
                   </div>

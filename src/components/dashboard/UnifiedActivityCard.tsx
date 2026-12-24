@@ -1,4 +1,7 @@
 // src/components/dashboard/UnifiedActivityCard.tsx
+// One entry in an activity feed (Financials overview, Dashboard). Reads top to
+// bottom: what happened and when, the headline (amount, contract or booking number), a
+// detail line, then who it's about. The whole card opens the record.
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -13,20 +16,29 @@ import {
   Receipt,
   Car,
   CaretRight as ChevronRight,
-  Phone,
   User,
-  Clock,
   ShieldWarning as ShieldAlert,
   Gauge,
   FileX as FileWarning,
+  Signature,
+  XCircle,
+  CalendarPlus,
+  Flag,
 } from "@phosphor-icons/react/ssr";
 import type { Icon } from "@phosphor-icons/react";
 import StatusBadge from "@/components/ui/StatusBadge";
+import { LABEL_PILL } from "@/components/ui/labelStyle";
+import { displayPhone } from "@/lib/phone";
+import type { StatusTone } from "@/lib/status";
 
 export interface ActivityData {
   id: number | string;
   type: string;
   title: string;
+  /** The main line, e.g. "KES 5,000.00" or "Contract CT-0012". */
+  headline?: string;
+  /** The line under it, e.g. "M-Pesa · Ref QWE123". */
+  detail?: string;
   description?: string;
   amount?: number | string | null;
   reference?: string;
@@ -36,7 +48,7 @@ export interface ActivityData {
   // User/Client data
   client_name?: string;
   client_phone?: string;
-  // Optional: extra metadata for the header (e.g., "3 Days", "REF XYZ")
+  // Optional: extra metadata (e.g., "3 Days")
   meta?: string;
   // ✅ Priority from backend (1=Low, 2=Normal, 3=High, 4=Critical)
   priority?: number;
@@ -47,242 +59,176 @@ interface UnifiedActivityCardProps {
   onCardClick?: (activity: ActivityData) => void;
 }
 
-// ✅ Priority-aware color system
-const getActivityColor = (type: string, priority?: number) => {
-  // Critical alerts (priority 4) always get red treatment
-  if (priority === 4) {
-    return "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/30";
-  }
-
-  // High priority (priority 3) gets orange/amber treatment
-  if (priority === 3) {
-    return "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/30";
-  }
-
-  switch (type) {
-    case "payment_received":
-    case "invoice_paid":
-      return "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20";
-    case "contract_signed":
-    case "contract_sent":
-      return "text-violet-600 dark:text-violet-400 bg-violet-500/10 border-violet-500/20";
-    case "invoice_overdue":
-    case "payment_failed":
-      return "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20";
-    case "booking_confirmed":
-      return "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20";
-    case "vehicle_returned":
-      return "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20";
-    case "client_added":
-    case "create_client":
-      return "text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20";
-    case "booking_created":
-    case "create_booking":
-      return "text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border-cyan-500/20";
-    case "vehicle_rented":
-      return "text-orange-600 dark:text-orange-400 bg-orange-500/10 border-orange-500/20";
-    case "dl_expired":
-    case "vehicle_insurance_expiring":
-      return "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/20";
-    case "trip_overdue":
-    case "trip_ending_today":
-      return "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20";
-    case "mileage_due":
-      return "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20";
-    default:
-      return "text-[var(--color-ink-muted)] bg-[var(--color-surface-hover)] border-[var(--color-surface-border)]";
-  }
+/** Colour family per kind of event (brand tones only). */
+const TONE: Record<string, StatusTone> = {
+  payment_received: "success",
+  invoice_paid: "success",
+  booking_confirmed: "success",
+  contract_sent: "brand",
+  contract_signed: "brand",
+  booking_created: "brand",
+  create_booking: "brand",
+  booking_active: "info",
+  booking_completed: "success",
+  booking_cancelled: "danger",
+  booking_no_show: "warning",
+  booking_awaiting_mileage: "warning",
+  booking_extend: "info",
+  extend_booking: "info",
+  booking_reduce: "neutral",
+  booking_reschedule: "neutral",
+  booking_ended_early: "warning",
+  client_added: "brand",
+  create_client: "brand",
+  invoice_overdue: "danger",
+  payment_failed: "danger",
+  dl_expired: "danger",
+  vehicle_insurance_expiring: "danger",
+  vehicle_returned: "warning",
+  trip_overdue: "warning",
+  trip_ending_today: "warning",
+  vehicle_rented: "info",
+  mileage_due: "info",
 };
 
-// ✅ Expanded icon mapping for all action types
-const getActivityIcon = (type: string): Icon => {
-  switch (type) {
-    case "payment_received":
-      return Banknote;
-    case "invoice_paid":
-      return Banknote;
-    case "contract_sent":
-    case "contract_signed":
-      return Handshake;
-    case "invoice_overdue":
-      return AlertTriangle;
-    case "booking_confirmed":
-      return CheckCircle2;
-    case "vehicle_returned":
-      return Truck;
-    case "client_added":
-    case "create_client":
-      return UserPlus;
-    case "payment_failed":
-      return AlertTriangle;
-    case "booking_created":
-    case "create_booking":
-      return Calendar;
-    case "vehicle_rented":
-      return Car;
-    case "dl_expired":
-      return ShieldAlert;
-    case "vehicle_insurance_expiring":
-      return FileWarning;
-    case "trip_overdue":
-    case "trip_ending_today":
-      return AlertTriangle;
-    case "mileage_due":
-      return Gauge;
-    default:
-      return Receipt;
-  }
+const ICON: Record<string, Icon> = {
+  payment_received: Banknote,
+  invoice_paid: Banknote,
+  contract_sent: Handshake,
+  contract_signed: Signature,
+  invoice_overdue: AlertTriangle,
+  booking_confirmed: CheckCircle2,
+  vehicle_returned: Truck,
+  client_added: UserPlus,
+  create_client: UserPlus,
+  payment_failed: AlertTriangle,
+  booking_created: Calendar,
+  create_booking: Calendar,
+  booking_active: Car,
+  booking_completed: Flag,
+  booking_cancelled: XCircle,
+  booking_no_show: XCircle,
+  booking_awaiting_mileage: Gauge,
+  booking_extend: CalendarPlus,
+  extend_booking: CalendarPlus,
+  booking_reduce: Calendar,
+  booking_reschedule: Calendar,
+  booking_ended_early: Flag,
+  vehicle_rented: Car,
+  dl_expired: ShieldAlert,
+  vehicle_insurance_expiring: FileWarning,
+  trip_overdue: AlertTriangle,
+  trip_ending_today: AlertTriangle,
+  mileage_due: Gauge,
 };
 
-const formatTimeAgo = (dateString: string) => {
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+/** Money events whose amount is the headline when none is given. */
+const MONEY_TYPES = ["payment_received", "invoice_paid", "invoice_overdue", "payment_failed"];
 
+const formatTimeAgo = (date: Date) => {
+  const diffInSeconds = Math.floor((Date.now() - date.getTime()) / 1000);
   if (diffInSeconds < 60) return "Just now";
   if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
   if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
   if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`;
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 };
 
-// ✅ Helper to check if this activity has a "Money" header
-const isMoneyActivity = (type: string) => {
-  return ["payment_received", "invoice_paid", "invoice_overdue", "payment_failed"].includes(type);
-};
+const formatAmount = (amount: number | string) =>
+  typeof amount === "number" ? `KES ${amount.toLocaleString()}` : amount;
 
 export default function UnifiedActivityCard({ activity, onCardClick }: UnifiedActivityCardProps) {
   const router = useRouter();
-  const Icon = getActivityIcon(activity.type);
-  const colorClass = getActivityColor(activity.type, activity.priority);
-  const isMoney = isMoneyActivity(activity.type);
   const isCritical = activity.priority === 4;
-  const isHigh = activity.priority === 3;
+  const tone: StatusTone = isCritical ? "danger" : (TONE[activity.type] ?? "neutral");
+  const TypeIcon = ICON[activity.type] ?? Receipt;
+  // "High" only flags alerts; a payment or a signed contract is good news.
+  const isAlert = tone === "danger" || tone === "warning";
+  const isHigh = activity.priority === 3 && !isCritical && isAlert;
 
-  const handleClick = () => {
-    if (onCardClick) {
-      onCardClick(activity);
-    } else {
-      router.push(activity.link);
-    }
-  };
+  const headline =
+    activity.headline ??
+    (MONEY_TYPES.includes(activity.type) && activity.amount != null ? formatAmount(activity.amount) : undefined);
+  const detail = activity.detail || activity.meta || activity.description || undefined;
+  const when = new Date(activity.timestamp);
+  const hasWhen = !Number.isNaN(when.getTime());
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      handleClick();
-    }
-  };
+  const open = () => (onCardClick ? onCardClick(activity) : router.push(activity.link));
 
   return (
     <div
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      }}
       role="button"
       tabIndex={0}
-      className={`group relative rounded-ui border bg-[var(--color-surface)] hover:shadow-sm transition-all duration-200 cursor-pointer p-3.5 ${
-        isCritical
-          ? "border-rose-500/50 hover:border-rose-500"
-          : isHigh
-            ? "border-amber-500/40 hover:border-amber-500/60"
-            : "border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/40"
+      className={`group flex cursor-pointer gap-3 rounded-ui border bg-surface p-3 transition-colors hover:bg-surface-hover/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
+        isCritical ? "border-danger-border hover:border-danger" : "border-surface-border hover:border-primary/40"
       }`}
     >
-      {/* ── HEADER: Icon + Title + Timestamp ─────────────────────────── */}
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div
-            className={`flex-shrink-0 w-9 h-9 rounded-ui flex items-center justify-center ${colorClass} border ${
-              isCritical ? "animate-pulse" : ""
-            }`}
-          >
-            <Icon size={15} weight="regular" aria-hidden="true" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-sm font-bold text-[var(--color-ink)] truncate">{activity.title}</span>
-              {/* ✅ Premium Checkmark for success events — hidden on mobile to save space */}
-              {(activity.type === "payment_received" ||
-                activity.type === "invoice_paid" ||
-                activity.type === "booking_confirmed") && (
-                <CheckCircle2
-                  size={14}
-                  className="text-success flex-shrink-0 hidden md:inline-flex"
-                  aria-hidden="true"
-                />
-              )}
-              {/* ✅ Priority badge for high/critical */}
-              {isCritical && <StatusBadge label="Critical" tone="danger" size="sm" className="shrink-0" />}
-              {isHigh && !isCritical && <StatusBadge label="High" tone="warning" size="sm" className="shrink-0" />}
-            </div>
-            {/* ✅ Money Header: Amount + Reference */}
-            {isMoney && activity.amount !== null && activity.amount !== undefined && (
-              <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                <span
-                  className={`text-sm font-extrabold tracking-tight ${
-                    activity.type === "invoice_overdue" || activity.type === "payment_failed"
-                      ? "text-rose-600 dark:text-rose-400"
-                      : "text-[var(--color-ink)]"
-                  }`}
-                >
-                  {typeof activity.amount === "number" ? `KES ${activity.amount.toLocaleString()}` : activity.amount}
-                </span>
-                {activity.reference && (
-                  <span className="text-2xs font-mono font-semibold text-[var(--color-ink-muted)]">
-                    REF {activity.reference}
-                  </span>
-                )}
-              </div>
-            )}
-            {/* ✅ Non-Money Header: Meta info (e.g., "3 Days", "John D.") */}
-            {!isMoney && activity.meta && (
-              <p className="text-xs font-medium text-[var(--color-ink-muted)] mt-0.5 truncate">{activity.meta}</p>
-            )}
-          </div>
-        </div>
+      <span
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-ui border ${LABEL_PILL[tone]} ${
+          isCritical ? "animate-pulse" : ""
+        }`}
+      >
+        <TypeIcon size={16} aria-hidden="true" />
+      </span>
 
-        {/* ✅ Timestamp: Top Right Corner */}
-        <span className="flex-shrink-0 flex items-center gap-1 text-2xs font-medium text-[var(--color-ink-muted)]">
-          <Clock size={10} aria-hidden="true" />
-          {formatTimeAgo(activity.timestamp)}
-        </span>
-      </div>
-
-      {/* ── BODY: Client / Phone / Reference (Clean & Minimal) ─────── */}
-      <div className="mt-3 pt-3 border-t border-[var(--color-surface-border)]/50 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3 min-w-0">
-          {/* Client Info */}
-          {activity.client_name && (
-            <div className="flex items-center gap-1.5 min-w-0">
-              <User size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-              <span className="text-xs font-semibold text-[var(--color-ink)] truncate max-w-[100px]">
-                {activity.client_name}
-              </span>
-            </div>
-          )}
-          {/* Phone Info */}
-          {activity.client_phone && (
-            <div className="flex items-center gap-1.5 min-w-0">
-              <Phone size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-              <span className="text-xs font-medium text-[var(--color-ink-muted)] truncate max-w-[120px]">
-                {activity.client_phone}
-              </span>
-            </div>
+      <div className="min-w-0 flex-1">
+        {/* What happened, and when */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span
+              className={`truncate ${
+                headline ? "text-xs font-semibold text-ink-muted" : "text-sm font-bold text-ink-primary"
+              }`}
+            >
+              {activity.title}
+            </span>
+            {isCritical && <StatusBadge label="Critical" tone="danger" size="sm" className="shrink-0" />}
+            {isHigh && <StatusBadge label="High" tone="warning" size="sm" className="shrink-0" />}
+          </span>
+          {hasWhen && (
+            <time
+              dateTime={when.toISOString()}
+              title={when.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+              className="shrink-0 text-2xs font-medium text-ink-subtle"
+            >
+              {formatTimeAgo(when)}
+            </time>
           )}
         </div>
 
-        {/* ✅ Deep-link "View" button */}
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            router.push(activity.link);
-          }}
-          className="flex-shrink-0 inline-flex items-center gap-0.5 text-xs font-bold text-[var(--color-primary)] hover:opacity-80 transition-opacity group/btn"
-        >
-          View
-          <ChevronRight size={12} className="group-hover/btn:translate-x-0.5 transition-transform" aria-hidden="true" />
-        </button>
+        {headline && <p className="mt-0.5 truncate text-sm font-bold text-ink-primary">{headline}</p>}
+        {detail && <p className="mt-0.5 truncate text-xs text-ink-muted">{detail}</p>}
+
+        {/* Who it's about */}
+        {(activity.client_name || activity.client_phone) && (
+          <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs">
+            <User size={12} className="shrink-0 text-ink-subtle" aria-hidden="true" />
+            {activity.client_name && (
+              <span className="truncate font-semibold text-ink-secondary">{activity.client_name}</span>
+            )}
+            {activity.client_phone && (
+              <span className="shrink-0 text-ink-muted">
+                {activity.client_name ? "· " : ""}
+                {displayPhone(activity.client_phone)}
+              </span>
+            )}
+          </p>
+        )}
       </div>
+
+      <ChevronRight
+        size={14}
+        weight="bold"
+        aria-hidden="true"
+        className="shrink-0 self-center text-ink-subtle transition-[color,translate] group-hover:translate-x-0.5 group-hover:text-primary"
+      />
     </div>
   );
 }

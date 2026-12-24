@@ -1,22 +1,19 @@
 // src/components/driver-profile/DriverActionsBar.tsx
-// Call, WhatsApp and the "⋮" menu on a driver's page.
+// Call, WhatsApp and the "⋮" menu on a driver's page (the menu also stands alone
+// for phones, where it sits beside the name).
 "use client";
 
 import {
   Archive,
   ArrowCounterClockwise,
-  ChatCircle,
   CheckCircle,
   Clock,
   LinkSimple,
-  Phone,
   Prohibit,
   ShieldCheck,
 } from "@phosphor-icons/react";
-import ProfileMenu, {
-  profileRoundButton as roundButton,
-  type ProfileMenuItem as Item,
-} from "@/components/my-profile/ProfileMenu";
+import ContactButtons from "@/components/my-profile/ContactButtons";
+import ProfileMenu, { type ProfileMenuItem as Item } from "@/components/my-profile/ProfileMenu";
 import type { DriverActions } from "@/hooks/driver-profile/useDriverActions";
 import { phoneDigits } from "@/lib/client-profile/format";
 import type { Driver } from "@/lib/types";
@@ -49,36 +46,26 @@ function menuItems(d: Driver, actions: DriverActions, onReview: () => void): Ite
   ];
 }
 
-export default function DriverActionsBar({
-  driver,
-  actions,
-  onReview,
-}: {
+interface Props {
   driver: Driver;
   actions: DriverActions;
   onReview: () => void;
-}) {
+}
+
+/** The "⋮" menu on its own. */
+export function DriverActionsMenu({ driver, actions, onReview }: Props) {
+  return <ProfileMenu label="Driver actions" items={menuItems(driver, actions, onReview)} busy={actions.busy} />;
+}
+
+/** Call and Text, plus the menu on wider screens (phones show it beside the name). */
+export default function DriverActionsBar({ driver, actions, onReview }: Props) {
   const digits = phoneDigits(driver.phone);
   return (
     <div className="flex items-center gap-2">
-      {digits && (
-        <>
-          <a href={`tel:${digits}`} aria-label={`Call ${driver.full_name}`} title="Call" className={roundButton}>
-            <Phone size={18} weight="bold" aria-hidden="true" />
-          </a>
-          <a
-            href={`https://wa.me/${digits.replace(/^\+/, "")}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`WhatsApp ${driver.full_name}`}
-            title="WhatsApp"
-            className={roundButton}
-          >
-            <ChatCircle size={18} weight="bold" aria-hidden="true" />
-          </a>
-        </>
-      )}
-      <ProfileMenu label="Driver actions" items={menuItems(driver, actions, onReview)} busy={actions.busy} />
+      {digits && <ContactButtons digits={digits} name={driver.full_name} />}
+      <div className="hidden sm:block">
+        <DriverActionsMenu driver={driver} actions={actions} onReview={onReview} />
+      </div>
     </div>
   );
 }

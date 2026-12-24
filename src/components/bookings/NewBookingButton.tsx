@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { AirplaneTilt, CalendarPlus, CaretDown as ChevronDown, Key, SteeringWheel, X } from "@phosphor-icons/react/ssr";
+import { AirplaneTilt, CalendarPlus, Key, SteeringWheel, X } from "@phosphor-icons/react/ssr";
 import type { Icon } from "@phosphor-icons/react";
 import {
   FloatingButton,
@@ -12,6 +12,7 @@ import {
   floatingPanel,
 } from "@/components/ui/FloatingDock";
 import type { NewBookingPrefill } from "@/hooks/bookings/useNewBooking";
+import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
 
 import SelfDriveBookingModal from "./SelfDriveBookingModal";
 import AirportTransferModal from "./AirportTransferModal";
@@ -58,57 +59,43 @@ function BookingModals({
    Desktop button
 ────────────────────────────────────────────────────────────────────── */
 
-/** On a car's or client's page, pass `prefill` so that car/client is already chosen. */
-export function NewBookingButton({ prefill }: { prefill?: NewBookingPrefill } = {}) {
-  const [menuOpen, setMenuOpen] = useState(false);
+/**
+ * On a car's or client's page, pass `prefill` so that car/client is already chosen.
+ * It fills the row on phones unless `fullWidth` says otherwise.
+ */
+export function NewBookingButton({
+  prefill,
+  fullWidth = "phone",
+  hideCaretOnPhone = false,
+}: { prefill?: NewBookingPrefill; fullWidth?: boolean | "phone"; hideCaretOnPhone?: boolean } = {}) {
   const [activeModal, setActiveModal] = useState<BookingType | null>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleSelect = (type: BookingType) => {
-    setMenuOpen(false);
-    setActiveModal(type);
-  };
 
   return (
-    <div className="relative w-full md:w-auto" ref={menuRef}>
-      <button
-        onClick={() => setMenuOpen(!menuOpen)}
-        className="w-full md:w-auto h-9 px-4 rounded-ui bg-primary hover:bg-primary-hover text-on-brand text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-[0.99] shrink-0"
+    <>
+      <PrimaryActionButton
+        icon={CalendarPlus}
+        fullWidth={fullWidth}
+        hideCaretOnPhone={hideCaretOnPhone}
+        menu={BOOKING_OPTIONS.map((opt) => ({ ...opt, onSelect: () => setActiveModal(opt.id) }))}
       >
-        <CalendarPlus size={16} weight="bold" aria-hidden="true" />
         New Booking
-        <ChevronDown size={16} className={`transition-transform ${menuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
-      </button>
-
-      {menuOpen && (
-        <div role="menu" className={`absolute right-0 top-full z-40 mt-2 w-full md:w-64 ${floatingPanel}`}>
-          {BOOKING_OPTIONS.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              role="menuitem"
-              onClick={() => handleSelect(opt.id)}
-              className={floatingMenuItem}
-            >
-              <FloatingMenuRow icon={opt.icon} label={opt.label} detail={opt.description} />
-            </button>
-          ))}
-        </div>
-      )}
-
+      </PrimaryActionButton>
       <BookingModals activeModal={activeModal} onClose={() => setActiveModal(null)} prefill={prefill} />
-    </div>
+    </>
   );
+}
+
+/**
+ * The three booking types as plain choices plus their windows, for places
+ * that offer "New booking" inside another menu (e.g. a car's ⋮ on phones).
+ * Render `modals` once on the page.
+ */
+export function useNewBookingChoices(prefill?: NewBookingPrefill) {
+  const [activeModal, setActiveModal] = useState<BookingType | null>(null);
+  return {
+    options: BOOKING_OPTIONS.map((opt) => ({ ...opt, onSelect: () => setActiveModal(opt.id) })),
+    modals: <BookingModals activeModal={activeModal} onClose={() => setActiveModal(null)} prefill={prefill} />,
+  };
 }
 
 /* ──────────────────────────────────────────────────────────────────────

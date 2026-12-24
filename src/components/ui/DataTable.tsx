@@ -1,7 +1,7 @@
 // src/components/ui/DataTable.tsx
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -9,6 +9,7 @@ import {
   flexRender,
   ColumnDef,
   SortingState,
+  VisibilityState,
 } from "@tanstack/react-table";
 import { ArrowUp, ArrowDown, ArrowsDownUp as ArrowUpDown } from "@phosphor-icons/react/ssr";
 import Pagination from "./Pagination";
@@ -39,6 +40,8 @@ export interface ColumnMeta {
   align?: "left" | "center" | "right";
   /** Hide the sort indicator (still sortable unless the column disables sorting). */
   hideSortIcon?: boolean;
+  /** Hide this column while the table is narrower than this many px (see HIDE_BELOW in ui/tableColumns). */
+  hideBelow?: number;
 }
 
 export type TableDensity = "compact" | "default" | "comfortable";
@@ -52,6 +55,8 @@ export interface DataTableProps<T> {
   enableSorting?: boolean;
   rowActions?: ((item: T) => RowAction<T>[]) | RowAction<T>[];
   getRowId?: (item: T) => string | number;
+  /** A row to mark and scroll into view, e.g. the contract a link points at. */
+  highlightRowId?: string | number | null;
   currentPage?: number;
   totalPages?: number;
   totalItems?: number;
@@ -63,7 +68,10 @@ export interface DataTableProps<T> {
   density?: TableDensity;
   /** Sticky header. Default: true. */
   stickyHeader?: boolean;
-  /** Where the actions menu opens when the row is clicked. Default: "row" (right edge). */
+  /**
+   * "row" (default): a click marks the row (click it again, or another row, to change that) and a
+   * right-click opens the actions menu. "none": rows don't react to clicks for actions.
+   */
   rowActionsTrigger?: "row" | "none";
   /** Empty-state placeholder text (optional — parents normally guard, but harmless if empty). */
   emptyMessage?: string;
@@ -82,14 +90,44 @@ function getColMeta<T>(colDef: ColumnDef<T, any>): ColumnMeta {
   return (colDef.meta as ColumnMeta) || {};
 }
 
+function columnId<T>(c: ColumnDef<T, any>): string | undefined {
+  const id = (c as any).id ?? (c as any).accessorKey;
+  return id === undefined ? undefined : String(id);
+}
+
+/**
+ * Marks the text that is cut off ("…") with a title, so hovering it shows the
+ * whole value in the app's tooltip (ui/TitleTooltips). Only the innermost cut
+ * piece is marked, e.g. the email under a name, not the whole cell.
+ */
+function markCutText(table: HTMLTableElement) {
+  table.querySelectorAll("[data-auto-title]").forEach((el) => {
+    el.removeAttribute("title");
+    el.removeAttribute("data-auto-title");
+  });
+  table.querySelectorAll<HTMLTableCellElement>("tbody td").forEach((td) => {
+    const cut = [td, ...td.querySelectorAll<HTMLElement>("*")].filter(
+      (el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible"
+    );
+    for (const el of cut) {
+      if (cut.some((other) => other !== el && el.contains(other))) continue;
+      if (el.hasAttribute("title") || el.closest("[title]")) continue;
+      const text = el.innerText.replace(/\s*\n+\s*/g, " · ").trim();
+      if (!text) continue;
+      el.setAttribute("title", text);
+      el.setAttribute("data-auto-title", "");
+    }
+  });
+}
+
 function resolveColgroup<T>(
   columns: ColumnDef<T, any>[],
   tableAllColumns: any[]
 ): Array<{ id: string; width?: string; minWidth?: number; flex: boolean }> {
   const metaById = new Map<string, ColumnMeta>();
   for (const c of columns) {
-    const id = (c as any).id ?? (c as any).accessorKey;
-    if (id) metaById.set(String(id), getColMeta(c));
+    const id = columnId(c);
+    if (id) metaById.set(id, getColMeta(c));
   }
   return tableAllColumns.map((c) => {
     const id = String(c.id);
@@ -155,6 +193,7 @@ export default function DataTable<T>({
   enableSorting = true,
   rowActions,
   getRowId = (item: any) => item.id,
+  highlightRowId = null,
   currentPage = 1,
   totalPages = 1,
   totalItems = 0,
@@ -169,6 +208,29 @@ export default function DataTable<T>({
   const [sorting, setSorting] = useState<SortingState>([]);
   const [openActionId, setOpenActionId] = useState<string | number | null>(null);
   const [menuPoint, setMenuPoint] = useState<{ x: number; y: number } | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+  /** The table's own width; null until measured (then every column shows). */
+  const [boxWidth, setBoxWidth] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    setBoxWidth(box.clientWidth);
+    const ro = new ResizeObserver(([entry]) => setBoxWidth(Math.round(entry.contentRect.width)));
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [loading]);
+
+  const columnVisibility = useMemo<VisibilityState>(() => {
+    const vis: VisibilityState = {};
+    for (const c of columns) {
+      const id = columnId(c);
+      const below = getColMeta(c).hideBelow;
+      if (id && below !== undefined) vis[id] = boxWidth === null || boxWidth >= below;
+    }
+    return vis;
+  }, [columns, boxWidth]);
 
   useEffect(() => {
     if (openActionId === null) return;
@@ -179,22 +241,31 @@ export default function DataTable<T>({
     }
   }, [data, openActionId, getRowId]);
 
+  // The marked row: starts as the one a link points at; a click marks a row, clicking it again clears it.
+  const [selectedId, setSelectedId] = useState<string | number | null>(highlightRowId);
+  useEffect(() => setSelectedId(highlightRowId), [highlightRowId]);
+  // Compared as text so "5" (from a link) matches 5.
+  const isHighlighted = (item: T) => selectedId != null && String(getRowId(item)) === String(selectedId);
+  const toggleSelected = (item: T) => {
+    const id = getRowId(item);
+    setSelectedId((cur) => (cur != null && String(cur) === String(id) ? null : id));
+  };
+  const highlightOnPage = highlightRowId != null && data.some((d) => String(getRowId(d)) === String(highlightRowId));
+  useEffect(() => {
+    if (!highlightOnPage) return;
+    const row = boxRef.current?.querySelector<HTMLElement>('tr[data-highlighted="true"]');
+    row?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [highlightOnPage, highlightRowId]);
+
   const closeMenu = () => {
     setOpenActionId(null);
     setMenuPoint(null);
   };
 
-  /**
-   * Opens the actions menu at the pointer. A left click on the row that already has the menu open closes it;
-   * a right-click always (re)opens it where the pointer is.
-   */
-  const openActionsForRow = (item: T, x: number, y: number, toggle: boolean) => {
+  /** Opens the actions menu at the pointer (right-click). */
+  const openActionsForRow = (item: T, x: number, y: number) => {
     if (!rowActions) return;
     const id = getRowId(item);
-    if (toggle && openActionId === id) {
-      closeMenu();
-      return;
-    }
     const acts = typeof rowActions === "function" ? rowActions(item) : rowActions || [];
     if (acts.length === 0) return;
     setOpenActionId(id);
@@ -204,7 +275,7 @@ export default function DataTable<T>({
   const table = useReactTable({
     data,
     columns,
-    state: { sorting },
+    state: { sorting, columnVisibility },
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -213,9 +284,29 @@ export default function DataTable<T>({
   });
 
   const colgroup = useMemo(() => {
-    const tableCols = table.getAllColumns();
+    const tableCols = table.getVisibleLeafColumns();
     return resolveColgroup(columns, tableCols);
-  }, [table, columns]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [table, columns, columnVisibility]);
+
+  // Tooltips for cut-off text, redone whenever the rows or the width change.
+  useLayoutEffect(() => {
+    if (tableRef.current) markCutText(tableRef.current);
+  }, [data, colgroup, boxWidth]);
+
+  // While building: say so when a table's columns cannot fit its width, so it
+  // gets a hideBelow or a merged column instead of a sideways scroll.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" || !boxWidth) return; // null = not measured, 0 = hidden
+    const need = colgroup.reduce(
+      (sum, c) => sum + (c.flex ? (c.minWidth ?? FLEX_MIN) : parseInt(c.width ?? "0", 10)),
+      0
+    );
+    if (need > boxWidth + 1)
+      console.warn(
+        `DataTable: columns need ${need}px but the table is ${boxWidth}px wide (${colgroup.map((c) => c.id).join(", ")})`
+      );
+  }, [colgroup, boxWidth]);
 
   const d = densityMap[density];
 
@@ -232,9 +323,12 @@ export default function DataTable<T>({
 
   return (
     <>
-      <div className="border border-[var(--color-surface-border)] bg-[var(--color-surface)] flex flex-col shadow-[var(--shadow-card)]">
+      <div
+        ref={boxRef}
+        className="border border-[var(--color-surface-border)] bg-[var(--color-surface)] flex flex-col shadow-[var(--shadow-card)]"
+      >
         <div className="overflow-x-auto -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8">
-          <table className="w-full table-fixed text-left">
+          <table ref={tableRef} className="w-full table-fixed text-left">
             <colgroup>
               {colgroup.map((c) => (
                 <col
@@ -303,16 +397,19 @@ export default function DataTable<T>({
                   <tr
                     key={row.id}
                     data-row-actions={getRowId(item)}
+                    data-highlighted={isHighlighted(item) || undefined}
+                    aria-current={isHighlighted(item) || undefined}
                     className={`transition-colors group hover:bg-[var(--color-surface-hover)]/60 ${isInteractive ? "cursor-pointer" : ""} ${
-                      openActionId === getRowId(item) ? "bg-[var(--color-surface-hover)]/60" : ""
+                      isHighlighted(item)
+                        ? "bg-primary-subtle/60 shadow-[inset_3px_0_0_var(--color-primary)]"
+                        : openActionId === getRowId(item)
+                          ? "bg-[var(--color-surface-hover)]/60"
+                          : ""
                     }`}
-                    onClick={(e) => {
+                    onClick={() => {
                       if (!isInteractive) return;
-                      if (onRowClick) {
-                        onRowClick(item);
-                      } else if (rowActions && rowActionsTrigger === "row") {
-                        openActionsForRow(item, e.clientX, e.clientY, true);
-                      }
+                      if (onRowClick) onRowClick(item);
+                      else toggleSelected(item);
                     }}
                     onContextMenu={(e) => {
                       // Right-click opens the same actions menu at the pointer (rows without actions keep the browser menu).
@@ -320,7 +417,7 @@ export default function DataTable<T>({
                       const acts = typeof rowActions === "function" ? rowActions(item) : rowActions;
                       if (!acts || acts.length === 0) return;
                       e.preventDefault();
-                      openActionsForRow(item, e.clientX, e.clientY, false);
+                      openActionsForRow(item, e.clientX, e.clientY);
                     }}
                   >
                     {row.getVisibleCells().map((cell) => {

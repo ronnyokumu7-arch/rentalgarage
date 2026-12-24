@@ -27,7 +27,7 @@ import ClientRow from "./mobile/ClientRow";
 import { getWhatsAppNumber } from "./mobile/helpers";
 import type { ClientListItem, ClientBookingState } from "./mobile/types";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { CLIENT_STATUS, statusOf } from "@/lib/status";
+import { clientStatusInfo } from "@/lib/clients/shownStatus";
 
 export type ClientSegment = "individual" | "corporate" | "invites";
 
@@ -380,7 +380,7 @@ export default function MobileClientsList({
             renderCardBody={() => null}
             rowActions={getClientActions}
             renderActionSheetBadge={(client: any) => {
-              return <StatusBadge {...statusOf(CLIENT_STATUS, client.status)} />;
+              return <StatusBadge {...clientStatusInfo(client)} />;
             }}
           />
         </div>

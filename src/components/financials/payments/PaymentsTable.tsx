@@ -1,6 +1,7 @@
 // src/components/financials/payments/PaymentsTable.tsx
 "use client";
 
+import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   Receipt,
@@ -10,7 +11,6 @@ import {
   PaypalLogo,
   Money as Banknote,
   Upload,
-  FileText,
   ArrowCounterClockwise as RotateCcw,
   Download,
   CalendarDots as CalendarDays,
@@ -27,6 +27,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, PAYMENT_STATUS, AVATAR_TONE } from "@/lib/status";
 import type { Payment, PaymentMethod } from "@/lib/types";
 import TableLink from "@/components/ui/TableLink";
+import { COL, flexCol } from "@/components/ui/tableColumns";
 
 interface PaymentsTableProps {
   data: Payment[];
@@ -35,6 +36,8 @@ interface PaymentsTableProps {
   onIssueRefund?: (id: number) => void;
   onConfirmPayment?: (id: number) => void;
   confirmingPaymentId?: number | null;
+  /** A payment to highlight and scroll to (from a link). */
+  highlightId?: number | null;
 }
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -59,6 +62,16 @@ const methodStyles: Record<PaymentMethod, { bg: string; text: string }> = {
   manual: { bg: "bg-[var(--color-surface-hover)]", text: "text-[var(--color-ink-muted)]" },
 };
 
+/** How each method is written in the table. */
+const METHOD_LABEL: Record<PaymentMethod, string> = {
+  mpesa: "M-Pesa",
+  airtel_money: "Airtel Money",
+  card: "Card",
+  paypal: "PayPal",
+  bank: "Bank",
+  manual: "Cash",
+};
+
 /** Method — colored icon + text, no pill chrome (matches Fleet/Clients/Bookings statuses). */
 function MethodLabel({ method }: { method: PaymentMethod }) {
   const MethodIcon = methodIcons[method] || Receipt;
@@ -67,7 +80,7 @@ function MethodLabel({ method }: { method: PaymentMethod }) {
   return (
     <span className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide ${style.text}`}>
       <MethodIcon size={12} weight="bold" aria-hidden="true" />
-      {method}
+      {METHOD_LABEL[method] ?? method}
     </span>
   );
 }
@@ -96,8 +109,13 @@ export default function PaymentsTable({
   onIssueRefund,
   onConfirmPayment,
   confirmingPaymentId,
+  highlightId = null,
 }: PaymentsTableProps) {
   const router = useRouter();
+  // The phone list is hand-built, so it marks and scrolls to a linked payment itself.
+  const scrollIntoViewOnce = useCallback((el: HTMLDivElement | null) => {
+    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, []);
 
   const getPaymentActions = (payment: Payment): RowAction<Payment>[] => {
     const actions: RowAction<Payment>[] = [];
@@ -173,11 +191,17 @@ export default function PaymentsTable({
             const date = item.paid_at ? new Date(item.paid_at) : new Date(item.created_at);
             // The avatar takes the payment status colour, the same as its Status pill.
             const status = statusOf(PAYMENT_STATUS, item.status);
+            const highlighted = highlightId != null && String(item.id) === String(highlightId);
 
             return (
               <div
                 key={item.id}
-                className="relative flex flex-col w-full py-3.5 px-3 transition-colors cursor-pointer select-none hover:bg-[var(--color-surface-hover)]/40"
+                data-highlighted={highlighted || undefined}
+                aria-current={highlighted || undefined}
+                ref={highlighted ? scrollIntoViewOnce : undefined}
+                className={`relative flex flex-col w-full py-3.5 px-3 transition-colors cursor-pointer select-none hover:bg-[var(--color-surface-hover)]/40 ${
+                  highlighted ? "bg-primary-subtle/60 shadow-[inset_3px_0_0_var(--color-primary)]" : ""
+                }`}
                 onClick={() => {
                   const trigger = document.querySelector(
                     `[data-card-actions="${item.id}"] button`
@@ -277,108 +301,93 @@ export default function PaymentsTable({
       <div className="hidden md:block">
         <DataTable
           data={data}
+          highlightRowId={highlightId}
           columns={[
-            /* 1. Invoice Ref — flex — invoice number only */
+            /* 1. Payment — leads the row: amount, how it came in and its code */
             {
-              header: "Invoice Ref",
-              accessorKey: "invoice_number",
-              meta: { flex: true, minWidth: 180 } as ColumnMeta,
+              header: "Payment",
+              accessorKey: "amount",
+              meta: { width: 270 } as ColumnMeta,
               cell: ({ row }) => {
                 const payment = row.original;
-                const invoiceRef =
-                  (payment as any).invoice?.invoice_number ||
-                  (payment as any).invoice_number ||
-                  `Invoice #${payment.invoice_id || "N/A"}`;
-                const bookingId = payment.booking_id || (payment as any).invoice?.booking_id;
                 const status = statusOf(PAYMENT_STATUS, payment.status);
-
+                const MethodIcon = methodIcons[payment.method] || Receipt;
                 return (
                   <div className="flex items-center gap-3 min-w-0">
                     <div
                       className={`w-9 h-9 rounded-full border flex items-center justify-center flex-shrink-0 ${AVATAR_TONE[status.tone]}`}
                       title={status.label}
                     >
-                      <FileText size={16} aria-hidden="true" />
+                      <MethodIcon size={16} aria-hidden="true" />
                     </div>
-                    <div className="min-w-0">
-                      {bookingId ? (
-                        <TableLink href={`/dashboard/bookings/${bookingId}`}>
-                          {invoiceRef}
-                        </TableLink>
-                      ) : (
-                        <span className="text-sm font-bold text-[var(--color-ink)]">{invoiceRef}</span>
-                      )}
+                    <div className="flex min-w-0 flex-col">
+                      <span className="truncate text-sm font-bold text-ink-primary tabular-nums">
+                        {payment.currency_code || "KES"} {Number(payment.amount).toLocaleString()}
+                      </span>
+                      <span className="flex min-w-0 items-center gap-1.5 text-xs">
+                        <span className={`shrink-0 font-semibold ${(methodStyles[payment.method] || methodStyles.manual).text}`}>
+                          {METHOD_LABEL[payment.method] ?? payment.method}
+                        </span>
+                        <span className="truncate font-mono text-ink-muted">
+                          {payment.reference ? `· ${payment.reference}` : "· No reference"}
+                        </span>
+                      </span>
                     </div>
                   </div>
                 );
               },
             },
-            /* 2. Client / Renter — 200px */
+            /* 2. Status — next to the amount: what still needs confirming */
             {
-              header: "Client / Renter",
+              header: "Status",
+              accessorKey: "status",
+              meta: COL.status,
+              cell: ({ row }) => <StatusBadge {...statusOf(PAYMENT_STATUS, row.original.status)} />,
+            },
+            /* 3. Client — stretches: name, invoice and booking underneath */
+            {
+              header: "Client",
               accessorKey: "client_name",
-              meta: { width: 200 } as ColumnMeta,
+              meta: flexCol(240),
               cell: ({ row }) => {
                 const payment = row.original;
                 const clientName =
                   (payment as any).client?.full_name || (payment as any).client_name || "Unknown Client";
                 const clientId = (payment as any).client?.id || (payment as any).client_id;
-
-                return clientId ? (
-                  <TableLink href={`/dashboard/clients/${clientId}`}>
-                    {clientName}
-                  </TableLink>
-                ) : (
-                  <span className="text-sm text-[var(--color-ink-muted)] italic">{clientName}</span>
+                const invoiceRef =
+                  (payment as any).invoice?.invoice_number ||
+                  payment.invoice_number ||
+                  `Invoice #${payment.invoice_id || "N/A"}`;
+                const bookingId = payment.booking_id || (payment as any).invoice?.booking_id;
+                const bookingNumber = (payment as any).booking_number || (payment as any).invoice?.booking_number;
+                return (
+                  <div className="flex min-w-0 flex-col">
+                    {clientId ? (
+                      <TableLink href={`/dashboard/clients/${clientId}`}>{clientName}</TableLink>
+                    ) : (
+                      <span className="truncate text-sm text-[var(--color-ink-muted)] italic">{clientName}</span>
+                    )}
+                    <span className="flex min-w-0 items-center gap-1 text-xs text-ink-muted">
+                      {bookingId ? (
+                        <TableLink variant="contact" href={`/dashboard/bookings/${bookingId}`} className="font-mono text-xs">
+                          {invoiceRef}
+                        </TableLink>
+                      ) : (
+                        <span className="truncate font-mono">{invoiceRef}</span>
+                      )}
+                      {bookingId && (
+                        <span className="shrink-0">· Booking #{bookingNumber || bookingId}</span>
+                      )}
+                    </span>
+                  </div>
                 );
               },
             },
-            /* 3. Invoice Total — 150px — right-aligned */
+            /* 4. Received */
             {
-              header: "Invoice Total",
-              accessorKey: "amount",
-              meta: { width: 150 } as ColumnMeta,
-              cell: ({ row }) => (
-                <div className="flex justify-end">
-                  <span className="text-sm font-bold text-[var(--color-ink)] tabular-nums whitespace-nowrap">
-                    {row.original.currency_code || "KES"} {Number(row.original.amount).toLocaleString()}
-                  </span>
-                </div>
-              ),
-            },
-            /* 4. Paid By — 130px — icon + text (no pill) */
-            {
-              header: "Paid By",
-              accessorKey: "method",
-              meta: { width: 130 } as ColumnMeta,
-              cell: ({ row }) => <MethodLabel method={row.original.method} />,
-            },
-            /* 5. Payment Ref — 180px — payment reference */
-            {
-              header: "Payment Ref",
-              accessorKey: "reference",
-              meta: { width: 180 } as ColumnMeta,
-              cell: ({ row }) => {
-                const ref = row.original.reference;
-                return ref ? (
-                  <span className="text-sm font-mono text-[var(--color-ink)] truncate">{ref}</span>
-                ) : (
-                  <span className="text-sm text-[var(--color-ink-subtle)]">—</span>
-                );
-              },
-            },
-            /* 6. Payment Status — 160px — StatusBadge */
-            {
-              header: "Payment Status",
-              accessorKey: "status",
-              meta: { width: 160 } as ColumnMeta,
-              cell: ({ row }) => <StatusBadge {...statusOf(PAYMENT_STATUS, row.original.status)} />,
-            },
-            /* 7. Date Received — 120px — last */
-            {
-              header: "Date Received",
+              header: "Received",
               accessorKey: "paid_at",
-              meta: { width: 120 } as ColumnMeta,
+              meta: COL.date,
               cell: ({ row }) => {
                 const payment = row.original;
                 const date = payment.paid_at ? new Date(payment.paid_at) : new Date(payment.created_at);

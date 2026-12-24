@@ -15,6 +15,7 @@ import toast from "@/lib/notifications";
 import { commissionAdminApi, CommissionPayment } from "@/lib/api/commission";
 import { tenantsApi } from "@/lib/api/tenants";
 import CardGrid from "@/components/ui/CardGrid";
+import { COL } from "@/components/ui/tableColumns";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import StatusBadge from "@/components/ui/StatusBadge";
 import FilterDropdown from "@/components/ui/FilterDropdown";
@@ -296,6 +297,7 @@ export default function CommissionPaymentVerification() {
                   {
                     header: "Tenant",
                     accessorKey: "tenant_id",
+                    meta: COL.identityFlex,
                     cell: ({ row }) => (
                       <div className="flex flex-col">
                         <TableLink href={`/super-admin/agencies/${row.original.tenant_id}`}>
@@ -310,6 +312,7 @@ export default function CommissionPaymentVerification() {
                   {
                     header: "Amount",
                     accessorKey: "amount",
+                    meta: COL.money,
                     cell: ({ row }) => (
                       <span className="font-bold text-[var(--color-ink)] tabular-nums">
                         KES {parseFloat(row.original.amount).toLocaleString()}
@@ -319,6 +322,7 @@ export default function CommissionPaymentVerification() {
                   {
                     header: "M-Pesa Code",
                     accessorKey: "reference",
+                    meta: { width: 170 },
                     cell: ({ row }) => (
                       <div className="flex items-center gap-2">
                         <div className="p-1.5 rounded-ui bg-emerald-500/10 text-emerald-600">
@@ -333,6 +337,7 @@ export default function CommissionPaymentVerification() {
                   {
                     header: "Submitted",
                     accessorKey: "created_at",
+                    meta: COL.date,
                     cell: ({ row }) => (
                       <span className="text-[var(--color-ink-muted)]">{formatDate(row.original.created_at)}</span>
                     ),
@@ -340,6 +345,7 @@ export default function CommissionPaymentVerification() {
                   {
                     header: "Status / Actions",
                     accessorKey: "status",
+                    meta: { width: 280, align: "right" },
                     cell: ({ row }) => {
                       const p = row.original;
                       if (statusFilter !== "pending") {

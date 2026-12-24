@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { ClientAuthProvider, useClientAuth } from "@/context/ClientAuthProvider";
 import AddEmailBanner from "@/components/client-portal/AddEmailBanner";
 import LiveSync from "@/components/live/LiveSync";
+import SiteMark from "@/components/brand/SiteMark";
+import { useSiteBrand } from "@/context/site-brand";
 import {
   SquaresFour as LayoutDashboard,
   Car,
@@ -60,10 +62,7 @@ function ClientSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
           {/* Brand Header */}
           <div className="flex items-center justify-between p-6 border-b border-surface-border">
             <Link href="/client/dashboard" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-ui bg-gradient-brand flex items-center justify-center">
-                <span className="text-white font-bold text-sm">RG</span>
-              </div>
-              <span className="font-display font-bold text-lg text-ink-primary tracking-tight">Rental Garage</span>
+              <SiteMark />
             </Link>
             <button
               onClick={onClose}
@@ -167,6 +166,7 @@ function ClientContent({ children }: { children: React.ReactNode }) {
 // ─── Main Client Shell ───────────────────────────────────────────────────────
 function ClientShell({ children }: { children: React.ReactNode }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const siteName = useSiteBrand().name;
 
   return (
     <div className="flex h-screen bg-bg overflow-hidden">
@@ -182,7 +182,7 @@ function ClientShell({ children }: { children: React.ReactNode }) {
           >
             <Menu size={24} weight="bold" />
           </button>
-          <span className="font-display font-bold text-lg text-ink-primary tracking-tight">Rental Garage</span>
+          <span className="font-display font-bold text-lg text-ink-primary tracking-tight">{siteName}</span>
           <div className="w-10" /> {/* Spacer for centering */}
         </header>
 

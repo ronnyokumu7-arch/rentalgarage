@@ -26,8 +26,10 @@ import AddClientButton from "@/components/client/AddClientButton";
 import ReviewVerificationModal from "@/components/client/ReviewVerificationModal";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { clientAvatarStatus, type ClientBookingState } from "@/lib/clients/avatar";
-import { statusOf, CLIENT_STATUS, licenceStatus, verificationStatus } from "@/lib/status";
+import { clientStatusInfo } from "@/lib/clients/shownStatus";
 import DrivingArrangementPill from "@/components/client/DrivingArrangementPill";
+import { COL, HIDE_BELOW } from "@/components/ui/tableColumns";
+import { displayPhone } from "@/lib/phone";
 import Modal from "@/components/ui/Modal";
 import { clientsApi } from "@/lib/api/clients";
 import { getClientDisplayName } from "@/lib/client-name";
@@ -306,17 +308,14 @@ export default function DesktopClientsList({
             <DataTable
               data={paginatedClients}
               columns={[
-                /* 1. Client — fixed 300px */
+                /* 1. Client — stretches: avatar and name */
                 {
-                  header: "Full Name",
+                  header: "Client",
                   accessorKey: "full_name",
-                  meta: { width: 300 } as ColumnMeta,
+                  meta: COL.identityFlex,
                   cell: ({ row }) => {
                     const client = row.original as any;
                     const avatar = clientAvatarStatus(client, clientBookingStateMap?.get(client.id));
-                    const tooltipParts = [client.full_name, client.email].filter(Boolean) as string[];
-                    const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
-
                     return (
                       <div className="flex items-center gap-3 min-w-0">
                         <div
@@ -326,91 +325,75 @@ export default function DesktopClientsList({
                           <User size={16} weight="regular" aria-hidden="true" />
                         </div>
                         <div className="min-w-0 flex flex-col">
-                          <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                            <TableLink href={`/dashboard/clients/${client.id}`} title={tooltip}>
-                              {getClientDisplayName(client.full_name)}
-                            </TableLink>
-                          </div>
+                          <TableLink href={`/dashboard/clients/${client.id}`}>
+                            {getClientDisplayName(client.full_name)}
+                          </TableLink>
                         </div>
                       </div>
                     );
                   },
                 },
-                /* 2. Phone — flex */
+                /* 2. Phone (email lives on the client's page) */
                 {
-                  header: "Phone Number",
+                  header: "Phone",
                   accessorKey: "phone",
-                  meta: { flex: true, minWidth: 150 } as ColumnMeta,
-                  cell: ({ row }) =>
-                    row.original.phone ? (
-                      <TableLink
-                        variant="contact"
-                        href={`tel:${String(row.original.phone).replace(/\s/g, "")}`}
-                        leading={<Phone size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
-                      >
-                        {row.original.phone}
-                      </TableLink>
-                    ) : (
-                      <span className="text-sm text-ink-subtle">—</span>
-                    ),
-                },
-                /* 3. Arrangement — 150px */
-                {
-                  header: "Arrangement",
-                  accessorKey: "driving_arrangement",
-                  meta: { width: 150 } as ColumnMeta,
+                  meta: COL.phone,
                   cell: ({ row }) => {
                     const client = row.original as any;
-                    return <DrivingArrangementPill arrangement={client.driving_arrangement} />;
+                    return client.phone ? (
+                      <TableLink
+                        variant="contact"
+                        href={`tel:${String(client.phone).replace(/\s/g, "")}`}
+                        leading={<Phone size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
+                      >
+                        {displayPhone(client.phone)}
+                      </TableLink>
+                    ) : (
+                      <span className="text-sm text-ink-subtle">No phone</span>
+                    );
                   },
                 },
-                /* 4. National ID — 140px — MASKED — prefer backend masked field, else client-side mask */
+                /* 3. National ID — its own column, masked (as on Drivers) */
                 {
-                  header: "ID Number",
+                  header: "National ID",
                   accessorKey: "id_number",
                   meta: { width: 140 } as ColumnMeta,
                   cell: ({ row }) => {
                     const client = row.original as any;
                     const masked = client.id_number_masked ?? maskId(client.id_number);
-                    // The number once there is one; until then, where verification stands.
                     return masked ? (
-                      <span className="text-sm font-semibold text-[var(--color-ink)] tracking-wide font-mono">
-                        {masked}
-                      </span>
+                      <span className="font-mono text-sm font-semibold tracking-wide text-ink-primary">{masked}</span>
                     ) : (
-                      <StatusBadge look="label" {...verificationStatus(client)} />
+                      <span className="text-sm text-ink-subtle">Not added</span>
                     );
                   },
                 },
-                /* 5. License — 140px — status only */
+                /* 4. Rental type (driving arrangement) */
                 {
-                  header: "Driving License",
-                  accessorKey: "dl_expiry",
-                  meta: { width: 140 } as ColumnMeta,
+                  header: "Rental Type",
+                  accessorKey: "driving_arrangement",
+                  meta: COL.label,
                   cell: ({ row }) => {
                     const client = row.original as any;
-                    // Clients with their own driver or a chauffeur need no licence.
-                    const noLicence =
-                      client.driving_arrangement === "own_driver" || client.driving_arrangement === "chauffeur";
-                    if (noLicence) return <span className="text-sm text-[var(--color-ink-subtle)]">—</span>;
-                    return <StatusBadge look="label" {...licenceStatus(client.dl_expiry, true)} />;
+                    return <DrivingArrangementPill arrangement={client.driving_arrangement} />;
                   },
                 },
-                /* 6. Status — 120px */
+                /* 5. Status */
                 {
                   header: "Status",
                   accessorKey: "status",
-                  meta: { width: 130 } as ColumnMeta,
+                  meta: COL.status,
                   cell: ({ row }) => {
                     const client = row.original as any;
-                    return <StatusBadge look="label" {...statusOf(CLIENT_STATUS, client.status)} />;
+                    // Active with an expired licence shows as Inactive; the reason is in the tooltip.
+                    return <StatusBadge look="label" {...clientStatusInfo(client)} />;
                   },
                 },
-                /* 7. Date Joined — 130px */
+                /* 6. Date joined — hides on a narrow table */
                 {
                   header: "Date Joined",
                   accessorKey: "created_at",
-                  meta: { width: 130 } as ColumnMeta,
+                  meta: { ...COL.date, hideBelow: HIDE_BELOW.laptop } as ColumnMeta,
                   cell: ({ row }) => (
                     <span className="text-sm text-[var(--color-ink-muted)] whitespace-nowrap">
                       {formatDate(row.original.created_at)}

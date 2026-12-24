@@ -15,6 +15,7 @@ import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import MobileFloatingSegment from "@/components/ui/MobileFloatingSegment";
 import { useSetPageHeader } from "@/context/page-header-context";
 import PageHeader from "@/components/ui/PageHeader";
+import { useFocusFromUrl } from "@/hooks/useFocusFromUrl";
 
 const TABS = [
   { id: "list", label: "Reservations", icon: LayoutList },
@@ -52,6 +53,16 @@ export default function BookingsPage() {
     setEndEarlyBookingId,
     refetch: refetchBookings,
   } = bookingsData;
+
+  // A booking linked from Recent Activity (?booking=ID): open its page, highlight it.
+  const focusId = useFocusFromUrl({
+    param: "booking",
+    items: bookingsData.filteredBookings,
+    loading: bookingsData.loading || isRefDataLoading,
+    pageSize: bookingsData.pageSize,
+    setCurrentPage: bookingsData.setCurrentPage,
+    filtersKey: `${bookingsData.search}|${bookingsData.statusFilter}|${bookingsData.view}`,
+  });
 
   const endEarlyBooking = useMemo(
     () => bookingsData.bookings.find((b) => b.id === endEarlyBookingId) ?? null,
@@ -140,6 +151,7 @@ export default function BookingsPage() {
               statusOptions={statusOptions}
               activeTab={activeTab}
               handleTabChange={handleTabChange}
+              highlightId={focusId}
             />
           </div>
           <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in animate-duration-300">
@@ -152,6 +164,7 @@ export default function BookingsPage() {
               statusOptions={statusOptions}
               activeTab={activeTab}
               handleTabChange={handleTabChange}
+              highlightId={focusId}
             />
           </div>
         </>

@@ -7,7 +7,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ListChecks } from "@phosphor-icons/react";
 import ReviewVerificationModal from "@/components/client/ReviewVerificationModal";
-import DriverActionsBar from "@/components/driver-profile/DriverActionsBar";
+import DriverActionsBar, { DriverActionsMenu } from "@/components/driver-profile/DriverActionsBar";
 import DriverConfirmModals from "@/components/driver-profile/DriverConfirmModals";
 import DriverDocumentsCard from "@/components/driver-profile/DriverDocumentsCard";
 import DriverEditModal from "@/components/driver-profile/DriverEditModal";
@@ -68,6 +68,7 @@ export default function DriverProfileView({ driverId }: { driverId: number }) {
         driver={driver}
         readiness={readiness}
         actions={<DriverActionsBar driver={driver} actions={actions} onReview={() => setReviewing(true)} />}
+        phoneMenu={<DriverActionsMenu driver={driver} actions={actions} onReview={() => setReviewing(true)} />}
       />
       <DriverNotices driver={driver} actions={actions} onReview={() => setReviewing(true)} />
       <DriverKeyNumbers trips={trips} />

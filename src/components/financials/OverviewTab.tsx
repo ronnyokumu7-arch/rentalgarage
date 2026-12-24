@@ -2,40 +2,25 @@
 "use client";
 
 import { useState } from "react";
-import {
-  CircleNotch as Loader2,
-  WarningCircle as AlertCircle,
-  Clock,
-  Calendar,
-  CalendarDots as CalendarDays,
-  ClockCounterClockwise,
-  Lightning as Zap,
-} from "@phosphor-icons/react/ssr";
+import { CircleNotch as Loader2, WarningCircle as AlertCircle, Lightning as Zap } from "@phosphor-icons/react/ssr";
 import { useFinancialOverview } from "@/hooks/financials/useFinancialOverview";
 
 import RevenueOverviewWidget from "./overview/RevenueOverviewWidget";
 import InvoiceStatusWidget from "./overview/InvoiceStatusWidget";
 import ContractHealthWidget from "./overview/ContractHealthWidget";
-import ActivityFeed from "./overview/ActivityFeed";
 import QuickActions from "./overview/QuickActions";
 import SectionCard from "@/components/ui/SectionCard";
+import RecentActivityWidget from "@/components/dashboard/RecentActivityWidget";
 
 // ✅ NEW: Import the modals
 import CreateQuotationModal from "./invoices/CreateQuotationModal";
 import RecordPaymentModal from "./invoices/RecordPaymentModal";
 import GenerateContractModal from "./contracts/GenerateContractModal";
 
-type TimeFilter = "today" | "week" | "month";
-
-const TIME_FILTERS: { id: TimeFilter; label: string; icon: React.ElementType }[] = [
-  { id: "today", label: "Today", icon: Clock },
-  { id: "week", label: "This week", icon: Calendar },
-  { id: "month", label: "This month", icon: CalendarDays },
-];
-
 export default function OverviewTab() {
   // ✅ REMOVED: useRouter (no longer needed for quick actions)
-  const [timeFilter, setTimeFilter] = useState<TimeFilter>("today");
+  // Bumped after an action here, so Recent Activity reloads at once.
+  const [activityKey, setActivityKey] = useState(0);
   const { data, loading, error, refetch, retry } = useFinancialOverview();
 
   // ✅ NEW: Modal State
@@ -67,41 +52,23 @@ export default function OverviewTab() {
     );
   }
 
-  // Filter activities based on time selection (client-side filtering)
-  const filterActivitiesByTime = (activities: typeof data.recent_activity) => {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
-
-    return activities
-      .filter((activity) => {
-        // ✅ FIXED: Use activity.created_at (raw ActivityLog field)
-        const activityDate = new Date(activity.created_at);
-        if (timeFilter === "today") return activityDate >= today;
-        if (timeFilter === "week") return activityDate >= weekAgo;
-        if (timeFilter === "month") return activityDate >= monthAgo;
-        return true;
-      })
-      .slice(0, 10); // ✅ Feed window shows ~3 cards; the rest scrolls
-  };
-
-  const filteredActivities = filterActivitiesByTime(data.recent_activity);
-
   // ✅ Modal callbacks - These refetch the data after an action is completed
   const handleQuotationCreated = () => {
     setIsQuotationModalOpen(false);
     refetch();
+    setActivityKey((k) => k + 1);
   };
 
   const handlePaymentRecorded = () => {
     setIsPaymentModalOpen(false);
     refetch();
+    setActivityKey((k) => k + 1);
   };
 
   const handleContractGenerated = () => {
     setIsContractModalOpen(false);
     refetch();
+    setActivityKey((k) => k + 1);
   };
 
   return (
@@ -115,39 +82,8 @@ export default function OverviewTab() {
       </div>
 
       <div className="space-y-6">
-        <SectionCard
-          title="Recent Activity"
-          subtitle="Live feed of your business"
-          icon={ClockCounterClockwise}
-          padding={false}
-          actions={
-            <div
-              className="flex items-center gap-0.5 p-0.5 rounded-ui border border-surface-border bg-surface"
-              role="group"
-              aria-label="Time range"
-            >
-              {TIME_FILTERS.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setTimeFilter(id)}
-                  aria-pressed={timeFilter === id}
-                  title={label}
-                  className={`w-7 h-7 flex items-center justify-center rounded-ui cursor-pointer transition-[color,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
-                    timeFilter === id
-                      ? "bg-primary text-white"
-                      : "text-ink-muted hover:bg-surface-hover hover:text-ink-primary"
-                  }`}
-                >
-                  <Icon size={15} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          }
-        >
-          {/* ActivityFeed scrolls on its own: about three cards, then the rest */}
-          <ActivityFeed activities={filteredActivities} />
-        </SectionCard>
+        {/* The same widget as on the Dashboard; opens on This week */}
+        <RecentActivityWidget refreshKey={activityKey} />
 
         <SectionCard title="Quick Actions" subtitle="Common tasks at your fingertips" icon={Zap}>
           <QuickActions

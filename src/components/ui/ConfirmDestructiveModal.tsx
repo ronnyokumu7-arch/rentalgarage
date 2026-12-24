@@ -2,8 +2,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
 import Modal from "./Modal";
+import Button from "@/components/ui/Button";
 
 interface ConfirmDestructiveModalProps {
   open: boolean;
@@ -38,15 +38,6 @@ export default function ConfirmDestructiveModal({
 
   if (!open) return null;
 
-  const accent =
-    dangerVariant === "danger"
-      ? {
-          btn: "bg-[var(--color-danger)] hover:opacity-90",
-        }
-      : {
-          btn: "bg-warning hover:opacity-90",
-        };
-
   return (
     <Modal open={open} onClose={onCancel} title={title} subtitle={message} size="sm" bodyClassName="p-0">
       <div className="p-5 space-y-3">
@@ -67,17 +58,18 @@ export default function ConfirmDestructiveModal({
         </div>
 
         <div className="flex items-center gap-2 pt-2">
-          <button onClick={onCancel} disabled={loading} className="btn btn-secondary flex-1 text-xs">
+          <Button variant="secondary" onClick={onCancel} disabled={loading} className="flex-1">
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
+            variant={dangerVariant === "danger" ? "danger" : "primary"}
             onClick={onConfirm}
-            disabled={!canConfirm || loading}
-            className={`btn text-xs flex-1 text-on-brand ${accent.btn}`}
+            disabled={!canConfirm}
+            loading={loading}
+            className="flex-1"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : null}
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

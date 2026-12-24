@@ -2,12 +2,7 @@
 // Easy-to-read phone numbers and dates on a client's page.
 import { format } from "date-fns";
 
-/** "+254713949914" → "+254 713 949 914". Other numbers are left as they are. */
-export function displayPhone(phone: string | null | undefined): string | null {
-  if (!phone) return null;
-  const m = /^\+254(\d{3})(\d{3})(\d{3})$/.exec(phone.replace(/\s/g, ""));
-  return m ? `+254 ${m[1]} ${m[2]} ${m[3]}` : phone;
-}
+export { displayPhone } from "@/lib/phone";
 
 /** "2028-03-07" → "7 Mar 2028". */
 export function displayDate(date: string | null | undefined): string | null {

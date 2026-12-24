@@ -10,7 +10,7 @@ import DrivingEditModal from "@/components/client/[id]/DrivingEditModal";
 import EmergencyContactEditModal from "@/components/client/[id]/EmergencyContactEditModal";
 import IdentityEditModal from "@/components/client/[id]/IdentityEditModal";
 import ChecklistCard from "@/components/my-profile/ChecklistCard";
-import ClientActionsBar from "@/components/client-profile/ClientActionsBar";
+import ClientActionsBar, { ClientActionsMenu } from "@/components/client-profile/ClientActionsBar";
 import ClientConfirmModals from "@/components/client-profile/ClientConfirmModals";
 import ClientDocumentsCard from "@/components/client-profile/ClientDocumentsCard";
 import { ClientDetailsCard, ClientDrivingCard, ClientEmergencyCard } from "@/components/client-profile/ClientInfoCards";
@@ -73,6 +73,7 @@ export default function ClientProfileView({ clientId }: { clientId: number }) {
         client={c}
         readiness={readiness}
         actions={<ClientActionsBar client={c} actions={actions} onReview={() => setReviewing(true)} />}
+        phoneMenu={<ClientActionsMenu client={c} actions={actions} onReview={() => setReviewing(true)} />}
       />
 
       <ClientNotices client={c} onReview={() => setReviewing(true)} onReactivate={() => void actions.reactivate()} />

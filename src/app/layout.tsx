@@ -2,6 +2,7 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/context/auth-context";
@@ -12,6 +13,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import ThemeColorSync from "@/components/ThemeColorSync";
+import { isPlatformSite, siteBrandForHost } from "@/lib/site-brand";
+import { SiteBrandProvider } from "@/context/site-brand";
 
 // ── Premium Font Configuration ──────────────────────────────
 
@@ -52,84 +55,88 @@ const monoFont = localFont({
 });
 
 // ── Metadata - Premium SEO ────────────────────────────────────
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://rentalgarage.co.ke"),
-  title: {
-    template: "%s | Rental Garage",
-    default: "Rental Garage - Enterprise Fleet Management",
-  },
-  description:
-    "Enterprise-grade vehicle rental and fleet management platform. Streamline operations, boost revenue, and deliver exceptional service.",
-  keywords: [
-    "fleet management",
-    "vehicle rental",
-    "car rental software",
-    "fleet tracking",
-    "rental management",
-    "enterprise fleet",
-    "vehicle booking",
-    "rental garage",
-  ],
-  authors: [{ name: "Rental Garage", url: "https://rentalgarage.co.ke" }],
-  creator: "Rental Garage",
-  publisher: "Rental Garage",
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+// Chosen per address: app.royride.com previews as Royride Car Hire, every
+// other address as Rental Garage (see src/lib/site-brand.ts).
+function requestSiteBrand() {
+  return siteBrandForHost(headers().get("x-forwarded-host") ?? headers().get("host"));
+}
+
+export function generateMetadata(): Metadata {
+  const site = requestSiteBrand();
+  const isRentalGarage = isPlatformSite(site);
+  const images = site.image ? [{ ...site.image, width: 1200, height: 630 }] : undefined;
+
+  return {
+    metadataBase: new URL(isRentalGarage ? process.env.NEXT_PUBLIC_APP_URL || site.url : site.url),
+    title: {
+      template: `%s | ${site.name}`,
+      default: site.title,
+    },
+    description: site.description,
+    ...(isRentalGarage && {
+      keywords: [
+        "fleet management",
+        "vehicle rental",
+        "car rental software",
+        "fleet tracking",
+        "rental management",
+        "enterprise fleet",
+        "vehicle booking",
+        "rental garage",
+      ],
+    }),
+    authors: [{ name: site.name, url: site.url }],
+    creator: site.name,
+    publisher: site.name,
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://rentalgarage.co.ke",
-    siteName: "Rental Garage",
-    title: "Rental Garage - Enterprise Fleet Management",
-    description:
-      "Enterprise-grade vehicle rental and fleet management platform. Streamline operations, boost revenue, and deliver exceptional service.",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Rental Garage - Enterprise Fleet Management",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Rental Garage - Enterprise Fleet Management",
-    description: "Enterprise-grade vehicle rental and fleet management platform.",
-    images: ["/og-image.jpg"],
-    creator: "@rentalgarage",
-    site: "@rentalgarage",
-  },
-  icons: {
-    icon: [
-      { url: "/favicon.ico" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-    ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-    other: [
-      {
-        rel: "mask-icon",
-        url: "/safari-pinned-tab.svg",
-        color: "#4338CA",
-      },
-    ],
-  },
-  manifest: "/site.webmanifest",
-  alternates: {
-    canonical: "https://rentalgarage.co.ke",
-  },
-  category: "technology",
-};
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: site.url,
+      siteName: site.name,
+      title: site.title,
+      description: site.description,
+      ...(images && { images }),
+    },
+    twitter: {
+      card: images ? "summary_large_image" : "summary",
+      title: site.title,
+      description: isRentalGarage ? "Enterprise-grade vehicle rental and fleet management platform." : site.description,
+      ...(images && { images: images.map((image) => image.url) }),
+      ...(site.twitterHandle && { creator: site.twitterHandle, site: site.twitterHandle }),
+    },
+    icons: {
+      icon: [
+        { url: "/favicon.ico" },
+        { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      ],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+      other: [
+        {
+          rel: "mask-icon",
+          url: "/safari-pinned-tab.svg",
+          color: "#4338CA",
+        },
+      ],
+    },
+    manifest: "/site.webmanifest",
+    alternates: {
+      canonical: site.url,
+    },
+    category: "technology",
+  };
+}
 
 // ── Viewport Configuration ────────────────────────────────────
 // ✅ ThemeColorSync owns the <meta name="theme-color"> tag and drives
@@ -144,6 +151,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const site = requestSiteBrand();
   return (
     <html
       lang="en"
@@ -190,55 +198,57 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
           {/* Main Providers */}
           <Providers>
-            <AuthProvider>
-              {/* Toast Notifications - Premium Styling */}
-              <Toaster
-                position="top-right"
-                // Above every overlay (windows 10000, their dropdowns 11001), so a toast raised
-                // inside an open window isn't dimmed by its backdrop.
-                containerStyle={{ zIndex: 12000 }}
-                toastOptions={{
-                  duration: 4000,
-                  style: {
-                    background: "var(--color-surface)",
-                    color: "var(--color-ink-primary)",
-                    border: "1px solid var(--color-surface-border)",
-                    boxShadow: "var(--shadow-dropdown)",
-                    borderRadius: "var(--radius-ui)",
-                    padding: "12px 16px",
-                    fontFamily: "var(--font-sans)",
-                    fontSize: "14px",
-                    maxWidth: "380px",
-                  },
-                  success: {
+            <SiteBrandProvider brand={site}>
+              <AuthProvider>
+                {/* Toast Notifications - Premium Styling */}
+                <Toaster
+                  position="top-right"
+                  // Above every overlay (windows 10000, their dropdowns 11001), so a toast raised
+                  // inside an open window isn't dimmed by its backdrop.
+                  containerStyle={{ zIndex: 12000 }}
+                  toastOptions={{
+                    duration: 4000,
                     style: {
-                      borderColor: "var(--color-success-border)",
+                      background: "var(--color-surface)",
+                      color: "var(--color-ink-primary)",
+                      border: "1px solid var(--color-surface-border)",
+                      boxShadow: "var(--shadow-dropdown)",
+                      borderRadius: "var(--radius-ui)",
+                      padding: "12px 16px",
+                      fontFamily: "var(--font-sans)",
+                      fontSize: "14px",
+                      maxWidth: "380px",
                     },
-                    iconTheme: {
-                      primary: "var(--color-success)",
-                      secondary: "var(--color-surface)",
+                    success: {
+                      style: {
+                        borderColor: "var(--color-success-border)",
+                      },
+                      iconTheme: {
+                        primary: "var(--color-success)",
+                        secondary: "var(--color-surface)",
+                      },
                     },
-                  },
-                  error: {
-                    style: {
-                      borderColor: "var(--color-danger-border)",
+                    error: {
+                      style: {
+                        borderColor: "var(--color-danger-border)",
+                      },
+                      iconTheme: {
+                        primary: "var(--color-danger)",
+                        secondary: "var(--color-surface)",
+                      },
                     },
-                    iconTheme: {
-                      primary: "var(--color-danger)",
-                      secondary: "var(--color-surface)",
+                    loading: {
+                      style: {
+                        borderColor: "var(--color-primary-border)",
+                      },
                     },
-                  },
-                  loading: {
-                    style: {
-                      borderColor: "var(--color-primary-border)",
-                    },
-                  },
-                }}
-              />
+                  }}
+                />
 
-              {/* Main Content - No wrapper <main> here to allow layouts to control their own structure */}
-              {children}
-            </AuthProvider>
+                {/* Main Content - No wrapper <main> here to allow layouts to control their own structure */}
+                {children}
+              </AuthProvider>
+            </SiteBrandProvider>
           </Providers>
         </ThemeProvider>
       </body>

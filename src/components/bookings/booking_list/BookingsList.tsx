@@ -11,6 +11,8 @@ interface ExtendedBookingsListProps extends BookingsListProps {
   statusOptions: { label: string; value: string; count?: number }[];
   activeTab: string;
   handleTabChange: (tab: string) => void;
+  /** A booking to highlight and scroll to (from a link). */
+  highlightId?: number | null;
 }
 
 export default function BookingsList({
@@ -22,6 +24,7 @@ export default function BookingsList({
   statusOptions,
   activeTab,
   handleTabChange,
+  highlightId = null,
 }: ExtendedBookingsListProps) {
   const {
     loading: bookingsLoading,
@@ -98,6 +101,7 @@ export default function BookingsList({
             statusOptions={statusOptions}
             activeTab={activeTab}
             handleTabChange={handleTabChange}
+            highlightId={highlightId}
           />
 
           <BookingsListDesktop
@@ -111,6 +115,7 @@ export default function BookingsList({
             pageSize={pageSize}
             setCurrentPage={setCurrentPage}
             actionsCtx={actionsCtx}
+            highlightId={highlightId}
           />
         </>
       )}

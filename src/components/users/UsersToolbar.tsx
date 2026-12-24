@@ -3,6 +3,7 @@
 
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
 import AddUserButton from "@/components/users/AddUserButton";
+import type { TeamRoleChoice } from "@/components/users/RoleChoiceSummary";
 
 interface UsersToolbarProps {
   search: string;
@@ -13,8 +14,8 @@ interface UsersToolbarProps {
   totalUsers: number;
   activeUsers: number;
   inactiveUsers: number;
-  onQuickAdd: () => void;
-  onInvite: () => void;
+  onQuickAdd: (role: TeamRoleChoice) => void;
+  onInvite: (role: TeamRoleChoice) => void;
 }
 
 export default function UsersToolbar({

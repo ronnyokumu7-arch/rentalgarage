@@ -4,6 +4,7 @@ import React from "react";
 import { Warning as AlertTriangle, Info, Question as HelpCircle } from "@phosphor-icons/react/ssr";
 import type { Icon } from "@phosphor-icons/react";
 import Modal from "./Modal";
+import Button from "@/components/ui/Button";
 
 type ConfirmVariant = "danger" | "warning" | "info" | "neutral" | "success";
 
@@ -20,36 +21,39 @@ interface ConfirmDialogProps {
   icon?: Icon;
 }
 
-const variantConfig: Record<ConfirmVariant, { icon: Icon; iconBg: string; iconColor: string; confirmClass: string }> = {
+const variantConfig: Record<
+  ConfirmVariant,
+  { icon: Icon; iconBg: string; iconColor: string; confirmVariant: "primary" | "danger" }
+> = {
   danger: {
     icon: AlertTriangle,
     iconBg: "bg-danger-bg",
     iconColor: "text-danger",
-    confirmClass: "btn btn-danger",
+    confirmVariant: "danger",
   },
   warning: {
     icon: AlertTriangle,
     iconBg: "bg-warning-bg",
     iconColor: "text-warning",
-    confirmClass: "btn btn-primary",
+    confirmVariant: "primary",
   },
   info: {
     icon: Info,
     iconBg: "bg-info-bg",
     iconColor: "text-info",
-    confirmClass: "btn btn-primary",
+    confirmVariant: "primary",
   },
   neutral: {
     icon: HelpCircle,
     iconBg: "bg-surface-hover",
     iconColor: "text-ink-muted",
-    confirmClass: "btn btn-primary",
+    confirmVariant: "primary",
   },
   success: {
     icon: Info,
     iconBg: "bg-success-bg",
     iconColor: "text-success",
-    confirmClass: "btn btn-success",
+    confirmVariant: "primary",
   },
 };
 
@@ -85,24 +89,12 @@ export default function ConfirmDialog({
 
       {/* Actions */}
       <div className="grid grid-cols-2 gap-3 mt-6">
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={loading}
-          className="btn border border-surface-border text-ink-secondary hover:bg-surface-hover"
-        >
+        <Button variant="secondary" onClick={onClose} disabled={loading}>
           {cancelLabel}
-        </button>
-        <button type="button" onClick={onConfirm} disabled={loading} className={config.confirmClass}>
-          {loading ? (
-            <>
-              <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-              Processing...
-            </>
-          ) : (
-            confirmLabel
-          )}
-        </button>
+        </Button>
+        <Button variant={config.confirmVariant} onClick={onConfirm} loading={loading}>
+          {loading ? "Processing..." : confirmLabel}
+        </Button>
       </div>
     </Modal>
   );

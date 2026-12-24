@@ -16,6 +16,7 @@ import DesktopRosterList from "@/components/users/manage/DesktopRosterList";
 import MobileRosterList from "@/components/users/manage/MobileRosterList";
 import AddUserButton from "@/components/users/AddUserButton";
 import { copyText } from "@/lib/utils/clipboard";
+import type { TeamRoleChoice } from "@/components/users/RoleChoiceSummary";
 
 const QuickInviteModal = dynamic(() => import("@/components/users/QuickInviteModal"), {
   ssr: false,
@@ -84,6 +85,16 @@ export default function RosterTab() {
 
   // Local Interaction State — Add Manually flow
   const [showAddManually, setShowAddManually] = useState(false);
+  // Role picked in the Add Member menu, handed to whichever window opens.
+  const [addRole, setAddRole] = useState<TeamRoleChoice | null>(null);
+  const openAddManually = useCallback((role: TeamRoleChoice) => {
+    setAddRole(role);
+    setShowAddManually(true);
+  }, []);
+  const openInvite = useCallback((role: TeamRoleChoice) => {
+    setAddRole(role);
+    setShowInvite(true);
+  }, []);
   const [addManuallyLoading, setAddManuallyLoading] = useState(false);
   const [addManuallySuccess, setAddManuallySuccess] = useState<string | null>(null);
 
@@ -316,9 +327,7 @@ export default function RosterTab() {
         departmentFilter={departmentFilter}
         onDepartmentFilterChange={setDepartmentFilter}
         departmentOptions={departmentOptions}
-        primaryAction={
-          <AddUserButton onQuickAdd={() => setShowAddManually(true)} onInvite={() => setShowInvite(true)} />
-        }
+        primaryAction={<AddUserButton onQuickAdd={openAddManually} onInvite={openInvite} />}
       />
 
       <DesktopRosterList
@@ -346,8 +355,8 @@ export default function RosterTab() {
         totalUsers={totalUsers}
         activeUsers={activeUsers}
         inactiveUsers={inactiveUsers}
-        onQuickAdd={() => setShowAddManually(true)}
-        onInvite={() => setShowInvite(true)}
+        onQuickAdd={openAddManually}
+        onInvite={openInvite}
       />
 
       {/* Add Manually Modal */}
@@ -357,6 +366,7 @@ export default function RosterTab() {
         onSubmit={handleAddManuallySubmit}
         loading={addManuallyLoading}
         successMessage={addManuallySuccess}
+        initialRole={addRole}
       />
 
       {/* Invite User Modal */}
@@ -366,6 +376,7 @@ export default function RosterTab() {
         onSubmit={handleInviteSubmit}
         loading={inviteLoading}
         inviteLink={inviteLink}
+        initialRole={addRole}
       />
     </>
   );

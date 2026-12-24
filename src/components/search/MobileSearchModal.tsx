@@ -17,7 +17,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { useGlobalSearch, type SearchScope } from "@/hooks/useGlobalSearch";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { BOOKING_STATUS, CLIENT_STATUS, VEHICLE_STATUS, statusOf, type StatusInfo } from "@/lib/status";
+import { BOOKING_STATUS, VEHICLE_STATUS, statusOf, type StatusInfo } from "@/lib/status";
 import OverlayPortal from "@/components/ui/OverlayPortal";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -383,7 +383,7 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
                       secondary={[c.phone, c.email, c.id_number ? `ID ${c.id_number}` : null]
                         .filter(Boolean)
                         .join(" · ")}
-                      status={statusOf(CLIENT_STATUS, c.status)}
+                      status={c.status_info}
                       onClick={() => {
                         router.push(`/dashboard/clients/${c.id}`);
                         onClose();

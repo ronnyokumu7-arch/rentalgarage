@@ -15,6 +15,8 @@ import AgencyLinkLoginForm from "@/components/client-portal/login/AgencyLinkLogi
 import SharedLoginFlow from "@/components/client-portal/login/SharedLoginFlow";
 import { CLIENT_TENANT_KEY } from "@/context/ClientAuthProvider";
 import { useAgencyBrand } from "@/hooks/client-portal/useAgencyBrand";
+import { useSiteBrand } from "@/context/site-brand";
+import { isPlatformSite } from "@/lib/site-brand";
 
 const REASONS: Record<string, string> = {
   session_expired: "Your session has ended. Please sign in again.",
@@ -48,7 +50,10 @@ function ClientLoginContent() {
     setUseShared(true);
   };
 
-  const title = tenantId && brand ? `${brand.name} Portal` : "Client Portal";
+  // On an agency's own address (e.g. app.royride.com) the page carries that agency's name and mark.
+  const site = useSiteBrand();
+  const onAgencySite = !isPlatformSite(site);
+  const title = tenantId && brand ? `${brand.name} Portal` : onAgencySite ? `${site.name} Portal` : "Client Portal";
 
   return (
     <AuthCard

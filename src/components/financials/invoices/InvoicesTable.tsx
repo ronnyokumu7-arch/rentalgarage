@@ -19,6 +19,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, INVOICE_STATUS, AVATAR_TONE } from "@/lib/status";
 import type { Invoice } from "@/lib/types";
 import TableLink from "@/components/ui/TableLink";
+import { COL, flexCol } from "@/components/ui/tableColumns";
 
 interface InvoicesTableProps {
   data: Invoice[];
@@ -239,11 +240,11 @@ export default function InvoicesTable({
         <DataTable
           data={data}
           columns={[
-            /* 1. Booking Ref — flex */
+            /* 1. Invoice — fixed: invoice number, booking underneath */
             {
-              header: "Booking Ref",
-              accessorKey: "booking_ref",
-              meta: { flex: true, minWidth: 140 } as ColumnMeta,
+              header: "Invoice",
+              accessorKey: "invoice_number",
+              meta: { width: 240 } as ColumnMeta,
               cell: ({ row }) => {
                 const invoice = row.original;
                 const bookingRef =
@@ -252,42 +253,52 @@ export default function InvoicesTable({
                   (invoice as any).booking_ref ||
                   null;
                 const bookingId = (invoice as any).booking?.id || (invoice as any).booking_id;
-                const tooltip = invoice.invoice_number ? `Invoice ${invoice.invoice_number}` : undefined;
-
+                const status = statusOf(INVOICE_STATUS, invoice.status);
+                const number = invoice.invoice_number || `INV-${invoice.id}`;
                 return (
-                  <div className="min-w-0">
-                    {bookingId ? (
-                      <TableLink href={`/dashboard/bookings/${bookingId}`} title={tooltip} className="font-mono">
-                        {bookingRef ? `#${bookingRef}` : `#${bookingId}`}
-                      </TableLink>
-                    ) : (
-                      <span className="text-sm text-[var(--color-ink-muted)] italic">Orphaned</span>
-                    )}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-9 h-9 rounded-full border flex items-center justify-center flex-shrink-0 ${AVATAR_TONE[status.tone]}`}
+                      title={status.label}
+                    >
+                      <FileText size={16} aria-hidden="true" />
+                    </div>
+                    <div className="flex min-w-0 flex-col">
+                      {bookingId ? (
+                        <TableLink href={`/dashboard/bookings/${bookingId}`} className="font-mono">
+                          {number}
+                        </TableLink>
+                      ) : (
+                        <span className="truncate font-mono text-sm font-semibold text-ink-primary">{number}</span>
+                      )}
+                      <span className="truncate text-xs text-ink-muted">
+                        {bookingId ? `Booking #${bookingRef || bookingId}` : "No booking linked"}
+                      </span>
+                    </div>
                   </div>
                 );
               },
             },
-            /* 2. Client — 220px */
+            /* 2. Client — stretches: name, car underneath */
             {
               header: "Client",
               accessorKey: "client_name",
-              meta: { width: 220 } as ColumnMeta,
+              meta: flexCol(220),
               cell: ({ row }) => {
                 const invoice = row.original;
                 const clientName =
                   (invoice as any).client?.full_name || (invoice as any).client_name || "Unknown Client";
                 const clientId = (invoice as any).client?.id || (invoice as any).client_id;
-
-                return clientId ? (
-                  <TableLink
-                    href={`/dashboard/clients/${clientId}`}
-                   
-                    leading={<User size={12} className="flex-shrink-0 text-ink-subtle" aria-hidden="true" />}
-                  >
-                    {clientName}
-                  </TableLink>
-                ) : (
-                  <span className="text-sm text-[var(--color-ink-muted)] italic">Unknown</span>
+                const car = [invoice.vehicle_name, invoice.vehicle_plate].filter(Boolean).join(" · ");
+                return (
+                  <div className="flex min-w-0 flex-col">
+                    {clientId ? (
+                      <TableLink href={`/dashboard/clients/${clientId}`}>{clientName}</TableLink>
+                    ) : (
+                      <span className="text-sm text-[var(--color-ink-muted)] italic">Unknown</span>
+                    )}
+                    {car && <span className="truncate text-xs text-ink-muted">{car}</span>}
+                  </div>
                 );
               },
             },
@@ -295,7 +306,7 @@ export default function InvoicesTable({
             {
               header: "Amount",
               accessorKey: "amount_due",
-              meta: { width: 180 } as ColumnMeta,
+              meta: { ...COL.money, width: 170 } as ColumnMeta,
               cell: ({ row }) => {
                 const invoice = row.original;
                 const currency = invoice.currency_code || "KES";
@@ -320,7 +331,7 @@ export default function InvoicesTable({
             },
             /* 4. Payment Status — 170px — moved 4th (was 5th) */
             {
-              header: "Payment Status",
+              header: "Status",
               accessorKey: "status",
               meta: { width: 200 } as ColumnMeta,
               cell: ({ row }) => {
@@ -340,9 +351,9 @@ export default function InvoicesTable({
             },
             /* 5. Due Date — 130px — moved 5th (was 4th) */
             {
-              header: "Due Date",
+              header: "Due",
               accessorKey: "due_date",
-              meta: { width: 130 } as ColumnMeta,
+              meta: COL.date,
               cell: ({ row }) => {
                 const invoice = row.original;
                 return (

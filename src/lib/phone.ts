@@ -13,6 +13,13 @@ export function localPhone(phone?: string | null): string | null {
   return `0${phone.slice(1 + HOME_CODE.length)}`;
 }
 
+/** Easy to read: "+254713949914" → "+254 713 949 914". Other numbers are left as they are. */
+export function displayPhone(phone: string | null | undefined): string | null {
+  if (!phone) return null;
+  const m = /^\+254(\d{3})(\d{3})(\d{3})$/.exec(phone.replace(/\s/g, ""));
+  return m ? `+254 ${m[1]} ${m[2]} ${m[3]}` : phone;
+}
+
 /** The digits a phone-number search looks for: "0712 345" → "712345". */
 function searchDigits(query: string): string | null {
   const text = query.trim();

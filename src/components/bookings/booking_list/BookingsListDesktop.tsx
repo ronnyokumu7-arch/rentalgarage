@@ -9,10 +9,11 @@ import { getClientDisplayName } from "@/lib/client-name";
 import { formatPlate } from "@/lib/fleet/constants";
 import type { Booking, Client, Vehicle } from "@/lib/types";
 import { getBookingActions, type BookingActionsContext } from "./getBookingActions";
-import { formatDateShort } from "./constants";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, BOOKING_STATUS, AVATAR_TONE } from "@/lib/status";
 import TableLink from "@/components/ui/TableLink";
+import { COL, HIDE_BELOW, flexCol } from "@/components/ui/tableColumns";
+import { format } from "date-fns";
 
 /* ──────────────────────────────────────────────────────────────────────
    Duration helpers
@@ -82,34 +83,45 @@ function DurationCell({ booking }: { booking: Booking }) {
    Client cell — first name link + avatar, right-aligned; tooltip full info
 ────────────────────────────────────────────────────────────────────── */
 
-function firstInitials(firstName?: string | null, lastName?: string | null): string {
-  const a = (firstName || "").trim()[0] || "";
-  const b = (lastName || "").trim()[0] || "";
-  return (a + b).toUpperCase() || "?";
+function ClientLine({ client, fallbackId }: { client?: Client; fallbackId: number }) {
+  const name = (client?.full_name && getClientDisplayName(client.full_name)) || `Client #${fallbackId}`;
+  const tooltip = [client?.full_name, client?.email, client?.phone].filter(Boolean).join("\n") || undefined;
+  return (
+    <TableLink
+      variant="contact"
+      href={`/dashboard/clients/${client?.id ?? fallbackId}`}
+      title={tooltip}
+      className="text-xs"
+    >
+      {name}
+    </TableLink>
+  );
 }
 
-function ClientCell({ client, fallbackId, href }: { client?: Client; fallbackId: number; href: string }) {
-  const first = (client?.first_name || getClientDisplayName(client?.full_name || "").split(" ")[0] || "").trim();
-  const last = client?.last_name || "";
-  const initials = firstInitials(first, last);
-  const name = first || `Client #${fallbackId}`;
+/* ──────────────────────────────────────────────────────────────────────
+   Dates cell — "23 Nov → 25 Dec" over "2026 · 32 days"
+────────────────────────────────────────────────────────────────────── */
 
-  const tooltipParts = [client?.full_name, client?.email, client?.phone].filter(Boolean) as string[];
-  const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
+const DAY_MS = 86_400_000;
 
+function DatesCell({ booking }: { booking: Booking }) {
+  const start = booking.start_date ? new Date(booking.start_date) : null;
+  const end = booking.end_date ? new Date(booking.end_date) : null;
+  if (!start || !end || isNaN(start.getTime()) || isNaN(end.getTime()))
+    return <span className="text-ink-subtle">—</span>;
+  const days = Math.max(1, Math.round((end.getTime() - start.getTime()) / DAY_MS));
+  const years =
+    start.getFullYear() === end.getFullYear()
+      ? `${start.getFullYear()}`
+      : `${start.getFullYear()} → ${end.getFullYear()}`;
   return (
-    <div className="flex items-center justify-end gap-2.5 min-w-0">
-      <TableLink href={href} title={tooltip}>
-        {name}
-      </TableLink>
-      <div className="w-7 h-7 rounded-full bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center text-[var(--color-ink-subtle)] flex-shrink-0 overflow-hidden text-2xs font-bold">
-        {client?.avatar_image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={client.avatar_image} alt={name} className="w-full h-full object-cover" />
-        ) : (
-          initials
-        )}
-      </div>
+    <div className="flex min-w-0 flex-col">
+      <span className="truncate text-sm font-medium text-ink-primary tabular-nums">
+        {format(start, "d MMM")} → {format(end, "d MMM")}
+      </span>
+      <span className="truncate text-xs text-ink-muted tabular-nums">
+        {years} · {days} {days === 1 ? "day" : "days"}
+      </span>
     </div>
   );
 }
@@ -129,6 +141,7 @@ interface BookingsListDesktopProps {
   pageSize: number;
   setCurrentPage: (p: number) => void;
   actionsCtx: Omit<BookingActionsContext, "routerPush">;
+  highlightId?: number | null;
 }
 
 const getClient = (map: Map<number, Client>, id: number) => map.get(id) || map.get(Number(id));
@@ -145,21 +158,23 @@ export default function BookingsListDesktop({
   pageSize,
   setCurrentPage,
   actionsCtx,
+  highlightId = null,
 }: BookingsListDesktopProps) {
   const router = useRouter();
   const fullCtx: BookingActionsContext = { ...actionsCtx, routerPush: (h) => router.push(h) };
   const getRowActions = (b: Booking) => getBookingActions(b, fullCtx);
 
   const columns = [
-    /* 1. Booking — fixed 200px */
+    /* 1. Booking — fixed: reference, client underneath */
     {
       header: "Booking",
       accessorKey: "booking_number",
-      meta: { width: 200 } as ColumnMeta,
+      meta: { width: 230 } as ColumnMeta,
       cell: ({ row }: { row: { original: Booking } }) => {
         const booking = row.original;
         // The avatar takes the booking status colour, the same as its Status pill.
         const status = statusOf(BOOKING_STATUS, booking.status);
+        const client = getClient(clientMap, booking.client_id);
         return (
           <div className="flex items-center gap-3 min-w-0">
             <div
@@ -168,100 +183,72 @@ export default function BookingsListDesktop({
             >
               <CalendarDays size={16} aria-hidden="true" />
             </div>
-            <div className="min-w-0">
+            <div className="flex min-w-0 flex-col">
               <TableLink href={`/dashboard/bookings/${booking.id}`}>
                 {booking.booking_number || `BK-${booking.id}`}
               </TableLink>
+              <ClientLine client={client} fallbackId={booking.client_id} />
             </div>
           </div>
         );
       },
     },
-    /* 2. Rental Start — fixed 130px */
-    {
-      header: "Rental Start",
-      accessorKey: "start_date",
-      meta: { width: 130 } as ColumnMeta,
-      cell: ({ row }: { row: { original: Booking } }) => (
-        <p className="text-sm font-medium text-[var(--color-ink)] truncate whitespace-nowrap">
-          {formatDateShort(row.original.start_date)}
-        </p>
-      ),
-    },
-    /* 3. Rental End — flex */
-    {
-      header: "Rental End",
-      accessorKey: "end_date",
-      meta: { flex: true, minWidth: 130 } as ColumnMeta,
-      cell: ({ row }: { row: { original: Booking } }) => (
-        <p className="text-sm font-medium text-[var(--color-ink)] truncate whitespace-nowrap">
-          {formatDateShort(row.original.end_date)}
-        </p>
-      ),
-    },
-    /* 4. Vehicle — 220px — name link only; tooltip shows plate + year */
+    /* 2. Vehicle — stretches: make & model, plate underneath */
     {
       header: "Vehicle",
       accessorKey: "vehicle_id",
-      meta: { width: 220 } as ColumnMeta,
+      meta: flexCol(200),
       cell: ({ row }: { row: { original: Booking } }) => {
         const vehicle = getVehicle(vehicleMap, row.original.vehicle_id);
         const vehicleId = vehicle?.id ?? row.original.vehicle_id;
-
-        const tooltipParts = [
-          vehicle?.plate_number ? `Plate: ${formatPlate(vehicle.plate_number)}` : null,
-          vehicle?.year ? `YOM: ${vehicle.year}` : null,
-        ].filter(Boolean) as string[];
-        const tooltip = tooltipParts.length > 0 ? tooltipParts.join("\n") : undefined;
-
         return (
-          <div className="min-w-0">
-            <TableLink href={`/dashboard/fleet/${vehicleId}`} title={tooltip}>
+          <div className="flex min-w-0 flex-col">
+            <TableLink href={`/dashboard/fleet/${vehicleId}`}>
               {vehicle ? `${vehicle.make} ${vehicle.model}` : `Vehicle #${row.original.vehicle_id}`}
             </TableLink>
+            {vehicle?.plate_number && (
+              <span className="truncate font-mono text-xs text-ink-muted">
+                {formatPlate(vehicle.plate_number)}
+                {vehicle.year ? ` · ${vehicle.year}` : ""}
+              </span>
+            )}
           </div>
         );
       },
     },
-    /* 5. Duration — 260px */
+    /* 3. Dates — "23 Nov → 25 Dec", year and length underneath */
+    {
+      header: "Dates",
+      accessorKey: "start_date",
+      meta: { ...COL.dateRange, width: 190 } as ColumnMeta,
+      cell: ({ row }: { row: { original: Booking } }) => <DatesCell booking={row.original} />,
+    },
+    /* 4. Duration — time on the road; hides first on a narrow table */
     {
       header: "Duration",
       id: "duration",
-      meta: { width: 260 } as ColumnMeta,
+      meta: { width: 240, hideBelow: HIDE_BELOW.laptop } as ColumnMeta,
       cell: ({ row }: { row: { original: Booking } }) => <DurationCell booking={row.original} />,
     },
-    /* 6. Booking Status — 130px — pill (with icons) */
+    /* 5. Status — pill */
     {
-      header: "Booking Status",
+      header: "Status",
       accessorKey: "status",
-      meta: { width: 150 } as ColumnMeta,
+      meta: COL.status,
       cell: ({ row }: { row: { original: Booking } }) => (
         <StatusBadge {...statusOf(BOOKING_STATUS, row.original.status)} />
       ),
     },
-    /* 7. Amount — 130px, right-aligned — plain KES text */
+    /* 6. Amount — right */
     {
       header: "Amount",
       accessorKey: "total_amount",
-      meta: { width: 130, align: "right" } as ColumnMeta,
+      meta: COL.money,
       cell: ({ row }: { row: { original: Booking } }) => (
         <span className="text-sm font-semibold text-[var(--color-ink)] tabular-nums whitespace-nowrap">
           {row.original.currency_code || "KES"} {Number(row.original.total_amount).toLocaleString()}
         </span>
       ),
-    },
-    /* 8. Client — 180px — far right — name link + avatar; tooltip full info */
-    {
-      header: "Client",
-      accessorKey: "client_id",
-      meta: { width: 180, align: "right" } as ColumnMeta,
-      cell: ({ row }: { row: { original: Booking } }) => {
-        const client = getClient(clientMap, row.original.client_id);
-        const clientId = client?.id ?? row.original.client_id;
-        return (
-          <ClientCell client={client} fallbackId={row.original.client_id} href={`/dashboard/clients/${clientId}`} />
-        );
-      },
     },
   ];
 
@@ -269,6 +256,7 @@ export default function BookingsListDesktop({
     <div className="hidden md:block">
       <DataTable
         data={bookings}
+        highlightRowId={highlightId}
         columns={columns}
         rowActions={getRowActions}
         getRowId={(booking) => booking.id}

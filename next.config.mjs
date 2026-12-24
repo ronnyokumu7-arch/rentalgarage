@@ -158,4 +158,14 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// A real build (Vercel production, previews, any copy of the project) must be
+// told which backend to use. Without this, a copy would quietly talk to the
+// live server. Only `next dev` on your own computer may leave it unset.
+export default function config(phase) {
+  if (phase === "phase-production-build" && !process.env.NEXT_PUBLIC_API_URL) {
+    throw new Error(
+      "NEXT_PUBLIC_API_URL is not set. Add it in this project's environment variables (Vercel: Settings → Environment Variables) for every environment you build."
+    );
+  }
+  return nextConfig;
+}

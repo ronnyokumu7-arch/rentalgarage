@@ -1,15 +1,12 @@
 // src/components/agency-partners/list/InviteButton.tsx
+// The partners toolbar's "Invite partner" action (shared PrimaryActionButton).
 import { UserPlus } from "@phosphor-icons/react";
+import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
 
 export default function InviteButton({ onClick, fullWidth = false }: { onClick: () => void; fullWidth?: boolean }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`btn-primary h-10 px-4 rounded-ui text-sm font-bold flex items-center justify-center gap-2 shrink-0 ${fullWidth ? "w-full" : ""}`}
-    >
-      <UserPlus size={16} weight="bold" aria-hidden="true" />
+    <PrimaryActionButton icon={UserPlus} onClick={onClick} fullWidth={fullWidth}>
       Invite partner
-    </button>
+    </PrimaryActionButton>
   );
 }
