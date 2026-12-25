@@ -58,6 +58,8 @@
    ═══════════════════════════════════════════════════════════ */
 
 .auth-dark {
+  /* Its gradient is 95% opaque: this is the colour that shows through, the same in every theme */
+  background-color: #f7f4f0;
   --color-ink-primary: #f5f0eb;
   --color-ink-secondary: #e8e4de;
   --color-ink-muted: #a8a39e;
@@ -71,6 +73,7 @@
 }
 
 .auth-light {
+  color-scheme: light; /* the browser's own checkboxes and autofill stay light too */
   --color-ink-primary: #1c1917;
   --color-ink-secondary: #292524;
   --color-ink-muted: #57534e;

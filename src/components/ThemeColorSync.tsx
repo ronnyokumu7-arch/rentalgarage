@@ -16,7 +16,9 @@ import { useTheme } from "next-themes";
  * sole owner of the tag.
  */
 export default function ThemeColorSync() {
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme: chosenTheme, forcedTheme } = useTheme();
+  // Always-light pages (sign-in, invoices…) force the light theme over the chosen one.
+  const resolvedTheme = forcedTheme ?? chosenTheme;
 
   useEffect(() => {
     if (!resolvedTheme) return;
