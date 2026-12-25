@@ -2,127 +2,34 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { CalendarDots as CalendarDays } from "@phosphor-icons/react/ssr";
 import DataTable, { ColumnMeta } from "@/components/ui/DataTable";
-import { getClientDisplayName } from "@/lib/client-name";
 import { formatPlate } from "@/lib/fleet/constants";
 import type { Booking, Client, Vehicle } from "@/lib/types";
 import { getBookingActions, type BookingActionsContext } from "./getBookingActions";
+import { flexCol } from "@/components/ui/tableColumns";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { statusOf, BOOKING_STATUS, AVATAR_TONE } from "@/lib/status";
 import TableLink from "@/components/ui/TableLink";
-import { COL, HIDE_BELOW, flexCol } from "@/components/ui/tableColumns";
 import { format } from "date-fns";
 
 /* ──────────────────────────────────────────────────────────────────────
-   Duration helpers
+   Cells. One line each: every detail has its own column, nothing stacks.
 ────────────────────────────────────────────────────────────────────── */
 
-/** "2 days 1 hr" | "8 days 12 hrs" | "4 hrs 12 min" | "12 min" | "< 1 min" */
-function formatDuration(ms: number): string {
-  if (ms < 60_000) return "< 1 min";
-  const totalMin = Math.floor(ms / 60_000);
-  const days = Math.floor(totalMin / 1440);
-  const hours = Math.floor((totalMin % 1440) / 60);
-  const minutes = totalMin % 60;
+const Dash = () => <span className="text-ink-subtle">—</span>;
 
-  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-  const hrLabel = (n: number) => (n === 1 ? "hr" : "hrs");
-
-  if (days > 0) {
-    return hours > 0 ? `${plural(days, "day")} ${hours} ${hrLabel(hours)}` : plural(days, "day");
-  }
-  if (hours > 0) {
-    return minutes > 0 ? `${hours} ${hrLabel(hours)} ${minutes} min` : `${hours} ${hrLabel(hours)}`;
-  }
-  return `${minutes} min`;
-}
-
-/** Live counter for active trips — amber dot, "Completed <time>", ticks every 30s. */
-function LiveDuration({ startMs }: { startMs: number }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(t);
-  }, []);
+/** "25/12/2026"; the weekday and time are in the tooltip. */
+function DateCell({ iso }: { iso?: string | null }) {
+  const d = iso ? new Date(iso) : null;
+  if (!d || isNaN(d.getTime())) return <Dash />;
   return (
-    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-ink)] tabular-nums whitespace-nowrap">
-      <span className="w-1.5 h-1.5 rounded-full bg-amber-500 flex-shrink-0" />
-      Completed {formatDuration(now - startMs)}
-    </span>
-  );
-}
-
-function DurationCell({ booking }: { booking: Booking }) {
-  const startISO = booking.pickup_at ?? booking.start_date;
-  if (!startISO) return <span className="text-[var(--color-ink-subtle)]">—</span>;
-  const start = new Date(startISO).getTime();
-
-  if (booking.status === "completed") {
-    const endISO = booking.actual_return_at ?? booking.end_date;
-    if (!endISO) return <span className="text-[var(--color-ink-subtle)]">—</span>;
-    const ms = new Date(endISO).getTime() - start;
-    if (!isFinite(ms) || ms < 0) return <span className="text-[var(--color-ink-subtle)]">—</span>;
-    return (
-      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-ink-muted)] tabular-nums whitespace-nowrap">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
-        Completed {formatDuration(ms)}
-      </span>
-    );
-  }
-
-  if (booking.status === "active") {
-    return <LiveDuration startMs={start} />;
-  }
-
-  return <span className="text-[var(--color-ink-subtle)]">—</span>;
-}
-
-/* ──────────────────────────────────────────────────────────────────────
-   Client cell — first name link + avatar, right-aligned; tooltip full info
-────────────────────────────────────────────────────────────────────── */
-
-function ClientLine({ client, fallbackId }: { client?: Client; fallbackId: number }) {
-  const name = (client?.full_name && getClientDisplayName(client.full_name)) || `Client #${fallbackId}`;
-  const tooltip = [client?.full_name, client?.email, client?.phone].filter(Boolean).join("\n") || undefined;
-  return (
-    <TableLink
-      variant="contact"
-      href={`/dashboard/clients/${client?.id ?? fallbackId}`}
-      title={tooltip}
-      className="text-xs"
+    <span
+      className="text-sm text-[var(--color-ink)] tabular-nums whitespace-nowrap"
+      title={format(d, "EEE d MMM yyyy, HH:mm")}
     >
-      {name}
-    </TableLink>
-  );
-}
-
-/* ──────────────────────────────────────────────────────────────────────
-   Dates cell — "23 Nov → 25 Dec" over "2026 · 32 days"
-────────────────────────────────────────────────────────────────────── */
-
-const DAY_MS = 86_400_000;
-
-function DatesCell({ booking }: { booking: Booking }) {
-  const start = booking.start_date ? new Date(booking.start_date) : null;
-  const end = booking.end_date ? new Date(booking.end_date) : null;
-  if (!start || !end || isNaN(start.getTime()) || isNaN(end.getTime()))
-    return <span className="text-ink-subtle">—</span>;
-  const days = Math.max(1, Math.round((end.getTime() - start.getTime()) / DAY_MS));
-  const years =
-    start.getFullYear() === end.getFullYear()
-      ? `${start.getFullYear()}`
-      : `${start.getFullYear()} → ${end.getFullYear()}`;
-  return (
-    <div className="flex min-w-0 flex-col">
-      <span className="truncate text-sm font-medium text-ink-primary tabular-nums">
-        {format(start, "d MMM")} → {format(end, "d MMM")}
-      </span>
-      <span className="truncate text-xs text-ink-muted tabular-nums">
-        {years} · {days} {days === 1 ? "day" : "days"}
-      </span>
-    </div>
+      {format(d, "dd/MM/yyyy")}
+    </span>
   );
 }
 
@@ -164,93 +71,120 @@ export default function BookingsListDesktop({
   const fullCtx: BookingActionsContext = { ...actionsCtx, routerPush: (h) => router.push(h) };
   const getRowActions = (b: Booking) => getBookingActions(b, fullCtx);
 
+  // Every column but Client is as narrow as its widest content plus padding (measured:
+  // a 7-digit amount, "KDA 123A", "Completed"); Client takes the rest. 775px fixed +
+  // Client's 200 fits a 1280px screen's table.
   const columns = [
-    /* 1. Booking — fixed: reference, client underneath */
     {
       header: "Booking",
       accessorKey: "booking_number",
-      meta: { width: 230 } as ColumnMeta,
+      meta: { width: 190 } as ColumnMeta,
       cell: ({ row }: { row: { original: Booking } }) => {
         const booking = row.original;
-        // The avatar takes the booking status colour, the same as its Status pill.
+        // The avatar takes the booking status colour, the same as its Status label.
         const status = statusOf(BOOKING_STATUS, booking.status);
-        const client = getClient(clientMap, booking.client_id);
         return (
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`w-9 h-9 rounded-full border flex items-center justify-center flex-shrink-0 transition-colors ${AVATAR_TONE[status.tone]}`}
+              className={`w-8 h-8 rounded-full border flex items-center justify-center flex-shrink-0 transition-colors ${AVATAR_TONE[status.tone]}`}
               title={status.label}
             >
-              <CalendarDays size={16} aria-hidden="true" />
+              <CalendarDays size={15} aria-hidden="true" />
             </div>
-            <div className="flex min-w-0 flex-col">
+            {/* A block wrapper: the link aligns itself to the top inside a flex row. */}
+            <div className="min-w-0">
               <TableLink href={`/dashboard/bookings/${booking.id}`}>
                 {booking.booking_number || `BK-${booking.id}`}
               </TableLink>
-              <ClientLine client={client} fallbackId={booking.client_id} />
             </div>
           </div>
         );
       },
     },
-    /* 2. Vehicle — stretches: make & model, plate underneath */
     {
-      header: "Vehicle",
-      accessorKey: "vehicle_id",
+      header: "Client",
+      accessorKey: "client_id",
       meta: flexCol(200),
       cell: ({ row }: { row: { original: Booking } }) => {
-        const vehicle = getVehicle(vehicleMap, row.original.vehicle_id);
-        const vehicleId = vehicle?.id ?? row.original.vehicle_id;
+        const client = getClient(clientMap, row.original.client_id);
+        const id = client?.id ?? row.original.client_id;
+        const name = client?.full_name || `Client #${id}`;
+        const tooltip = [client?.full_name, client?.email, client?.phone].filter(Boolean).join("\n") || undefined;
         return (
-          <div className="flex min-w-0 flex-col">
-            <TableLink href={`/dashboard/fleet/${vehicleId}`}>
-              {vehicle ? `${vehicle.make} ${vehicle.model}` : `Vehicle #${row.original.vehicle_id}`}
-            </TableLink>
-            {vehicle?.plate_number && (
-              <span className="truncate font-mono text-xs text-ink-muted">
-                {formatPlate(vehicle.plate_number)}
-                {vehicle.year ? ` · ${vehicle.year}` : ""}
-              </span>
-            )}
-          </div>
+          <TableLink href={`/dashboard/clients/${id}`} title={tooltip}>
+            {name}
+          </TableLink>
         );
       },
     },
-    /* 3. Dates — "23 Nov → 25 Dec", year and length underneath */
+    /* The plate stands for the car; make, model and year are in the tooltip. */
     {
-      header: "Dates",
+      header: "Vehicle",
+      accessorKey: "vehicle_id",
+      meta: { width: 115 } as ColumnMeta,
+      cell: ({ row }: { row: { original: Booking } }) => {
+        const vehicle = getVehicle(vehicleMap, row.original.vehicle_id);
+        const id = vehicle?.id ?? row.original.vehicle_id;
+        const tooltip = vehicle
+          ? [`${vehicle.make} ${vehicle.model}`, vehicle.year].filter(Boolean).join(" · ")
+          : undefined;
+        return (
+          <TableLink href={`/dashboard/fleet/${id}`} title={tooltip} className="font-mono">
+            {vehicle?.plate_number ? formatPlate(vehicle.plate_number) : `Vehicle #${id}`}
+          </TableLink>
+        );
+      },
+    },
+    {
+      header: "Pickup",
       accessorKey: "start_date",
-      meta: { ...COL.dateRange, width: 190 } as ColumnMeta,
-      cell: ({ row }: { row: { original: Booking } }) => <DatesCell booking={row.original} />,
+      meta: { width: 115 } as ColumnMeta,
+      cell: ({ row }: { row: { original: Booking } }) => <DateCell iso={row.original.start_date} />,
     },
-    /* 4. Duration — time on the road; hides first on a narrow table */
     {
-      header: "Duration",
-      id: "duration",
-      meta: { width: 240, hideBelow: HIDE_BELOW.laptop } as ColumnMeta,
-      cell: ({ row }: { row: { original: Booking } }) => <DurationCell booking={row.original} />,
+      header: "Return",
+      accessorKey: "end_date",
+      meta: { width: 115 } as ColumnMeta,
+      cell: ({ row }: { row: { original: Booking } }) => <DateCell iso={row.original.end_date} />,
     },
-    /* 5. Status — pill */
     {
       header: "Status",
       accessorKey: "status",
-      meta: COL.status,
+      meta: { width: 115 } as ColumnMeta,
       cell: ({ row }: { row: { original: Booking } }) => (
-        <StatusBadge {...statusOf(BOOKING_STATUS, row.original.status)} />
+        // A flex box centres it: on its own the label lines up by its icon's bottom and sits high.
+        <div className="flex items-center">
+          <StatusBadge look="label" {...statusOf(BOOKING_STATUS, row.original.status)} />
+        </div>
       ),
     },
-    /* 6. Amount — right */
+    /* Shillings for now; the currency goes in the header until there is a currency setting. */
     {
-      header: "Amount",
+      header: "Amount (KES)",
       accessorKey: "total_amount",
-      meta: COL.money,
+      meta: { width: 125, align: "right" } as ColumnMeta,
       cell: ({ row }: { row: { original: Booking } }) => (
         <span className="text-sm font-semibold text-[var(--color-ink)] tabular-nums whitespace-nowrap">
-          {row.original.currency_code || "KES"} {Number(row.original.total_amount).toLocaleString()}
+          {Number(row.original.total_amount).toLocaleString()}
         </span>
       ),
     },
   ];
+
+  // Same empty card as the fleet list, so a search with no results never leaves a bare header row.
+  if (!loading && totalItems === 0) {
+    return (
+      <div className="hidden md:block p-12 text-center">
+        <div className="w-16 h-16 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] flex items-center justify-center mx-auto mb-4">
+          <CalendarDays size={24} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
+        </div>
+        <h3 className="text-base font-bold text-[var(--color-ink)] mb-2">No bookings found</h3>
+        <p className="text-sm text-[var(--color-ink-muted)]">
+          Try a different search or status, or create a new booking.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="hidden md:block">

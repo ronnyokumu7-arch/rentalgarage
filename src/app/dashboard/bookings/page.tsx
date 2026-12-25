@@ -144,34 +144,18 @@ export default function BookingsPage() {
       </PageHeader>
 
       {activeTab === "list" ? (
-        <>
-          <div className="md:hidden">
-            <BookingsList
-              bookingsData={bookingsData}
-              clientMap={clientMap}
-              vehicleMap={vehicleMap}
-              isReferenceDataLoading={isRefDataLoading}
-              onExtendBooking={openExtendModal}
-              statusOptions={statusOptions}
-              activeTab={activeTab}
-              handleTabChange={handleTabChange}
-              highlightId={focusId}
-            />
-          </div>
-          <div className="hidden md:block bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden animate-in fade-in animate-duration-300">
-            <BookingsList
-              bookingsData={bookingsData}
-              clientMap={clientMap}
-              vehicleMap={vehicleMap}
-              isReferenceDataLoading={isRefDataLoading}
-              onExtendBooking={openExtendModal}
-              statusOptions={statusOptions}
-              activeTab={activeTab}
-              handleTabChange={handleTabChange}
-              highlightId={focusId}
-            />
-          </div>
-        </>
+        // One list: it draws its own card on desktop and the phone layout below md.
+        <BookingsList
+          bookingsData={bookingsData}
+          clientMap={clientMap}
+          vehicleMap={vehicleMap}
+          isReferenceDataLoading={isRefDataLoading}
+          onExtendBooking={openExtendModal}
+          statusOptions={statusOptions}
+          activeTab={activeTab}
+          handleTabChange={handleTabChange}
+          highlightId={focusId}
+        />
       ) : isRefDataLoading ? (
         <div className="h-48 sm:h-64 flex items-center justify-center text-xs sm:text-sm text-[var(--color-ink-muted)] bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)]">
           Loading calendar assets...

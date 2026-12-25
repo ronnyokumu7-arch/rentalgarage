@@ -369,9 +369,11 @@ export default function DataTable<T>({
                           className={`flex items-center gap-1.5 ${align === "right" ? "justify-end" : align === "center" ? "justify-center" : ""}`}
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
+                          {/* On a right-aligned column the arrow goes before the label, so the label's
+                              right edge lines up with the numbers below (the hidden arrow still takes room). */}
                           {canSort && (
                             <span
-                              className={`text-[var(--color-ink-subtle)] transition-opacity ${showIndicator ? "opacity-100" : "opacity-0 group-hover:opacity-60"}`}
+                              className={`text-[var(--color-ink-subtle)] transition-opacity ${align === "right" ? "order-first" : ""} ${showIndicator ? "opacity-100" : "opacity-0 group-hover:opacity-60"}`}
                             >
                               {sorted === "asc" ? (
                                 <ArrowUp size={12} aria-hidden="true" />

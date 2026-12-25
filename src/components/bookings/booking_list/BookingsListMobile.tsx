@@ -2,6 +2,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { sortBookingsForList } from "@/lib/bookings/listOrder";
 import { useState, useMemo, useEffect } from "react";
 import { CalendarDots as CalendarDays, Funnel as Filter } from "@phosphor-icons/react/ssr";
 import CardGrid from "@/components/ui/CardGrid";
@@ -89,28 +90,7 @@ export default function BookingsListMobile({
   const hasActiveFilter = statusFilter !== null && statusFilter !== "";
   const pendingCount = useMemo(() => bookings.filter((b) => b.status === "pending").length, [bookings]);
 
-  const sortedBookings = useMemo(() => {
-    const priority: Record<string, number> = {
-      active: 1,
-      confirmed: 2,
-      pending: 3,
-      completed: 4,
-      cancelled: 5,
-    };
-
-    return [...bookings].sort((a, b) => {
-      const aPriority = priority[a.status] ?? 99;
-      const bPriority = priority[b.status] ?? 99;
-
-      if (aPriority !== bPriority) {
-        return aPriority - bPriority;
-      }
-
-      const aDate = new Date(a.start_date).getTime();
-      const bDate = new Date(b.start_date).getTime();
-      return bDate - aDate;
-    });
-  }, [bookings]);
+  const sortedBookings = useMemo(() => sortBookingsForList(bookings), [bookings]);
 
   return (
     <div className="block md:hidden relative min-h-screen">

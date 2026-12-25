@@ -10,6 +10,7 @@ import { invoicesApi } from "@/lib/api/invoices";
 import { getContractShareUrl, getInvoiceShareUrl } from "@/lib/public-links";
 import type { Booking } from "@/lib/types";
 import { endsEarly } from "@/lib/bookings/earlyEnd";
+import { sortBookingsForList } from "@/lib/bookings/listOrder";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
@@ -162,11 +163,7 @@ export function useBookingsList() {
         );
       });
     }
-    return [...result].sort((a, b) => {
-      const aT = new Date(a.created_at).getTime() || 0;
-      const bT = new Date(b.created_at).getTime() || 0;
-      return bT - aT || b.id - a.id;
-    });
+    return sortBookingsForList(result);
   }, [bookings, view, statusFilter, search, lateIds, refundIds]);
 
   const paginatedBookings = useMemo(() => {
