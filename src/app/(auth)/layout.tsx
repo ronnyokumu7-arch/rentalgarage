@@ -4,7 +4,7 @@
 import { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ShieldCheck, Lock, Sparkle as Sparkles } from "@phosphor-icons/react/ssr";
+import { MapPin, LockKey, ShieldCheck } from "@phosphor-icons/react/ssr";
 import { motion } from "framer-motion";
 import { useSiteBrand } from "@/context/site-brand";
 import BrandArt from "@/components/brand/BrandArt";
@@ -162,11 +162,12 @@ function FloatingParticles() {
 }
 
 // ── Stats Component ───────────────────────────────────────────
+// What the app does, not numbers: Rental Garage is new, so no figures until they're real.
 function AnimatedStats() {
   const stats = [
-    { value: "15K+", label: "Vehicles" },
-    { value: "3,200+", label: "Clients" },
-    { value: "4.9★", label: "Rating" },
+    { value: "M-Pesa", label: "Payments built in" },
+    { value: "Online", label: "Contract signing" },
+    { value: "3 portals", label: "Agency, clients, car owners" },
   ];
 
   return (
@@ -196,7 +197,7 @@ function AnimatedStats() {
           >
             {stat.value}
           </motion.p>
-          <p className="text-sm text-[var(--color-ink-muted)] font-medium group-hover:text-[var(--color-ink-secondary)] transition-colors">
+          <p className="text-sm whitespace-nowrap text-[var(--color-ink-muted)] font-medium group-hover:text-[var(--color-ink-secondary)] transition-colors">
             {stat.label}
           </p>
         </motion.div>
@@ -206,11 +207,12 @@ function AnimatedStats() {
 }
 
 // ── Trust Badges ──────────────────────────────────────────────
+// Only things that are true today (no certifications or uptime figures we don't have).
 function TrustBadges() {
   const badges = [
-    { icon: ShieldCheck, label: "256-bit SSL" },
-    { icon: Lock, label: "SOC 2 Compliant" },
-    { icon: Sparkles, label: "99.9% Uptime" },
+    { icon: MapPin, label: "Built by a Nairobi car hire agency" },
+    { icon: LockKey, label: "Sign-in codes by email" },
+    { icon: ShieldCheck, label: "Encrypted connection" },
   ];
 
   return (

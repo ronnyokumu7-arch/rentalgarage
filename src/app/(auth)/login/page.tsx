@@ -261,18 +261,19 @@ export default function LoginPage() {
         </motion.form>
       )}
 
-      {/* Footer: signing up makes a new agency, so never on an agency's own address */}
+      {/* Footer: agencies are added by hand for now, so new ones ask on the website's request page
+          (it lands in super-admin Agency requests). Never on an agency's own address. */}
       {siteBrand.signIn.allowAgencySignUp && (
         <motion.div variants={fadeInUp} className="pt-2">
           <p className="text-left text-sm text-gray-600 dark:text-gray-400">
-            Don't have an account?{" "}
-            <Link
-              href="/register"
+            New to {siteBrand.name}?{" "}
+            <a
+              href={`${siteBrand.url}/request-demo`}
               className="font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors inline-flex items-center gap-0.5 group"
             >
-              Get started
+              Request access
               <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-            </Link>
+            </a>
           </p>
         </motion.div>
       )}
