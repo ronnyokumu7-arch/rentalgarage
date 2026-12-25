@@ -72,8 +72,9 @@ export default function BookingsListDesktop({
   const getRowActions = (b: Booking) => getBookingActions(b, fullCtx);
 
   // Every column but Client is as narrow as its widest content plus padding (measured:
-  // a 7-digit amount, "KDA 123A", "Completed"); Client takes the rest. 775px fixed +
-  // Client's 200 fits a 1280px screen's table.
+  // a 7-digit amount, "KDA 123A", "Completed"); Client takes the rest. Dates get ~20px
+  // extra, as the live font draws them wider than measured. 815px fixed + Client's 200
+  // fits a 1280px screen's table.
   const columns = [
     {
       header: "Booking",
@@ -138,13 +139,13 @@ export default function BookingsListDesktop({
     {
       header: "Pickup",
       accessorKey: "start_date",
-      meta: { width: 115 } as ColumnMeta,
+      meta: { width: 135 } as ColumnMeta,
       cell: ({ row }: { row: { original: Booking } }) => <DateCell iso={row.original.start_date} />,
     },
     {
       header: "Return",
       accessorKey: "end_date",
-      meta: { width: 115 } as ColumnMeta,
+      meta: { width: 135 } as ColumnMeta,
       cell: ({ row }: { row: { original: Booking } }) => <DateCell iso={row.original.end_date} />,
     },
     {
