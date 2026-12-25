@@ -25,6 +25,8 @@ interface ContextMenuProps {
   label?: string;
   /** Pointer presses inside elements matching this selector don't count as "outside" (e.g. the row that opened it). */
   ignoreSelector?: string;
+  /** "end": the menu's right edge sits at the point (for menus opened from a button on the right). */
+  align?: "start" | "end";
 }
 
 const GUTTER = 8;
@@ -36,11 +38,17 @@ interface Placement {
   origin: string;
 }
 
-function place(point: { x: number; y: number }, width: number, height: number): Placement {
+function place(
+  point: { x: number; y: number },
+  width: number,
+  height: number,
+  align: "start" | "end" = "start"
+): Placement {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
 
-  const fitsRight = point.x + width + GUTTER <= vw;
+  const fitsRight =
+    align === "end" ? point.x - width < GUTTER && point.x + width + GUTTER <= vw : point.x + width + GUTTER <= vw;
   const rawLeft = fitsRight ? point.x : point.x - width;
   const left = Math.min(Math.max(GUTTER, rawLeft), Math.max(GUTTER, vw - width - GUTTER));
 
@@ -72,7 +80,14 @@ const ITEM_TONE = {
   danger: "text-danger-text hover:bg-danger-bg focus-visible:bg-danger-bg",
 };
 
-export default function ContextMenu({ point, items, onClose, label = "Actions", ignoreSelector }: ContextMenuProps) {
+export default function ContextMenu({
+  point,
+  items,
+  onClose,
+  label = "Actions",
+  ignoreSelector,
+  align = "start",
+}: ContextMenuProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = useState<Placement | null>(null);
   const onCloseRef = useRef(onClose);
@@ -85,8 +100,8 @@ export default function ContextMenu({ point, items, onClose, label = "Actions", 
       setPlacement(null);
       return;
     }
-    setPlacement(place(point, el.offsetWidth, el.scrollHeight));
-  }, [point, items.length]);
+    setPlacement(place(point, el.offsetWidth, el.scrollHeight, align));
+  }, [point, items.length, align]);
 
   // Focus the first usable item once placed, so the keyboard works straight away.
   useEffect(() => {

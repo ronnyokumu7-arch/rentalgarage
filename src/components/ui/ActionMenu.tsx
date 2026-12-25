@@ -1,8 +1,12 @@
+// src/components/ui/ActionMenu.tsx
+// A "⋮" button that opens the shared ContextMenu under it. The menu renders above the
+// page, so cards with hidden overflow can't clip it, and it flips near screen edges.
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import { useId, useRef, useState } from "react";
 import { DotsThreeVertical as MoreVertical } from "@phosphor-icons/react/ssr";
 import type { Icon } from "@phosphor-icons/react";
+import ContextMenu from "@/components/ui/ContextMenu";
 
 interface ActionMenuItem {
   label: string;
@@ -15,59 +19,51 @@ interface ActionMenuItem {
 interface ActionMenuProps {
   items: ActionMenuItem[];
   align?: "left" | "right";
+  /** Accessible name for the button and the menu. */
+  label?: string;
 }
 
-export default function ActionMenu({ items, align = "right" }: ActionMenuProps) {
-  const [open, setOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+export default function ActionMenu({ items, align = "right", label = "More actions" }: ActionMenuProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
+  const id = useId();
 
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  const toggle = () => {
+    if (point) return setPoint(null);
+    const r = buttonRef.current?.getBoundingClientRect();
+    if (!r) return;
+    setPoint({ x: align === "right" ? r.right : r.left, y: r.bottom + 4 });
+  };
 
   return (
-    <div className="relative" ref={menuRef}>
+    <>
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => setOpen(!open)}
-        aria-label="More actions"
+        onClick={toggle}
+        data-action-menu={id}
+        aria-label={label}
         aria-haspopup="menu"
-        aria-expanded={open}
+        aria-expanded={!!point}
         className="w-8 h-8 rounded-ui flex items-center justify-center
           text-ink-muted hover:bg-surface-hover hover:text-ink transition-colors"
       >
         <MoreVertical size={16} weight="regular" aria-hidden="true" />
       </button>
-
-      {open && (
-        <div
-          className={`dropdown absolute ${align === "right" ? "right-0" : "left-0"} top-full mt-1 z-50 animate-fade-in`}
-        >
-          {items.map((item, i) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={i}
-                onClick={() => {
-                  item.onClick();
-                  setOpen(false);
-                }}
-                disabled={item.disabled}
-                className={`dropdown-item ${item.variant === "danger" ? "danger" : ""}`}
-              >
-                {Icon && <Icon size={15} weight="light" aria-hidden="true" />}
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
+      <ContextMenu
+        point={point}
+        onClose={() => setPoint(null)}
+        label={label}
+        align={align === "right" ? "end" : "start"}
+        ignoreSelector={`[data-action-menu="${id}"]`}
+        items={items.map((item) => ({
+          label: item.label,
+          icon: item.icon,
+          onSelect: item.onClick,
+          variant: item.variant,
+          disabled: item.disabled,
+        }))}
+      />
+    </>
   );
 }
