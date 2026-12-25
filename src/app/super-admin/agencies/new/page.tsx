@@ -27,6 +27,7 @@ export default function NewTenantWizardPage() {
     currentStep,
     isSubmitting,
     formData,
+    fromRequest,
     updateField,
     handleNext,
     handlePrev,
@@ -68,6 +69,16 @@ export default function NewTenantWizardPage() {
           <span className="text-xs font-medium text-[var(--color-ink-muted)] pr-2">Multi-Tenant Isolation Ready</span>
         </div>
       </div>
+
+      {fromRequest && (
+        <div className="flex items-start gap-3 rounded-ui border border-primary/20 bg-primary-subtle p-4 text-sm text-ink-secondary">
+          <Sparkles size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+          <p>
+            Filled in from <strong className="text-ink-primary">{fromRequest.agency_name}</strong>&apos;s demo request.
+            Check the details and set a temporary password. Creating the agency marks the request approved.
+          </p>
+        </div>
+      )}
 
       {/* Stepper */}
       <WizardStepper steps={STEPS} currentStep={currentStep} />

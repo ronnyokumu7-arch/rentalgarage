@@ -2,20 +2,23 @@
 "use client";
 
 import { useSetPageHeader } from "@/context/page-header-context";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTenantsList } from "@/hooks/tenants/useTenantsList";
 import { TenantsTable } from "@/components/tenants/TenantsTable";
 import TenantSubscriptionVerification from "@/components/admin/TenantSubscriptionVerification";
 import CommissionPaymentVerification from "@/components/admin/CommissionPaymentVerification";
 import ConfirmDestructiveModal from "@/components/ui/ConfirmDestructiveModal";
-import { Buildings as Building2, Wallet, ShieldCheck } from "@phosphor-icons/react/ssr";
+import { Buildings as Building2, Wallet, ShieldCheck, Tray } from "@phosphor-icons/react/ssr";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import PageHeader from "@/components/ui/PageHeader";
+import AgencyRequestsPanel from "@/components/admin/agency-requests/AgencyRequestsPanel";
 
-type HubTab = "directory" | "subscriptions" | "commission";
+type HubTab = "directory" | "requests" | "subscriptions" | "commission";
+const HUB_TABS: HubTab[] = ["directory", "requests", "subscriptions", "commission"];
 
 const TABS = [
   { id: "directory", label: "Directory", icon: Building2 },
+  { id: "requests", label: "Requests", icon: Tray },
   { id: "subscriptions", label: "Subscriptions", icon: ShieldCheck },
   { id: "commission", label: "Commission", icon: Wallet },
 ];
@@ -24,12 +27,23 @@ export default function SuperAdminAgenciesPage() {
   const listProps = useTenantsList();
   const [activeTab, setActiveTab] = useState<HubTab>("directory");
 
+  // ?tab=requests (the "new demo request" email links here) opens that tab.
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get("tab") as HubTab | null;
+    if (tab && HUB_TABS.includes(tab)) setActiveTab(tab);
+  }, []);
+
   // ✅ Dynamic Header Info (Same pattern as Dashboard)
   const currentTabInfo = {
     directory: {
       title: "Agency Directory",
       description: "Manage tenant directory and oversee registered agencies.",
       icon: <Building2 size={20} aria-hidden="true" />,
+    },
+    requests: {
+      title: "Agency Requests",
+      description: "Demo requests from the website. Create an agency or turn them down.",
+      icon: <Tray size={20} aria-hidden="true" />,
     },
     subscriptions: {
       title: "Subscription Approvals",
@@ -60,6 +74,7 @@ export default function SuperAdminAgenciesPage() {
       {/* ✅ MAIN CONTENT - Fills remaining space without heavy borders */}
       <main className="space-y-6">
         {activeTab === "directory" && <TenantsTable {...listProps} />}
+        {activeTab === "requests" && <AgencyRequestsPanel />}
         {activeTab === "subscriptions" && <TenantSubscriptionVerification />}
         {activeTab === "commission" && <CommissionPaymentVerification />}
       </main>

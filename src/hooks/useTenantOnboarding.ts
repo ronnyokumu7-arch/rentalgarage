@@ -1,10 +1,11 @@
 // src/hooks/useTenantOnboarding.ts
 import { APP_MESSAGES } from "@/lib/app-messages";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "@/lib/notifications";
 import { tenantsApi } from "@/lib/api/tenants";
 import type { CreateTenantPayload } from "@/lib/types";
+import { agencyRequestsApi, type AgencyRequest } from "@/lib/api/agencyRequests";
 
 export interface OnboardingFormData {
   name: string;
@@ -42,6 +43,31 @@ export const useTenantOnboarding = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState<OnboardingFormData>(INITIAL_FORM_DATA);
+  // Opened from a demo request (?request=<id>): the form starts with its details,
+  // and creating the agency marks that request approved.
+  const [fromRequest, setFromRequest] = useState<AgencyRequest | null>(null);
+
+  useEffect(() => {
+    const id = Number(new URLSearchParams(window.location.search).get("request"));
+    if (!Number.isInteger(id) || id < 1) return;
+    agencyRequestsApi
+      .get(id)
+      .then((request) => {
+        if (request.status !== "new") return;
+        setFromRequest(request);
+        setFormData((prev) => ({
+          ...prev,
+          name: request.agency_name,
+          company_email: request.email,
+          phone_number: request.phone,
+          business_location: request.town,
+          admin_name: request.contact_name,
+          admin_email: request.email,
+          admin_phone: request.phone,
+        }));
+      })
+      .catch(() => toast.error("Couldn't load that demo request; fill the form in by hand."));
+  }, []);
 
   const updateField = (field: keyof OnboardingFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -125,8 +151,17 @@ export const useTenantOnboarding = () => {
         billing_cycle: "monthly", // Default (not used for PAYG, but required by backend)
       };
 
-      await tenantsApi.create(payload);
+      const created = await tenantsApi.create(payload);
       toast.success(APP_MESSAGES.toastTenantEnvironmentProvisionedSuccessfully);
+      if (fromRequest) {
+        try {
+          await agencyRequestsApi.review(fromRequest.id, { status: "approved", tenant_id: created.id });
+        } catch {
+          toast.error("The agency was created, but its demo request is still under New. Mark it there.");
+        }
+        router.push("/super-admin/agencies?tab=requests");
+        return;
+      }
       router.push("/super-admin/agencies");
     } catch (error: any) {
       const detail = error.response?.data?.detail;
@@ -152,6 +187,7 @@ export const useTenantOnboarding = () => {
     showPassword,
     setShowPassword,
     formData,
+    fromRequest,
     updateField,
     handleNext,
     handlePrev,

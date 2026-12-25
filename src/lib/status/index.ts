@@ -309,3 +309,10 @@ export const COMMISSION_PAYMENT_STATUS: StatusMap<CommissionPaymentStatus> = {
   verified: { label: "Verified", tone: "success", icon: CheckCircle },
   rejected: { label: "Rejected", tone: "danger", icon: XCircle },
 };
+
+export type AgencyRequestStatus = "new" | "approved" | "rejected";
+export const AGENCY_REQUEST_STATUS: StatusMap<AgencyRequestStatus> = {
+  new: { label: "New", tone: "brand", hint: "Waiting for your review" },
+  approved: { label: "Approved", tone: "success", icon: CheckCircle, hint: "An agency was created from this request" },
+  rejected: { label: "Rejected", tone: "neutral", icon: XCircle, hint: "Turned down; the requester wasn't told" },
+};
