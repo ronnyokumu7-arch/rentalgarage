@@ -16,6 +16,7 @@ import { driversApi } from "@/lib/api/drivers";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import toast from "@/lib/notifications";
 import type { Booking, BookingUpdate, Client, DriverListItem, Vehicle } from "@/lib/types";
+import LocationInput from "@/components/ui/LocationInput";
 
 interface EditBookingModalProps {
   booking: Booking;
@@ -282,18 +283,18 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
               Pickup location
-              <input
+              <LocationInput
                 value={pickupLocation}
-                onChange={(event) => setPickupLocation(event.target.value)}
+                onChange={setPickupLocation}
                 placeholder="Where should the vehicle go?"
                 className={`${inputClass} mt-1.5`}
               />
             </label>
             <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
               Return location
-              <input
+              <LocationInput
                 value={returnLocation}
-                onChange={(event) => setReturnLocation(event.target.value)}
+                onChange={setReturnLocation}
                 placeholder="Where will the vehicle return?"
                 className={`${inputClass} mt-1.5`}
               />
@@ -301,9 +302,9 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
           </div>
           <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
             Destination <span className="font-normal">(optional)</span>
-            <input
+            <LocationInput
               value={destination}
-              onChange={(event) => setDestination(event.target.value)}
+              onChange={setDestination}
               placeholder="Where is the client going?"
               className={`${inputClass} mt-1.5`}
             />

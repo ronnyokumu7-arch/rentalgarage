@@ -64,10 +64,11 @@ const nextConfig = {
 
       // ✅ ANALYTICS ENABLED: va.vercel-scripts.com whitelisted for
       // Vercel Web Analytics / Speed Insights script loading.
+      // Google Maps (maps.googleapis.com) for place search in location boxes.
       // Scripts: dev needs unsafe-eval for hot reload; prod stays tighter
       isDev
-        ? "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://vercel.live https://va.vercel-scripts.com"
-        : "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
+        ? "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://vercel.live https://va.vercel-scripts.com https://maps.googleapis.com"
+        : "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://maps.googleapis.com",
 
       // Styles: unsafe-inline required by Tailwind
       "style-src 'self' 'unsafe-inline'",
