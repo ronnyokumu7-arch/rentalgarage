@@ -12,7 +12,7 @@ import { NewBookingFab } from "@/components/bookings/NewBookingButton";
 import { invoicesApi } from "@/lib/api/invoices";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import BookingBanner from "./mobile/BookingBanner";
-import BookingRow from "./mobile/BookingRow";
+import BookingCard from "./mobile/BookingCard";
 import { buildPaymentPill } from "./mobile/helpers";
 import type { PaymentSnapshot } from "./mobile/types";
 
@@ -147,18 +147,17 @@ export default function BookingsListMobile({
             )}
           </div>
         ) : (
-          <div className="bg-[var(--color-surface)] first:rounded-t-ui last:rounded-b-ui">
-            {sortedBookings.map((item, index) => {
+          // Each booking is its own card on the page background (like the client portal's).
+          <div className="space-y-3">
+            {sortedBookings.map((item) => {
               const client = getClient(clientMap, item.client_id);
               const vehicle = getVehicle(vehicleMap, item.vehicle_id);
               const paymentPill = buildPaymentPill(Number(item.total_amount || 0), paymentMap.get(item.id));
 
               return (
-                <BookingRow
+                <BookingCard
                   key={item.id}
                   item={item}
-                  index={index}
-                  total={sortedBookings.length}
                   client={client}
                   vehicle={vehicle}
                   paymentPill={paymentPill}
