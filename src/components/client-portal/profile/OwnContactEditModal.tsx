@@ -4,10 +4,10 @@
 
 import { User as UserIcon } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
-import TextAreaField from "@/components/forms/TextAreaField";
 import PhoneField from "@/components/forms/PhoneField";
 import TextField from "@/components/forms/TextField";
 import type { OwnContactForm } from "@/hooks/client-portal/useOwnContactForm";
+import LocationField from "@/components/forms/LocationField";
 
 export default function OwnContactEditModal({ form }: { form: OwnContactForm }) {
   const errors = form.fieldErrors;
@@ -23,21 +23,19 @@ export default function OwnContactEditModal({ form }: { form: OwnContactForm }) 
       error={Object.keys(errors).length ? null : form.error}
       onSubmit={form.save}
     >
-      <TextAreaField
+      <LocationField
         label="Home address"
-        rows={2}
         maxLength={500}
         value={form.values.residential_address}
-        onChange={(e) => form.set("residential_address", e.target.value)}
+        onChange={(value) => form.set("residential_address", value)}
         error={errors.residential_address}
         autoFocus
       />
-      <TextAreaField
+      <LocationField
         label="Work address"
-        rows={2}
         maxLength={500}
         value={form.values.work_address}
-        onChange={(e) => form.set("work_address", e.target.value)}
+        onChange={(value) => form.set("work_address", value)}
         error={errors.work_address}
       />
       <TextField

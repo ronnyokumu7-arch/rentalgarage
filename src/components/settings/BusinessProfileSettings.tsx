@@ -25,6 +25,7 @@ import { useBusinessSettings } from "@/hooks/settings/useBusinessSettings";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import { displayPhone } from "@/lib/phone";
 import SignaturePad, { SignaturePadRef } from "@/components/public-docs/SignaturePad";
+import LocationInput from "@/components/ui/LocationInput";
 
 type SectionKey = "company" | "footer" | "signature" | "admin";
 
@@ -150,6 +151,14 @@ export default function BusinessProfileSettings() {
                   editing={editingSection === "company"}
                   display={s.businessData.business_location}
                   register={s.register("business_location")}
+                  control={(inputClass) => (
+                    <LocationInput
+                      value={s.businessData.business_location || ""}
+                      onChange={(value) => s.setValue("business_location", value, { shouldDirty: true })}
+                      placeholder="e.g. Westlands, Nairobi"
+                      className={`${inputClass} pr-9`}
+                    />
+                  )}
                   error={s.errors.business_location}
                   placeholder="e.g. Westlands, Nairobi"
                   className="md:col-span-2"
@@ -538,6 +547,7 @@ function Field({
   mono = false,
   link = false,
   className = "",
+  control,
 }: {
   label: string;
   icon: React.ElementType;
@@ -550,7 +560,11 @@ function Field({
   mono?: boolean;
   link?: boolean;
   className?: string;
+  /** Replaces the plain text box while editing (e.g. a place search box). */
+  control?: (inputClass: string) => React.ReactNode;
 }) {
+  const inputClass =
+    "w-full h-11 pl-10 pr-3.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-sm text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all";
   return (
     <div className={className}>
       <label className="block text-xs font-bold uppercase tracking-wider text-[var(--color-ink-subtle)] mb-1.5">
@@ -560,15 +574,14 @@ function Field({
         <>
           <div className="relative">
             <Icon
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-ink-subtle)]"
+              className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 w-4 h-4 text-[var(--color-ink-subtle)]"
               aria-hidden="true"
             />
-            <input
-              type={type}
-              placeholder={placeholder}
-              className="w-full h-11 pl-10 pr-3.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-sm text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all"
-              {...register}
-            />
+            {control ? (
+              control(inputClass)
+            ) : (
+              <input type={type} placeholder={placeholder} className={inputClass} {...register} />
+            )}
           </div>
           {error && (
             <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1">

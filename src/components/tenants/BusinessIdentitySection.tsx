@@ -18,6 +18,7 @@ import { tenantProfileApi } from "@/lib/api/tenant-profile";
 import type { Tenant } from "@/lib/types";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import { displayPhone } from "@/lib/phone";
+import LocationInput from "@/components/ui/LocationInput";
 
 interface BusinessIdentitySectionProps {
   tenant: Tenant;
@@ -205,10 +206,9 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
             <MapPin size={12} aria-hidden="true" /> Business Location
           </label>
           {isEditing ? (
-            <input
-              type="text"
+            <LocationInput
               value={formData.business_location}
-              onChange={(e) => setFormData({ ...formData, business_location: e.target.value })}
+              onChange={(value) => setFormData({ ...formData, business_location: value })}
               className="w-full px-3 py-2 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
             />
           ) : (

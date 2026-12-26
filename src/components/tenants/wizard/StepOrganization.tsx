@@ -2,6 +2,7 @@
 import { Buildings as Building2, MapPin, Envelope as Mail } from "@phosphor-icons/react/ssr";
 import type { OnboardingFormData } from "@/hooks/useTenantOnboarding";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
+import LocationInput from "@/components/ui/LocationInput";
 
 interface StepOrganizationProps {
   formData: OnboardingFormData;
@@ -116,10 +117,9 @@ export default function StepOrganization({ formData, updateField }: StepOrganiza
             Headquarters / Hub Location
           </label>
           <div className="relative">
-            <input
-              type="text"
+            <LocationInput
               value={formData.business_location}
-              onChange={(e) => updateField("business_location", e.target.value)}
+              onChange={(value) => updateField("business_location", value)}
               placeholder="e.g. Westlands, Nairobi"
               className="w-full pl-10 pr-4 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none text-sm"
             />

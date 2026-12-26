@@ -13,6 +13,7 @@ import { useAuth } from "@/context/auth-context";
 import { useSessionDraft } from "@/hooks/useSessionDraft";
 import { copyText } from "@/lib/utils/clipboard";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
+import LocationInput from "@/components/ui/LocationInput";
 
 interface CreateQuotationModalProps {
   open: boolean;
@@ -251,19 +252,19 @@ export default function CreateQuotationModal({ open, onClose, onCreated }: Creat
           </label>
           <label>
             <span className={labelClass}>Pickup location</span>
-            <input
+            <LocationInput
               maxLength={255}
               value={pickupLocation}
-              onChange={(e) => setPickupLocation(e.target.value)}
+              onChange={setPickupLocation}
               className={inputClass}
             />
           </label>
           <label>
             <span className={labelClass}>Return location</span>
-            <input
+            <LocationInput
               maxLength={255}
               value={returnLocation}
-              onChange={(e) => setReturnLocation(e.target.value)}
+              onChange={setReturnLocation}
               className={inputClass}
             />
           </label>
