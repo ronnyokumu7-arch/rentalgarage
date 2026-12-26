@@ -1,7 +1,7 @@
 {
   "name": "Rental Garage",
   "short_name": "Rental Garage",
-  "description": "Fleet management for car rental agencies.",
+  "description": "Vehicle rental management software for car rental agencies.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",

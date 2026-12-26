@@ -210,7 +210,7 @@ function AnimatedStats() {
 // Only things that are true today (no certifications or uptime figures we don't have).
 function TrustBadges() {
   const badges = [
-    { icon: MapPin, label: "Built by a Nairobi car hire agency" },
+    { icon: MapPin, label: "Built by a Nairobi car rental agency" },
     { icon: LockKey, label: "Sign-in codes by email" },
     { icon: ShieldCheck, label: "Encrypted connection" },
   ];

@@ -70,13 +70,13 @@ export interface SignInBrand {
 export const RENTAL_GARAGE: SiteBrand = {
   id: "rental-garage",
   name: "Rental Garage",
-  title: "Rental Garage - Enterprise Fleet Management",
+  title: "Rental Garage — Car Rental Management Software",
   description:
-    "Enterprise-grade vehicle rental and fleet management platform. Streamline operations, boost revenue, and deliver exceptional service.",
+    "Vehicle rental management software for car rental and car hire agencies. Bookings, e-signed contracts, invoices and M-Pesa payments in one place.",
   url: "https://rentalgarage.co.ke",
   // Full address: page links point at rentalgarage.co.ke (the landing site, a separate
   // project), but the picture lives in this app.
-  image: { url: "https://app.rentalgarage.co.ke/og-image.png", alt: "Rental Garage - Fleet management for car rental agencies" },
+  image: { url: "https://app.rentalgarage.co.ke/og-image.png?v=2", alt: "Rental Garage: vehicle rental management software for car rental agencies" },
   // The official logos. The emails use wordmark-on-dark.png too (backend app/core/brand.py).
   art: {
     wordmark: {
@@ -105,11 +105,12 @@ export const RENTAL_GARAGE: SiteBrand = {
   signIn: {
     initials: "RG",
     wordmark: ["Rental", "Garage"],
-    tagline: "Enterprise Fleet Management",
-    heading: ["Fleet", "Management"],
-    headingAccent: "Reimagined",
+    tagline: "Vehicle Rental Management",
+    heading: ["Book it.", "Sign it."],
+    // The sign-in page adds the full stop after the accent.
+    headingAccent: "Get paid",
     intro:
-      "The all-in-one platform for modern rental agencies. Streamline operations, boost revenue, and deliver exceptional service.",
+      "Vehicle rental management software for car rental agencies. Bookings, e-signed contracts, invoices and M-Pesa payments in one place.",
     showPlatformProof: true,
     copyrightName: "Rental Garage",
     allowAgencySignUp: true,

@@ -75,13 +75,11 @@ export function generateMetadata(): Metadata {
     description: site.description,
     ...(isRentalGarage && {
       keywords: [
-        "fleet management",
-        "vehicle rental",
+        "car rental management software",
+        "vehicle rental management software",
         "car rental software",
-        "fleet tracking",
-        "rental management",
-        "enterprise fleet",
-        "vehicle booking",
+        "car hire software",
+        "car rental booking system",
         "rental garage",
       ],
     }),
@@ -111,7 +109,7 @@ export function generateMetadata(): Metadata {
     twitter: {
       card: images ? "summary_large_image" : "summary",
       title: site.title,
-      description: isRentalGarage ? "Enterprise-grade vehicle rental and fleet management platform." : site.description,
+      description: isRentalGarage ? "Book it. Sign it. Get paid. Vehicle rental management software for car rental agencies." : site.description,
       ...(images && { images: images.map((image) => image.url) }),
       ...(site.twitterHandle && { creator: site.twitterHandle, site: site.twitterHandle }),
     },

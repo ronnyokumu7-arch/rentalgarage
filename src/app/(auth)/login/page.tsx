@@ -90,7 +90,7 @@ export default function LoginPage() {
       <motion.div variants={fadeInUp} className="flex flex-col items-start text-left space-y-4 lg:hidden">
         <div className="space-y-1.5">
           <h1 className="text-2xl font-bold tracking-tight font-display text-gray-900 dark:text-white">Welcome back</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Sign in to manage your fleet operations</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Sign in to manage your bookings, cars and clients</p>
         </div>
       </motion.div>
 
