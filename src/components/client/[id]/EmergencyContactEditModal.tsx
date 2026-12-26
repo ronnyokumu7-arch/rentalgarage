@@ -1,10 +1,8 @@
 "use client";
 
-import PhoneInput from "react-phone-number-input";
-import "react-phone-number-input/style.css";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import Modal from "@/components/ui/Modal";
 import type { ClientProfileFormData } from "@/hooks/clients/useClientProfile";
-import "@/styles/phone-input.css";
 
 interface EmergencyContactEditModalProps {
   open: boolean;
@@ -53,15 +51,10 @@ export default function EmergencyContactEditModal({
           <label htmlFor="next-of-kin-phone" className={labelClass}>
             Next of Kin Phone
           </label>
-          <PhoneInput
+          <PhoneNumberInput
             id="next-of-kin-phone"
-            international
-            defaultCountry="KE"
             value={formData.next_of_kin_phone}
-            onChange={(value) => updateField("next_of_kin_phone", value || "")}
-            placeholder="+254 7..."
-            className="phone-input-custom"
-            countryCallingCodeEditable={false}
+            onChange={(value) => updateField("next_of_kin_phone", value)}
           />
         </div>
 

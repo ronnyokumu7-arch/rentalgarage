@@ -11,6 +11,7 @@ import EmailModal from "@/components/partner/settings/EmailModal";
 import PartnerDetailsModal from "@/components/partner/settings/PartnerDetailsModal";
 import { formatDateTime } from "@/lib/partner/format";
 import type { Partner } from "@/lib/partner/types";
+import { displayPhone } from "@/lib/phone";
 
 export default function ProfileCard({ partner, agencyName }: { partner: Partner; agencyName?: string }) {
   const [editing, setEditing] = useState<"details" | "email" | null>(null);
@@ -27,7 +28,7 @@ export default function ProfileCard({ partner, agencyName }: { partner: Partner;
         <dl className="-my-3 divide-y divide-surface-border">
           <ProfileFact label="Name" value={partner.full_name} />
           <ProfileFact label="Email" value={partner.email} />
-          <ProfileFact label="Phone" value={partner.phone_number} />
+          <ProfileFact label="Phone" value={displayPhone(partner.phone_number)} />
           <ProfileFact
             label="Last sign-in"
             value={partner.last_login_at ? formatDateTime(partner.last_login_at) : "—"}

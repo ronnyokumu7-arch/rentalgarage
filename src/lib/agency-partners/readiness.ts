@@ -6,6 +6,7 @@ import { formatDay } from "@/lib/agency-partners/format";
 import type { PartnerDetail } from "@/lib/agency-partners/types";
 import { isOpenContract, signedContract } from "@/lib/partner-contract/format";
 import type { PartnerContract } from "@/lib/partner-contract/types";
+import { displayPhone } from "@/lib/phone";
 
 export function partnerReadiness(detail: PartnerDetail, contracts: PartnerContract[]): ClientReadiness {
   const { partner, agreement, vehicles } = detail;
@@ -44,7 +45,7 @@ export function partnerReadiness(detail: PartnerDetail, contracts: PartnerContra
       ? {
           key: "payout",
           label: "Payout details on file",
-          detail: partner.mpesa_phone ? `M-Pesa ${partner.mpesa_phone}.` : "Bank account added.",
+          detail: partner.mpesa_phone ? `M-Pesa ${displayPhone(partner.mpesa_phone)}.` : "Bank account added.",
           done: true,
         }
       : {

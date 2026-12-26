@@ -15,6 +15,7 @@ import type { ClientListItem } from "./types";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { clientAvatarStatus } from "@/lib/clients/avatar";
 import { DRIVING_ARRANGEMENT } from "@/components/client/DrivingArrangementPill";
+import { displayPhone } from "@/lib/phone";
 
 interface ClientRowProps {
   client: ClientListItem;
@@ -101,7 +102,7 @@ export default function ClientRow({
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-ui bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-border)] transition-colors text-2xs font-bold text-[var(--color-ink)]"
               >
                 <Phone size={10} className="text-[var(--color-ink-muted)] flex-shrink-0" aria-hidden="true" />
-                <span className="font-mono tracking-tight whitespace-nowrap">{phone}</span>
+                <span className="font-mono tracking-tight whitespace-nowrap">{displayPhone(phone)}</span>
               </a>
 
               {waNumber && (

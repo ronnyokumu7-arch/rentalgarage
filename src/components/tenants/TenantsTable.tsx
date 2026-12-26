@@ -350,7 +350,7 @@ export function TenantsTable({
                   </div>
                   <div className="flex items-center gap-1.5 truncate">
                     <Phone size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                    <span className="truncate">{item.admin_phone || "—"}</span>
+                    <span className="truncate">{displayPhone(item.admin_phone) || "—"}</span>
                   </div>
                 </div>
                 <div className="flex-shrink-0">

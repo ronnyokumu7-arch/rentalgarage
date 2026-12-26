@@ -6,6 +6,7 @@ import Modal from "@/components/ui/Modal";
 import { normalizePersonName } from "@/lib/client-name";
 import type { Client } from "@/lib/types";
 import type { ClientProfileFormData } from "@/hooks/clients/useClientProfile";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 
 interface IdentityEditModalProps {
   open: boolean;
@@ -103,12 +104,13 @@ export default function IdentityEditModal({
             />
           </div>
           <div className="sm:col-span-2">
-            <label className={labelClass}>Phone Number</label>
-            <input
+            <label htmlFor="client-phone" className={labelClass}>
+              Phone Number
+            </label>
+            <PhoneNumberInput
+              id="client-phone"
               value={formData.phone}
-              onChange={(e) => updateField("phone", e.target.value)}
-              type="tel"
-              className={inputClass}
+              onChange={(value) => updateField("phone", value)}
             />
           </div>
           <div className="sm:col-span-2">

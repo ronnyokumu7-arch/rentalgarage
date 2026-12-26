@@ -5,6 +5,7 @@ import { CaretDown as ChevronDown, Upload, X, UserCheck, Warning as AlertTriangl
 import Modal from "@/components/ui/Modal";
 import type { Client } from "@/lib/types";
 import type { ClientProfileFormData } from "@/hooks/clients/useClientProfile";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 
 interface DrivingEditModalProps {
   open: boolean;
@@ -153,12 +154,13 @@ export default function DrivingEditModal({
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>Phone</label>
-                  <input
+                  <label htmlFor="driver-phone" className={labelClass}>
+                    Phone
+                  </label>
+                  <PhoneNumberInput
+                    id="driver-phone"
                     value={formData.driver_phone}
-                    onChange={(e) => updateField("driver_phone", e.target.value)}
-                    type="tel"
-                    className={inputClass}
+                    onChange={(value) => updateField("driver_phone", value)}
                   />
                 </div>
                 <div>

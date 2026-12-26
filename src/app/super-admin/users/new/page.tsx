@@ -9,7 +9,6 @@ import {
   ArrowRight,
   User,
   Shield,
-  Phone,
   CheckCircle,
   Envelope as Mail,
   CreditCard,
@@ -19,6 +18,8 @@ import {
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import { usersApi, type UserCreatePayload } from "@/lib/api/users";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
+import { displayPhone } from "@/lib/phone";
 
 // ── Design System Constants ─────────────────────────────────────────────────
 const inputClass =
@@ -404,20 +405,14 @@ export default function NewUserPage() {
                     </div>
                   </div>
                   <div>
-                    <label className={labelClass}>Phone Number</label>
-                    <div className="relative">
-                      <Phone
-                        className="absolute left-4 top-3.5 h-4 w-4 text-[var(--color-ink-subtle)]"
-                        aria-hidden="true"
-                      />
-                      <input
-                        type="tel"
-                        value={formData.phone_number}
-                        onChange={(e) => updateField("phone_number", e.target.value)}
-                        placeholder="+254 7..."
-                        className={`${inputClass} pl-11`}
-                      />
-                    </div>
+                    <label htmlFor="new-user-phone" className={labelClass}>
+                      Phone Number
+                    </label>
+                    <PhoneNumberInput
+                      id="new-user-phone"
+                      value={formData.phone_number}
+                      onChange={(value) => updateField("phone_number", value)}
+                    />
                   </div>
                   <div className="md:col-span-2">
                     <label className={labelClass}>
@@ -553,7 +548,9 @@ export default function NewUserPage() {
                       </div>
                       <div className="flex justify-between text-xs">
                         <span className="text-[var(--color-ink-muted)]">Phone</span>
-                        <span className="font-semibold text-[var(--color-ink)]">{formData.phone_number || "—"}</span>
+                        <span className="font-semibold text-[var(--color-ink)]">
+                          {displayPhone(formData.phone_number) || "—"}
+                        </span>
                       </div>
                     </div>
                   </div>

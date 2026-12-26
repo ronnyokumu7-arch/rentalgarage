@@ -14,7 +14,6 @@ import {
   Clock,
   QrCode,
   User,
-  Phone,
 } from "@phosphor-icons/react/ssr";
 import { QRCodeSVG } from "qrcode.react";
 import { clientInvitesApi, ClientInvite } from "@/lib/api/clientInvites";
@@ -27,6 +26,7 @@ import InviteLinksModal from "@/components/client/InviteLinksModal";
 import toast from "@/lib/notifications";
 import { copyText } from "@/lib/utils/clipboard";
 import { errorToastShown } from "@/lib/api-client";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 
 type Tab = "invite" | "manual";
 
@@ -436,21 +436,12 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
                       className="w-full pl-9 pr-3 py-2.5 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] text-sm text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] transition-all"
                     />
                   </div>
-                  <div className="relative">
-                    <Phone
-                      size={14}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="tel"
-                      value={expectedPhone}
-                      onChange={(e) => setExpectedPhone(e.target.value)}
-                      placeholder="Phone number"
-                      maxLength={50}
-                      className="w-full pl-9 pr-3 py-2.5 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] text-sm text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] transition-all"
-                    />
-                  </div>
+                  <PhoneNumberInput
+                    value={expectedPhone}
+                    onChange={setExpectedPhone}
+                    placeholder="Phone number"
+                    aria-label="Phone number"
+                  />
                 </div>
               </div>
 

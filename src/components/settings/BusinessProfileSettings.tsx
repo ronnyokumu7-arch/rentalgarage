@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useId, useRef, useState, useEffect } from "react";
 import {
   Buildings as Building2,
   Upload,
@@ -22,6 +22,8 @@ import {
   Image as ImageIcon,
 } from "@phosphor-icons/react/ssr";
 import { useBusinessSettings } from "@/hooks/settings/useBusinessSettings";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
+import { displayPhone } from "@/lib/phone";
 import SignaturePad, { SignaturePadRef } from "@/components/public-docs/SignaturePad";
 
 type SectionKey = "company" | "footer" | "signature" | "admin";
@@ -123,15 +125,12 @@ export default function BusinessProfileSettings() {
                   error={s.errors.email}
                   placeholder="contact@agency.com"
                 />
-                <Field
+                <PhoneSettingField
                   label="Phone Number"
-                  icon={Phone}
                   editing={editingSection === "company"}
-                  type="tel"
-                  display={s.businessData.phone}
-                  register={s.register("phone")}
+                  value={s.businessData.phone}
+                  onChange={(value) => s.setValue("phone", value, { shouldDirty: true })}
                   error={s.errors.phone}
-                  placeholder="+254 700 000 000"
                 />
                 <Field
                   label="Website"
@@ -379,15 +378,12 @@ export default function BusinessProfileSettings() {
                   error={s.adminErrors.email}
                   placeholder="admin@agency.com"
                 />
-                <Field
+                <PhoneSettingField
                   label="Phone Number"
-                  icon={Phone}
                   editing={editingSection === "admin"}
-                  type="tel"
-                  display={s.adminData.phone_number}
-                  register={s.registerAdmin("phone_number")}
+                  value={s.adminData.phone_number}
+                  onChange={(value) => s.setAdminValue("phone_number", value, { shouldDirty: true })}
                   error={s.adminErrors.phone_number}
-                  placeholder="+254 700 000 000"
                 />
               </div>
               {s.adminUser && editingSection !== "admin" && (
@@ -477,6 +473,52 @@ function Section({
               </>
             )}
           </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── Phone field: flag + code + number when editing ──────────────── */
+function PhoneSettingField({
+  label,
+  editing,
+  value,
+  onChange,
+  error,
+}: {
+  label: string;
+  editing: boolean;
+  value: string;
+  onChange: (value: string) => void;
+  error?: { message?: string };
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="block text-xs font-bold uppercase tracking-wider text-[var(--color-ink-subtle)] mb-1.5"
+      >
+        {label}
+      </label>
+      {editing ? (
+        <>
+          <PhoneNumberInput id={id} value={value} onChange={onChange} error={Boolean(error)} className="min-h-11" />
+          {error && (
+            <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1">
+              <AlertCircle className="w-3 h-3" aria-hidden="true" /> {error.message}
+            </p>
+          )}
+        </>
+      ) : (
+        <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-ui bg-[var(--color-surface-hover)]/50 border border-[var(--color-surface-border)] min-h-[44px]">
+          <Phone className="w-4 h-4 text-[var(--color-ink-subtle)] shrink-0" aria-hidden="true" />
+          {value ? (
+            <span className="text-sm text-[var(--color-ink)] truncate">{displayPhone(value)}</span>
+          ) : (
+            <span className="text-sm italic text-[var(--color-ink-subtle)]">Not set</span>
+          )}
         </div>
       )}
     </div>

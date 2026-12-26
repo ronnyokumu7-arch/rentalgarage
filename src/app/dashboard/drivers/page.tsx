@@ -25,6 +25,7 @@ import DesktopDriversList from "@/components/drivers/DesktopDriversList";
 import MobileDriversList from "@/components/drivers/MobileDriversList";
 import ReviewVerificationModal from "@/components/client/ReviewVerificationModal";
 import PageHeader from "@/components/ui/PageHeader";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 
 /* ──────────────────────────────────────────────────────────────────────
    Tabs config
@@ -469,15 +470,10 @@ export default function DriversPage() {
                 />
               </div>
               <div>
-                <label className={labelClass}>
+                <label className={labelClass} htmlFor="new-driver-phone">
                   Phone <span className="text-[var(--color-danger)]">*</span>
                 </label>
-                <input
-                  className={inputClass}
-                  value={form.phone}
-                  onChange={(e) => set("phone", e.target.value)}
-                  placeholder="+2547..."
-                />
+                <PhoneNumberInput id="new-driver-phone" value={form.phone} onChange={(value) => set("phone", value)} />
               </div>
             </div>
 

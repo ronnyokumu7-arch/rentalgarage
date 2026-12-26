@@ -2,6 +2,7 @@
 "use client";
 
 import { User } from "@phosphor-icons/react/ssr";
+import { displayPhone } from "@/lib/phone";
 
 interface PreviewCardProps {
   formData: Record<string, string>;
@@ -36,7 +37,9 @@ export default function PreviewCard({ formData, avatarFile, totalDocsUploaded }:
               ? `${formData.first_name} ${formData.last_name}`
               : formData.full_name || "New Client"}
           </div>
-          <div className="text-xs text-[var(--color-ink-muted)] truncate mt-0.5">{formData.phone || "No phone"}</div>
+          <div className="text-xs text-[var(--color-ink-muted)] truncate mt-0.5">
+            {displayPhone(formData.phone) || "No phone"}
+          </div>
         </div>
       </div>
 

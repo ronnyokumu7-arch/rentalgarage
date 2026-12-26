@@ -22,6 +22,7 @@ import TaskContextBar from "../TaskContextBar";
 import OverlayPortal from "@/components/ui/OverlayPortal";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { clientStatusInfo } from "@/lib/clients/shownStatus";
+import { displayPhone } from "@/lib/phone";
 
 interface InlineClientViewerProps {
   client: Client;
@@ -193,7 +194,7 @@ export default function InlineClientViewer({ client, taskId, task, onRefresh: _o
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 sm:gap-x-8 gap-y-3.5 sm:gap-y-5">
               {[
                 { icon: Mail, label: "Email Address", value: client.email || "Not provided" },
-                { icon: Phone, label: "Phone Number", value: client.phone || "Not provided" },
+                { icon: Phone, label: "Phone Number", value: displayPhone(client.phone) || "Not provided" },
                 { icon: Shield, label: "ID Number", value: client.id_number || "Not provided" },
                 { icon: Shield, label: "DL Number", value: client.dl_number || "Not provided" },
                 {

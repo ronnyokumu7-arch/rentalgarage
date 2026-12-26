@@ -94,6 +94,7 @@ export function useBusinessSettings() {
     handleSubmit: handleSubmitAdmin,
     reset: resetAdmin,
     watch: watchAdmin,
+    setValue: setAdminValue,
     formState: { errors: adminErrors, isDirty: isAdminDirty },
   } = useForm<AdminFormValues>({
     defaultValues: { full_name: "", email: "", phone_number: "" },
@@ -291,6 +292,7 @@ export function useBusinessSettings() {
     errors,
     isDirty,
     registerAdmin,
+    setAdminValue,
     handleSubmitAdmin,
     resetAdmin,
     adminErrors,

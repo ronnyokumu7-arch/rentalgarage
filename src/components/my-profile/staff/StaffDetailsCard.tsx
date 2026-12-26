@@ -12,6 +12,7 @@ import EmailChangeModal from "@/components/my-profile/staff/EmailChangeModal";
 import StaffDetailsModal from "@/components/my-profile/staff/StaffDetailsModal";
 import { roleLabel } from "@/lib/profile/roles";
 import type { User } from "@/lib/types";
+import { displayPhone } from "@/lib/phone";
 
 export default function StaffDetailsCard({ user, agencyName }: { user: User; agencyName?: string }) {
   const [editing, setEditing] = useState<"details" | "email" | null>(null);
@@ -28,7 +29,7 @@ export default function StaffDetailsCard({ user, agencyName }: { user: User; age
         <dl className="-my-3 divide-y divide-surface-border">
           <ProfileFact label="Name" value={user.full_name} />
           <ProfileFact label="Email" value={user.email} />
-          <ProfileFact label="Phone" value={user.phone_number} />
+          <ProfileFact label="Phone" value={displayPhone(user.phone_number)} />
           <ProfileFact label="Job title" value={user.job_title} />
           {user.department && <ProfileFact label="Department" value={user.department} />}
           <ProfileFact label="Role" value={roleLabel(user)} />

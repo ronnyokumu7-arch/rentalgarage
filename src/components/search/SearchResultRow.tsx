@@ -15,6 +15,7 @@ import type { ClientResult, BookingResult, VehicleResult, PageResult } from "@/h
 import StatusBadge from "@/components/ui/StatusBadge";
 import { BOOKING_STATUS, VEHICLE_STATUS, statusOf } from "@/lib/status";
 import { memberEmail } from "@/lib/team/memberEmail";
+import { displayPhone } from "@/lib/phone";
 
 const formatDateShort = (dateStr: string): string => {
   if (!dateStr) return "—";
@@ -79,7 +80,7 @@ export function ClientResultRow({ result }: { result: ClientResult }) {
           {result.phone && (
             <span className="flex items-center gap-1">
               <Phone size={10} aria-hidden="true" />
-              <span className="truncate">{result.phone}</span>
+              <span className="truncate">{displayPhone(result.phone)}</span>
             </span>
           )}
           {memberEmail(result.email) && (

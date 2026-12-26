@@ -5,17 +5,13 @@
 import { useState } from "react";
 import { usePartnerAuth } from "@/context/PartnerAuthProvider";
 import { useFormSubmission } from "@/hooks/useFormSubmission";
+import { PHONE_HINT, isPossiblePhone, toStandardPhone } from "@/lib/phone";
 
-const ALLOWED = /^\+?[0-9 ()-]+$/;
-
-/** Same rule as the server: 9 to 15 digits, only + (first), spaces, brackets and dashes. */
+/** Same rule as the server: the right length for the number's country. */
 export function phoneProblem(value: string): string | null {
   const v = value.trim();
   if (!v) return null;
-  const digits = v.replace(/\D/g, "").length;
-  if (!ALLOWED.test(v) || digits < 9 || digits > 15)
-    return "Enter a phone number like +254 712 345 678 or 0712 345 678.";
-  return null;
+  return isPossiblePhone(toStandardPhone(v)) ? null : PHONE_HINT;
 }
 
 export function usePartnerPhoneForm(onDone: () => void) {

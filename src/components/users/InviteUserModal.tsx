@@ -13,6 +13,7 @@ import {
 import Modal from "@/components/ui/Modal";
 import RoleChoiceSummary, { type TeamRoleChoice } from "@/components/users/RoleChoiceSummary";
 import { copyText } from "@/lib/utils/clipboard";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 
 const ADMIN_TITLES = ["Director", "Manager", "HR"];
 const STAFF_DEPARTMENTS: Record<string, string[]> = {
@@ -150,13 +151,13 @@ export default function InviteUserModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[var(--color-ink-muted)] mb-1">Phone Number</label>
-              <input
-                type="tel"
-                className="w-full px-3 py-2.5 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-sm text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 transition-all"
+              <label htmlFor="invite-phone" className="block text-xs font-semibold text-[var(--color-ink-muted)] mb-1">
+                Phone Number
+              </label>
+              <PhoneNumberInput
+                id="invite-phone"
                 value={formData.phone_number}
-                onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
-                placeholder="+254 7..."
+                onChange={(value) => setFormData({ ...formData, phone_number: value })}
               />
             </div>
           </div>

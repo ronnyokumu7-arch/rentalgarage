@@ -25,6 +25,8 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import type { StatusInfo } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { copyText } from "@/lib/utils/clipboard";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
+import { displayPhone } from "@/lib/phone";
 
 const sectionClass = "bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-4";
 
@@ -153,19 +155,13 @@ export default function ClientInvitesPanel() {
                 className="w-full pl-9 pr-3 py-2 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] text-xs text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] transition-all"
               />
             </div>
-            <div className="relative sm:col-span-1">
-              <Phone
-                size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none"
-                aria-hidden="true"
-              />
-              <input
-                type="tel"
+            <div className="sm:col-span-1">
+              <PhoneNumberInput
+                compact
                 value={expectedPhone}
-                onChange={(e) => setExpectedPhone(e.target.value)}
+                onChange={setExpectedPhone}
                 placeholder="Phone (optional)"
-                maxLength={50}
-                className="w-full pl-9 pr-3 py-2 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] text-xs text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] transition-all"
+                aria-label="Phone (optional)"
               />
             </div>
             <select
@@ -234,7 +230,7 @@ export default function ClientInvitesPanel() {
                     {inv.expected_phone && (
                       <div className="flex items-center gap-1">
                         <Phone size={9} aria-hidden="true" />
-                        <span>{inv.expected_phone}</span>
+                        <span>{displayPhone(inv.expected_phone)}</span>
                       </div>
                     )}
                     {inv.expected_name && (

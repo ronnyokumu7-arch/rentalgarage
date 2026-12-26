@@ -3,9 +3,10 @@
 // role → department → job title, with an offer to apply that job's permissions.
 "use client";
 
-import { Briefcase, Buildings, EnvelopeSimple, Phone, ShieldStar, User as UserIcon } from "@phosphor-icons/react";
+import { Briefcase, Buildings, EnvelopeSimple, ShieldStar, User as UserIcon } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
 import SelectField from "@/components/forms/SelectField";
+import PhoneField from "@/components/forms/PhoneField";
 import TextField from "@/components/forms/TextField";
 import type { PermissionCatalog } from "@/hooks/team-member/usePermissionCatalog";
 import { useTeamMemberEdit } from "@/hooks/team-member/useTeamMemberEdit";
@@ -69,17 +70,7 @@ export default function TeamMemberEditModal({ user, catalog, canChangeRole, onCl
         hint="They sign in with this. A new address needs confirming again, and their remembered devices are forgotten."
         required
       />
-      <TextField
-        label="Phone"
-        type="tel"
-        icon={Phone}
-        inputMode="tel"
-        placeholder="+254 712 345 678"
-        value={form.phone}
-        onChange={(e) => form.setPhone(e.target.value)}
-        error={errors.phone_number}
-        maxLength={30}
-      />
+      <PhoneField label="Phone" value={form.phone} onChange={form.setPhone} error={errors.phone_number} />
 
       <div className="space-y-4 rounded-ui border border-surface-border bg-surface-hover p-4">
         <div>

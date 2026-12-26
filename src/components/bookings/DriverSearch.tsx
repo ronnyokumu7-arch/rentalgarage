@@ -6,6 +6,7 @@ import type { DriverListItem } from "@/lib/types";
 import AnchoredDropdown from "@/components/ui/AnchoredDropdown";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { DRIVER_STATUS, statusOf } from "@/lib/status";
+import { displayPhone } from "@/lib/phone";
 
 interface DriverSearchProps {
   selectedDriverId: string;
@@ -108,7 +109,7 @@ export default function DriverSearch({
                 <div className="grid grid-cols-2 gap-2 text-2xs text-[var(--color-ink-muted)]">
                   <div className="flex items-center gap-1">
                     <Phone size={10} aria-hidden="true" />
-                    <span>{driver.phone}</span>
+                    <span>{displayPhone(driver.phone)}</span>
                   </div>
                   {driver.id_number_masked && (
                     <div className="flex items-center gap-1">

@@ -8,13 +8,13 @@ import {
   Coins,
   EnvelopeSimple,
   IdentificationCard,
-  Phone,
   SteeringWheel,
   User as UserIcon,
   Users,
 } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
 import SelectField from "@/components/forms/SelectField";
+import PhoneField from "@/components/forms/PhoneField";
 import TextField from "@/components/forms/TextField";
 import type { DriverEdit } from "@/hooks/driver-profile/useDriverEdit";
 import { EMPLOYMENT_LABEL, PAY_MODE_LABEL } from "@/lib/driver-profile/labels";
@@ -74,14 +74,11 @@ export default function DriverEditModal({ form }: { form: DriverEdit }) {
             onChange={(e) => form.set("full_name", e.target.value)}
             error={errors.full_name}
           />
-          <TextField
+          <PhoneField
             label="Phone"
-            type="tel"
-            icon={Phone}
-            maxLength={30}
             required
             value={v.phone}
-            onChange={(e) => form.set("phone", e.target.value)}
+            onChange={(value) => form.set("phone", value)}
             error={errors.phone}
           />
           <TextField

@@ -2,13 +2,11 @@
 "use client";
 
 import { User, Camera, Upload, Envelope as Mail, CreditCard, FileText } from "@phosphor-icons/react/ssr";
-import PhoneInput from "react-phone-number-input";
-import "react-phone-number-input/style.css";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
 import { normalizePersonName } from "@/lib/client-name";
 import DocUploadSlot from "./DocUploadSlot";
 import type { SectionProps } from "./types";
-import "@/styles/phone-input.css";
 
 interface ClientDetailsSectionProps extends SectionProps {
   avatarFile: File | null;
@@ -146,14 +144,10 @@ export default function ClientDetailsSection({
           <label className={labelClass}>
             Phone Number <span className="text-[var(--color-danger)]">*</span>
           </label>
-          <PhoneInput
-            international
-            defaultCountry="KE"
+          <PhoneNumberInput
             value={formData.phone}
-            onChange={(value) => updateField("phone", value || "")}
-            placeholder="+254 712 345678"
-            className={`phone-input-custom ${hasErr("phone") ? "phone-input-error" : ""}`}
-            countryCallingCodeEditable={false}
+            onChange={(value) => updateField("phone", value)}
+            error={hasErr("phone")}
           />
           {renderError("phone")}
         </div>

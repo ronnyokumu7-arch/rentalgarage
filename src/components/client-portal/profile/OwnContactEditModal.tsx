@@ -2,9 +2,10 @@
 // The client edits their addresses and emergency contact in one window.
 "use client";
 
-import { Phone, User as UserIcon } from "@phosphor-icons/react";
+import { User as UserIcon } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
 import TextAreaField from "@/components/forms/TextAreaField";
+import PhoneField from "@/components/forms/PhoneField";
 import TextField from "@/components/forms/TextField";
 import type { OwnContactForm } from "@/hooks/client-portal/useOwnContactForm";
 
@@ -47,13 +48,10 @@ export default function OwnContactEditModal({ form }: { form: OwnContactForm }) 
         onChange={(e) => form.set("next_of_kin_name", e.target.value)}
         error={errors.next_of_kin_name}
       />
-      <TextField
+      <PhoneField
         label="Emergency contact phone"
-        type="tel"
-        icon={Phone}
-        maxLength={50}
         value={form.values.next_of_kin_phone}
-        onChange={(e) => form.set("next_of_kin_phone", e.target.value)}
+        onChange={(value) => form.set("next_of_kin_phone", value)}
         error={errors.next_of_kin_phone}
         hint="Someone we can call if something happens on a trip."
       />

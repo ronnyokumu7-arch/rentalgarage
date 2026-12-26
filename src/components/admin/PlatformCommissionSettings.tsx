@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 
 const inputCls =
   "w-full px-3 py-2.5 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-sm text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30";
@@ -174,14 +175,10 @@ export default function PlatformCommissionSettings() {
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className={labelCls}>Platform Phone</label>
-            <input
-              type="text"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+2547..."
-              className={inputCls}
-            />
+            <label htmlFor="platform-phone" className={labelCls}>
+              Platform Phone
+            </label>
+            <PhoneNumberInput id="platform-phone" value={phone} onChange={setPhone} />
           </div>
           <div>
             <label className={labelCls}>Platform Email</label>

@@ -12,6 +12,7 @@ import type { Vehicle } from "@/lib/types";
 import { useAuth } from "@/context/auth-context";
 import { useSessionDraft } from "@/hooks/useSessionDraft";
 import { copyText } from "@/lib/utils/clipboard";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 
 interface CreateQuotationModalProps {
   open: boolean;
@@ -184,18 +185,12 @@ export default function CreateQuotationModal({ open, onClose, onCreated }: Creat
               autoComplete="name"
             />
           </label>
-          <label>
-            <span className={labelClass}>Phone *</span>
-            <input
-              required
-              minLength={7}
-              maxLength={50}
-              value={clientPhone}
-              onChange={(e) => setClientPhone(e.target.value)}
-              className={inputClass}
-              autoComplete="tel"
-            />
-          </label>
+          <div>
+            <label htmlFor="quote-client-phone" className={labelClass}>
+              Phone *
+            </label>
+            <PhoneNumberInput id="quote-client-phone" required value={clientPhone} onChange={setClientPhone} />
+          </div>
           <label>
             <span className={labelClass}>Email</span>
             <input

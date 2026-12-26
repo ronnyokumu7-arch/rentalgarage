@@ -16,6 +16,7 @@ import {
   ArrowUpRight,
 } from "@phosphor-icons/react/ssr";
 import type { Booking, Client, Vehicle, Contract } from "@/lib/types";
+import { displayPhone } from "@/lib/phone";
 
 interface BookingHeroProps {
   booking: Booking;
@@ -90,7 +91,7 @@ export default function BookingHero({
             <div className="flex flex-col gap-0.5 sm:gap-1 text-xs sm:text-xs text-[var(--color-ink-muted)] min-w-0">
               <span className="flex items-center gap-1.5 truncate">
                 <Phone size={12} className="text-[var(--color-ink-subtle)] shrink-0" aria-hidden="true" />
-                <span className="truncate">{client?.phone || "No phone provided"}</span>
+                <span className="truncate">{displayPhone(client?.phone) || "No phone provided"}</span>
               </span>
 
               {vehicle && (

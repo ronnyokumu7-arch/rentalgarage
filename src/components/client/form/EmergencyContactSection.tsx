@@ -2,10 +2,8 @@
 "use client";
 
 import { Users } from "@phosphor-icons/react/ssr";
-import PhoneInput from "react-phone-number-input";
-import "react-phone-number-input/style.css";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import type { SectionProps } from "./types";
-import "@/styles/phone-input.css";
 
 const labelClass = "block text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)] mb-1.5";
 const inputClass =
@@ -35,14 +33,9 @@ export default function EmergencyContactSection({ formData, updateField }: Secti
 
         <div>
           <label className={labelClass}>Next of Kin Phone</label>
-          <PhoneInput
-            international
-            defaultCountry="KE"
+          <PhoneNumberInput
             value={formData.next_of_kin_phone}
-            onChange={(value) => updateField("next_of_kin_phone", value || "")}
-            placeholder="+254 7..."
-            className="phone-input-custom"
-            countryCallingCodeEditable={false}
+            onChange={(value) => updateField("next_of_kin_phone", value)}
           />
         </div>
       </div>

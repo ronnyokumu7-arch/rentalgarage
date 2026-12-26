@@ -5,6 +5,7 @@ import { User, Phone, CreditCard, Car } from "@phosphor-icons/react/ssr";
 import { getClientDisplayName } from "@/lib/client-name";
 import type { Client } from "@/lib/types";
 import AnchoredDropdown from "@/components/ui/AnchoredDropdown";
+import { displayPhone } from "@/lib/phone";
 
 interface ClientSearchProps {
   selectedClientId: string;
@@ -107,7 +108,7 @@ export default function ClientSearch({
                 <div className="grid grid-cols-2 gap-2 text-2xs text-[var(--color-ink-muted)]">
                   <div className="flex items-center gap-1">
                     <Phone size={10} aria-hidden="true" />
-                    <span>{client.phone}</span>
+                    <span>{displayPhone(client.phone)}</span>
                   </div>
                   {client.id_number && (
                     <div className="flex items-center gap-1">

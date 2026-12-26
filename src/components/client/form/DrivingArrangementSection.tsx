@@ -4,12 +4,10 @@
 import { Car, UserCheck, Shield, FileText, Calendar, WarningCircle as AlertCircle } from "@phosphor-icons/react/ssr";
 import Flatpickr from "react-flatpickr";
 import "flatpickr/dist/flatpickr.min.css";
-import PhoneInput from "react-phone-number-input";
-import "react-phone-number-input/style.css";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import DocUploadSlot from "./DocUploadSlot";
 import { formatDateToLocalYYYYMMDD } from "./types";
 import type { SectionProps } from "./types";
-import "@/styles/phone-input.css";
 
 interface DrivingArrangementSectionProps extends SectionProps {
   dlFrontFile: File | null;
@@ -252,14 +250,10 @@ export default function DrivingArrangementSection({
               <label className={labelClass}>
                 Phone <span className="text-[var(--color-danger)]">*</span>
               </label>
-              <PhoneInput
-                international
-                defaultCountry="KE"
+              <PhoneNumberInput
                 value={formData.driver_phone}
-                onChange={(value) => updateField("driver_phone", value || "")}
-                placeholder="+254 7..."
-                className={`phone-input-custom ${hasErr("driver_phone") ? "phone-input-error" : ""}`}
-                countryCallingCodeEditable={false}
+                onChange={(value) => updateField("driver_phone", value)}
+                error={hasErr("driver_phone")}
               />
               {renderError("driver_phone")}
             </div>

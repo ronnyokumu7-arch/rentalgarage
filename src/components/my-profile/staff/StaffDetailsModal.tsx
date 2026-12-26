@@ -3,8 +3,9 @@
 // Job title and department are shown but set by the agency.
 "use client";
 
-import { Briefcase, Phone, User as UserIcon } from "@phosphor-icons/react";
+import { Briefcase, User as UserIcon } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
+import PhoneField from "@/components/forms/PhoneField";
 import TextField from "@/components/forms/TextField";
 import ModalEmailRow from "@/components/my-profile/ModalEmailRow";
 import { useStaffDetailsForm } from "@/hooks/my-profile/useStaffDetailsForm";
@@ -46,18 +47,12 @@ export default function StaffDetailsModal({ user, onClose, onChangeEmail }: Prop
         required
         autoFocus
       />
-      <TextField
+      <PhoneField
         label="Phone"
-        type="tel"
-        icon={Phone}
-        inputMode="tel"
-        autoComplete="tel"
-        placeholder="+254 712 345 678"
         value={form.phone}
-        onChange={(e) => form.setPhone(e.target.value)}
+        onChange={form.setPhone}
         error={errors.phone_number}
         hint="Leave it empty to remove your number."
-        maxLength={30}
       />
       <div className="flex items-start gap-3 rounded-ui border border-surface-border p-4">
         <Briefcase size={18} className="mt-0.5 shrink-0 text-ink-muted" aria-hidden="true" />

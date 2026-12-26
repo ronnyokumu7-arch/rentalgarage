@@ -12,6 +12,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import type { PublicInvoiceView } from "@/lib/types";
 import PaymentStepHeading from "./PaymentStepHeading";
+import { displayPhone } from "@/lib/phone";
 
 interface PublicInvoicePaymentChannelsProps {
   invoice: PublicInvoiceView;
@@ -207,7 +208,7 @@ export default function PublicInvoicePaymentChannels({ invoice }: PublicInvoiceP
                 1. Go to M-Pesa → <span style={{ fontWeight: 700 }}>Send Money</span>
               </p>
               <p>
-                2. Phone Number: <span style={{ fontWeight: 700 }}>{invoice.tenant_phone}</span>
+                2. Phone Number: <span style={{ fontWeight: 700 }}>{displayPhone(invoice.tenant_phone)}</span>
               </p>
               <p>3. Enter the amount and your M-Pesa PIN, then send.</p>
             </div>

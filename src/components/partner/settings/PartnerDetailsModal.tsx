@@ -3,9 +3,8 @@
 // the name is on the contract, so only the agency changes it.
 "use client";
 
-import { Phone } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
-import TextField from "@/components/forms/TextField";
+import PhoneField from "@/components/forms/PhoneField";
 import ModalEmailRow from "@/components/my-profile/ModalEmailRow";
 import { usePartnerPhoneForm } from "@/hooks/partner/usePartnerPhoneForm";
 
@@ -32,15 +31,10 @@ export default function PartnerDetailsModal({ email, agencyName, onClose, onChan
       error={form.error}
       onSubmit={() => void form.submit()}
     >
-      <TextField
+      <PhoneField
         label="Phone"
-        type="tel"
-        icon={Phone}
-        inputMode="tel"
-        autoComplete="tel"
-        placeholder="+254 712 345 678"
         value={form.phone}
-        onChange={(e) => form.setPhone(e.target.value)}
+        onChange={form.setPhone}
         onBlur={form.onBlur}
         error={form.fieldError || undefined}
         hint="Leave it empty to remove your number."

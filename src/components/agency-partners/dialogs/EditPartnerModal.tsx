@@ -3,8 +3,9 @@
 "use client";
 
 import { useState } from "react";
-import { Bank, IdentificationCard, Phone, User, Wallet } from "@phosphor-icons/react";
+import { Bank, IdentificationCard, User } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
+import PhoneField from "@/components/forms/PhoneField";
 import TextField from "@/components/forms/TextField";
 import { usePartnerAction } from "@/hooks/agency-partners/usePartnerAction";
 import { agencyPartnersApi } from "@/lib/api/agencyPartners";
@@ -27,6 +28,12 @@ const fromPartner = (p: AgencyPartner) =>
 export default function EditPartnerModal({ partner, onClose }: { partner: AgencyPartner; onClose: () => void }) {
   const [values, setValues] = useState(() => fromPartner(partner));
   const action = usePartnerAction(partner.id);
+
+  const phoneField = (name: "phone_number" | "mpesa_phone") => ({
+    value: values[name],
+    onChange: (value: string) => setValues((v) => ({ ...v, [name]: value })),
+    error: action.fieldErrors[name],
+  });
 
   const field = (name: Field) => ({
     value: values[name],
@@ -65,11 +72,11 @@ export default function EditPartnerModal({ partner, onClose }: { partner: Agency
     >
       <TextField label="Full name" icon={User} required {...field("full_name")} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField label="Phone" type="tel" icon={Phone} {...field("phone_number")} />
+        <PhoneField label="Phone" {...phoneField("phone_number")} />
         <TextField label="ID number" icon={IdentificationCard} {...field("id_number")} />
       </div>
       <p className="pt-2 text-xs font-semibold text-ink-secondary">Where payouts go</p>
-      <TextField label="M-Pesa number" type="tel" icon={Wallet} {...field("mpesa_phone")} />
+      <PhoneField label="M-Pesa number" kenyaOnly {...phoneField("mpesa_phone")} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label="Bank" icon={Bank} {...field("bank_name")} />
         <TextField label="Account number" {...field("bank_account_number")} />

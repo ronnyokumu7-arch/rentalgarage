@@ -34,6 +34,8 @@ import { AVATAR_TONE, type StatusInfo } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import PageHeader from "@/components/ui/PageHeader";
 import { copyText } from "@/lib/utils/clipboard";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
+import { displayPhone } from "@/lib/phone";
 
 // ─── Shared styles ───────────────────────────────────────────────────────────
 const inputClass =
@@ -396,17 +398,12 @@ export default function ClientDriversPage() {
               <label className={labelClass} htmlFor="d_phone">
                 Phone
               </label>
-              <input
+              <PhoneNumberInput
                 id="d_phone"
-                type="tel"
                 value={form.phone}
-                onChange={(e) => setField("phone", e.target.value)}
+                onChange={(value) => setField("phone", value)}
                 required
-                minLength={7}
-                maxLength={30}
                 disabled={isLocked}
-                placeholder="+2547..."
-                className={inputClass}
               />
             </div>
             <div>
@@ -653,7 +650,7 @@ function DriverCard({
       <div className="space-y-2.5 mb-4 flex-1">
         <div className="flex items-center gap-2.5 text-sm text-ink-muted">
           <Phone size={16} className="text-ink-subtle shrink-0" weight="bold" />
-          <span className="truncate">{driver.phone}</span>
+          <span className="truncate">{displayPhone(driver.phone)}</span>
         </div>
         {driver.email && (
           <div className="flex items-center gap-2.5 text-sm text-ink-muted">

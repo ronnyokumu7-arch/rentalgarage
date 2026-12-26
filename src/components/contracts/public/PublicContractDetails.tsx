@@ -4,6 +4,7 @@
 import { Calendar, Car, User, Money as Banknote, UserCircle } from "@phosphor-icons/react/ssr";
 import { brand } from "@/lib/brand";
 import type { PublicContractView } from "@/lib/types";
+import { displayPhone } from "@/lib/phone";
 
 interface Props {
   contract: PublicContractView;
@@ -69,7 +70,7 @@ export default function PublicContractDetails({ contract }: Props) {
           title="Client Details"
           icon={<User size={18} aria-hidden="true" />}
           primary={contract.client_name}
-          secondary={contract.client_phone || "—"}
+          secondary={displayPhone(contract.client_phone) || "—"}
         />
 
         {/* Vehicle Info */}
@@ -86,7 +87,7 @@ export default function PublicContractDetails({ contract }: Props) {
             title="Assigned Driver"
             icon={<UserCircle size={18} aria-hidden="true" />}
             primary={contract.driver_name!}
-            secondary={contract.driver_phone || "—"}
+            secondary={displayPhone(contract.driver_phone) || "—"}
             tertiary={contract.driver_dl_number ? `DL ${contract.driver_dl_number}` : undefined}
           />
         )}

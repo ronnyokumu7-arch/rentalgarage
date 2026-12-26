@@ -14,6 +14,7 @@ import { getClientDisplayName } from "@/lib/client-name";
 import type { Client, Vehicle, DriverListItem, ServiceType, PricingResult } from "@/lib/types";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { DRIVER_STATUS, statusOf } from "@/lib/status";
+import { displayPhone } from "@/lib/phone";
 
 interface BookingSummaryProps {
   client: Client | undefined;
@@ -105,7 +106,7 @@ export default function BookingSummary({
             </div>
             <div className="flex items-center gap-1 text-xs text-[var(--color-ink-muted)]">
               <Phone size={10} aria-hidden="true" />
-              <span>{client.phone}</span>
+              <span>{displayPhone(client.phone)}</span>
             </div>
           </div>
         ) : (
@@ -145,7 +146,7 @@ export default function BookingSummary({
           <div className="flex items-center gap-3 text-xs text-[var(--color-ink-muted)] flex-wrap">
             <div className="flex items-center gap-1">
               <Phone size={10} aria-hidden="true" />
-              <span>{driver.phone}</span>
+              <span>{displayPhone(driver.phone)}</span>
             </div>
             {driver.id_number_masked && (
               <div className="flex items-center gap-1">

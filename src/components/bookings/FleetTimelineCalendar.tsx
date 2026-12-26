@@ -22,6 +22,7 @@ import { getClientDisplayName } from "@/lib/client-name";
 
 import TimelineHeader from "./timeline/TimelineHeader";
 import { useTimelineCalendar } from "@/hooks/bookings/timeline/useTimelineCalendar";
+import { displayPhone } from "@/lib/phone";
 
 interface FleetTimelineCalendarProps {
   bookings: Booking[];
@@ -446,7 +447,7 @@ export default function FleetTimelineCalendar({
               {tooltip.client?.phone && (
                 <p className="flex items-center gap-1.5">
                   <Phone size={12} aria-hidden="true" />
-                  <span className="tabular-nums">{tooltip.client.phone}</span>
+                  <span className="tabular-nums">{displayPhone(tooltip.client.phone)}</span>
                 </p>
               )}
               <p className="flex items-center gap-1.5">

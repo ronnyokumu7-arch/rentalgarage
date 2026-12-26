@@ -14,6 +14,7 @@ import { formatMoney } from "@/lib/fleet/constants";
 import { clientStatusInfo } from "@/lib/clients/shownStatus";
 import { BOOKING_STATUS, CONTRACT_STATUS, PAYMENT_STATUS, statusOf, vehicleStatus } from "@/lib/status";
 import type { Booking, Client, Contract, Notification, Payment, Vehicle } from "@/lib/types";
+import { displayPhone } from "@/lib/phone";
 
 type Fact = { label: string; value: ReactNode };
 
@@ -70,7 +71,7 @@ async function load(kind: RecordKind, id: number): Promise<Fact[]> {
       return [
         { label: "Status", value: <StatusBadge size="sm" {...clientStatusInfo(c)} /> },
         { label: "Name", value: c.full_name },
-        c.phone && { label: "Phone", value: c.phone },
+        c.phone && { label: "Phone", value: displayPhone(c.phone) },
         c.email && { label: "Email", value: c.email },
       ].filter(Boolean) as Fact[];
     }

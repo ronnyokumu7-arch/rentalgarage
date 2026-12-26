@@ -7,6 +7,7 @@ import { Camera, CircleNotch as Loader2, ShieldCheck, Upload } from "@phosphor-i
 import toast from "@/lib/notifications";
 import apiClient from "@/lib/api-client";
 import { getApiErrorMessage, getApiFieldErrors } from "@/lib/api-error";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 
 type VettingPreview = {
   person_type: "client" | "driver";
@@ -398,17 +399,31 @@ export default function VettingPage() {
                       ["driver_dl_issued_date", "Licence issue date (optional)", "date"],
                       ["driver_dl_expiry", "Licence expiry date", "date"],
                     ] as const
-                  ).map(([field, label, type]) => (
-                    <label key={field} className="block text-xs font-bold">
-                      {label}
-                      <input
-                        className={`${inputClass} mt-1`}
-                        type={type}
-                        value={driving[field]}
-                        onChange={(event) => updateDriving(field, event.target.value)}
-                      />
-                    </label>
-                  ))}
+                  ).map(([field, label, type]) =>
+                    type === "tel" ? (
+                      <div key={field}>
+                        <label htmlFor={`vetting-${field}`} className="block text-xs font-bold">
+                          {label}
+                        </label>
+                        <PhoneNumberInput
+                          id={`vetting-${field}`}
+                          className="mt-1"
+                          value={driving[field]}
+                          onChange={(value) => updateDriving(field, value)}
+                        />
+                      </div>
+                    ) : (
+                      <label key={field} className="block text-xs font-bold">
+                        {label}
+                        <input
+                          className={`${inputClass} mt-1`}
+                          type={type}
+                          value={driving[field]}
+                          onChange={(event) => updateDriving(field, event.target.value)}
+                        />
+                      </label>
+                    )
+                  )}
                 </div>
               )}
 

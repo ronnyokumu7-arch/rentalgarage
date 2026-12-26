@@ -24,6 +24,7 @@ import { driversApi } from "@/lib/api/drivers";
 import toast from "@/lib/notifications";
 import StatusBadge from "@/components/ui/StatusBadge";
 import TextAreaField from "@/components/forms/TextAreaField";
+import { displayPhone } from "@/lib/phone";
 
 interface ReviewVerificationModalProps {
   isOpen: boolean;
@@ -175,7 +176,7 @@ export default function ReviewVerificationModal({
                   {person.phone && (
                     <span className="flex items-center gap-1.5 truncate">
                       <Phone size={14} className="shrink-0" aria-hidden="true" />
-                      <span className="truncate">{person.phone}</span>
+                      <span className="truncate">{displayPhone(person.phone)}</span>
                     </span>
                   )}
                 </div>
@@ -377,7 +378,7 @@ export default function ReviewVerificationModal({
                         <div className="p-3 rounded-ui bg-blue-500/5 border border-blue-500/20 text-xs text-[var(--color-ink-muted)] space-y-1">
                           <div className="flex justify-between gap-2">
                             <span className="font-semibold text-[var(--color-ink)]">{driver.full_name}</span>
-                            <span className="font-mono">{driver.phone}</span>
+                            <span className="font-mono">{displayPhone(driver.phone)}</span>
                           </div>
                           <div className="flex justify-between gap-2">
                             <span>

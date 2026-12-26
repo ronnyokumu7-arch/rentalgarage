@@ -4,9 +4,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Envelope, Phone, User } from "@phosphor-icons/react";
+import { Envelope, User } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
 import Modal from "@/components/ui/Modal";
+import PhoneField from "@/components/forms/PhoneField";
 import TextField from "@/components/forms/TextField";
 import InviteLinkPanel from "@/components/agency-partners/shared/InviteLinkPanel";
 import { usePartnerAction } from "@/hooks/agency-partners/usePartnerAction";
@@ -108,13 +109,10 @@ export default function InvitePartnerModal({ open, onClose }: { open: boolean; o
         error={action.fieldErrors.email}
         hint="They'll sign in with this email."
       />
-      <TextField
+      <PhoneField
         label="Phone"
-        type="tel"
-        icon={Phone}
-        autoComplete="off"
         value={values.phone_number}
-        onChange={set("phone_number")}
+        onChange={(value) => setValues((v) => ({ ...v, phone_number: value }))}
         error={action.fieldErrors.phone_number}
       />
     </FormModal>

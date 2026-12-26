@@ -18,8 +18,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import Flatpickr from "react-flatpickr";
 import "flatpickr/dist/flatpickr.min.css";
-import PhoneInput from "react-phone-number-input";
-import "react-phone-number-input/style.css";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 
 export interface UserInvitePreview {
   tenant_name: string;
@@ -235,13 +234,9 @@ export default function NewUserForm({
             </div>
             <div>
               <label className={labelClass}>Phone Number</label>
-              <PhoneInput
-                international
-                defaultCountry="KE"
+              <PhoneNumberInput
                 value={formData.phone_number}
-                onChange={(value) => updateField("phone_number", value || "")}
-                placeholder="+254 712 345678"
-                className="phone-input-custom"
+                onChange={(value) => updateField("phone_number", value)}
               />
             </div>
             <div className="sm:col-span-2">

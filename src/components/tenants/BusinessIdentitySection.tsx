@@ -16,6 +16,8 @@ import {
 import toast from "@/lib/notifications";
 import { tenantProfileApi } from "@/lib/api/tenant-profile";
 import type { Tenant } from "@/lib/types";
+import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
+import { displayPhone } from "@/lib/phone";
 
 interface BusinessIdentitySectionProps {
   tenant: Tenant;
@@ -162,18 +164,20 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
 
         {/* Phone Number */}
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-[var(--color-ink-muted)] uppercase tracking-wider flex items-center gap-1.5">
+          <label
+            htmlFor="business-phone"
+            className="text-xs font-medium text-[var(--color-ink-muted)] uppercase tracking-wider flex items-center gap-1.5"
+          >
             <Phone size={12} aria-hidden="true" /> Phone Number
           </label>
           {isEditing ? (
-            <input
-              type="tel"
+            <PhoneNumberInput
+              id="business-phone"
               value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-              className="w-full px-3 py-2 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+              onChange={(value) => setFormData({ ...formData, phone: value })}
             />
           ) : (
-            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{formData.phone || "—"}</p>
+            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{displayPhone(formData.phone) || "—"}</p>
           )}
         </div>
 

@@ -9,6 +9,7 @@ import { roleLabel } from "@/lib/profile/roles";
 import { ADMIN_DEPARTMENT } from "@/lib/team/jobTitles";
 import type { User } from "@/lib/types";
 import { memberEmail, NO_EMAIL_YET } from "@/lib/team/memberEmail";
+import { displayPhone } from "@/lib/phone";
 
 interface Props {
   user: User;
@@ -30,7 +31,7 @@ export default function TeamMemberDetailsCard({ user, agencyName, onEdit }: Prop
         <dl className="-my-3 divide-y divide-surface-border">
           <ProfileFact label="Name" value={user.full_name} />
           <ProfileFact label="Email" value={memberEmail(user.email) ?? (user.email ? NO_EMAIL_YET : null)} />
-          <ProfileFact label="Phone" value={user.phone_number} />
+          <ProfileFact label="Phone" value={displayPhone(user.phone_number)} />
           <ProfileFact label="Role" value={roleLabel(user)} />
           {user.role === "tenant_staff" && <ProfileFact label="Department" value={department} />}
           <ProfileFact label="Job title" value={user.job_title} />
