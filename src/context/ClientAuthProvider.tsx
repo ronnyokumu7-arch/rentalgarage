@@ -40,11 +40,24 @@ const getToken = (): string | null => {
   return localStorage.getItem(CLIENT_TOKEN_KEY);
 };
 
+/** When the pass runs out (12 hours, or 30 days on a remembered device), read from the pass itself. */
+const passExpiry = (token: string): Date => {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    if (typeof payload.exp === "number") return new Date(payload.exp * 1000);
+  } catch {
+    // Not readable: fall back to the shortest pass.
+  }
+  return new Date(Date.now() + 12 * 60 * 60 * 1000);
+};
+
 const setToken = (token: string) => {
   if (typeof window === "undefined") return;
   localStorage.setItem(CLIENT_TOKEN_KEY, token);
   const isSecure = window.location.protocol === "https:";
-  const expires = new Date(Date.now() + 60 * 60 * 1000).toUTCString();
+  // The cookie is what requests read, so it must last exactly as long as the pass
+  // (it was 60 minutes, which signed clients out early).
+  const expires = passExpiry(token).toUTCString();
   document.cookie = `${CLIENT_TOKEN_KEY}=${encodeURIComponent(token)}; expires=${expires}; path=/; SameSite=Lax${isSecure ? "; Secure" : ""}`;
 };
 

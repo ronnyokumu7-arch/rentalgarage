@@ -66,6 +66,29 @@ const isClientPortalPath = (pathname: string): boolean => pathname === "/client"
 // This staff client must never redirect a partner to the staff or client login.
 const isPartnerPortalPath = (pathname: string): boolean => pathname === "/partner" || pathname.startsWith("/partner/");
 
+// One check at a time: a page firing several requests that all come back 401
+// asks the server once.
+let clientCheck: Promise<boolean> | null = null;
+
+/** Whether the client's pass still works: true unless the server says it's over (401/403)
+ *  or there's no pass. A network failure counts as live, so a blip never signs anyone out.
+ *  Uses plain axios, so it never loops back through the interceptor below. */
+function clientSessionIsLive(): Promise<boolean> {
+  const token = getCookie(CLIENT_TOKEN_KEY);
+  if (!token) return Promise.resolve(false);
+  clientCheck ??= axios
+    .get(`${env.NEXT_PUBLIC_API_URL}/clients/me`, { headers: { Authorization: `Bearer ${token}` }, timeout: 10000 })
+    .then(() => true)
+    .catch((err: AxiosError) => {
+      const status = err.response?.status;
+      return status !== 401 && status !== 403;
+    })
+    .finally(() => {
+      clientCheck = null;
+    });
+  return clientCheck;
+}
+
 /** The token a signed-in staff member or client sends, for callers outside axios. */
 export function getStoredToken(audience: "staff" | "client"): string | null {
   return getCookie(audience === "client" ? CLIENT_TOKEN_KEY : STAFF_TOKEN_KEY);
@@ -151,8 +174,11 @@ apiClient.interceptors.response.use(
     ) {
       originalRequest._retry = true;
 
-      // ── CLIENT PORTAL: no refresh tokens. Session is dead → client login. ──
+      // ── CLIENT PORTAL: no refresh tokens. One refused request isn't proof the
+      // session is over (it may be a page asking for something a client can't
+      // have), so ask the server first; only a dead session goes to the login. ──
       if (isClientPortal) {
+        if (await clientSessionIsLive()) return Promise.reject(error);
         clearCookie(CLIENT_TOKEN_KEY);
         localStorage.removeItem(CLIENT_TOKEN_KEY);
         setTimeout(() => {

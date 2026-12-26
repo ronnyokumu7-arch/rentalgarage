@@ -248,6 +248,14 @@ export const clientsApi = {
   /** The logged-in client's own profile (portal-safe fields only). */
   getMyProfile: () => apiClient.get<PortalClient>("/clients/me").then((r) => r.data),
 
+  /** A short-lived link to the client's own photo (the staff file links refuse a client pass).
+   *  Null when there's none; never toasts. */
+  getMyPhotoLink: () =>
+    apiClient
+      .get<{ url: string }>("/clients/me/photo/signed", { skipToast: true })
+      .then((r) => r.data.url)
+      .catch(() => null),
+
   /** Update the fields a client may change themselves. Returns the new profile. */
   updateMyProfile: (data: PortalProfileUpdate) =>
     apiClient.patch<PortalClient>("/clients/me", data).then((r) => r.data),

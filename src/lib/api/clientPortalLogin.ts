@@ -54,9 +54,16 @@ export const clientPortalLoginApi = {
       .post<LoginVerifyResult>("/clients/login/verify", { challenge_id, code, remember_device }, quiet)
       .then((r) => r.data),
 
-  /** Step 3. Open the chosen agency's account with the pass. */
+  /** Step 3. Open the chosen agency's account with the pass. A remembered device sends its
+   *  token: the server checks it, and a valid one keeps the client signed in for 30 days (else 12 hours). */
   complete: (ticket: string, tenant_id: number) =>
-    apiClient.post<PortalLoginResult>("/clients/login/complete", { ticket, tenant_id }, quiet).then((r) => r.data),
+    apiClient
+      .post<PortalLoginResult>(
+        "/clients/login/complete",
+        { ticket, tenant_id, device_token: rememberedDevice.get() },
+        quiet
+      )
+      .then((r) => r.data),
 
   /** "Forgot password": the same reply whether or not the email has an account. */
   forgotPassword: (email: string) =>

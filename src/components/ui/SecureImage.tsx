@@ -9,9 +9,12 @@ interface SecureImageProps {
   alt: string;
   className?: string;
   fallback?: ReactNode;
+  /** How to get the viewable link. Default: the staff file signing. The client portal
+   *  passes its own, as the staff route refuses a client's pass. */
+  sign?: (src: string) => Promise<string | null>;
 }
 
-export default function SecureImage({ src, alt, className, fallback = null }: SecureImageProps) {
+export default function SecureImage({ src, alt, className, fallback = null, sign = fetchSignedUrl }: SecureImageProps) {
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -21,7 +24,7 @@ export default function SecureImage({ src, alt, className, fallback = null }: Se
     setFailed(false);
     if (!src) return;
 
-    fetchSignedUrl(src).then((url) => {
+    sign(src).then((url) => {
       if (!cancelled) {
         if (url) setSignedUrl(url);
         else setFailed(true);
@@ -31,6 +34,7 @@ export default function SecureImage({ src, alt, className, fallback = null }: Se
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `sign` is fixed per use; only a new src reloads
   }, [src]);
 
   if (!src || failed || !signedUrl) return <>{fallback}</>;

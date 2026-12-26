@@ -7,7 +7,7 @@ import { format } from "date-fns";
 import ProfileHero, { type HeroFact } from "@/components/my-profile/ProfileHero";
 import Avatar from "@/components/ui/Avatar";
 import SecureImage from "@/components/ui/SecureImage";
-import type { PortalClient } from "@/lib/api/clients";
+import { clientsApi, type PortalClient } from "@/lib/api/clients";
 import type { ClientReadiness } from "@/lib/client-profile/readiness";
 
 const READY_WORDS = { strong: "Ready", good: "Almost ready", attention: "Not ready yet" } as const;
@@ -53,6 +53,7 @@ export default function OwnProfileHero({
         client.avatar_image ? (
           <SecureImage
             src={client.avatar_image}
+            sign={clientsApi.getMyPhotoLink}
             alt={name}
             className="h-24 w-24 rounded-full object-cover sm:h-28 sm:w-28"
             fallback={initials}
