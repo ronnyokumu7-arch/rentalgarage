@@ -114,8 +114,9 @@ export default function ClientActionsBar({ client, actions, onReview }: BarProps
   const name = [client.first_name, client.last_name].filter(Boolean).join(" ") || client.full_name;
   const suspended = client.status === "suspended";
 
+  // Phones size the buttons to the row (container); from sm up the row sizes to its buttons.
   return (
-    <div className="@container">
+    <div className="@container sm:[container-type:normal]">
       <div className="flex items-center gap-2 max-sm:gap-1.5">
         {digits && <ContactButtons digits={digits} name={name} fit="container" />}
         {!suspended && !client.is_archived && (

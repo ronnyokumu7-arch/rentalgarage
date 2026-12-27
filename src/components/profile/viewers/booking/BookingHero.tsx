@@ -17,6 +17,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import type { Booking, Client, Vehicle, Contract } from "@/lib/types";
 import { displayPhone } from "@/lib/phone";
+import PersonName from "@/components/ui/PersonName";
 
 interface BookingHeroProps {
   booking: Booking;
@@ -81,7 +82,7 @@ export default function BookingHero({
           <div className="space-y-1 sm:space-y-2 min-w-0 pt-0.5 sm:pt-1">
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
               <h2 className="text-sm sm:text-base font-bold text-[var(--color-ink)] truncate">
-                {client?.full_name || "Unknown Client"}
+                <PersonName name={client?.full_name} fallback="Unknown Client" />
               </h2>
               <span className="px-1.5 sm:px-2 py-0.5 rounded-ui sm:rounded-ui bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] text-3xs sm:text-2xs font-mono font-bold border border-[var(--color-surface-border)] shrink-0">
                 #{booking.booking_number}

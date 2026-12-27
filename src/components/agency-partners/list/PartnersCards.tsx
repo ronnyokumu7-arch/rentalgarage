@@ -15,6 +15,7 @@ import { statusOf, PARTNER_ACCOUNT_STATUS } from "@/lib/status";
 import { PARTNERS_PAGE_SIZE, type usePartnerListView } from "@/hooks/agency-partners/usePartnerListView";
 import { formatDay, partnerPath } from "@/lib/agency-partners/format";
 import type { PartnerListItem } from "@/lib/agency-partners/types";
+import PersonName from "@/components/ui/PersonName";
 
 interface PartnersCardsProps {
   view: ReturnType<typeof usePartnerListView>;
@@ -70,7 +71,9 @@ export default function PartnersCards({ view, loading, onInvite }: PartnersCards
             <div className="flex w-full items-center gap-3">
               <PartnerAvatar name={item.full_name} status={statusOf(PARTNER_ACCOUNT_STATUS, item.account_status)} />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-ink-primary truncate">{item.full_name}</p>
+                <p className="text-sm font-bold text-ink-primary truncate">
+                  <PersonName name={item.full_name} />
+                </p>
                 <p className="text-xs text-ink-muted truncate">{item.email}</p>
               </div>
               <CaretRight size={16} className="shrink-0 text-ink-subtle" aria-hidden="true" />

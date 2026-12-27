@@ -7,6 +7,7 @@ import Avatar from "@/components/ui/Avatar";
 import PortalCard from "@/components/partner/shared/PortalCard";
 import { formatMoney } from "@/lib/fleet/constants";
 import type { VehicleOwner } from "@/lib/api/vehicleProfile";
+import PersonName from "@/components/ui/PersonName";
 
 export default function VehicleOwnerCard({ owner }: { owner: VehicleOwner }) {
   const since = owner.earns_from ?? owner.assigned_at;
@@ -19,7 +20,7 @@ export default function VehicleOwnerCard({ owner }: { owner: VehicleOwner }) {
             href={`/dashboard/partners/${owner.partner_id}`}
             className="block truncate text-sm font-semibold text-ink-primary hover:text-primary hover:underline"
           >
-            {owner.full_name}
+            <PersonName name={owner.full_name} />
           </Link>
           {since && <p className="text-xs text-ink-muted">Earning since {format(new Date(since), "d MMM yyyy")}</p>}
         </div>

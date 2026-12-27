@@ -15,6 +15,7 @@ import { useSetPageHeader } from "@/context/page-header-context";
 import { useAgencyPartner } from "@/hooks/agency-partners/useAgencyPartner";
 import { usePrepareContract } from "@/hooks/agency-partners/usePrepareContract";
 import { partnerPath } from "@/lib/agency-partners/format";
+import { shortName } from "@/lib/person-name";
 
 export default function PrepareContractPage() {
   const partnerId = Number(useParams<{ id: string }>().id);
@@ -22,7 +23,7 @@ export default function PrepareContractPage() {
   const live = detail?.agreement?.status === "active";
   const prep = usePrepareContract(partnerId, live, Boolean(detail));
 
-  useSetPageHeader("Prepare contract", detail?.partner.full_name ?? "Partner");
+  useSetPageHeader("Prepare contract", shortName(detail?.partner.full_name) || "Partner");
 
   if (ready && !isAdmin) return <PartnersGate reason="not-admin" />;
   if (notFound) return <PartnersGate reason="not-found" />;

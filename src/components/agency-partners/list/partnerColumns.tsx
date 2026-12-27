@@ -11,6 +11,7 @@ import { COL } from "@/components/ui/tableColumns";
 import { displayPhone } from "@/lib/phone";
 import { Phone } from "@phosphor-icons/react/ssr";
 import type { PartnerListItem } from "@/lib/agency-partners/types";
+import PersonName from "@/components/ui/PersonName";
 
 function agreementText(p: PartnerListItem): string {
   if (p.agreement_status === "active") return `Since ${formatDay(p.agreement_starts_on)}`;
@@ -33,7 +34,7 @@ export const partnerColumns: ColumnDef<PartnerListItem, unknown>[] = [
         />
         <div className="min-w-0 flex flex-col">
           <TableLink href={partnerPath(row.original.id)}>
-            {row.original.full_name}
+            <PersonName name={row.original.full_name} />
           </TableLink>
           <p className="text-xs text-ink-muted truncate">{row.original.email}</p>
         </div>

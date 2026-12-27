@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { shortName } from "@/lib/person-name";
 
 export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
 export type AvatarStatus = "online" | "offline" | "away" | "busy";
@@ -30,12 +31,12 @@ const statusColors: Record<AvatarStatus, string> = {
   busy: "bg-danger ring-2 ring-surface-card",
 };
 
+/** First and last name's first letters, matching the two names shown on phones. */
 function getInitials(name: string) {
-  return name
+  return shortName(name)
     .split(" ")
     .map((w) => w[0])
     .join("")
-    .slice(0, 2)
     .toUpperCase();
 }
 

@@ -7,6 +7,7 @@ import AnchoredDropdown from "@/components/ui/AnchoredDropdown";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { DRIVER_STATUS, statusOf } from "@/lib/status";
 import { displayPhone } from "@/lib/phone";
+import PersonName from "@/components/ui/PersonName";
 
 interface DriverSearchProps {
   selectedDriverId: string;
@@ -97,7 +98,9 @@ export default function DriverSearch({
               >
                 <div className="flex items-start justify-between mb-1">
                   <div className="flex items-center gap-2">
-                    <div className="font-semibold text-sm text-[var(--color-ink)]">{driver.full_name}</div>
+                    <div className="font-semibold text-sm text-[var(--color-ink)]">
+                      <PersonName name={driver.full_name} />
+                    </div>
                     <StatusBadge {...statusOf(DRIVER_STATUS, driver.status)} size="sm" />
                   </div>
                   {selectedDriverId === driver.id.toString() && (

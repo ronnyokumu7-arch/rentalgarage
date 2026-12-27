@@ -45,6 +45,7 @@ export default function TeamMemberHero({ user, agencyName, protection, actions }
   return (
     <ProfileHero
       name={user.full_name}
+      person
       eyebrow={roleLabel(user)}
       subtitle={subtitle || undefined}
       facts={facts}

@@ -66,6 +66,7 @@ export default function ClientProfileHero({
   return (
     <ProfileHero
       name={name}
+      person
       eyebrow="Client"
       subtitle={ARRANGEMENT[client.driving_arrangement] ?? undefined}
       facts={facts(client)}

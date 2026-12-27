@@ -27,6 +27,7 @@ import { carChangeBlock } from "@/lib/agency-partners/car-changes";
 import { PARTNERS_PATH } from "@/lib/agency-partners/format";
 import { partnerReadiness } from "@/lib/agency-partners/readiness";
 import { signedContract } from "@/lib/partner-contract/format";
+import { shortName } from "@/lib/person-name";
 
 export default function PartnerDetailPage() {
   const params = useParams<{ id: string }>();
@@ -35,7 +36,7 @@ export default function PartnerDetailPage() {
   const dialogs = usePartnerDialogs();
   const contracts = usePartnerContracts(partnerId);
 
-  useSetPageHeader(detail?.partner.full_name ?? "Partner", "Agreement, cars and payouts");
+  useSetPageHeader(shortName(detail?.partner.full_name) || "Partner", "Agreement, cars and payouts");
 
   if (ready && !isAdmin) return <PartnersGate reason="not-admin" />;
   if (notFound) return <PartnersGate reason="not-found" />;

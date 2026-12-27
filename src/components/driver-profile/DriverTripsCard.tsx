@@ -12,6 +12,7 @@ import type { DriverTrip } from "@/lib/api/driverProfile";
 import { SERVICE_LABEL } from "@/lib/driver-profile/trips";
 import { formatPlate } from "@/lib/fleet/constants";
 import { BOOKING_STATUS, statusOf } from "@/lib/status";
+import PersonName from "@/components/ui/PersonName";
 
 function dates(t: DriverTrip) {
   const s = new Date(t.start_date);
@@ -71,7 +72,12 @@ export default function DriverTripsCard({ trips }: { trips: DriverTrip[] | null 
                     </p>
                     <p className="truncate text-xs text-ink-muted">
                       {dates(t)}
-                      {t.client_name ? ` · ${t.client_name}` : ""}
+                      {t.client_name && (
+                        <>
+                          {" · "}
+                          <PersonName name={t.client_name} />
+                        </>
+                      )}
                       {SERVICE_LABEL[t.service_type] ? ` · ${SERVICE_LABEL[t.service_type]}` : ""}
                     </p>
                   </div>

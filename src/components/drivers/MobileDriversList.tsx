@@ -19,6 +19,7 @@ import { driverStatusInfo } from "@/lib/drivers/shownStatus";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE } from "@/lib/status";
 import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
+import { shortName } from "@/lib/person-name";
 
 const PAY_LABELS: Record<string, string> = {
   commission: "Commission",
@@ -166,7 +167,7 @@ export default function MobileDriversList({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-sm font-bold text-[var(--color-ink)] truncate tracking-tight uppercase">
-                        {item.full_name}
+                        {shortName(item.full_name)}
                       </span>
                     </div>
                     <div className="flex items-center gap-1 mt-0.5">

@@ -36,6 +36,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { copyText } from "@/lib/utils/clipboard";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import { displayPhone } from "@/lib/phone";
+import PersonName from "@/components/ui/PersonName";
 
 // ─── Shared styles ───────────────────────────────────────────────────────────
 const inputClass =
@@ -641,7 +642,9 @@ function DriverCard({
           {driver.full_name.charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0">
-          <h3 className="font-bold text-ink font-display text-base leading-tight truncate">{driver.full_name}</h3>
+          <h3 className="font-bold text-ink font-display text-base leading-tight truncate">
+            <PersonName name={driver.full_name} />
+          </h3>
           <StatusBadge {...badge} size="sm" className="mt-1" />
         </div>
       </div>

@@ -15,6 +15,7 @@ import type { Client, Vehicle, DriverListItem, ServiceType, PricingResult } from
 import StatusBadge from "@/components/ui/StatusBadge";
 import { DRIVER_STATUS, statusOf } from "@/lib/status";
 import { displayPhone } from "@/lib/phone";
+import PersonName from "@/components/ui/PersonName";
 
 interface BookingSummaryProps {
   client: Client | undefined;
@@ -142,7 +143,9 @@ export default function BookingSummary({
             </div>
             <StatusBadge {...statusOf(DRIVER_STATUS, driver.status)} size="sm" />
           </div>
-          <div className="text-sm font-medium text-[var(--color-ink)] mb-1">{driver.full_name}</div>
+          <div className="text-sm font-medium text-[var(--color-ink)] mb-1">
+            <PersonName name={driver.full_name} />
+          </div>
           <div className="flex items-center gap-3 text-xs text-[var(--color-ink-muted)] flex-wrap">
             <div className="flex items-center gap-1">
               <Phone size={10} aria-hidden="true" />

@@ -86,6 +86,7 @@ export default function PartnerProfileHero({
   return (
     <ProfileHero
       name={partner.full_name}
+      person
       eyebrow="Partner"
       subtitle={partner.email}
       facts={facts(detail, contracts)}

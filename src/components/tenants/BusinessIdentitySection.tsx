@@ -18,6 +18,7 @@ import { tenantProfileApi } from "@/lib/api/tenant-profile";
 import type { Tenant } from "@/lib/types";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import { displayPhone } from "@/lib/phone";
+import { displayWebsite, websiteHref } from "@/lib/website";
 import LocationInput from "@/components/ui/LocationInput";
 
 interface BusinessIdentitySectionProps {
@@ -192,14 +193,28 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
           </label>
           {isEditing ? (
             <input
-              type="url"
+              type="text"
+              inputMode="url"
               value={formData.website}
               onChange={(e) => setFormData({ ...formData, website: e.target.value })}
               className="w-full px-3 py-2 rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
-              placeholder="https://example.com"
+              placeholder="www.website.com"
             />
           ) : (
-            <p className="text-sm font-medium text-[var(--color-ink)] py-2">{formData.website || "—"}</p>
+            <p className="text-sm font-medium py-2">
+              {formData.website ? (
+                <a
+                  href={websiteHref(formData.website)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[var(--color-primary)] hover:underline"
+                >
+                  {displayWebsite(formData.website)}
+                </a>
+              ) : (
+                <span className="text-[var(--color-ink)]">—</span>
+              )}
+            </p>
           )}
         </div>
 

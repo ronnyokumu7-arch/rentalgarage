@@ -42,6 +42,7 @@ export default function StaffProfileHero({ user, agencyName, protection }: Props
     <div className="space-y-3">
       <ProfileHero
         name={user.full_name}
+        person
         eyebrow={role}
         subtitle={subtitle}
         facts={facts}

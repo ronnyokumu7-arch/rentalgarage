@@ -23,6 +23,7 @@ import OverlayPortal from "@/components/ui/OverlayPortal";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { clientStatusInfo } from "@/lib/clients/shownStatus";
 import { displayPhone } from "@/lib/phone";
+import PersonName from "@/components/ui/PersonName";
 
 interface InlineClientViewerProps {
   client: Client;
@@ -98,7 +99,9 @@ export default function InlineClientViewer({ client, taskId, task, onRefresh: _o
               {client.full_name.charAt(0)}
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-bold text-[var(--color-ink)] truncate">{client.full_name}</h2>
+              <h2 className="text-sm sm:text-base font-bold text-[var(--color-ink)] truncate">
+                <PersonName name={client.full_name} />
+              </h2>
               <StatusBadge {...clientStatusInfo(client)} size="sm" />
             </div>
           </div>

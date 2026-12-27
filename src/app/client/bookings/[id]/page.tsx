@@ -22,6 +22,7 @@ import { clientsApi, type PortalBooking } from "@/lib/api/clients";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { BOOKING_STATUS, statusOf } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import PersonName from "@/components/ui/PersonName";
 
 type LoadError = "not_found" | "failed" | null;
 
@@ -215,7 +216,9 @@ export default function ClientBookingDetailsPage() {
                   {booking.driver.full_name.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-bold text-ink font-display text-base truncate">{booking.driver.full_name}</p>
+                  <p className="font-bold text-ink font-display text-base truncate">
+                    <PersonName name={booking.driver.full_name} />
+                  </p>
                   {booking.driver.phone && (
                     <div className="flex items-center gap-3 mt-1.5 text-xs text-ink-muted">
                       <span className="inline-flex items-center gap-1">

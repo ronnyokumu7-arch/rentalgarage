@@ -23,6 +23,7 @@ import type { ContractStatus } from "@/lib/types";
 import TableLink from "@/components/ui/TableLink";
 import { COL, flexCol } from "@/components/ui/tableColumns";
 import { displayPhone } from "@/lib/phone";
+import PersonName from "@/components/ui/PersonName";
 
 export type { ContractStatus } from "@/lib/types";
 
@@ -195,7 +196,7 @@ export default function ContractsTable({
                     <div className="flex items-center gap-1 mt-0.5">
                       <User size={10} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
                       <span className="text-2xs text-[var(--color-ink-muted)] truncate">
-                        {item.client_name || "Unassigned Client"}
+                        <PersonName name={item.client_name} fallback="Unassigned Client" />
                       </span>
                     </div>
                   </div>

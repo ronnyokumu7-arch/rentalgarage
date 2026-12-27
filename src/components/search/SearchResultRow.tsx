@@ -16,6 +16,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { BOOKING_STATUS, VEHICLE_STATUS, statusOf } from "@/lib/status";
 import { memberEmail } from "@/lib/team/memberEmail";
 import { displayPhone } from "@/lib/phone";
+import PersonName from "@/components/ui/PersonName";
 
 const formatDateShort = (dateStr: string): string => {
   if (!dateStr) return "—";
@@ -73,7 +74,9 @@ export function ClientResultRow({ result }: { result: ClientResult }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-sm font-semibold text-[var(--color-ink)] truncate">{result.full_name}</span>
+          <span className="text-sm font-semibold text-[var(--color-ink)] truncate">
+            <PersonName name={result.full_name} />
+          </span>
           <StatusBadge {...result.status_info} size="sm" />
         </div>
         <div className="flex items-center gap-2 mt-0.5 flex-wrap text-xs text-[var(--color-ink-muted)]">
@@ -116,7 +119,9 @@ export function BookingResultRow({ result }: { result: BookingResult }) {
         </div>
         <div className="flex items-center gap-2 mt-0.5 flex-wrap text-xs text-[var(--color-ink-muted)]">
           {result.client_name && (
-            <span className="truncate font-semibold text-[var(--color-ink)]">{result.client_name}</span>
+            <span className="truncate font-semibold text-[var(--color-ink)]">
+              <PersonName name={result.client_name} />
+            </span>
           )}
           {result.vehicle_plate && <span className="font-mono truncate">{result.vehicle_plate}</span>}
           {result.vehicle_name && <span className="truncate">{result.vehicle_name}</span>}

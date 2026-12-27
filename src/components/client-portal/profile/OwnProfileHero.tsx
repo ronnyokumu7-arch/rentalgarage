@@ -42,6 +42,7 @@ export default function OwnProfileHero({
   return (
     <ProfileHero
       name={name}
+      person
       eyebrow="Your profile"
       subtitle={`Renting with ${agency}`}
       facts={facts(client)}

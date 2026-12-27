@@ -1,3 +1,5 @@
+import { shortName } from "@/lib/person-name";
+
 export function normalizePersonName(name: string): string {
   return name
     .trim()
@@ -9,10 +11,7 @@ export function normalizePersonName(name: string): string {
     );
 }
 
+/** Two names only, first and last (see shortName), tidied to John Doe. */
 export function getClientDisplayName(name?: string | null): string {
-  return normalizePersonName(name ?? "")
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .join(" ");
+  return shortName(normalizePersonName(name ?? ""));
 }

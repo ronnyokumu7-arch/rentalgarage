@@ -37,6 +37,7 @@ import { getDueDateState } from "@/components/tasks/dueDateState";
 import type { Task, User } from "@/lib/types";
 import TableLink from "@/components/ui/TableLink";
 import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
+import PersonName from "@/components/ui/PersonName";
 
 interface TasksTabProps {
   tasks: Task[];
@@ -662,7 +663,9 @@ export default function TasksTab({
                           .toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-semibold truncate">{u.full_name}</p>
+                        <p className="font-semibold truncate">
+                          <PersonName name={u.full_name} />
+                        </p>
                         <p className="text-2xs text-[var(--color-ink-muted)] truncate">{u.job_title || u.role}</p>
                       </div>
                       <Check

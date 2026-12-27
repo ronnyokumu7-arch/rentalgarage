@@ -6,6 +6,7 @@ import { SignOut } from "@phosphor-icons/react";
 import Avatar from "@/components/ui/Avatar";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { usePartnerAuth } from "@/context/PartnerAuthProvider";
+import PersonName from "@/components/ui/PersonName";
 
 export default function PartnerAccountFooter() {
   const { partner, logout } = usePartnerAuth();
@@ -15,7 +16,9 @@ export default function PartnerAccountFooter() {
       <div className="flex items-center gap-3 px-2">
         <Avatar name={partner?.full_name} src={partner?.avatar_url} size="sm" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink-primary">{partner?.full_name ?? "Partner"}</p>
+          <p className="truncate text-sm font-semibold text-ink-primary">
+            <PersonName name={partner?.full_name} fallback="Partner" />
+          </p>
           <p className="truncate text-xs text-ink-muted">{partner?.email}</p>
         </div>
       </div>

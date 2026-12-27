@@ -27,6 +27,7 @@ import TableLink from "@/components/ui/TableLink";
 import { COL } from "@/components/ui/tableColumns";
 import { displayPhone } from "@/lib/phone";
 import { memberEmail, NO_EMAIL_YET } from "@/lib/team/memberEmail";
+import PersonName from "@/components/ui/PersonName";
 
 // Helpers
 const getRoleDisplay = (role: string, department?: string | null, jobTitle?: string | null) => {
@@ -225,7 +226,9 @@ export default function UsersTable({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold text-[var(--color-ink)] truncate">{item.full_name}</span>
+                      <span className="text-xs font-bold text-[var(--color-ink)] truncate">
+                        <PersonName name={item.full_name} />
+                      </span>
                     </div>
                     {/* The role, as in the desktop Role column (no department). */}
                     {(() => {
@@ -341,7 +344,9 @@ export default function UsersTable({
                       <UserIcon size={16} aria-hidden="true" />
                     </div>
                     <div className="flex min-w-0 flex-col">
-                      <TableLink href={`/dashboard/users/${user.id}`}>{user.full_name}</TableLink>
+                      <TableLink href={`/dashboard/users/${user.id}`}>
+                        <PersonName name={user.full_name} />
+                      </TableLink>
                       {email ? (
                         <TableLink variant="contact" href={`mailto:${email}`} className="text-xs">
                           {email}

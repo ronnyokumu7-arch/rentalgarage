@@ -20,6 +20,7 @@ import Label from "@/components/ui/Label";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AGENCY_REQUEST_STATUS, statusOf } from "@/lib/status";
 import type { AgencyRequest } from "@/lib/api/agencyRequests";
+import PersonName from "@/components/ui/PersonName";
 
 interface AgencyRequestCardProps {
   request: AgencyRequest;
@@ -45,7 +46,7 @@ export default function AgencyRequestCard({ request, saving, onReject, onReopen 
           <div className="min-w-0">
             <h3 className="font-display text-base font-bold text-ink-primary break-words">{request.agency_name}</h3>
             <p className="text-sm text-ink-muted">
-              {request.contact_name} · asked {when(request.created_at)}
+              <PersonName name={request.contact_name} /> · asked {when(request.created_at)}
             </p>
           </div>
         </div>

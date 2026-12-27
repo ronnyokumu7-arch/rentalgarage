@@ -20,6 +20,7 @@ import toast from "@/lib/notifications";
 import Pagination from "@/components/ui/Pagination";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { copyText } from "@/lib/utils/clipboard";
+import PersonName from "@/components/ui/PersonName";
 
 export default function InvoicesTab() {
   const {
@@ -213,7 +214,9 @@ export default function InvoicesTab() {
                 >
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 min-w-0">
-                      <span className="text-sm font-semibold text-ink-primary truncate">{quotation.client_name}</span>
+                      <span className="text-sm font-semibold text-ink-primary truncate">
+                        <PersonName name={quotation.client_name} />
+                      </span>
                       <span className="text-xs font-mono text-ink-muted flex-shrink-0">
                         {quotation.quotation_number}
                       </span>

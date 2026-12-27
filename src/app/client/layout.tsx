@@ -20,6 +20,7 @@ import {
   WarningCircle,
   X,
 } from "@phosphor-icons/react";
+import PersonName from "@/components/ui/PersonName";
 
 // ─── Navigation Configuration ────────────────────────────────────────────────
 const NAV_ITEMS = [
@@ -108,7 +109,9 @@ function ClientSidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                 {client?.full_name?.charAt(0).toUpperCase() || "C"}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-ink-primary truncate">{client?.full_name || "Client"}</p>
+                <p className="text-sm font-semibold text-ink-primary truncate">
+                  <PersonName name={client?.full_name} fallback="Client" />
+                </p>
                 <p className="text-xs text-ink-muted truncate">{client?.email || client?.phone || "No email"}</p>
               </div>
             </div>

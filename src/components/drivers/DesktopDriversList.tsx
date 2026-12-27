@@ -19,6 +19,7 @@ import TableLink from "@/components/ui/TableLink";
 import { COL } from "@/components/ui/tableColumns";
 import { displayPhone } from "@/lib/phone";
 import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
+import PersonName from "@/components/ui/PersonName";
 
 /* — same helpers — */
 const PAY_LABELS: Record<string, string> = {
@@ -166,7 +167,9 @@ export default function DesktopDriversList({
                         <User size={16} weight="regular" aria-hidden="true" />
                       </div>
                       <div className="min-w-0 flex flex-col">
-                        <TableLink href={`/dashboard/drivers/${driver.id}`}>{driver.full_name}</TableLink>
+                        <TableLink href={`/dashboard/drivers/${driver.id}`}>
+                          <PersonName name={driver.full_name} />
+                        </TableLink>
                       </div>
                     </div>
                   );

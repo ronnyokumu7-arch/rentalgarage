@@ -28,6 +28,7 @@ import { useAgencyPartner } from "@/hooks/agency-partners/useAgencyPartner";
 import { usePartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import { partnerPath } from "@/lib/agency-partners/format";
 import { AGENCY_CONTRACT_STATUS, signedContract } from "@/lib/partner-contract/format";
+import { shortName } from "@/lib/person-name";
 
 export default function AgencyContractPage() {
   const params = useParams<{ id: string; contractId: string }>();
@@ -43,7 +44,7 @@ export default function AgencyContractPage() {
   const editing = changingWording && canChange;
   const wording = useAgencyContractWording(partnerId, contract, editing);
 
-  useSetPageHeader(contract?.reference ?? "Contract", detail?.partner.full_name ?? "Partner");
+  useSetPageHeader(contract?.reference ?? "Contract", shortName(detail?.partner.full_name) || "Partner");
 
   if (ready && !isAdmin) return <PartnersGate reason="not-admin" />;
   if (notFound) return <PartnersGate reason="not-found" />;

@@ -30,6 +30,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { LABEL_PILL } from "@/components/ui/labelStyle";
 import { displayPhone } from "@/lib/phone";
 import type { StatusTone } from "@/lib/status";
+import PersonName from "@/components/ui/PersonName";
 
 export interface ActivityData {
   id: number | string;
@@ -211,7 +212,9 @@ export default function UnifiedActivityCard({ activity, onCardClick }: UnifiedAc
           <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs">
             <User size={12} className="shrink-0 text-ink-subtle" aria-hidden="true" />
             {activity.client_name && (
-              <span className="truncate font-semibold text-ink-secondary">{activity.client_name}</span>
+              <span className="truncate font-semibold text-ink-secondary">
+                <PersonName name={activity.client_name} />
+              </span>
             )}
             {activity.client_phone && (
               <span className="shrink-0 text-ink-muted">

@@ -10,6 +10,7 @@ import type { Icon } from "@phosphor-icons/react";
 import { LABEL_PILL } from "@/components/ui/labelStyle";
 import { displayPhone } from "@/lib/phone";
 import type { StatusTone } from "@/lib/status";
+import PersonName from "@/components/ui/PersonName";
 
 /** Text colour for the urgency on the right, per tone. */
 const URGENCY_TEXT: Record<StatusTone, string> = {
@@ -70,7 +71,7 @@ export default function AttentionRow({
         {(person?.name || phone) && (
           <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs">
             <User size={12} className="shrink-0 text-ink-subtle" aria-hidden="true" />
-            {person?.name && <span className="truncate font-semibold text-ink-secondary">{person.name}</span>}
+            {person?.name && <span className="truncate font-semibold text-ink-secondary"><PersonName name={person.name} /></span>}
             {phone && (
               <span className="shrink-0 text-ink-muted">
                 {person?.name ? "· " : ""}

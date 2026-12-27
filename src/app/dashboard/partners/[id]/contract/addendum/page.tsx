@@ -15,6 +15,7 @@ import { useSetPageHeader } from "@/context/page-header-context";
 import { useAgencyPartner } from "@/hooks/agency-partners/useAgencyPartner";
 import { renewalFirstDay, usePrepareAddendum } from "@/hooks/agency-partners/usePrepareAddendum";
 import { partnerPath } from "@/lib/agency-partners/format";
+import { shortName } from "@/lib/person-name";
 
 export default function PrepareAddendumPage() {
   const partnerId = Number(useParams<{ id: string }>().id);
@@ -22,7 +23,7 @@ export default function PrepareAddendumPage() {
   const prep = usePrepareAddendum(partnerId, Boolean(detail));
   const terms = prep.preview.data?.terms;
 
-  useSetPageHeader("Prepare add-on", detail?.partner.full_name ?? "Partner");
+  useSetPageHeader("Prepare add-on", shortName(detail?.partner.full_name) || "Partner");
 
   if (ready && !isAdmin) return <PartnersGate reason="not-admin" />;
   if (notFound) return <PartnersGate reason="not-found" />;

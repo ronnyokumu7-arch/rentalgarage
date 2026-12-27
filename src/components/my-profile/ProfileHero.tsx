@@ -4,6 +4,7 @@
 import type { ReactNode } from "react";
 import type { Icon } from "@phosphor-icons/react";
 import ProtectionRing from "@/components/my-profile/ProtectionRing";
+import PersonName from "@/components/ui/PersonName";
 import type { AccountProtection } from "@/hooks/my-profile/useAccountProtection";
 
 export interface HeroFact {
@@ -18,6 +19,8 @@ export interface HeroFact {
 
 interface ProfileHeroProps {
   name: string;
+  /** A person's profile: on phones only their first and last name show. */
+  person?: boolean;
   /** The round photo (or initials). */
   photo: ReactNode;
   /** e.g. a "change photo" button, placed on the photo. */
@@ -71,6 +74,7 @@ function FactPill({ fact, className = "" }: { fact: HeroFact; className?: string
 
 export default function ProfileHero({
   name,
+  person = false,
   photo,
   photoAction,
   eyebrow,
@@ -146,7 +150,7 @@ export default function ProfileHero({
           <div className="flex min-w-0 flex-1 items-center gap-3 sm:pb-1">
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-2xl font-bold tracking-tight text-ink-primary sm:text-3xl" title={name}>
-                {name}
+                {person ? <PersonName name={name} /> : name}
               </h1>
               {subtitle && (
                 <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">

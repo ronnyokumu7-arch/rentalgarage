@@ -24,6 +24,7 @@ import {
 import { useBusinessSettings } from "@/hooks/settings/useBusinessSettings";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import { displayPhone } from "@/lib/phone";
+import { displayWebsite, websiteHref } from "@/lib/website";
 import SignaturePad, { SignaturePadRef } from "@/components/public-docs/SignaturePad";
 import LocationInput from "@/components/ui/LocationInput";
 
@@ -137,12 +138,12 @@ export default function BusinessProfileSettings() {
                   label="Website"
                   icon={Globe}
                   editing={editingSection === "company"}
-                  type="url"
+                  inputMode="url"
                   link
-                  display={s.businessData.website}
+                  display={displayWebsite(s.businessData.website)}
                   register={s.register("website")}
                   error={s.errors.website}
-                  placeholder="website.com or https://www.website.com"
+                  placeholder="www.website.com"
                   className="md:col-span-2"
                 />
                 <Field
@@ -543,6 +544,7 @@ function Field({
   register,
   error,
   type = "text",
+  inputMode,
   placeholder = "",
   mono = false,
   link = false,
@@ -556,6 +558,7 @@ function Field({
   register: any;
   error?: any;
   type?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   placeholder?: string;
   mono?: boolean;
   link?: boolean;
@@ -580,7 +583,7 @@ function Field({
             {control ? (
               control(inputClass)
             ) : (
-              <input type={type} placeholder={placeholder} className={inputClass} {...register} />
+              <input type={type} inputMode={inputMode} placeholder={placeholder} className={inputClass} {...register} />
             )}
           </div>
           {error && (
@@ -595,7 +598,7 @@ function Field({
           {display ? (
             link ? (
               <a
-                href={`https://${display.replace(/^https?:\/\//i, "")}`}
+                href={websiteHref(display)}
                 target="_blank"
                 rel="noreferrer"
                 className="text-sm text-[var(--color-primary)] font-medium hover:underline truncate"

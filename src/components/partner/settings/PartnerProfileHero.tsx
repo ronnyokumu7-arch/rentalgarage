@@ -32,6 +32,7 @@ export default function PartnerProfileHero({ partner, agencyName, protection }: 
   return (
     <ProfileHero
       name={partner.full_name}
+      person
       photo={<Avatar name={partner.full_name} src={partner.avatar_url} size="2xl" />}
       eyebrow={agencyName ? `Partner of ${agencyName}` : "Partner account"}
       subtitle={partner.email}

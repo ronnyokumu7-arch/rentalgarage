@@ -21,6 +21,7 @@ import { useGlobalSearch, type SearchScope } from "@/hooks/useGlobalSearch";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { BOOKING_STATUS, VEHICLE_STATUS, statusOf, type StatusInfo } from "@/lib/status";
 import OverlayPortal from "@/components/ui/OverlayPortal";
+import { shortName } from "@/lib/person-name";
 
 /* ──────────────────────────────────────────────────────────────────────
    Config
@@ -358,7 +359,7 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
                       iconColor="text-ink-muted"
                       primary={b.booking_number ?? `BK-${b.id}`}
                       secondary={[
-                        b.client_name,
+                        shortName(b.client_name),
                         b.vehicle_plate,
                         b.vehicle_name,
                         formatDateRange(b.start_date, b.end_date),
@@ -386,7 +387,7 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
                       key={`client-${c.id}`}
                       icon={Users}
                       iconColor="text-ink-muted"
-                      primary={c.full_name}
+                      primary={shortName(c.full_name)}
                       secondary={[c.phone, c.email, c.id_number ? `ID ${c.id_number}` : null]
                         .filter(Boolean)
                         .join(" · ")}

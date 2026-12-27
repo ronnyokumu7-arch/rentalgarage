@@ -64,6 +64,7 @@ export default function DriverProfileHero({
   return (
     <ProfileHero
       name={driver.full_name}
+      person
       eyebrow="Driver"
       subtitle={EMPLOYMENT_LABEL[driver.employment_type]}
       facts={facts(driver)}

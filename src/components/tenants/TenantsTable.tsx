@@ -36,6 +36,7 @@ import { AVATAR_TONE, type StatusInfo } from "@/lib/status";
 import TableLink from "@/components/ui/TableLink";
 import Button from "@/components/ui/Button";
 import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
+import PersonName from "@/components/ui/PersonName";
 
 const STATUS_OPTIONS: FilterOption[] = [
   { label: "Active", value: "ACTIVE" },
@@ -336,7 +337,7 @@ export function TenantsTable({
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-1.5 truncate">
                     <User size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
-                    <span className="truncate">{item.admin_name || "Not Set"}</span>
+                    <span className="truncate"><PersonName name={item.admin_name} fallback="Not Set" /></span>
                   </div>
                   <div className="flex items-center gap-1.5 truncate">
                     <Phone size={12} className="text-[var(--color-ink-subtle)] flex-shrink-0" aria-hidden="true" />
@@ -428,7 +429,7 @@ export function TenantsTable({
                   <div className="space-y-1.5 text-xs text-[var(--color-ink-muted)]">
                     <div className="flex items-center gap-1.5">
                       <User size={12} className="text-[var(--color-ink-subtle)]" aria-hidden="true" />
-                      <span>{row.original.admin_name || "Not Set"}</span>
+                      <span><PersonName name={row.original.admin_name} fallback="Not Set" /></span>
                     </div>
                     {row.original.admin_phone ? (
                       <TableLink

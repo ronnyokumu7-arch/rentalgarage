@@ -12,6 +12,7 @@ import { displayPhone, phoneDigits } from "@/lib/client-profile/format";
 import { formatPlate } from "@/lib/fleet/constants";
 import { vehicleStatus } from "@/lib/status";
 import type { Booking } from "@/lib/types";
+import PersonName from "@/components/ui/PersonName";
 
 function Shell({
   id,
@@ -106,7 +107,9 @@ export function BookingDriverCard({ booking }: { booking: Booking }) {
       <>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-base font-bold text-ink-primary">{driver.full_name}</p>
+            <p className="truncate text-base font-bold text-ink-primary">
+              <PersonName name={driver.full_name} />
+            </p>
             <p className="truncate text-sm text-ink-muted">{displayPhone(driver.phone) ?? "No phone added"}</p>
           </div>
           <Contact name={driver.full_name} phone={driver.phone} />
@@ -120,7 +123,9 @@ export function BookingDriverCard({ booking }: { booking: Booking }) {
     body = (
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-base font-bold text-ink-primary">{own.client_driver_name}</p>
+          <p className="truncate text-base font-bold text-ink-primary">
+            <PersonName name={own.client_driver_name} />
+          </p>
           <p className="truncate text-sm text-ink-muted">The client&apos;s own driver</p>
         </div>
         <Contact name={own.client_driver_name} phone={own.client_driver_phone} />
