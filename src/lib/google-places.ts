@@ -4,14 +4,21 @@
 // The key is NEXT_PUBLIC_GOOGLE_MAPS_API_KEY. It is visible in the browser by
 // design (Google's Maps keys always are); it is protected by its restrictions in
 // Google Cloud: only our web addresses, only the Places API, with a budget alert.
-// Without a key, or if Google can't be reached, the boxes work as plain text.
+// Without a key, suggestions come from OpenStreetMap instead (a stopgap until
+// the key is set: its usage policy discourages search-as-you-type). If the
+// search service can't be reached, the boxes work as plain text.
 //
 // Results lean towards Kenya (where our agencies are today) without leaving out
 // other countries.
 
 const API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
 
-export const placeSearchAvailable = API_KEY.length > 0;
+const USE_GOOGLE = API_KEY.length > 0;
+
+/** Whose suggestions these are; the dropdown credits them. */
+export const placeSource: "google" | "openstreetmap" = USE_GOOGLE ? "google" : "openstreetmap";
+
+export const placeSearchAvailable = true;
 
 /** Kenya's outline: results inside it rank first; places elsewhere still show. */
 const KENYA = { south: -4.72, west: 33.9, north: 5.03, east: 41.91 };
@@ -78,7 +85,7 @@ function loadPlaces(): Promise<PlacesLibrary> {
  * types towards one place. Start a new one after a place is picked.
  */
 export async function newPlaceSession(): Promise<object | null> {
-  if (!placeSearchAvailable) return null;
+  if (!USE_GOOGLE) return null;
   try {
     const lib = await loadPlaces();
     return new lib.AutocompleteSessionToken();
@@ -88,7 +95,7 @@ export async function newPlaceSession(): Promise<object | null> {
 }
 
 export async function searchPlaces(input: string, session: object | null): Promise<PlaceSuggestion[]> {
-  if (!placeSearchAvailable) return [];
+  if (!USE_GOOGLE) return searchOpenStreetMap(input);
   const lib = await loadPlaces();
   const { suggestions } = await lib.AutocompleteSuggestion.fetchAutocompleteSuggestions({
     input,
@@ -100,5 +107,18 @@ export async function searchPlaces(input: string, session: object | null): Promi
     const full = p?.text?.text?.trim();
     if (!p || !full) return [];
     return [{ id: p.placeId, main: p.mainText?.text || full, secondary: p.secondaryText?.text || "", full }];
+  });
+}
+
+// ── Stopgap without a Google key: OpenStreetMap (what the boxes used before) ──
+async function searchOpenStreetMap(input: string): Promise<PlaceSuggestion[]> {
+  const res = await fetch(
+    `https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=en&q=${encodeURIComponent(input)}`
+  );
+  if (!res.ok) return [];
+  const rows: { place_id: number; display_name: string }[] = await res.json();
+  return rows.map((row) => {
+    const [main, ...rest] = row.display_name.split(", ");
+    return { id: String(row.place_id), main, secondary: rest.join(", "), full: row.display_name };
   });
 }

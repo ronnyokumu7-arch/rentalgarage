@@ -1,13 +1,20 @@
 // src/components/ui/LocationInput.tsx
 // A text box for places and addresses that suggests real places as you type
-// (Google Places; see lib/google-places). Saves plain text, exactly like a normal
-// text box: picking a suggestion fills in its full name, and anything typed by
-// hand is kept as typed. Without Google it is simply a text box.
+// (Google Places, or OpenStreetMap until the Google key is set; see
+// lib/google-places). Saves plain text, exactly like a normal text box: picking a
+// suggestion fills in its full name, and anything typed by hand is kept as typed.
+// If the search can't be reached it is simply a text box.
 "use client";
 
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes } from "react";
 import { MapPin } from "@phosphor-icons/react/ssr";
-import { newPlaceSession, placeSearchAvailable, searchPlaces, type PlaceSuggestion } from "@/lib/google-places";
+import {
+  newPlaceSession,
+  placeSearchAvailable,
+  placeSource,
+  searchPlaces,
+  type PlaceSuggestion,
+} from "@/lib/google-places";
 
 const MIN_LETTERS = 3;
 const PAUSE_MS = 300;
@@ -151,24 +158,31 @@ export default function LocationInput({ value, onChange, onFocus, onKeyDown, ...
               </li>
             ))}
           </ul>
-          {/* Google requires its mark wherever its place suggestions are shown without a map. */}
+          {/* Credit the source: Google requires its mark when its suggestions show without a map;
+              OpenStreetMap's licence requires a credit line. */}
           <div className="flex justify-end border-t border-[var(--color-surface-border)] px-3 py-1.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://maps.gstatic.com/mapfiles/api-3/images/powered-by-google-on-white3.png"
-              alt="Powered by Google"
-              width={144}
-              height={18}
-              className="h-[18px] w-auto dark:hidden"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://maps.gstatic.com/mapfiles/api-3/images/powered-by-google-on-non-white3.png"
-              alt="Powered by Google"
-              width={144}
-              height={18}
-              className="hidden h-[18px] w-auto dark:block"
-            />
+            {placeSource === "openstreetmap" ? (
+              <span className="text-2xs text-[var(--color-ink-subtle)]">© OpenStreetMap contributors</span>
+            ) : (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="https://maps.gstatic.com/mapfiles/api-3/images/powered-by-google-on-white3.png"
+                  alt="Powered by Google"
+                  width={144}
+                  height={18}
+                  className="h-[18px] w-auto dark:hidden"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="https://maps.gstatic.com/mapfiles/api-3/images/powered-by-google-on-non-white3.png"
+                  alt="Powered by Google"
+                  width={144}
+                  height={18}
+                  className="hidden h-[18px] w-auto dark:block"
+                />
+              </>
+            )}
           </div>
         </div>
       )}
