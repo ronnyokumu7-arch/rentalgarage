@@ -22,7 +22,10 @@ export const tenantProfileApi = {
   create: async (payload: TenantProfilePayload): Promise<TenantProfile> => {
     return apiClient.post<TenantProfile>("/tenant-profile/", payload).then((r) => r.data);
   },
-  update: async (payload: TenantProfilePayload): Promise<TenantProfile> => {
-    return apiClient.patch<TenantProfile>("/tenant-profile/", payload).then((r) => r.data);
+  /** `tenantId`: the platform team editing one agency's profile; agencies leave it out. */
+  update: async (payload: TenantProfilePayload, tenantId?: number): Promise<TenantProfile> => {
+    return apiClient
+      .patch<TenantProfile>("/tenant-profile/", payload, tenantId ? { params: { tenant_id: tenantId } } : undefined)
+      .then((r) => r.data);
   },
 };

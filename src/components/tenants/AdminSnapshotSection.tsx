@@ -7,6 +7,7 @@ import {
   WarningCircle as AlertCircle,
   NotePencil as Edit3,
 } from "@phosphor-icons/react/ssr";
+import { displayPhone as formatPhone } from "@/lib/phone";
 import type { Tenant } from "@/lib/types";
 
 interface AdminSnapshotSectionProps {
@@ -39,34 +40,34 @@ export function AdminSnapshotSection({ tenant, onChangeEmailClick }: AdminSnapsh
   // This ensures we display the actual administrator's personal details, not the business profile.
   const displayName = tenant.admin_name || "—";
   const displayEmail = tenant.admin_email || tenant.email || "—"; // Fallback to base tenant email only as a safety net
-  const displayPhone = tenant.admin_phone || "—";
+  const displayPhone = tenant.admin_phone ? formatPhone(tenant.admin_phone) : "—";
 
   return (
     <div className="bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden h-full flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/30">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--color-surface-border)] bg-[var(--color-surface-hover)]/30">
         <div className="flex items-center gap-3">
-          <div className="p-1.5 rounded-ui bg-amber-500/10 text-amber-500">
-            <Shield size={16} aria-hidden="true" />
+          <div className="p-2 rounded-ui bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+            <Shield size={18} aria-hidden="true" />
           </div>
           <div>
             <h2 className="text-sm font-semibold text-[var(--color-ink)]">Administrator Account</h2>
-            <p className="text-xs text-[var(--color-ink-muted)] leading-none mt-0.5">Primary workspace contact</p>
+            <p className="text-xs text-[var(--color-ink-muted)]">Primary workspace contact</p>
           </div>
         </div>
 
         {/* Premium Outline Button */}
         <button
           onClick={onChangeEmailClick}
-          className="group flex items-center gap-2 px-3 py-1.5 rounded-ui text-xs font-bold text-amber-500 bg-amber-500/5 hover:bg-amber-500/10 border border-amber-500/20 hover:border-amber-500/40 transition-all"
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-1.5 rounded-ui text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 transition-colors"
         >
-          <Edit3 size={14} className="group-hover:rotate-12 transition-transform" aria-hidden="true" />
-          Update Email
+          <Edit3 size={14} aria-hidden="true" />
+          Change email
         </button>
       </div>
 
       {/* Body */}
-      <div className="p-5 flex-1 flex flex-col gap-5">
+      <div className="p-6 flex-1 flex flex-col gap-5">
         {/* Admin Details Grid */}
         <div className="space-y-4">
           {/* Name */}
@@ -100,13 +101,13 @@ export function AdminSnapshotSection({ tenant, onChangeEmailClick }: AdminSnapsh
         {/* Audit Trail Info */}
         {emailChangeInfo && (
           <div className="pt-4 border-t border-[var(--color-surface-border)]">
-            <div className="flex items-start gap-2 p-3 rounded-ui bg-amber-500/5 border border-amber-500/10">
-              <AlertCircle size={14} className="text-amber-500 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="flex items-start gap-2 p-3 rounded-ui bg-warning-bg border border-warning-border">
+              <AlertCircle size={14} className="text-warning-text flex-shrink-0 mt-0.5" aria-hidden="true" />
               <div className="space-y-0.5">
-                <p className="text-2xs font-bold text-amber-500/90">
+                <p className="text-2xs font-bold text-warning-text">
                   Last changed: {emailChangeInfo.date} ({emailChangeInfo.daysSince}d ago)
                 </p>
-                <p className="text-2xs text-amber-500/70 leading-relaxed">
+                <p className="text-2xs text-warning-text/80 leading-relaxed">
                   24-hour cooldown enforced between changes for security.
                 </p>
               </div>

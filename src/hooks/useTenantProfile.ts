@@ -1,10 +1,11 @@
 // src/hooks/useTenantProfile.ts
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { tenantsApi } from "@/lib/api/tenants";
 import type { Tenant } from "@/lib/types";
 
 // Define the exact tabs we support for strict typing
 export type TenantProfileTab = "profile" | "subscription" | "health";
+const TABS: TenantProfileTab[] = ["profile", "subscription", "health"];
 
 export interface UseTenantProfileReturn {
   tenant: Tenant | null;
@@ -24,22 +25,38 @@ export function useTenantProfile(tenantId: number | string): UseTenantProfileRet
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TenantProfileTab>("profile");
+  /** Re-reads after a save keep the page on screen; only the first load shows the skeleton. */
+  const loadedFor = useRef<number | string | null>(null);
+
+  // ?tab=health or #health (the header's health ring) opens that tab.
+  useEffect(() => {
+    const pick = () => {
+      const wanted = new URLSearchParams(window.location.search).get("tab") || window.location.hash.slice(1);
+      if (TABS.includes(wanted as TenantProfileTab)) setActiveTab(wanted as TenantProfileTab);
+    };
+    pick();
+    window.addEventListener("hashchange", pick);
+    return () => window.removeEventListener("hashchange", pick);
+  }, []);
 
   const fetchTenant = useCallback(async () => {
     if (!tenantId) return;
 
-    setIsLoading(true);
+    const silent = loadedFor.current === tenantId;
+    if (!silent) setIsLoading(true);
     setError(null);
 
     try {
       // Fetches the full tenant object including the nested 'profile' and admin snapshot
       const data = await tenantsApi.getById(tenantId);
       setTenant(data);
+      loadedFor.current = tenantId;
     } catch (err: any) {
       console.error("Failed to fetch tenant:", err);
       // Extract FastAPI error detail if available
       const errorMessage = err?.response?.data?.detail || "Failed to load tenant profile.";
-      setError(errorMessage);
+      // A failed quiet re-read keeps what is on screen.
+      if (!silent) setError(errorMessage);
     } finally {
       setIsLoading(false);
     }

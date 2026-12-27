@@ -50,14 +50,17 @@ export function BusinessIdentitySection({ tenant, onUpdated }: BusinessIdentityS
     setIsSaving(true);
     try {
       // ✅ FIX: Update the TenantProfile, not the base Tenant
-      await tenantProfileApi.update({
-        company_name: formData.company_name,
-        email: formData.email,
-        phone: formData.phone,
-        business_location: formData.business_location,
-        website: formData.website || undefined,
-        kra_pin: formData.kra_pin || undefined,
-      });
+      await tenantProfileApi.update(
+        {
+          company_name: formData.company_name,
+          email: formData.email,
+          phone: formData.phone,
+          business_location: formData.business_location,
+          website: formData.website || undefined,
+          kra_pin: formData.kra_pin || undefined,
+        },
+        tenant.id
+      );
 
       toast.success(APP_MESSAGES.toastBusinessProfileUpdatedSuccessfully);
       setIsEditing(false);

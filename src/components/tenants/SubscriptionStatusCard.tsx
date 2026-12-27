@@ -1,5 +1,6 @@
 // src/components/tenants/SubscriptionStatusCard.tsx
 import { APP_MESSAGES } from "@/lib/app-messages";
+import { planLabel } from "@/lib/tenants/status";
 import { useState } from "react";
 import {
   CreditCard,
@@ -119,9 +120,7 @@ export function SubscriptionStatusCard({ tenant, onUpdated }: SubscriptionStatus
             <Zap size={12} aria-hidden="true" /> Current Plan
           </div>
           <div className="flex items-baseline gap-2">
-            <p className="text-xl font-bold text-[var(--color-ink)] capitalize truncate">
-              {tenant.plan.replace("_", " ")}
-            </p>
+            <p className="text-xl font-bold text-[var(--color-ink)] truncate">{planLabel(tenant.plan)}</p>
             {trialDays !== null && trialDays > 0 && (
               <StatusBadge label={`${trialDays}d left`} tone="info" size="sm" dot={false} />
             )}

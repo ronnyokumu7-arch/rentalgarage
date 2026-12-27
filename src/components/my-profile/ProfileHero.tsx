@@ -37,6 +37,8 @@ interface ProfileHeroProps {
   levelText?: Record<AccountProtection["level"], string>;
   /** Where the ring links to; defaults to the protection card. */
   ringHref?: string;
+  /** What the middle of the ring says; defaults to "score/total" (e.g. "87" for a score out of 100). */
+  ringText?: string;
   /**
    * Phones only, "banner": the ring sits inside the purple banner (gold, no card of its own),
    * `phoneMenu` sits beside the name, and the actions row spans the full width.
@@ -79,6 +81,7 @@ export default function ProfileHero({
   protectionLabel = "Account protection",
   levelText = LEVEL_TEXT,
   ringHref = "#protection",
+  ringText,
   phoneLayout,
   phoneMenu,
 }: ProfileHeroProps) {
@@ -121,6 +124,7 @@ export default function ProfileHero({
               level={protection.level}
               onBrand
               sizeClass="h-16 w-16 max-[380px]:h-12 max-[380px]:w-12"
+              text={ringText}
             />
             <span className="min-w-0">
               <span className="block text-xs font-medium text-on-brand/80 max-[380px]:text-2xs">{protectionLabel}</span>
@@ -160,7 +164,12 @@ export default function ProfileHero({
               href={ringHref}
               className={`${banner ? "hidden sm:flex" : "flex"} items-center gap-3 rounded-ui border border-surface-border bg-surface-sunken px-4 py-3 transition-colors hover:border-surface-border-strong`}
             >
-              <ProtectionRing score={protection.score} total={protection.total} level={protection.level} />
+              <ProtectionRing
+                score={protection.score}
+                total={protection.total}
+                level={protection.level}
+                text={ringText}
+              />
               <span className="min-w-0">
                 <span className="block text-xs font-medium text-ink-muted">{protectionLabel}</span>
                 <span

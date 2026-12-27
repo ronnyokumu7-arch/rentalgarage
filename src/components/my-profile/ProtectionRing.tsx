@@ -17,6 +17,7 @@ export default function ProtectionRing({
   level,
   onBrand = false,
   sizeClass = "h-16 w-16",
+  text,
 }: {
   score: number;
   total: number;
@@ -25,6 +26,8 @@ export default function ProtectionRing({
   onBrand?: boolean;
   /** The ring's size classes; default 64px. */
   sizeClass?: string;
+  /** What the middle says; defaults to "score/total". */
+  text?: string;
 }) {
   const filled = total > 0 ? (CIRCUMFERENCE * score) / total : 0;
   return (
@@ -52,7 +55,7 @@ export default function ProtectionRing({
       <span
         className={`absolute inset-0 flex items-center justify-center text-sm font-bold ${onBrand ? "text-on-brand" : "text-ink-primary"}`}
       >
-        {score}/{total}
+        {text ?? `${score}/${total}`}
       </span>
     </div>
   );

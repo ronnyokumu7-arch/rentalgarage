@@ -25,13 +25,14 @@ import type { Tenant } from "@/lib/types";
 import TenantCardGrid from "@/components/tenants/TenantCardGrid";
 import { COL } from "@/components/ui/tableColumns";
 import { displayPhone } from "@/lib/phone";
+import { agencyStatus, planLabel } from "@/lib/tenants/status";
 import DataTable, { RowAction } from "@/components/ui/DataTable";
 import OverlayPortal from "@/components/ui/OverlayPortal";
 import ListToolbar from "@/components/ui/ListToolbar";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import type { FilterOption } from "@/components/ui/FilterDropdown";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { AVATAR_TONE, SUBSCRIPTION_STATUS, type StatusInfo } from "@/lib/status";
+import { AVATAR_TONE, type StatusInfo } from "@/lib/status";
 import TableLink from "@/components/ui/TableLink";
 import Button from "@/components/ui/Button";
 import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
@@ -178,18 +179,7 @@ export function TenantsTable({
     return actions;
   };
 
-  const tenantStatus = (tenant: Tenant): StatusInfo => {
-    const status = tenant.effective_status;
-    return status === "vaulted" || tenant.is_archived
-      ? { label: "Vaulted", tone: "neutral", icon: Archive }
-      : status === "suspended" || tenant.suspended_at || tenant.subscription_status === "suspended"
-        ? SUBSCRIPTION_STATUS.suspended
-        : status === "trial" || tenant.is_trial
-          ? SUBSCRIPTION_STATUS.trial
-          : status === "attention"
-            ? { label: "Attention", tone: "warning", hint: "Needs a look from the platform team" }
-            : SUBSCRIPTION_STATUS.active;
-  };
+  const tenantStatus = (tenant: Tenant): StatusInfo => agencyStatus(tenant);
   const getStatusBadge = (tenant: Tenant) => <StatusBadge {...tenantStatus(tenant)} />;
   /** The avatar takes the agency's status colour, the same as its Status pill. */
   const avatarFor = (tenant: Tenant) => {
@@ -356,7 +346,7 @@ export function TenantsTable({
                 <div className="flex-shrink-0">
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]">
                     <CreditCard size={12} aria-hidden="true" />
-                    {item.plan || "Starter"}
+                    {planLabel(item.plan)}
                   </span>
                 </div>
               </div>
@@ -464,7 +454,7 @@ export function TenantsTable({
                 cell: ({ row }) => (
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border border-[var(--color-surface-border)]">
                     <CreditCard size={12} aria-hidden="true" />
-                    {row.original.plan || "Starter"}
+                    {planLabel(row.original.plan)}
                   </span>
                 ),
               },
