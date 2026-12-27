@@ -95,7 +95,7 @@ export function useInlineVehicle(vehicle: Vehicle, onRefresh?: () => void) {
   };
 
   const handleStatusAction = async (action: "activate" | "maintenance" | "reactivate" | "retire") => {
-    if (!confirmAction(`Are you sure you want to ${action.replace(/_/g, " ")} this vehicle?`)) return;
+    if (!(await confirmAction(`Are you sure you want to ${action.replace(/_/g, " ")} this vehicle?`))) return;
     setIsActionLoading(true);
     try {
       if (action === "activate") await vehiclesApi.activate(vehicle.id);

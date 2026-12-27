@@ -322,7 +322,7 @@ export function useClientProfile(clientId: number) {
 
   const handleStatusAction = async (action: "suspend" | "reactivate") => {
     if (!clientData) return;
-    if (action === "suspend" && !confirmAction("Are you sure you want to suspend this client?")) {
+    if (action === "suspend" && !(await confirmAction("Are you sure you want to suspend this client?"))) {
       return;
     }
 
@@ -343,7 +343,7 @@ export function useClientProfile(clientId: number) {
   };
 
   const handleArchive = async () => {
-    if (!confirmAction("Are you sure you want to archive this client? This will remove them from your active list.")) {
+    if (!(await confirmAction("Are you sure you want to archive this client? This will remove them from your active list."))) {
       return;
     }
     setActionLoading(true);

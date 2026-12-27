@@ -103,7 +103,7 @@ export default function PaymentsTab() {
     if (!payment || confirmingPaymentId !== null) return;
 
     const amount = `${payment.currency_code} ${Number(payment.amount).toLocaleString()}`;
-    if (!confirmAction(`Confirm receipt of ${amount}? This will update the invoice balance.`)) return;
+    if (!(await confirmAction(`Confirm receipt of ${amount}? This will update the invoice balance.`))) return;
 
     setConfirmingPaymentId(id);
     try {

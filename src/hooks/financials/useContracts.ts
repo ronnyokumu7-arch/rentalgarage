@@ -193,7 +193,7 @@ export function useContracts() {
   };
 
   const handleVoid = async (id: number) => {
-    if (!confirmAction("Are you sure you want to void this contract? This action cannot be undone.")) return;
+    if (!(await confirmAction("Are you sure you want to void this contract? This action cannot be undone."))) return;
     try {
       const updated = await contractsApi.void(id);
       setContracts((prev) => prev.map((c) => (c.id === id ? updated : c)));

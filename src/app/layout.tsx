@@ -9,6 +9,7 @@ import { AuthProvider } from "@/context/auth-context";
 import { Toaster } from "react-hot-toast";
 import "@/styles/flatpickr-theme.css";
 import Providers from "@/components/Providers";
+import ConfirmHost from "@/components/ui/ConfirmHost";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -198,6 +199,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Providers>
             <SiteBrandProvider brand={site}>
               <AuthProvider>
+                {/* The app's "are you sure?" dialog (lib/utils/confirmAction) */}
+                <ConfirmHost />
                 {/* Toast Notifications - Premium Styling */}
                 <Toaster
                   position="top-right"

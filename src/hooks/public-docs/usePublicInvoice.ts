@@ -85,7 +85,7 @@ export function usePublicInvoice(token: string) {
 
   const handleConfirmBooking = async () => {
     if (!token || !invoice || invoice.doc_type !== "invoice") return;
-    if (!confirmAction("Confirm this booking? This will notify the rental agency that you are ready to proceed."))
+    if (!(await confirmAction("Confirm this booking? This will notify the rental agency that you are ready to proceed.")))
       return;
     setIsConfirmingBooking(true);
     try {
@@ -104,7 +104,7 @@ export function usePublicInvoice(token: string) {
    */
   const handleCancel = async () => {
     if (!token) return;
-    if (!confirmAction("Are you sure you want to cancel this booking? This will void the quotation.")) return;
+    if (!(await confirmAction("Are you sure you want to cancel this booking? This will void the quotation."))) return;
     setIsCancelling(true);
     try {
       await invoicesApi.cancelPublic(token);

@@ -259,7 +259,7 @@ export function useTasksList() {
   };
 
   const handleArchive = async (taskId: number) => {
-    if (!confirmAction("Are you sure you want to archive this task?")) return;
+    if (!(await confirmAction("Are you sure you want to archive this task?"))) return;
     try {
       await tasksApi.update(taskId, { status: "completed" });
       toast.success(APP_MESSAGES.toastTaskArchivedSuccessfully);

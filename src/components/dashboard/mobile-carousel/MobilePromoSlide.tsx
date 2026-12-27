@@ -19,12 +19,12 @@ interface MobilePromoSlideProps {
 
 export const PROMOS: Promo[] = [
   {
-    id: "pro-plan",
-    eyebrow: "Upgrade",
-    headline: "Unlock Pro features",
-    subline: "Advanced analytics, priority support, unlimited fleet.",
-    ctaLabel: "Explore Pro",
-    ctaHref: "/settings/billing",
+    id: "sign-by-link",
+    eyebrow: "Tip",
+    headline: "Clients sign on their phone",
+    subline: "Send the contract link by WhatsApp or email. No printing, no office visit.",
+    ctaLabel: "Open bookings",
+    ctaHref: "/dashboard/bookings",
   },
   {
     id: "airport-transfer",
@@ -43,10 +43,10 @@ export default function MobilePromoSlide({ promo }: MobilePromoSlideProps) {
     <div className="p-4 flex flex-col flex-1">
       <div className="space-y-2 pr-16 flex-1">
         <div className="flex items-center gap-1.5">
-          <div className="w-5 h-5 rounded-ui bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-sm">
+          <div className="w-5 h-5 rounded-ui bg-primary flex items-center justify-center shadow-sm">
             <Sparkles size={11} className="text-white" aria-hidden="true" />
           </div>
-          <span className="text-3xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+          <span className="text-3xs font-bold uppercase tracking-wider text-primary-text">
             {promo.eyebrow}
           </span>
         </div>
@@ -57,7 +57,7 @@ export default function MobilePromoSlide({ promo }: MobilePromoSlideProps) {
 
       <Link
         href={promo.ctaHref}
-        className="mt-3 inline-flex items-center gap-1 px-3.5 py-2 rounded-ui bg-gradient-to-br from-purple-500 to-indigo-600 text-white text-xs font-bold hover:opacity-90 transition-opacity self-start"
+        className="mt-3 inline-flex items-center gap-1 px-3.5 py-2 rounded-ui bg-primary text-white text-xs font-bold hover:opacity-90 transition-opacity self-start"
       >
         {promo.ctaLabel}
         <ArrowUpRight size={12} aria-hidden="true" />

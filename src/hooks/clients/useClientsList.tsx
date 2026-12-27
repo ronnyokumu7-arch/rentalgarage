@@ -186,7 +186,7 @@ export function useClientsList() {
 
   // `confirmed`: the caller already asked (e.g. once for a whole selection).
   const handleSuspend = async (clientId: number, confirmed = false) => {
-    if (!confirmed && !confirmAction("Suspend this client? They won't be able to book until you reactivate them.")) return;
+    if (!confirmed && !(await confirmAction("Suspend this client? They won't be able to book until you reactivate them."))) return;
     setActionLoadingId(clientId);
     try {
       await clientsApi.suspend(clientId);
@@ -223,7 +223,7 @@ export function useClientsList() {
   };
 
   const handleArchive = async (clientId: number, confirmed = false) => {
-    if (!confirmed && !confirmAction("Are you sure you want to archive this client? This will move them to the Vault.")) return;
+    if (!confirmed && !(await confirmAction("Are you sure you want to archive this client? This will move them to the Vault."))) return;
     setActionLoadingId(clientId);
     try {
       await clientsApi.archive(clientId);

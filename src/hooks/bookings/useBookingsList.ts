@@ -278,7 +278,7 @@ export function useBookingsList() {
       }
     },
     handleCancel: async (id: number) => {
-      if (!confirmAction("Are you sure you want to cancel this booking?")) return;
+      if (!(await confirmAction("Are you sure you want to cancel this booking?"))) return;
       setActionLoadingId(id);
       try {
         await bookingsApi.cancel(id, { reason: "agency_cancelled" });
@@ -292,7 +292,7 @@ export function useBookingsList() {
       }
     },
     handleNoShow: async (id: number) => {
-      if (!confirmAction("Mark this booking as a No-Show?")) return;
+      if (!(await confirmAction("Mark this booking as a No-Show?"))) return;
       setActionLoadingId(id);
       try {
         await bookingsApi.cancel(id, { reason: "no_show" });

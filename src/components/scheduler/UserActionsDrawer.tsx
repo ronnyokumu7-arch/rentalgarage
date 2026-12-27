@@ -110,8 +110,8 @@ export default function UserActionsDrawer({
                 </label>
 
                 <button
-                  onClick={() => {
-                    if (confirmAction(`Are you sure you want to deactivate ${user.fullName}?`)) {
+                  onClick={async () => {
+                    if (await confirmAction(`Are you sure you want to deactivate ${user.fullName}?`)) {
                       onDeactivate(user.id);
                       onClose();
                     }

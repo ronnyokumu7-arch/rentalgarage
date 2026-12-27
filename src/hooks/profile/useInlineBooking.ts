@@ -137,7 +137,7 @@ export function useInlineBooking(booking: Booking) {
   };
 
   const handleAction = async (action: "confirm" | "activate" | "complete" | "cancel" | "no_show") => {
-    if (!confirmAction(`Are you sure you want to ${action.replace("_", " ")} this booking?`)) return;
+    if (!(await confirmAction(`Are you sure you want to ${action.replace("_", " ")} this booking?`))) return;
     setIsActionLoading(true);
     try {
       if (action === "confirm") await bookingsApi.confirm(booking.id);

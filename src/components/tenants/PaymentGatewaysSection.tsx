@@ -79,9 +79,9 @@ export function PaymentGatewaysSection({
   // ✅ FIXED: Real delete via the parent's onDelete callback (no more fake optimistic delete)
   const handleDeleteGateway = async (gateway: PaymentGatewayConfig) => {
     if (
-      !confirmAction(
+      !(await confirmAction(
         "Are you sure you want to delete this payment gateway configuration? This action cannot be undone."
-      )
+      ))
     )
       return;
 

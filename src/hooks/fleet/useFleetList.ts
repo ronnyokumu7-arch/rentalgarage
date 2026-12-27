@@ -178,7 +178,7 @@ export function useFleetList({ load = true, onChanged }: FleetListOptions = {}) 
   };
 
   const handleArchive = async (id: number) => {
-    if (!confirmAction("Are you sure you want to archive this vehicle?")) return;
+    if (!(await confirmAction("Are you sure you want to archive this vehicle?"))) return;
     setActionLoadingId(id);
     try {
       await vehiclesApi.archive(id);
@@ -204,7 +204,7 @@ export function useFleetList({ load = true, onChanged }: FleetListOptions = {}) 
       n === 1
         ? `Archive ${cars[0].plate_number}? You can restore it later.`
         : `Archive these ${n} cars? You can restore them later.`;
-    if (!confirmAction(question)) return false;
+    if (!(await confirmAction(question))) return false;
 
     const failed: string[] = [];
     for (const car of cars) {
@@ -230,7 +230,7 @@ export function useFleetList({ load = true, onChanged }: FleetListOptions = {}) 
   };
 
   const handleRetire = async (id: number) => {
-    if (!confirmAction("Are you sure you want to retire this vehicle? This is permanent.")) return;
+    if (!(await confirmAction("Are you sure you want to retire this vehicle? This is permanent."))) return;
     setActionLoadingId(id);
     try {
       await vehiclesApi.retire(id);

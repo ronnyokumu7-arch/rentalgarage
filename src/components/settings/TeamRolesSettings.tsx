@@ -48,9 +48,9 @@ export default function TeamRolesSettings() {
   }, []);
 
   // 2. Handle Role Selection
-  const handleSelectRole = (roleId: number) => {
+  const handleSelectRole = async (roleId: number) => {
     if (hasChanges) {
-      if (!confirmAction("You have unsaved permission changes. Switch roles anyway?")) return;
+      if (!(await confirmAction("You have unsaved permission changes. Switch roles anyway?"))) return;
     }
     setSelectedRoleId(roleId);
     const template = templates.find((t) => t.id === roleId);

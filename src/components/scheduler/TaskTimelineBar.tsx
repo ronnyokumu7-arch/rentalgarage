@@ -211,9 +211,9 @@ export default function TaskTimelineBar({
 
             {onDeleteTask && (
               <button
-                onClick={() => {
+                onClick={async () => {
                   handleContextMenuClose();
-                  if (confirmAction("Are you sure you want to delete this task?")) {
+                  if (await confirmAction("Are you sure you want to delete this task?")) {
                     onDeleteTask(task.id);
                   }
                 }}

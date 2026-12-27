@@ -160,19 +160,19 @@ export default function MobileClientsList({
     clearSelection();
   };
 
-  const handleBatchSuspend = () => {
+  const handleBatchSuspend = async () => {
     const targets = selected.filter((c) => c.status === "active");
     if (targets.length === 0) return;
     const n = targets.length;
-    if (!confirmAction(`Suspend ${n} client${n === 1 ? "" : "s"}? They won't be able to book until reactivated.`)) return;
+    if (!(await confirmAction(`Suspend ${n} client${n === 1 ? "" : "s"}? They won't be able to book until reactivated.`))) return;
     targets.forEach((c) => handleSuspend(c.id, true));
     clearSelection();
   };
 
-  const handleBatchArchive = () => {
+  const handleBatchArchive = async () => {
     if (selected.length === 0) return;
     const n = selected.length;
-    if (!confirmAction(`Archive ${n} client${n === 1 ? "" : "s"}? They move to the Vault.`)) return;
+    if (!(await confirmAction(`Archive ${n} client${n === 1 ? "" : "s"}? They move to the Vault.`))) return;
     selected.forEach((c) => handleArchive(c.id, true));
     clearSelection();
   };

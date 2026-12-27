@@ -142,7 +142,7 @@ export function useInvoices() {
   };
 
   const handleVoid = async (id: number) => {
-    if (!confirmAction("Are you sure you want to void this invoice? This action cannot be undone.")) return;
+    if (!(await confirmAction("Are you sure you want to void this invoice? This action cannot be undone."))) return;
     try {
       const updated = await invoicesApi.void(id);
       setInvoices((prev) => prev.map((i) => (i.id === id ? updated : i)));

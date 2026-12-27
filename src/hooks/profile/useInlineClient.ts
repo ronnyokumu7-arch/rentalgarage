@@ -65,7 +65,7 @@ export function useInlineClient(client: Client, _taskId: number) {
   };
 
   const handleStatusAction = async (action: "activate" | "suspend" | "reactivate") => {
-    if (!confirmAction(`Are you sure you want to ${action} this client?`)) return;
+    if (!(await confirmAction(`Are you sure you want to ${action} this client?`))) return;
     setIsActionLoading(true);
     try {
       if (action === "activate") await clientsApi.activate(client.id);
