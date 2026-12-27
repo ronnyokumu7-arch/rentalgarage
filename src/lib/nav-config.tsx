@@ -89,7 +89,6 @@ export const navIconMap: Record<string, React.ElementType> = {
 export const superAdminNav: NavItem[] = [
   { label: "Dashboard", href: "/super-admin", icon: PremiumDashboardIcon },
   { label: "Agencies", href: "/super-admin/agencies", icon: PremiumBuildingIcon },
-  { label: "Subscriptions", href: "/super-admin/subscriptions", icon: PremiumCreditCardIcon },
   { label: "Reports", href: "/super-admin/reports", icon: PremiumBarChartIcon },
   { label: "System", href: "/super-admin/system", icon: PremiumServerIcon },
   { label: "Settings", href: "/super-admin/settings", icon: PremiumSettingsIcon },

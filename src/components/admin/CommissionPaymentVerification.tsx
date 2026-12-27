@@ -144,35 +144,22 @@ export default function CommissionPaymentVerification() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-blue-500/10 text-blue-600 rounded-ui">
-            <Wallet size={22} aria-hidden="true" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-[var(--color-ink)]">Commission Approvals</h2>
-            <p className="text-xs text-[var(--color-ink-muted)]">
-              Verify tenant M-Pesa payments against your Paybill statement.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <FilterDropdown
-            filterId="commission-queue-status"
-            label="Status"
-            options={QUEUE_OPTIONS}
-            value={statusFilter}
-            onChange={(value) => value && setStatusFilter(value as QueueStatus)}
-            allowClear={false}
-          />
-          <button
-            onClick={() => fetchPayments()}
-            className="flex items-center gap-2 h-10 px-3 rounded-ui text-sm font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] bg-[var(--color-surface)] border border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/40 transition-[color,border-color] duration-200"
-          >
-            <RefreshCw size={14} aria-hidden="true" /> Refresh
-          </button>
-        </div>
+      {/* Controls (the page header above already names this tab) */}
+      <div className="flex items-center justify-end gap-2">
+        <FilterDropdown
+          filterId="commission-queue-status"
+          label="Status"
+          options={QUEUE_OPTIONS}
+          value={statusFilter}
+          onChange={(value) => value && setStatusFilter(value as QueueStatus)}
+          allowClear={false}
+        />
+        <button
+          onClick={() => fetchPayments()}
+          className="flex items-center gap-2 h-10 px-3 rounded-ui text-sm font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] bg-[var(--color-surface)] border border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/40 transition-[color,border-color] duration-200"
+        >
+          <RefreshCw size={14} aria-hidden="true" /> Refresh
+        </button>
       </div>
 
       {/* Main Card */}

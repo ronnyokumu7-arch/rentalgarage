@@ -766,8 +766,8 @@ export const PAGE_REGISTRY: PageEntry[] = [
   {
     id: "super-admin-subscriptions",
     label: "Subscriptions",
-    description: "Plans and billing cycles",
-    href: "/super-admin/subscriptions",
+    description: "Approve agency subscription payments",
+    href: "/super-admin/agencies?tab=subscriptions",
     icon: CreditCard,
     section: "platform",
     roles: ["super_admin"],

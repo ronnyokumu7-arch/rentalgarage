@@ -140,22 +140,11 @@ export default function TenantSubscriptionVerification() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className={`p-2.5 rounded-ui border ${AVATAR_TONE.warning}`}>
-            <ShieldCheck size={22} aria-hidden="true" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-[var(--color-ink)]">Subscription Approvals</h2>
-            <p className="text-xs text-[var(--color-ink-muted)]">
-              Live verification queue for incoming tenant payments.
-            </p>
-          </div>
-        </div>
+      {/* Controls (the page header above already names this tab) */}
+      <div className="flex items-center justify-end gap-2">
         <button
           onClick={() => fetchRequests()}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-ui text-xs font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] transition-all"
+          className="flex items-center gap-2 h-10 px-3 rounded-ui text-sm font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] bg-[var(--color-surface)] border border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/40 transition-[color,border-color] duration-200"
         >
           <RefreshCw size={14} aria-hidden="true" /> Refresh
         </button>

@@ -1,9 +1,7 @@
 // src/app/super-admin/subscriptions/page.tsx
-"use client";
+import { redirect } from "next/navigation";
 
-import TenantSubscriptionVerification from "@/components/admin/TenantSubscriptionVerification";
-
-/** Subscription approvals: the same screen as the Agencies "Subscriptions" tab. */
+/** Subscription approvals live on the Agencies page now; old links land on that tab. */
 export default function SubscriptionsPage() {
-  return <TenantSubscriptionVerification />;
+  redirect("/super-admin/agencies?tab=subscriptions");
 }
