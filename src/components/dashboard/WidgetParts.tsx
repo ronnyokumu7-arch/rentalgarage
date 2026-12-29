@@ -87,12 +87,15 @@ export function WidgetTabs<T extends string>({
   active,
   onChange,
   label,
+  alwaysShowLabels = false,
 }: {
   tabs: WidgetTab<T>[];
   active: T;
   onChange: (id: T) => void;
   /** What the tabs choose, for screen readers ("Time range"). */
   label: string;
+  /** Keep the names even on narrow cards (for two or three short tabs). */
+  alwaysShowLabels?: boolean;
 }) {
   return (
     <div className="@container border-t border-surface-border bg-surface-sunken/60 p-2">
@@ -116,7 +119,11 @@ export function WidgetTabs<T extends string>({
               }`}
             >
               <TabIcon size={14} weight={isActive ? "bold" : "regular"} aria-hidden="true" className="shrink-0" />
-              <span className={`truncate ${count !== undefined ? "hidden @min-[400px]:inline" : ""}`}>{tabLabel}</span>
+              <span
+                className={`truncate ${count !== undefined && !alwaysShowLabels ? "hidden @min-[400px]:inline" : ""}`}
+              >
+                {tabLabel}
+              </span>
               {count !== undefined && <span className="font-sans opacity-70">{count}</span>}
             </button>
           );

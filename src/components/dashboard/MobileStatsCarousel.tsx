@@ -147,76 +147,46 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
     <div className="relative">
       <div
         ref={containerRef}
-        className="flex items-stretch gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar"
+        className="-mx-4 sm:-mx-6 flex items-stretch gap-3 overflow-x-auto overscroll-x-contain px-4 sm:px-6 no-scrollbar"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         onScroll={handleScroll}
       >
         {statsData.map((item, index) => {
           const isLinked = "href" in item && !!item.href;
 
-          // ✅ Fixed h-[96px] container ensures every card is identical size
+          // Same layout as the shared StatCard: icon + label, the number, one line under it.
           const innerContent = (
             <div
-              className={`w-full h-[96px] bg-surface rounded-ui border border-surface-border shadow-card p-3.5 flex flex-col justify-between transition-all duration-300 ${isLinked ? "cursor-pointer hover:border-[var(--color-primary)]/40 group/card" : ""} ${scrollIndex === index ? "border-primary/30" : ""}`}
+              className={`flex h-full w-full flex-col gap-2 rounded-ui border bg-surface p-3.5 shadow-card transition-colors duration-200 ${
+                scrollIndex === index ? "border-primary/30" : "border-surface-border"
+              } ${isLinked ? "group/card active:border-primary/40" : ""}`}
             >
-              {/* Top Section: Label, Value, Trend */}
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-0.5 flex-1 min-w-0">
-                    <p className="truncate text-2xs font-medium text-ink-muted">{item.label}</p>
-                    <p className="truncate font-display text-base font-bold tracking-tight text-ink-primary">
-                      {item.value}
-                    </p>
-
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      {item.trend && (
-                        <span
-                          className={`flex items-center gap-0.5 text-3xs font-bold shrink-0 ${item.trend.textColor}`}
-                        >
-                          <item.trend.icon size={10} weight="bold" aria-hidden="true" />
-                          {item.trend.value}
-                        </span>
-                      )}
-                      {item.subtext && (
-                        <span
-                          className={`text-3xs truncate ${isLinked ? "text-ink-subtle group-hover/card:text-ink-muted" : "text-ink-subtle"}`}
-                        >
-                          {item.subtext}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <span
-                    className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-ui ${
-                      item.tone === "warning" ? "bg-warning-bg text-warning-text" : "bg-primary-muted text-primary-text"
-                    }`}
-                  >
-                    <item.icon size={14} aria-hidden="true" />
-                  </span>
-                </div>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-ui ${
+                    item.tone === "warning" ? "bg-warning-bg text-warning-text" : "bg-primary-muted text-primary-text"
+                  }`}
+                >
+                  <item.icon size={14} aria-hidden="true" />
+                </span>
+                <p className="truncate text-xs font-medium text-ink-muted">{item.label}</p>
               </div>
 
-              {/* Bottom Section: Dots + CTA */}
-              <div className="flex items-center justify-between h-4">
-                <div className="flex items-center gap-1">
-                  {statsData.map((_, dotIndex) => (
-                    <button
-                      key={dotIndex}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        scrollToIndex(dotIndex);
-                      }}
-                    >
-                      <div
-                        className={`transition-all duration-300 rounded-full ${dotIndex === scrollIndex ? "w-4 h-1 bg-primary" : "w-1 h-1 bg-ink-faint/40 hover:bg-ink-muted"}`}
-                      />
-                    </button>
-                  ))}
-                </div>
+              <p className="truncate font-display text-lg font-bold tracking-tight text-ink-primary">{item.value}</p>
+
+              <div className="mt-auto flex min-w-0 items-center justify-between gap-2 text-2xs">
+                <span className="flex min-w-0 items-center gap-1">
+                  {item.trend && (
+                    <span className={`flex shrink-0 items-center gap-0.5 font-semibold ${item.trend.textColor}`}>
+                      <item.trend.icon size={11} weight="bold" aria-hidden="true" />
+                      {item.trend.value}
+                    </span>
+                  )}
+                  {item.subtext && <span className="truncate text-ink-subtle">{item.subtext}</span>}
+                </span>
                 {isLinked && (
-                  <span className="text-3xs font-bold text-[var(--color-primary)] flex items-center gap-0.5 opacity-80 group-hover/card:opacity-100 group-hover/card:translate-x-0.5 transition-all leading-none">
-                    Get paid <ChevronRight size={10} aria-hidden="true" />
+                  <span className="flex shrink-0 items-center gap-0.5 font-semibold text-primary-text">
+                    Get paid <ChevronRight size={11} weight="bold" aria-hidden="true" />
                   </span>
                 )}
               </div>
@@ -226,7 +196,7 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
           return (
             <div
               key={item.id}
-              className="animate-in fade-in slide-in-from-right-3 animate-duration-200 snap-start flex-shrink-0 flex"
+              className="animate-in fade-in slide-in-from-right-3 animate-duration-200 flex-shrink-0 flex"
               style={{ width: cardWidth }}
             >
               {isLinked ? (
@@ -240,7 +210,26 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
           );
         })}
       </div>
-      <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-surface to-transparent pointer-events-none" />
+
+      {statsData.length > 1 && (
+        <div className="mt-2.5 flex items-center justify-center gap-1.5" aria-hidden="true">
+          {statsData.map((item, dotIndex) => (
+            <button
+              key={item.id}
+              type="button"
+              tabIndex={-1}
+              onClick={() => scrollToIndex(dotIndex)}
+              className="flex h-3 items-center"
+            >
+              <span
+                className={`block rounded-full transition-[width,background-color] duration-300 ${
+                  dotIndex === scrollIndex ? "h-1 w-4 bg-primary" : "h-1 w-1 bg-ink-faint/40"
+                }`}
+              />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

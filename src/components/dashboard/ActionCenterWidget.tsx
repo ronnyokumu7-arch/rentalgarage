@@ -82,7 +82,13 @@ export default function ActionCenterWidget() {
         )}
       </div>
 
-      <WidgetTabs tabs={tabs} active={activeSubTab} onChange={setActiveSubTab} label="Bookings to show" />
+      <WidgetTabs
+        tabs={tabs}
+        active={activeSubTab}
+        onChange={setActiveSubTab}
+        label="Bookings to show"
+        alwaysShowLabels
+      />
     </section>
   );
 }

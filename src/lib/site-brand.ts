@@ -17,10 +17,9 @@ export interface SiteBrand {
   image?: { url: string; alt: string };
   /** X (Twitter) handle, if the brand has one. */
   twitterHandle?: string;
-  /** The brand's own logo (wide), shown instead of the initials square. */
-  logo?: { src: string; width: number; height: number };
-  /** Name in the app's top bar, in two tones like the logo. None: the RentalGarage wordmark. */
-  appWordmark?: [string, string];
+  /** A typed logo (components/brand/TextWordmark): the name in two parts, the second in the
+   *  brand colour. Shown wherever the logo appears when the brand has no logo art. */
+  textLogo?: [string, string];
   /** The brand's own logo art in light/dark versions (components/brand/BrandArt). */
   art?: { wordmark: ThemedArt; mark: ThemedArt };
   /** Browser tab, home-screen and install icons (files in /public). */
@@ -76,7 +75,10 @@ export const RENTAL_GARAGE: SiteBrand = {
   url: "https://rentalgarage.co.ke",
   // Full address: page links point at rentalgarage.co.ke (the landing site, a separate
   // project), but the picture lives in this app.
-  image: { url: "https://app.rentalgarage.co.ke/og-image.png?v=2", alt: "Rental Garage: vehicle rental management software for car rental agencies" },
+  image: {
+    url: "https://app.rentalgarage.co.ke/og-image.png?v=2",
+    alt: "Rental Garage: vehicle rental management software for car rental agencies",
+  },
   // The official logos. The emails use wordmark-on-dark.png too (backend app/core/brand.py).
   art: {
     wordmark: {
@@ -124,9 +126,9 @@ export const ROYRIDE: SiteBrand = {
   description: "Book, sign and pay for your Royride car hire online.",
   url: "https://app.royride.com",
   image: { url: "/brand/royride-og.png", alt: "Royride Car Hire" },
-  logo: { src: "/brand/royride-logo.png", width: 724, height: 248 },
-  // Typed, not the logo file: that one has a white background (wrong in dark theme).
-  appWordmark: ["roy", "ride"],
+  // Typed like royride.com's own logo (grey "roy", blue "ride", the ring over the i),
+  // so it is sharp and right in every theme. The old logo file had a white background.
+  textLogo: ["roy", "ride"],
   // The blue "ri" and ring from Royride's own logo.
   icons: {
     ico: "/brand/royride/favicon.ico",
@@ -151,6 +153,11 @@ export const ROYRIDE: SiteBrand = {
 const BY_HOST: Record<string, SiteBrand> = {
   "app.royride.com": ROYRIDE,
 };
+
+/** True when the brand has a logo to show (art or a text logo), not just initials and a name. */
+export function hasWordmark(site: SiteBrand): boolean {
+  return Boolean(site.art || site.textLogo);
+}
 
 /** True on Rental Garage's own addresses; false on an agency's own address (white-label). */
 export function isPlatformSite(site: SiteBrand): boolean {

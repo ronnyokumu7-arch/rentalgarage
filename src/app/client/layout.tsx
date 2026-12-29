@@ -10,6 +10,7 @@ import LiveSync from "@/components/live/LiveSync";
 import SiteMark from "@/components/brand/SiteMark";
 import BrandArt from "@/components/brand/BrandArt";
 import { useSiteBrand } from "@/context/site-brand";
+import { hasWordmark } from "@/lib/site-brand";
 import {
   CalendarCheck,
   SquaresFour as LayoutDashboard,
@@ -170,8 +171,9 @@ function ClientContent({ children }: { children: React.ReactNode }) {
 // ─── Main Client Shell ───────────────────────────────────────────────────────
 function ClientShell({ children }: { children: React.ReactNode }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { name: siteName, art } = useSiteBrand();
-  const hasBrandArt = Boolean(art);
+  const site = useSiteBrand();
+  const siteName = site.name;
+  const hasBrandArt = hasWordmark(site);
 
   return (
     <div className="flex h-screen bg-bg overflow-hidden">

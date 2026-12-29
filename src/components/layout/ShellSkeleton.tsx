@@ -8,11 +8,13 @@
 
 import BrandArt from "@/components/brand/BrandArt";
 import { useSiteBrand } from "@/context/site-brand";
+import { hasWordmark } from "@/lib/site-brand";
 
 const block = "bg-[var(--color-surface-hover)] rounded-ui animate-pulse";
 
 export default function ShellSkeleton() {
-  const { name, art } = useSiteBrand();
+  const site = useSiteBrand();
+  const { name } = site;
 
   return (
     <div
@@ -31,7 +33,7 @@ export default function ShellSkeleton() {
       <div className="flex-1 flex flex-col min-w-0 lg:pl-[50px] h-screen overflow-hidden">
         {/* Top bar */}
         <div className="h-14 sm:h-16 flex items-center gap-4 px-3 sm:px-6 bg-[var(--color-topbar,var(--color-bg))]">
-          {art ? (
+          {hasWordmark(site) ? (
             <BrandArt kind="wordmark" className="h-6" />
           ) : (
             <span className="text-lg font-bold font-display text-[var(--color-ink)]">{name}</span>

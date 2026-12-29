@@ -5,10 +5,12 @@
 import Link from "next/link";
 import SiteMark from "@/components/brand/SiteMark";
 import { useSiteBrand } from "@/context/site-brand";
+import { hasWordmark } from "@/lib/site-brand";
 
 export default function PartnerBrand() {
-  const { name, signIn, logo, art } = useSiteBrand();
-  if (logo || art) {
+  const site = useSiteBrand();
+  const { name, signIn } = site;
+  if (hasWordmark(site)) {
     return (
       <Link href="/partner/dashboard" className="flex flex-col items-start gap-1">
         <SiteMark />

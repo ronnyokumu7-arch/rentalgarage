@@ -1356,6 +1356,55 @@ body[data-pullup-open="true"] [data-fab-stack] {
   transform: translateY(20px) !important;
 }
 
+/* An agency's text logo (components/brand/TextWordmark): Royride's "roy" + "ride",
+   copied from royride.com. Its own colours, not the app's: the logo's grey and
+   #005B7F on light surfaces; silver and glowing blue on dark ones. .wm-auto
+   follows the theme (light on always-light pages); .wm-on-light/.wm-on-dark
+   never change (sign-in panels). The ring over the "i" uses --wm-ring. */
+.wm {
+  font-family: var(--font-wordmark), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-transform: lowercase;
+}
+.wm-on-light,
+.wm-auto {
+  --wm-ring: #005b7f;
+}
+.wm-on-light .wm-a,
+.wm-auto .wm-a {
+  color: #8e8e93;
+  background: none;
+}
+.wm-on-light .wm-b,
+.wm-auto .wm-b {
+  color: #005b7f;
+  background: none;
+}
+.wm-on-dark,
+:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)) {
+  --wm-ring: #4fa6cb;
+}
+.wm-on-dark .wm-a,
+:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)) .wm-a {
+  background-image: linear-gradient(180deg, #ffffff 0%, #d4d4da 55%, #a9a9b2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.wm-on-dark .wm-b,
+:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)) .wm-b {
+  background-image: linear-gradient(180deg, #a6ddf2 0%, #4fa6cb 48%, #1d7faa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.wm-on-dark .wm-b-wrap,
+:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)) .wm-b-wrap {
+  filter: drop-shadow(0 0 0.35em rgb(46 144 184 / 0.38));
+}
+
 /* Brand logo in two versions (components/brand/BrandArt): dark letters on the
    light theme, light letters on the dark theme. The theme is a class on <html>. */
 .brand-art-dark {

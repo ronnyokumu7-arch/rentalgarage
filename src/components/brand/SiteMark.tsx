@@ -1,10 +1,9 @@
 // src/components/brand/SiteMark.tsx
 // The brand of the address being used (Rental Garage, or an agency on its own
-// address such as app.royride.com): its logo if it has one, Rental Garage's
-// own wordmark (or RG mark), otherwise the initials square plus the name.
+// address such as app.royride.com): its logo (Rental Garage's wordmark or RG
+// mark, or the agency's text logo), otherwise the initials square plus the name.
 "use client";
 
-import Image from "next/image";
 import BrandArt from "@/components/brand/BrandArt";
 import { useSiteBrand } from "@/context/site-brand";
 
@@ -16,19 +15,11 @@ interface SiteMarkProps {
 }
 
 export default function SiteMark({ size = "md", squareOnly = false }: SiteMarkProps) {
-  const { name, signIn, logo, art } = useSiteBrand();
+  const { name, signIn, art, textLogo } = useSiteBrand();
 
-  if (logo) {
-    return (
-      <Image
-        src={logo.src}
-        width={logo.width}
-        height={logo.height}
-        alt={name}
-        priority
-        className={`${size === "lg" ? "h-12" : "h-8"} w-auto rounded-ui`}
-      />
-    );
+  // A text logo has no square version: it shows whole, even where a square was asked for.
+  if (textLogo && !art) {
+    return <BrandArt kind="wordmark" className={size === "lg" ? "h-9" : "h-7"} priority />;
   }
 
   if (art) {

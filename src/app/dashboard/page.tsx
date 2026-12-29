@@ -39,6 +39,9 @@ const TABS = [
   { id: "reports", label: "Analytics", icon: BarChart3 },
 ];
 
+/** Phones and tablets: pull the widget column out to the screen edges and drop each widget's side borders, corners and shadow. */
+const PHONE_BLEED = "-mx-4 sm:-mx-6 space-y-3 *:rounded-none *:border-x-0 *:shadow-none";
+
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState("overview");
   // Known on the first render, so a phone never builds the desktop dashboard first.
@@ -179,14 +182,18 @@ export default function DashboardPage() {
 
               {outstanding > 0 && <OutstandingBalanceBar amount={outstanding} />}
 
+              {/* The swiping cards stay cards (their own distinct look). */}
               <MobileCarouselCard vehicles={vehicles} />
 
-              {/* Phones: shown only when something needs sorting out. */}
-              {alerts.totalCount > 0 && <NeedsAttentionWidget alerts={alerts} />}
+              {/* Phones: the widgets below run edge to edge (no side borders or
+                  corners), so they read as one app screen, not boxes in a box. */}
+              <div className={PHONE_BLEED}>
+                {/* Phones: shown only when something needs sorting out. */}
+                {alerts.totalCount > 0 && <NeedsAttentionWidget alerts={alerts} />}
 
-              {/* ✅ SWAPPED: Action Center now comes before Recent Activity */}
-              <ActionCenterWidget />
-              <RecentActivityWidget includeBookings />
+                <ActionCenterWidget />
+                <RecentActivityWidget includeBookings />
+              </div>
             </div>
           ) : (
             <>

@@ -3,10 +3,10 @@
 
 import { ReactNode } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { MapPin, LockKey, ShieldCheck } from "@phosphor-icons/react/ssr";
 import { motion } from "framer-motion";
 import { useSiteBrand } from "@/context/site-brand";
+import { hasWordmark } from "@/lib/site-brand";
 import BrandArt from "@/components/brand/BrandArt";
 
 interface AuthLayoutProps {
@@ -245,7 +245,9 @@ function TrustBadges() {
 
 export default function AuthLayout({ children }: AuthLayoutProps) {
   // On an agency's own address (e.g. app.royride.com) this shows that agency, not Rental Garage.
-  const { signIn, logo, art, name: siteName } = useSiteBrand();
+  const site = useSiteBrand();
+  const { signIn } = site;
+  const showWordmark = hasWordmark(site);
   const [namePart, accentPart] = signIn.wordmark;
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
@@ -269,16 +271,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
         >
-          {logo ? (
-            <Image
-              src={logo.src}
-              width={logo.width}
-              height={logo.height}
-              alt={siteName}
-              priority
-              className="h-12 w-auto rounded-ui"
-            />
-          ) : art ? (
+          {showWordmark ? (
             <BrandArt kind="wordmark" surface="dark" className="h-10" priority />
           ) : (
             <motion.div
@@ -436,16 +429,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.4 }}
           >
-            {logo ? (
-              <Image
-                src={logo.src}
-                width={logo.width}
-                height={logo.height}
-                alt={siteName}
-                priority
-                className="h-10 w-auto"
-              />
-            ) : art ? (
+            {showWordmark ? (
               <BrandArt kind="wordmark" surface="light" className="h-9" priority />
             ) : (
               <>

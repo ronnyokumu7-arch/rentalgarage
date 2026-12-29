@@ -55,6 +55,18 @@ const monoFont = localFont({
   fallback: ["SF Mono", "Menlo", "Monaco", "Consolas", "monospace"],
 });
 
+// 4. Wordmark - Figtree Bold, only for an agency's text logo (Royride on app.royride.com,
+// components/brand/TextWordmark). Letters and the dotless "ı" only (5.6 KB); not
+// preloaded, so pages without the text logo never download it.
+const wordmarkFont = localFont({
+  src: "./fonts/figtree-wordmark-700.woff2",
+  variable: "--font-wordmark",
+  display: "swap",
+  weight: "700",
+  preload: false,
+  fallback: ["system-ui", "Segoe UI", "sans-serif"],
+});
+
 // ── Metadata - Premium SEO ────────────────────────────────────
 // Chosen per address: app.royride.com previews as Royride Car Hire, every
 // other address as Rental Garage (see src/lib/site-brand.ts).
@@ -110,7 +122,9 @@ export function generateMetadata(): Metadata {
     twitter: {
       card: images ? "summary_large_image" : "summary",
       title: site.title,
-      description: isRentalGarage ? "Book it. Sign it. Get paid. Vehicle rental management software for car rental agencies." : site.description,
+      description: isRentalGarage
+        ? "Book it. Sign it. Get paid. Vehicle rental management software for car rental agencies."
+        : site.description,
       ...(images && { images: images.map((image) => image.url) }),
       ...(site.twitterHandle && { creator: site.twitterHandle, site: site.twitterHandle }),
     },
@@ -149,7 +163,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${sansFont.variable} ${displayFont.variable} ${monoFont.variable}`}
+      className={`${sansFont.variable} ${displayFont.variable} ${monoFont.variable} ${wordmarkFont.variable}`}
     >
       <head>
         {/* DNS Prefetch for external resources */}
