@@ -2,7 +2,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion } from "framer-motion";
 import {
   TrendUp as TrendingUp,
   TrendDown as TrendingDown,
@@ -221,13 +220,10 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
           );
 
           return (
-            <motion.div
+            <div
               key={item.id}
-              className="snap-start flex-shrink-0 flex"
+              className="animate-in fade-in slide-in-from-right-3 animate-duration-200 snap-start flex-shrink-0 flex"
               style={{ width: cardWidth }}
-              initial={{ opacity: 0, x: 15 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: index * 0.06, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             >
               {isLinked ? (
                 <Link href={(item as any).href} className="w-full h-full">
@@ -236,7 +232,7 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
               ) : (
                 <div className="w-full h-full">{innerContent}</div>
               )}
-            </motion.div>
+            </div>
           );
         })}
       </div>

@@ -1,7 +1,6 @@
 // src/components/dashboard/MobileDashboardCards.tsx
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowUpRight, Bank as Landmark } from "@phosphor-icons/react/ssr";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -26,11 +25,7 @@ export function MobileHeroEarnings({
   changeLabel = "vs last month",
 }: MobileHeroEarningsProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="pt-1 pb-3"
+    <div className="animate-in fade-in slide-up animate-duration-200 pt-1 pb-3"
     >
       <div className="flex items-center gap-2 mb-0.5">
         <div className="w-6 h-6 rounded-ui bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
@@ -59,6 +54,6 @@ export function MobileHeroEarnings({
         )}
       </div>
       <div className="mt-2.5 h-px bg-surface-border/60" />
-    </motion.div>
+    </div>
   );
 }

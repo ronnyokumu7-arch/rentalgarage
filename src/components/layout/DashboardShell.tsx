@@ -1,8 +1,7 @@
 "use client";
 
-import { ReactNode, useState, useEffect } from "react";
+import { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import Sidebar from "./Sidebar";
 import Topbar from "./TopBar";
 import BottomNav from "./BottomNav";
@@ -25,32 +24,7 @@ export default function DashboardShell({ children, navItems }: DashboardShellPro
 
 function ShellInner({ children, navItems }: { children: ReactNode; navItems: NavItem[] }) {
   const pathname = usePathname();
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const { header } = usePageHeader();
-
-  useEffect(() => {
-    setIsMobileNavOpen(false);
-  }, [pathname]);
-
-  const pageVariants = {
-    initial: { opacity: 0, y: 12 },
-    animate: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] as const },
-    },
-    exit: {
-      opacity: 0,
-      y: -12,
-      transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] as const },
-    },
-  };
-
-  const containerVariants = {
-    animate: {
-      transition: { staggerChildren: 0.06, delayChildren: 0.1 },
-    },
-  };
 
   return (
     <div className="min-h-screen text-ink flex transition-colors duration-300 bg-[var(--color-shell,var(--color-bg))]">
@@ -68,20 +42,14 @@ function ShellInner({ children, navItems }: { children: ReactNode; navItems: Nav
 
         {/* Scrollable content area */}
         <div className="flex-1 overflow-y-auto">
-          <AnimatePresence mode="wait">
-            <motion.main
-              key={pathname}
-              variants={pageVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="px-4 sm:px-6 lg:px-8 py-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-8"
-            >
-              <motion.div variants={containerVariants} initial="initial" animate="animate" className="space-y-6">
-                {children}
-              </motion.div>
-            </motion.main>
-          </AnimatePresence>
+          {/* A short CSS fade-in per page. It never waits for the old page to
+              leave, so moving between pages starts at once. */}
+          <main
+            key={pathname}
+            className="animate-in fade-in slide-up animate-duration-200 px-4 sm:px-6 lg:px-8 py-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-8"
+          >
+            <div className="space-y-6">{children}</div>
+          </main>
         </div>
       </div>
 
@@ -93,30 +61,6 @@ function ShellInner({ children, navItems }: { children: ReactNode; navItems: Nav
       {/* Pull-up drawer (behind the bar, peeks above it) */}
       <PullUpNav navItems={navItems} />
 
-      {/* Legacy mobile sidebar overlay (dormant) — bumped to z-[70]/z-[71] to stay above bottom nav if ever reactivated */}
-      <AnimatePresence>
-        {isMobileNavOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="fixed inset-0 z-[63] bg-black/60 backdrop-blur-sm lg:hidden"
-              onClick={() => setIsMobileNavOpen(false)}
-            />
-            <motion.div
-              initial={{ x: -280 }}
-              animate={{ x: 0 }}
-              exit={{ x: -280 }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="fixed top-0 left-0 z-[64] w-72 h-full bg-surface border-r border-surface-border shadow-2xl lg:hidden"
-            >
-              <Sidebar navItems={navItems} isMobile onClose={() => setIsMobileNavOpen(false)} />
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

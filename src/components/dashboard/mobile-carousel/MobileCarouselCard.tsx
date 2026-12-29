@@ -1,8 +1,7 @@
 // src/components/dashboard/mobile-carousel/MobileCarouselCard.tsx
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { X, PushPin as Pin } from "@phosphor-icons/react/ssr";
 
 import MobileFleetStatusSlide, { type CarouselVehicle } from "./MobileFleetStatusSlide";
@@ -77,6 +76,21 @@ export default function MobileCarouselCard({ vehicles }: MobileCarouselCardProps
   );
 
   const activeSlide = slides[index];
+
+  // Swipe left/right with a finger (60 px or more), without a library.
+  const swipeStartX = useRef<number | null>(null);
+  const onSwipeStart = (e: React.TouchEvent) => {
+    swipeStartX.current = e.touches[0]?.clientX ?? null;
+  };
+  const onSwipeEnd = (e: React.TouchEvent) => {
+    const start = swipeStartX.current;
+    swipeStartX.current = null;
+    const end = e.changedTouches[0]?.clientX;
+    if (start == null || end == null) return;
+    const moved = end - start;
+    if (moved < -60) goTo(index + 1);
+    else if (moved > 60) goTo(index - 1);
+  };
 
   const handleDismissPromo = (promoId: string) => {
     if (typeof window !== "undefined") {
@@ -156,26 +170,15 @@ export default function MobileCarouselCard({ vehicles }: MobileCarouselCardProps
 
       {/* ✅ Slide viewport — natural height, no more forced min-height */}
       <div className="relative flex flex-col">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={activeSlide}
-            initial={reducedMotion ? false : { opacity: 0, x: 12 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={reducedMotion ? undefined : { opacity: 0, x: -12 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.15}
-            onDragEnd={(_, info) => {
-              if (info.offset.x < -60) goTo(index + 1);
-              else if (info.offset.x > 60) goTo(index - 1);
-            }}
-            className="flex flex-col"
-          >
-            {activeSlide === "fleet" && <MobileFleetStatusSlide vehicles={vehicles} />}
-            {activeSlide === "promo" && activePromos[0] && <MobilePromoSlide promo={activePromos[0]} />}
-          </motion.div>
-        </AnimatePresence>
+        <div
+          key={activeSlide}
+          onTouchStart={onSwipeStart}
+          onTouchEnd={onSwipeEnd}
+          className="animate-in fade-in slide-in-from-right-3 animate-duration-200 flex flex-col"
+        >
+          {activeSlide === "fleet" && <MobileFleetStatusSlide vehicles={vehicles} />}
+          {activeSlide === "promo" && activePromos[0] && <MobilePromoSlide promo={activePromos[0]} />}
+        </div>
       </div>
     </div>
   );

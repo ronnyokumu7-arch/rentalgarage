@@ -10,6 +10,8 @@ import type { Client } from "@/lib/types";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
+import { useRememberedList } from "@/hooks/useRememberedList";
+import { recallPage } from "@/lib/page-memory";
 import { shownClientStatus } from "@/lib/clients/shownStatus";
 import { phoneMatches } from "@/lib/phone";
 import { useAuth } from "@/context/auth-context";
@@ -20,9 +22,10 @@ import { copyText } from "@/lib/utils/clipboard";
 type ViewMode = "active" | "vault";
 
 export function useClientsList() {
-  const [clients, setClients] = useState<Client[]>([]);
-  const [loading, setLoading] = useState(true);
   const [view, setView] = useState<ViewMode>("active");
+  // Remembered between visits: coming back shows the last list at once.
+  const { items: clients, setItems: setClients, isRemembered } = useRememberedList<Client>(`clients:${view}`);
+  const [loading, setLoading] = useState(() => recallPage("clients:active") === undefined);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -35,20 +38,22 @@ export function useClientsList() {
   // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
   const fetchClients = useCallback(
     async (silent = false) => {
-      if (!silent) setLoading(true);
+      // Something already on screen (remembered) → refresh quietly.
+      const loud = !silent && !isRemembered();
+      if (loud) setLoading(true);
       try {
         const data = view === "active" ? await clientsApi.list() : await clientsApi.listArchived();
         setClients(data);
       } catch {
         // Only show error toasts on manual fetches, not silent background polls
-        if (!silent) {
+        if (loud) {
           toast.error(APP_MESSAGES.toastFailedToLoadClients);
         }
       } finally {
-        if (!silent) setLoading(false);
+        if (loud) setLoading(false);
       }
     },
-    [view]
+    [view, isRemembered, setClients]
   );
 
   // Re-reads quietly when clients change anywhere.
@@ -56,13 +61,6 @@ export function useClientsList() {
 
   // First load shows loading; filter/search/tab changes reload quietly.
   useLoadOnChange(fetchClients);
-
-  // ✅ Pathname change (SILENT) - Refreshes data when navigating to the clients page
-  useEffect(() => {
-    if (pathname === "/dashboard/clients") {
-      fetchClients(true);
-    }
-  }, [pathname, fetchClients]);
 
   // ✅ Event listeners (SILENT) - Client events from other tabs/modals
   useEffect(() => {

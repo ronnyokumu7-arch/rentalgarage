@@ -9,12 +9,10 @@
  */
 import {
   AsYouType,
-  getExampleNumber,
   parsePhoneNumberFromString,
   type CountryCode,
   type PhoneNumber,
 } from "libphonenumber-js/min";
-import examples from "libphonenumber-js/mobile/examples";
 import { HOME_COUNTRY, PHONE_COUNTRIES, phoneCountry } from "./countries";
 
 export { HOME_COUNTRY, PHONE_COUNTRIES, PINNED_COUNTRIES, flagUrl, phoneCountry } from "./countries";
@@ -141,13 +139,6 @@ export function formatNational(digits: string, country: string): string {
   const dial = dialOf(country);
   const spaced = new AsYouType().input(`+${dial}${digits}`);
   return spaced.startsWith(`+${dial}`) ? spaced.slice(dial.length + 1).trim() : digits;
-}
-
-/** A sample number for the box's placeholder, in the country's own spacing. */
-export function examplePhone(country: string): string {
-  if (country === HOME_COUNTRY) return "712 345 678";
-  const sample = getExampleNumber(country as CountryCode, examples);
-  return sample ? formatNational(sample.nationalNumber, country) : "";
 }
 
 /** The local spelling of a standard Kenyan number: +254712345678 → 0712345678. */

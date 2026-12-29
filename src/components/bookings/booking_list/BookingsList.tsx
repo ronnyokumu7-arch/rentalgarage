@@ -6,6 +6,7 @@ import BookingsToolbar from "./BookingsToolbar";
 import BookingsListMobile from "./BookingsListMobile";
 import BookingsListDesktop from "./BookingsListDesktop";
 import type { BookingsListProps } from "./types";
+import { useIsPhone } from "@/hooks/useIsPhone";
 
 interface ExtendedBookingsListProps extends BookingsListProps {
   statusOptions: { label: string; value: string; count?: number }[];
@@ -63,21 +64,25 @@ export default function BookingsList({
   };
 
   const loading = bookingsLoading || isReferenceDataLoading;
+  // Build only the layout this screen shows (null = not known yet: both).
+  const isPhone = useIsPhone();
 
   return (
     <div className="md:bg-[var(--color-surface)] md:rounded-ui md:border md:border-[var(--color-surface-border)] md:shadow-[var(--shadow-card)] md:overflow-hidden animate-in fade-in animate-duration-300 font-sans">
-      <div className="hidden md:block">
-        <BookingsToolbar
-          search={search}
-          setSearch={setSearch}
-          statusFilter={statusFilter}
-          setStatusFilter={setStatusFilter}
-          upcomingCount={upcomingCount}
-          activeTripsCount={activeTripsCount}
-          completedCount={completedCount}
-          attentionOptions={attentionOptions}
-        />
-      </div>
+      {isPhone !== true && (
+        <div className="hidden md:block">
+          <BookingsToolbar
+            search={search}
+            setSearch={setSearch}
+            statusFilter={statusFilter}
+            setStatusFilter={setStatusFilter}
+            upcomingCount={upcomingCount}
+            activeTripsCount={activeTripsCount}
+            completedCount={completedCount}
+            attentionOptions={attentionOptions}
+          />
+        </div>
+      )}
 
       {loading ? (
         <div className="p-12 text-center text-[var(--color-ink-muted)] flex items-center justify-center gap-2 text-sm font-medium">
@@ -91,34 +96,38 @@ export default function BookingsList({
             and filters visible even when filteredBookings.length === 0.
             Payment status is fetched internally via useBookingPayments().
           */}
-          <BookingsListMobile
-            bookings={filteredBookings}
-            clientMap={clientMap}
-            vehicleMap={vehicleMap}
-            actionsCtx={actionsCtx}
-            search={search}
-            setSearch={setSearch}
-            statusFilter={statusFilter}
-            setStatusFilter={setStatusFilter}
-            statusOptions={statusOptions}
-            activeTab={activeTab}
-            handleTabChange={handleTabChange}
-            highlightId={highlightId}
-          />
+          {isPhone !== false && (
+            <BookingsListMobile
+              bookings={filteredBookings}
+              clientMap={clientMap}
+              vehicleMap={vehicleMap}
+              actionsCtx={actionsCtx}
+              search={search}
+              setSearch={setSearch}
+              statusFilter={statusFilter}
+              setStatusFilter={setStatusFilter}
+              statusOptions={statusOptions}
+              activeTab={activeTab}
+              handleTabChange={handleTabChange}
+              highlightId={highlightId}
+            />
+          )}
 
-          <BookingsListDesktop
-            bookings={paginatedBookings}
-            clientMap={clientMap}
-            vehicleMap={vehicleMap}
-            loading={loading}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={filteredBookings.length}
-            pageSize={pageSize}
-            setCurrentPage={setCurrentPage}
-            actionsCtx={actionsCtx}
-            highlightId={highlightId}
-          />
+          {isPhone !== true && (
+            <BookingsListDesktop
+              bookings={paginatedBookings}
+              clientMap={clientMap}
+              vehicleMap={vehicleMap}
+              loading={loading}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={filteredBookings.length}
+              pageSize={pageSize}
+              setCurrentPage={setCurrentPage}
+              actionsCtx={actionsCtx}
+              highlightId={highlightId}
+            />
+          )}
         </>
       )}
     </div>

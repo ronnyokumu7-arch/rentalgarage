@@ -4,6 +4,8 @@ import { createContext, useContext, useEffect, useState, useCallback, useRef, Re
 import { useRouter } from "next/navigation";
 import apiClient, { registerRefreshHandler } from "@/lib/api-client";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { forgetPageMemory } from "@/lib/page-memory";
+import { getQueryClient } from "@/lib/query-client";
 import { AuthState, User, Tenant, LoginResponse, LoginCodeChallenge, DeviceLimit } from "@/lib/types";
 
 interface AuthContextType extends AuthState {
@@ -315,6 +317,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => channel.removeEventListener("message", handler);
   }, []);
 
+  // When the signed-in person changes (sign-out, or another account), wipe
+  // everything kept in memory from the last one: remembered lists and cached
+  // dashboard data. Multi-agency safety: nothing of one agency may show for
+  // the next person who signs in on this tab.
+  const lastUserId = useRef<number | null>(null);
+  const currentUserId = state.user?.id ?? null;
+  useEffect(() => {
+    const previous = lastUserId.current;
+    lastUserId.current = currentUserId;
+    if (previous !== null && previous !== currentUserId) {
+      forgetPageMemory();
+      getQueryClient().clear();
+    }
+  }, [currentUserId]);
+
   // Initialize auth on mount
   useEffect(() => {
     let isMounted = true;
@@ -330,9 +347,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const res = await apiClient.get<User>("/auth/me");
         const user = res.data;
-        const tenant = user.tenant_id ? await fetchTenant(user.tenant_id) : null;
+        // Show the app as soon as we know who this is. The agency's details
+        // (name etc.) load next to it instead of before it, which saves one
+        // full server round trip on every opening of the app.
+        const knownTenant = user.tenant_id && cachedTenant?.id === user.tenant_id ? cachedTenant : null;
         if (isMounted) {
-          setState({ user, tenant, token, isLoading: false, isAuthenticated: true });
+          setState({ user, tenant: knownTenant, token, isLoading: false, isAuthenticated: true });
+        }
+        if (user.tenant_id && !knownTenant) {
+          void fetchTenant(user.tenant_id).then((tenant) => {
+            if (tenant && isMounted) setState((s) => ({ ...s, tenant }));
+          });
         }
       } catch {
         // Access token expired on mount — try refresh

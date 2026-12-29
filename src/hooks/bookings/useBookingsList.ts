@@ -14,6 +14,8 @@ import { sortBookingsForList } from "@/lib/bookings/listOrder";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
+import { useRememberedList } from "@/hooks/useRememberedList";
+import { recallPage } from "@/lib/page-memory";
 import { phoneMatches } from "@/lib/phone";
 import { copyText } from "@/lib/utils/clipboard";
 import { lateReturns } from "@/lib/attention/rules";
@@ -29,9 +31,10 @@ const getErrorMessage = (error: unknown, fallback: string) => {
 };
 
 export function useBookingsList() {
-  const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loading, setLoading] = useState(true);
   const [view, setView] = useState<ViewMode>("active");
+  // Remembered between visits: coming back shows the last list at once.
+  const { items: bookings, setItems: setBookings, isRemembered } = useRememberedList<Booking>(`bookings:${view}`);
+  const [loading, setLoading] = useState(() => recallPage("bookings:active") === undefined);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -46,7 +49,9 @@ export function useBookingsList() {
   // If true, we update the data but DO NOT trigger the global loading spinner.
   const fetchBookings = useCallback(
     async (silent = false) => {
-      if (!silent) setLoading(true);
+      // Something already on screen (remembered) → refresh quietly.
+      const loud = !silent && !isRemembered();
+      if (loud) setLoading(true);
       try {
         const data = view === "vault" ? await bookingsApi.listArchived() : await bookingsApi.list();
 
@@ -54,14 +59,14 @@ export function useBookingsList() {
       } catch (error: unknown) {
         console.error("Failed to fetch bookings", error);
         // Only show error toasts on manual fetches, not silent background polls
-        if (!silent) {
+        if (loud) {
           toast.error(APP_MESSAGES.bookingsLoadFailed);
         }
       } finally {
-        if (!silent) setLoading(false);
+        if (loud) setLoading(false);
       }
     },
-    [view]
+    [view, isRemembered, setBookings]
   );
 
   // Re-reads quietly when bookings change anywhere.

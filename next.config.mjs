@@ -13,6 +13,11 @@ const nextConfig = {
   // This keeps dev server fast and prevents bundling unused icons.
   experimental: {
     optimizePackageImports: ["@phosphor-icons/react", "@phosphor-icons/react/ssr"],
+    // Keep pages already visited for 5 minutes (Next's default is 30 s), so
+    // going back to a page doesn't wait on a trip to the server first. Safe:
+    // the server only sends the page frame and brand; every agency's data
+    // is loaded by the app itself after sign-in, never cached here.
+    staleTimes: { dynamic: 300 },
   },
 
   // ─────────────────────────────────────────────────────────────────────────

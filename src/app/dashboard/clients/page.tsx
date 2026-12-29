@@ -25,6 +25,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
 import Button from "@/components/ui/Button";
 import { useStatusFromUrl } from "@/hooks/useStatusFromUrl";
+import { useIsPhone } from "@/hooks/useIsPhone";
 
 type ClientSegment = "individual" | "corporate" | "invites";
 
@@ -90,6 +91,8 @@ export default function ClientsPage() {
 
   // ✅ SINGLE INSTANCE of the base hook (fixes the double-fetch / out-of-sync bug)
   const clients = useClientsList();
+  // Build only the layout this screen shows (null = not known yet: both).
+  const isPhone = useIsPhone();
 
   // Counts match the Status pills and the filter: an Active client whose
   // licence has expired counts as Inactive (lib/clients/shownStatus).
@@ -190,49 +193,53 @@ export default function ClientsPage() {
 
       {activeTab === "individual" && (
         <>
-          <MobileClientsList
-            search={clients.search}
-            setSearch={clients.setSearch}
-            statusFilter={clients.statusFilter}
-            setStatusFilter={clients.setStatusFilter}
-            statusOptions={statusOptions}
-            activeTab={activeTab}
-            handleTabChange={handleTabChange}
-            loading={clients.loading}
-            filteredClients={clients.filteredClients} // ✅ Full list for mobile (no pagination)
-            pendingClients={clients.pendingClients}
-            handleVerify={clients.handleVerify}
-            handleSuspend={clients.handleSuspend}
-            handleReactivate={clients.handleReactivate}
-            handleArchive={clients.handleArchive}
-            refetch={clients.refetch}
-            onAddClient={() => setAddClientOpen(true)}
-            clientBookingStateMap={clientBookingStateMap}
-          />
+          {isPhone !== false && (
+            <MobileClientsList
+              search={clients.search}
+              setSearch={clients.setSearch}
+              statusFilter={clients.statusFilter}
+              setStatusFilter={clients.setStatusFilter}
+              statusOptions={statusOptions}
+              activeTab={activeTab}
+              handleTabChange={handleTabChange}
+              loading={clients.loading}
+              filteredClients={clients.filteredClients} // ✅ Full list for mobile (no pagination)
+              pendingClients={clients.pendingClients}
+              handleVerify={clients.handleVerify}
+              handleSuspend={clients.handleSuspend}
+              handleReactivate={clients.handleReactivate}
+              handleArchive={clients.handleArchive}
+              refetch={clients.refetch}
+              onAddClient={() => setAddClientOpen(true)}
+              clientBookingStateMap={clientBookingStateMap}
+            />
+          )}
 
-          <DesktopClientsList
-            clientBookingStateMap={clientBookingStateMap}
-            loading={clients.loading}
-            search={clients.search}
-            setSearch={clients.setSearch}
-            statusFilter={clients.statusFilter}
-            setStatusFilter={clients.setStatusFilter}
-            statusOptions={statusOptions}
-            filteredClients={clients.filteredClients}
-            paginatedClients={clients.paginatedClients} // ✅ Sliced to 10 for desktop
-            pendingClients={clients.pendingClients}
-            clientMetrics={clientMetrics}
-            currentPage={clients.currentPage}
-            setCurrentPage={clients.setCurrentPage}
-            totalPages={clients.totalPages}
-            pageSize={clients.pageSize}
-            handleVerify={clients.handleVerify}
-            handleSuspend={clients.handleSuspend}
-            handleReactivate={clients.handleReactivate}
-            handleArchive={clients.handleArchive}
-            refetch={clients.refetch}
-            onAddClient={() => setAddClientOpen(true)}
-          />
+          {isPhone !== true && (
+            <DesktopClientsList
+              clientBookingStateMap={clientBookingStateMap}
+              loading={clients.loading}
+              search={clients.search}
+              setSearch={clients.setSearch}
+              statusFilter={clients.statusFilter}
+              setStatusFilter={clients.setStatusFilter}
+              statusOptions={statusOptions}
+              filteredClients={clients.filteredClients}
+              paginatedClients={clients.paginatedClients} // ✅ Sliced to 10 for desktop
+              pendingClients={clients.pendingClients}
+              clientMetrics={clientMetrics}
+              currentPage={clients.currentPage}
+              setCurrentPage={clients.setCurrentPage}
+              totalPages={clients.totalPages}
+              pageSize={clients.pageSize}
+              handleVerify={clients.handleVerify}
+              handleSuspend={clients.handleSuspend}
+              handleReactivate={clients.handleReactivate}
+              handleArchive={clients.handleArchive}
+              refetch={clients.refetch}
+              onAddClient={() => setAddClientOpen(true)}
+            />
+          )}
         </>
       )}
 

@@ -4,7 +4,6 @@
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { Car, Wrench, TrendUp as TrendingUp } from "@phosphor-icons/react/ssr";
-import { motion } from "framer-motion";
 
 export interface CarouselVehicle {
   id: number;
@@ -107,11 +106,9 @@ export default function MobileFleetStatusSlide({ vehicles }: MobileFleetStatusSl
           <span className="tabular-nums text-xs text-ink">{utilizationPct}%</span>
         </div>
         <div className="h-2 w-full rounded-full bg-surface-hover overflow-hidden shadow-inner">
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${utilizationPct}%` }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 shadow-[0_0_8px_rgba(59,130,246,0.4)]"
+          <div
+            style={{ width: `${utilizationPct}%` }}
+            className="transition-[width] duration-500 h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 shadow-[0_0_8px_rgba(59,130,246,0.4)]"
           />
         </div>
       </div>

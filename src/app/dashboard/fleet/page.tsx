@@ -30,6 +30,7 @@ import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import PageHeader from "@/components/ui/PageHeader";
 import dynamic from "next/dynamic";
+import { useIsPhone } from "@/hooks/useIsPhone";
 
 // Loaded on the first tap of Add Vehicle, so the phone fleet list stays light.
 const NewVehicleSheet = dynamic(() => import("@/components/fleet/new-vehicle/NewVehicleSheet"), { ssr: false });
@@ -69,6 +70,8 @@ export default function FleetPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const fleet = useFleetList();
+  // Build only the layout this screen shows (null = not known yet: both).
+  const isPhone = useIsPhone();
   const tour = useFleetTour();
 
   // Follow the address bar only when it changes (back/forward, links). Reacting
@@ -221,58 +224,62 @@ export default function FleetPage() {
       {/* TAB CONTENT */}
       {activeTab === "fleet" && (
         <>
-          <MobileFleetList
-            loading={fleet.loading}
-            search={fleet.search}
-            setSearch={fleet.setSearch}
-            statusFilter={fleet.statusFilter}
-            setStatusFilter={fleet.setStatusFilter}
-            statusOptions={statusOptions} // ✅ Now automatically hides 0-count pills
-            activeTab={activeTab}
-            handleTabChange={handleTabChange}
-            mobileTabs={MOBILE_TABS.map((t) => ({ id: t.id, label: t.label, icon: t.icon }))}
-            filteredVehicles={fleet.filteredVehicles}
-            setGarageVehicle={fleet.setGarageVehicle}
-            setGarageModalOpen={fleet.setGarageModalOpen}
-            setEditVehicle={setEditVehicle}
-            setIsEditModalOpen={setIsEditModalOpen}
-            handleStatusAction={handleStatusAction}
-            handleArchive={fleet.handleArchive}
-            handleArchiveMany={fleet.handleArchiveMany}
-            handleRetire={fleet.handleRetire}
-            onAddVehicle={() => {
-              setAddSheetLoaded(true);
-              setAddSheetOpen(true);
-            }}
-          />
+          {isPhone !== false && (
+            <MobileFleetList
+              loading={fleet.loading}
+              search={fleet.search}
+              setSearch={fleet.setSearch}
+              statusFilter={fleet.statusFilter}
+              setStatusFilter={fleet.setStatusFilter}
+              statusOptions={statusOptions} // ✅ Now automatically hides 0-count pills
+              activeTab={activeTab}
+              handleTabChange={handleTabChange}
+              mobileTabs={MOBILE_TABS.map((t) => ({ id: t.id, label: t.label, icon: t.icon }))}
+              filteredVehicles={fleet.filteredVehicles}
+              setGarageVehicle={fleet.setGarageVehicle}
+              setGarageModalOpen={fleet.setGarageModalOpen}
+              setEditVehicle={setEditVehicle}
+              setIsEditModalOpen={setIsEditModalOpen}
+              handleStatusAction={handleStatusAction}
+              handleArchive={fleet.handleArchive}
+              handleArchiveMany={fleet.handleArchiveMany}
+              handleRetire={fleet.handleRetire}
+              onAddVehicle={() => {
+                setAddSheetLoaded(true);
+                setAddSheetOpen(true);
+              }}
+            />
+          )}
           {addSheetLoaded && <NewVehicleSheet open={addSheetOpen} onClose={() => setAddSheetOpen(false)} />}
 
-          <DesktopFleetList
-            loading={fleet.loading}
-            search={fleet.search}
-            setSearch={fleet.setSearch}
-            statusFilter={fleet.statusFilter}
-            setStatusFilter={fleet.setStatusFilter}
-            attentionOptions={attentionOptions.filter((o) => o.count > 0 || fleet.statusFilter === o.value)}
-            currentPage={fleet.currentPage}
-            setCurrentPage={fleet.setCurrentPage}
-            pageSize={fleet.pageSize}
-            totalPages={fleet.totalPages}
-            filteredVehicles={fleet.filteredVehicles}
-            paginatedVehicles={fleet.paginatedVehicles}
-            vehicles={fleet.vehicles}
-            totalVehicles={fleet.totalVehicles}
-            availableVehicles={fleet.availableVehicles}
-            rentedVehicles={fleet.rentedVehicles}
-            mileageDueCount={fleet.mileageDueCount}
-            activeRentals={activeRentals}
-            setGarageVehicle={fleet.setGarageVehicle}
-            setGarageModalOpen={fleet.setGarageModalOpen}
-            handleStatusAction={handleStatusAction}
-            handleArchive={fleet.handleArchive}
-            handleRetire={fleet.handleRetire}
-            onAddVehicle={() => router.push("/dashboard/fleet/new")}
-          />
+          {isPhone !== true && (
+            <DesktopFleetList
+              loading={fleet.loading}
+              search={fleet.search}
+              setSearch={fleet.setSearch}
+              statusFilter={fleet.statusFilter}
+              setStatusFilter={fleet.setStatusFilter}
+              attentionOptions={attentionOptions.filter((o) => o.count > 0 || fleet.statusFilter === o.value)}
+              currentPage={fleet.currentPage}
+              setCurrentPage={fleet.setCurrentPage}
+              pageSize={fleet.pageSize}
+              totalPages={fleet.totalPages}
+              filteredVehicles={fleet.filteredVehicles}
+              paginatedVehicles={fleet.paginatedVehicles}
+              vehicles={fleet.vehicles}
+              totalVehicles={fleet.totalVehicles}
+              availableVehicles={fleet.availableVehicles}
+              rentedVehicles={fleet.rentedVehicles}
+              mileageDueCount={fleet.mileageDueCount}
+              activeRentals={activeRentals}
+              setGarageVehicle={fleet.setGarageVehicle}
+              setGarageModalOpen={fleet.setGarageModalOpen}
+              handleStatusAction={handleStatusAction}
+              handleArchive={fleet.handleArchive}
+              handleRetire={fleet.handleRetire}
+              onAddVehicle={() => router.push("/dashboard/fleet/new")}
+            />
+          )}
         </>
       )}
 

@@ -7,6 +7,8 @@ import { getApiErrorMessage } from "@/lib/api-error";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import type { Vehicle, VehicleStatus } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import { useRememberedList } from "@/hooks/useRememberedList";
+import { recallPage } from "@/lib/page-memory";
 import { insuranceAlerts, serviceDue } from "@/lib/attention/rules";
 
 /** Statuses, plus the Dashboard's Needs Attention groups (lib/attention/rules). */
@@ -34,8 +36,9 @@ interface FleetListOptions {
  * list, scroll, filters and open menus stay where they are.
  */
 export function useFleetList({ load = true, onChanged }: FleetListOptions = {}) {
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [loading, setLoading] = useState(load);
+  // Remembered between visits: coming back shows the last list at once.
+  const { items: vehicles, setItems: setVehicles, isRemembered } = useRememberedList<Vehicle>("fleet:all");
+  const [loading, setLoading] = useState(() => load && recallPage("fleet:all") === undefined);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<FleetFilter>("");
@@ -49,19 +52,21 @@ export function useFleetList({ load = true, onChanged }: FleetListOptions = {}) 
 
   // ✅ FIX: Added 'silent' parameter. Background polls skip loading state and error toasts.
   const fetchVehicles = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
+    // Something already on screen (remembered) → refresh quietly.
+    const loud = !silent && !isRemembered();
+    if (loud) setLoading(true);
     try {
       const data = await vehiclesApi.list();
       setVehicles(data);
     } catch {
       // Only show error toasts on manual fetches, not silent background polls
-      if (!silent) {
+      if (loud) {
         toast.error(APP_MESSAGES.toastFailedToLoadFleetData);
       }
     } finally {
-      if (!silent) setLoading(false);
+      if (loud) setLoading(false);
     }
-  }, []);
+  }, [isRemembered, setVehicles]);
 
   // After an action: re-read quietly (never the loading screen).
   const onChangedRef = useRef(onChanged);

@@ -1,7 +1,6 @@
 // src/components/dashboard/DesktopStatCard.tsx
 "use client";
 
-import { motion } from "framer-motion";
 import { ArrowUpRight, ArrowDownRight } from "@phosphor-icons/react/ssr";
 import type { Icon } from "@phosphor-icons/react";
 
@@ -13,6 +12,7 @@ interface DesktopStatCardProps {
   trend?: { value: string; positive: boolean };
   trendLabel?: string;
   gradient: string;
+  /** No longer used: cards appear at once (kept so callers need no change). */
   delay?: number;
   size?: "md" | "lg"; // ✅ Added size prop
 }
@@ -25,17 +25,13 @@ export default function DesktopStatCard({
   trend,
   trendLabel = "vs last month",
   gradient,
-  delay = 0,
   size = "md",
 }: DesktopStatCardProps) {
   const isLarge = size === "lg";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.5, ease: "easeOut" }}
-      className={`group relative bg-surface rounded-ui border border-surface-border shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden ${
+    <div
+      className={`animate-in fade-in slide-up animate-duration-200 group relative bg-surface rounded-ui border border-surface-border shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden ${
         isLarge ? "h-[120px]" : "h-[120px]"
       }`}
     >
@@ -73,6 +69,6 @@ export default function DesktopStatCard({
           </div>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

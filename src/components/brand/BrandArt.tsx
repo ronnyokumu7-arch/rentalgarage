@@ -20,13 +20,17 @@ export default function BrandArt({ kind, className = "h-8", surface = "auto", pr
   const { name, art } = useSiteBrand();
   if (!art) return null;
   const a = art[kind];
-  const img = (src: string, extra: string) => (
+  // `eager` = load at once. With "auto" all three versions are on the page
+  // but the theme hides two; left lazy, the browser skips the hidden ones
+  // instead of downloading every version.
+  const img = (src: string, extra: string, eager = priority) => (
     <Image
       src={src}
       width={a.width}
       height={a.height}
       alt={name}
-      priority={priority}
+      priority={eager}
+      loading={eager ? undefined : "lazy"}
       className={`${className} w-auto ${extra}`}
     />
   );
@@ -34,9 +38,9 @@ export default function BrandArt({ kind, className = "h-8", surface = "auto", pr
   if (surface === "dark") return img(a.onDark, "block");
   return (
     <>
-      {img(a.onLight, "block brand-art-light")}
-      {img(a.onDark, a.onPremium ? "brand-art-dark brand-art-not-premium" : "brand-art-dark")}
-      {a.onPremium && img(a.onPremium, "brand-art-premium")}
+      {img(a.onLight, "block brand-art-light", false)}
+      {img(a.onDark, a.onPremium ? "brand-art-dark brand-art-not-premium" : "brand-art-dark", false)}
+      {a.onPremium && img(a.onPremium, "brand-art-premium", false)}
     </>
   );
 }

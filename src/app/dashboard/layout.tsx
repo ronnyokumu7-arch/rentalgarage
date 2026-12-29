@@ -7,7 +7,6 @@ import { useAuth } from "@/context/auth-context";
 import DashboardShell from "@/components/layout/DashboardShell";
 import { tenantAdminNav } from "@/lib/nav-config";
 import AuthGuard from "@/components/AuthGuard";
-import { motion } from "framer-motion";
 import { getHomePathForRole } from "@/lib/auth-routing";
 import LiveSync from "@/components/live/LiveSync";
 
@@ -61,22 +60,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [redirectChecks, router]);
 
-  // ── Page transition variants (FAST: enter-only, no blocking exit) ──
-  const pageVariants = {
-    initial: {
-      opacity: 0,
-      y: 8,
-    },
-    animate: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.25,
-        ease: [0.16, 1, 0.3, 1] as const,
-      },
-    },
-  };
-
   // Do not render the tenant shell while a role redirect is pending. This is
   // important for browser Back/forward restoration: the wrong navigation must
   // never be visible even for one render.
@@ -92,15 +75,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <AuthGuard>
       <LiveSync audience="staff" sessionKey={user?.id ?? null} />
       <DashboardShell navItems={tenantAdminNav}>
-        <motion.div
-          key={typeof window !== "undefined" ? window.location.pathname : "dashboard"}
-          variants={pageVariants}
-          initial="initial"
-          animate="animate"
-          className="min-h-[calc(100vh-theme(spacing.16))]"
-        >
-          {children}
-        </motion.div>
+        <div className="min-h-[calc(100vh-theme(spacing.16))]">{children}</div>
       </DashboardShell>
     </AuthGuard>
   );

@@ -15,7 +15,6 @@ import {
   MAX_PHONE_DIGITS,
   PHONE_COUNTRIES,
   PINNED_COUNTRIES,
-  examplePhone,
   flagUrl,
   formatNational,
   phoneCountry,
@@ -23,6 +22,7 @@ import {
   toStandardPhone,
   type PhoneCountry,
 } from "@/lib/phone";
+import { examplePhone } from "@/lib/phone/example";
 
 export interface PhoneNumberInputProps {
   value: string | null | undefined;
