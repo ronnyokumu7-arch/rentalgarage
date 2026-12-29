@@ -2,7 +2,7 @@
 // Make, model, year, plate, body type, seats and mileage (and an optional note), as one form block.
 "use client";
 
-import { Armchair, CalendarBlank, Car, CarSimple, Gauge, Hash, Tag, Wrench } from "@phosphor-icons/react";
+import { CalendarBlank, Car, CarSimple, Hash, Seat, Speedometer, Tag, Wrench } from "@phosphor-icons/react";
 import AuthTextField from "@/components/auth/AuthTextField";
 import CarMakeModelFields from "@/components/forms/CarMakeModelFields";
 import SelectField from "@/components/forms/SelectField";
@@ -62,7 +62,7 @@ export default function CarBasicsFields({ form, showNote = false, autoFocus = fa
         />
         <AuthTextField
           label="Seats"
-          icon={Armchair}
+          icon={Seat}
           inputMode="numeric"
           value={form.seats}
           onChange={(e) => form.setSeats(e.target.value)}
@@ -73,7 +73,7 @@ export default function CarBasicsFields({ form, showNote = false, autoFocus = fa
         />
         <AuthTextField
           label="Mileage now (km)"
-          icon={Gauge}
+          icon={Speedometer}
           inputMode="numeric"
           value={form.mileage}
           onChange={(e) => form.setMileage(e.target.value)}

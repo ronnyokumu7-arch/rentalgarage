@@ -29,6 +29,10 @@ import DesktopFleetList from "@/components/fleet/DesktopFleetList";
 import toast from "@/lib/notifications";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import PageHeader from "@/components/ui/PageHeader";
+import dynamic from "next/dynamic";
+
+// Loaded on the first tap of Add Vehicle, so the phone fleet list stays light.
+const NewVehicleSheet = dynamic(() => import("@/components/fleet/new-vehicle/NewVehicleSheet"), { ssr: false });
 
 type TabMode = "fleet" | "performance" | "garage";
 
@@ -60,6 +64,8 @@ export default function FleetPage() {
 
   const [activeRentals, setActiveRentals] = useState<Record<number, Booking>>({});
   const [editVehicle, setEditVehicle] = useState<Vehicle | null>(null);
+  const [addSheetLoaded, setAddSheetLoaded] = useState(false);
+  const [addSheetOpen, setAddSheetOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const fleet = useFleetList();
@@ -234,8 +240,12 @@ export default function FleetPage() {
             handleArchive={fleet.handleArchive}
             handleArchiveMany={fleet.handleArchiveMany}
             handleRetire={fleet.handleRetire}
-            onAddVehicle={() => router.push("/dashboard/fleet/new")}
+            onAddVehicle={() => {
+              setAddSheetLoaded(true);
+              setAddSheetOpen(true);
+            }}
           />
+          {addSheetLoaded && <NewVehicleSheet open={addSheetOpen} onClose={() => setAddSheetOpen(false)} />}
 
           <DesktopFleetList
             loading={fleet.loading}

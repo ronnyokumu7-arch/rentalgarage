@@ -3,7 +3,7 @@
 // seat count while the seats box is still empty (it can be changed).
 "use client";
 
-import { Armchair, CarSimple } from "@phosphor-icons/react";
+import { CarSimple, Seat } from "@phosphor-icons/react";
 import SelectField from "@/components/forms/SelectField";
 import TextField from "@/components/forms/TextField";
 import { BODY_TYPE_OPTIONS, MAX_SEATS, typicalSeats } from "@/lib/fleet/body-types";
@@ -48,7 +48,7 @@ export default function CarBodySeatsFields({
       />
       <TextField
         label="Seats"
-        icon={Armchair}
+        icon={Seat}
         type="number"
         inputMode="numeric"
         min={1}

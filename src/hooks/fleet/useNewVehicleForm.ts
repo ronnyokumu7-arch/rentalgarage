@@ -32,7 +32,37 @@ const EMPTY_VEHICLE_FORM = {
   features: "",
 };
 
-export function useNewVehicleForm() {
+export type NewVehicleField = "make" | "model" | "year" | "plate_number" | "body_type" | "seats" | "daily_rate";
+
+/** The steps of the phone flow, in order. Desktop shows the same sections on one page. */
+export const NEW_VEHICLE_STEPS = [
+  { id: "car", label: "Car", fields: ["make", "model", "year", "plate_number", "body_type", "seats"] },
+  { id: "price", label: "Price", fields: ["daily_rate"] },
+  { id: "insurance", label: "Insurance", fields: [] },
+  { id: "documents", label: "Documents", fields: [] },
+] as const satisfies readonly { id: string; label: string; fields: readonly NewVehicleField[] }[];
+
+export type NewVehicleStepId = (typeof NEW_VEHICLE_STEPS)[number]["id"];
+
+/** What is still missing from the required fields, in the words shown under each field. */
+function requiredProblems(formData: typeof EMPTY_VEHICLE_FORM): Partial<Record<NewVehicleField, string>> {
+  const problems: Partial<Record<NewVehicleField, string>> = {};
+  if (!formData.make) problems.make = "Choose the make.";
+  if (!formData.model) problems.model = "Choose the model.";
+  if (!formData.year) problems.year = "Choose the year.";
+  if (!formData.plate_number.trim()) problems.plate_number = "Enter the number plate.";
+  if (!formData.body_type) problems.body_type = "Choose the body type.";
+  if (parseSeats(formData.seats) === null) problems.seats = "Enter the seats (1 to 60).";
+  if (!(parseFloat(formData.daily_rate) > 0)) problems.daily_rate = "Enter the daily rate.";
+  return problems;
+}
+
+interface Options {
+  /** Runs after the car and its documents are saved. Defaults to going back to the fleet list. */
+  onDone?: () => void;
+}
+
+export function useNewVehicleForm({ onDone }: Options = {}) {
   const router = useRouter();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -80,27 +110,29 @@ export function useNewVehicleForm() {
     });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Once a car is saved (only its documents are left), its fields are no longer checked.
+  const problems = pendingVehicleId ? {} : requiredProblems(formData);
+  const insuranceOk = Object.keys(insuranceProblems(insurance)).length === 0;
 
-    if (
-      !pendingVehicleId &&
-      (!formData.make ||
-        !formData.model ||
-        !formData.year ||
-        !formData.plate_number ||
-        !formData.daily_rate ||
-        !formData.body_type)
-    ) {
+  /** True when a phone step can move on; shows that step's problems if not. */
+  const checkStep = (step: NewVehicleStepId): boolean => {
+    const stepDef = NEW_VEHICLE_STEPS.find((s) => s.id === step);
+    const missing = (stepDef?.fields ?? []).some((field) => problems[field as NewVehicleField]);
+    const ok = !missing && (step !== "insurance" || pendingVehicleId !== null || insuranceOk);
+    if (!ok) setTriedSave(true);
+    return ok;
+  };
+
+  const handleSubmit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+
+    if (Object.keys(problems).length > 0) {
+      setTriedSave(true);
       toast.error(APP_MESSAGES.toastPleaseFillInAllRequiredFields);
       return;
     }
     const seats = parseSeats(formData.seats);
-    if (!pendingVehicleId && seats === null) {
-      toast.error("Enter the number of seats (1 to 60).");
-      return;
-    }
-    if (!pendingVehicleId && Object.keys(insuranceProblems(insurance)).length > 0) {
+    if (!pendingVehicleId && !insuranceOk) {
       setTriedSave(true);
       toast.error("Check the insurance excess.");
       return;
@@ -143,7 +175,6 @@ export function useNewVehicleForm() {
         savedVehicleId = vehicleId;
         setPendingVehicleId(vehicleId);
         vehicleDraft.saveNow({ ...vehicleDraftData, pendingVehicleId: vehicleId });
-        toast.success(APP_MESSAGES.toastVehicleAddedToFleetSuccessfully);
         window.dispatchEvent(new CustomEvent("vehicle:created"));
       }
 
@@ -168,9 +199,14 @@ export function useNewVehicleForm() {
       setInsuranceFile(null);
       setServiceFile(null);
       setInspectionFile(null);
-      toast.success(APP_MESSAGES.toastVehicleSetupComplete);
+      setInsurance({ ...EMPTY_INSURANCE });
+      setTriedSave(false);
+      // One message for the whole thing (the car, then its documents).
+      const carName = [formData.make, formData.model].filter(Boolean).join(" ") || "The car";
+      toast.success(`${carName} added to your fleet.`);
 
-      router.push("/dashboard/fleet");
+      if (onDone) onDone();
+      else router.push("/dashboard/fleet");
     } catch (error: unknown) {
       // The server says why (e.g. "KDA 001A is already in your fleet.").
       const detail = getApiErrorMessage(error, APP_MESSAGES.toastFailedToAddVehicle);
@@ -198,5 +234,16 @@ export function useNewVehicleForm() {
     clearDraft,
     updateField,
     handleSubmit,
+    /** Messages for missing required fields; shown once a save or Next was tried. */
+    problems: triedSave ? problems : {},
+    /** Missing required fields right now (for the checklist), whether or not shown. */
+    missing: problems,
+    insuranceOk,
+    checkStep,
+    uploadedSlots,
+    /** Hide the red messages again (a phone step starts clean). */
+    clearErrors: () => setTriedSave(false),
   };
 }
+
+export type NewVehicleFormState = ReturnType<typeof useNewVehicleForm>;

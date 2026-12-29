@@ -1,39 +1,26 @@
 // src/app/dashboard/fleet/new/page.tsx
+// Add a car. Computers get the full page; phones get the step-by-step sheet
+// (normally opened from the fleet list, but this address works on phones too).
 "use client";
 
-import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { useRouter } from "next/navigation";
+import NewVehicleDesktop from "@/components/fleet/new-vehicle/NewVehicleDesktop";
+import NewVehicleSheet from "@/components/fleet/new-vehicle/NewVehicleSheet";
 import { useNewVehicleForm } from "@/hooks/fleet/useNewVehicleForm";
-import NewVehicleForm from "@/components/fleet/NewVehicleForm";
+import { useSetPageHeader } from "@/context/page-header-context";
+import { useIsPhone } from "@/hooks/useIsPhone";
+
+function DesktopAddCar() {
+  const form = useNewVehicleForm();
+  return <NewVehicleDesktop form={form} />;
+}
 
 export default function NewVehiclePage() {
   const router = useRouter();
-  const formState = useNewVehicleForm();
+  const isPhone = useIsPhone();
+  useSetPageHeader("Add a car", "It joins your fleet as pending until you activate it.");
 
-  return (
-    <div className="h-[calc(100vh-4rem)] bg-[var(--color-bg)] overflow-y-auto">
-      {/* Header */}
-      <div className="sticky top-0 z-10 bg-[var(--color-bg)]/95 backdrop-blur-sm border-b border-[var(--color-surface-border)] px-3 sm:px-6 py-3">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
-          <button
-            onClick={() => router.push("/dashboard/fleet")}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] transition-colors flex-shrink-0"
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span className="sm:hidden">Back</span>
-            <span className="hidden sm:inline">Back to Fleet</span>
-          </button>
-
-          <h1 className="text-xs sm:text-base font-bold text-[var(--color-ink)] text-center truncate px-1">
-            New Vehicle Onboarding
-          </h1>
-
-          <div className="w-16 sm:w-24 flex-shrink-0" />
-        </div>
-      </div>
-
-      {/* Form */}
-      <NewVehicleForm {...formState} />
-    </div>
-  );
+  if (isPhone === null) return null;
+  if (isPhone) return <NewVehicleSheet open onClose={() => router.push("/dashboard/fleet")} />;
+  return <DesktopAddCar />;
 }
