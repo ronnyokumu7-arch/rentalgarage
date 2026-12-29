@@ -5,7 +5,7 @@ import {
   UserCircle,
   Car,
   CalendarDots as CalendarDays,
-  CurrencyDollar as DollarSign,
+  Money,
   Phone,
   CircleNotch as Loader2,
   CreditCard,
@@ -197,7 +197,7 @@ export default function BookingSummary({
       {quote && quote.lines.length > 0 && (
         <div className="mb-3 pb-3 border-b border-[var(--color-surface-border)]">
           <div className="flex items-center gap-2 mb-2">
-            <DollarSign size={14} className="text-[var(--color-primary)]" aria-hidden="true" />
+            <Money size={14} className="text-[var(--color-primary)]" aria-hidden="true" />
             <span className="text-xs font-semibold text-[var(--color-ink)]">Pricing Breakdown</span>
             {quoteLoading && (
               <Loader2 size={10} className="animate-spin text-[var(--color-ink-muted)]" aria-hidden="true" />

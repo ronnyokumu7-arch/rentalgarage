@@ -3,6 +3,13 @@
 
 import { useState } from "react";
 import {
+  UsersThree,
+  ListChecks,
+  Money,
+  Wallet,
+  CarProfile,
+  AddressBook,
+  CalendarCheck,
   CalendarDots as CalendarDays,
   Users,
   Car,
@@ -17,13 +24,13 @@ import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import PageHeader from "@/components/ui/PageHeader";
 
 const VAULT_TABS = [
-  { id: "bookings", label: "Bookings", icon: CalendarDays },
-  { id: "clients", label: "Clients", icon: Users },
-  { id: "vehicles", label: "Vehicles", icon: Car },
-  { id: "financials", label: "Financials", icon: FileText },
-  { id: "payments", label: "Payments", icon: CreditCard },
-  { id: "tasks", label: "Tasks", icon: CheckSquare },
-  { id: "users", label: "Users", icon: Shield },
+  { id: "bookings", label: "Bookings", icon: CalendarCheck },
+  { id: "clients", label: "Clients", icon: AddressBook },
+  { id: "vehicles", label: "Vehicles", icon: CarProfile },
+  { id: "financials", label: "Financials", icon: Wallet },
+  { id: "payments", label: "Payments", icon: Money },
+  { id: "tasks", label: "Tasks", icon: ListChecks },
+  { id: "users", label: "Team", icon: UsersThree },
   { id: "tenants", label: "Tenants", icon: Building2 },
 ];
 

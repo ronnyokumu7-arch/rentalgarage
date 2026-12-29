@@ -3,7 +3,7 @@
 // (The client is in the header, with the floating contact button.)
 import Link from "next/link";
 import type { Icon } from "@phosphor-icons/react";
-import { ArrowRight, Car, Gauge, Phone, SteeringWheel, WarningCircle, WhatsappLogo } from "@phosphor-icons/react";
+import { ArrowRight, Car, Speedometer, Phone, SteeringWheel, WarningCircle, WhatsappLogo } from "@phosphor-icons/react";
 import { profileRoundButton } from "@/components/my-profile/ProfileMenu";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { carName } from "@/lib/booking-detail/format";
@@ -75,7 +75,7 @@ export function BookingCarCard({ booking }: { booking: Booking }) {
           {formatPlate(v?.plate_number ?? booking.vehicle_plate)}
         </span>
         {v?.status && <StatusBadge {...vehicleStatus(v.status)} />}
-        {mileageDue(booking) && <StatusBadge tone="warning" icon={Gauge} label="Mileage to log" />}
+        {mileageDue(booking) && <StatusBadge tone="warning" icon={Speedometer} label="Mileage to log" />}
       </div>
       <Link href={`/dashboard/fleet/${booking.vehicle_id}`} className={openLink}>
         Open car <ArrowRight size={14} weight="bold" aria-hidden="true" />

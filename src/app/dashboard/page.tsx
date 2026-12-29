@@ -6,14 +6,13 @@ import {
   SquaresFour as LayoutDashboard,
   Pulse as Activity,
   ChartBar as BarChart3,
-  CurrencyDollar as DollarSign,
+  Money,
   ArrowUpRight,
   Lightning as Zap,
   Bank as Landmark,
   TrendUp as TrendingUp,
   WarningCircle as AlertCircle,
   Wallet,
-  Gauge,
   CalendarDots as CalendarRange,
   ChartLine as LineChart,
   CaretRight as ChevronRight,
@@ -86,7 +85,12 @@ export default function DashboardPage() {
       title: "Dashboard",
       description: "Real-time overview of your rental business performance",
       icon: (
-        <Gauge size={28} weight="light" className="text-[var(--color-primary)] hidden sm:block" aria-hidden="true" />
+        <LayoutDashboard
+          size={28}
+          weight="light"
+          className="text-[var(--color-primary)] hidden sm:block"
+          aria-hidden="true"
+        />
       ),
     },
     activity: {
@@ -297,7 +301,7 @@ export default function DashboardPage() {
                 <div className="animate-in fade-in slide-up animate-duration-200 flex items-center justify-between p-4 rounded-ui bg-warning/10 border border-warning/20">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-ui bg-warning/20 flex items-center justify-center">
-                      <DollarSign size={16} className="text-warning-text" aria-hidden="true" />
+                      <Money size={16} className="text-warning-text" aria-hidden="true" />
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-ink">Outstanding Balance</p>

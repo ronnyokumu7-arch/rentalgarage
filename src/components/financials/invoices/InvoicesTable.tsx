@@ -6,7 +6,7 @@ import {
   FileText,
   Download,
   Copy,
-  CurrencyDollar as DollarSign,
+  Money,
   XCircle,
   CalendarDots as CalendarDays,
   User,
@@ -99,7 +99,7 @@ export default function InvoicesTable({
       actions.push(
         {
           label: "Record Offline Payment",
-          icon: DollarSign,
+          icon: Money,
           variant: "primary",
           separator: true,
           onClick: () => onRecordPayment(invoice),

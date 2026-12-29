@@ -2,11 +2,11 @@
 
 import { useState, useRef, useEffect } from "react";
 import {
+  CalendarCheck,
   X,
   FloppyDisk as Save,
   User,
   Car,
-  Calendar,
   CaretDown as ChevronDown,
   CircleNotch as Loader2,
   Tag,
@@ -32,7 +32,7 @@ interface TaskProfileModalProps {
 const CATEGORIES: { id: string; label: string; icon: any }[] = [
   { id: "fleet", label: "Fleet", icon: Car },
   { id: "clients", label: "Clients", icon: User },
-  { id: "bookings", label: "Bookings", icon: Calendar },
+  { id: "bookings", label: "Bookings", icon: CalendarCheck },
 ];
 
 const PRIORITIES: { id: Task["priority"]; color: string }[] = [

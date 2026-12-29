@@ -18,7 +18,7 @@ import {
   CaretRight as ChevronRight,
   User,
   ShieldWarning as ShieldAlert,
-  Gauge,
+  Speedometer,
   FileX as FileWarning,
   Signature,
   XCircle,
@@ -109,7 +109,7 @@ const ICON: Record<string, Icon> = {
   booking_completed: Flag,
   booking_cancelled: XCircle,
   booking_no_show: XCircle,
-  booking_awaiting_mileage: Gauge,
+  booking_awaiting_mileage: Speedometer,
   booking_extend: CalendarPlus,
   extend_booking: CalendarPlus,
   booking_reduce: Calendar,
@@ -120,7 +120,7 @@ const ICON: Record<string, Icon> = {
   vehicle_insurance_expiring: FileWarning,
   trip_overdue: AlertTriangle,
   trip_ending_today: AlertTriangle,
-  mileage_due: Gauge,
+  mileage_due: Speedometer,
 };
 
 /** Money events whose amount is the headline when none is given. */

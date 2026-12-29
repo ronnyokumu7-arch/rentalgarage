@@ -15,7 +15,7 @@ import {
   IdentificationCard,
   ArrowUUpLeft,
   Wrench,
-  Gauge,
+  Speedometer,
   CheckCircle,
   CaretRight,
   CircleNotch,
@@ -112,7 +112,10 @@ function buildCategories(alerts: NeedsAttentionData): Category[] {
           urgency: whenExpires(c.days_left),
           headline: c.client_name,
           detail: c.booking_number
-            ? join(`${c.booking_number} ends ${day(c.booking_ends)}`, `${expired ? "expired" : "expires"} ${day(c.expires_on)}`)
+            ? join(
+                `${c.booking_number} ends ${day(c.booking_ends)}`,
+                `${expired ? "expired" : "expires"} ${day(c.expires_on)}`
+              )
             : `${expired ? "Expired" : "Expires"} ${day(c.expires_on)}`,
           person: { phone: c.client_phone },
         };
@@ -146,7 +149,7 @@ function buildCategories(alerts: NeedsAttentionData): Category[] {
         key: `svc-${v.id}`,
         href: `/dashboard/fleet/${v.id}`,
         tone: "warning",
-        icon: v.km_over !== null ? Wrench : Gauge,
+        icon: v.km_over !== null ? Wrench : Speedometer,
         title: v.km_over !== null ? "Service due" : "Mileage needed",
         urgency: v.km_over !== null ? `${v.km_over.toLocaleString()} km over` : "After trip",
         headline: v.plate_number,
@@ -204,7 +207,9 @@ export default function NeedsAttentionWidget({ alerts }: { alerts: NeedsAttentio
             <CheckCircle size={22} className="text-success-text" aria-hidden="true" />
           </span>
           <p className="text-sm font-bold text-ink-primary">Nothing needs you right now.</p>
-          <p className="mt-1 text-xs text-ink-muted">Late returns, refunds, licences, insurance and service show here.</p>
+          <p className="mt-1 text-xs text-ink-muted">
+            Late returns, refunds, licences, insurance and service show here.
+          </p>
         </div>
       ) : (
         <>

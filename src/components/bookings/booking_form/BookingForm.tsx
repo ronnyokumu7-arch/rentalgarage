@@ -10,7 +10,7 @@ import {
   Users,
   CircleNotch as Loader2,
   CheckCircle,
-  CurrencyDollar as DollarSign,
+  Money,
 } from "@phosphor-icons/react/ssr";
 import { useNewBooking, type NewBookingPrefill } from "@/hooks/bookings/useNewBooking";
 import ClientSearch from "../ClientSearch";
@@ -379,7 +379,7 @@ export default function BookingForm({ formId, onClose, prefill }: BookingFormPro
       <section className={sectionClass}>
         <div className="flex items-center gap-2.5 mb-4">
           <div className="w-7 h-7 rounded-ui bg-amber-500/10 text-amber-500 flex items-center justify-center">
-            <DollarSign size={16} aria-hidden="true" />
+            <Money size={16} aria-hidden="true" />
           </div>
           <h3 className="text-sm font-bold text-[var(--color-ink)]">Additional Fees</h3>
         </div>

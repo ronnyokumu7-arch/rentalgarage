@@ -5,7 +5,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Camera, Car, CaretRight, Gauge, SealCheck, Wrench } from "@phosphor-icons/react";
+import { Camera, Car, CaretRight, Speedometer, SealCheck, Wrench } from "@phosphor-icons/react";
 import SecureImage from "@/components/ui/SecureImage";
 import { formatMoney, formatPlate } from "@/lib/fleet/constants";
 import { bodyAndSeats } from "@/lib/fleet/body-types";
@@ -168,7 +168,7 @@ export default function VehicleProfileHero({ vehicle, cover, photoCount, readine
             <li>
               <StatusBadge
                 tone="neutral"
-                icon={Gauge}
+                icon={Speedometer}
                 label={`${vehicle.current_mileage.toLocaleString()} km`}
                 size="md"
               />

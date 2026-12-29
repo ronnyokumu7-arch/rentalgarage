@@ -4,10 +4,10 @@
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
+  CalendarCheck,
   CircleNotch as Loader2,
   MagnifyingGlass as SearchIcon,
   User,
-  CalendarDots as CalendarDays,
   Car,
 } from "@phosphor-icons/react/ssr";
 import { useGlobalSearch, type SearchScope } from "@/hooks/useGlobalSearch";
@@ -22,7 +22,7 @@ import SharedPageHeader from "@/components/ui/PageHeader";
 const CATEGORIES: { id: SearchScope; label: string; icon: React.ElementType }[] = [
   { id: "all", label: "All", icon: SearchIcon },
   { id: "clients", label: "Clients", icon: User },
-  { id: "bookings", label: "Bookings", icon: CalendarDays },
+  { id: "bookings", label: "Bookings", icon: CalendarCheck },
   { id: "fleet", label: "Fleet", icon: Car },
 ];
 

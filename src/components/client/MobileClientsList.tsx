@@ -4,11 +4,12 @@
 import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect, useMemo } from "react";
 import {
+  ArrowCounterClockwise,
+  SealCheck,
   Users,
   CircleNotch as Loader2,
   User as UserIcon,
   ChatCircle as MessageCircle,
-  Shield,
   Archive,
   Buildings as Building2,
   Clock,
@@ -164,7 +165,10 @@ export default function MobileClientsList({
     const targets = selected.filter((c) => c.status === "active");
     if (targets.length === 0) return;
     const n = targets.length;
-    if (!(await confirmAction(`Suspend ${n} client${n === 1 ? "" : "s"}? They won't be able to book until reactivated.`))) return;
+    if (
+      !(await confirmAction(`Suspend ${n} client${n === 1 ? "" : "s"}? They won't be able to book until reactivated.`))
+    )
+      return;
     targets.forEach((c) => handleSuspend(c.id, true));
     clearSelection();
   };
@@ -210,7 +214,7 @@ export default function MobileClientsList({
             : client.verification_status === "rejected" || client.status === "pending"
               ? "Start Verification"
               : "Suspend Client",
-        icon: client.verification_status === "under_review" ? Clock : Shield,
+        icon: client.verification_status === "under_review" ? Clock : SealCheck,
         variant:
           client.verification_status === "under_review" ||
           client.verification_status === "rejected" ||
@@ -236,7 +240,7 @@ export default function MobileClientsList({
       },
       {
         label: client.status === "suspended" ? "Reactivate Client" : undefined,
-        icon: Shield,
+        icon: ArrowCounterClockwise,
         variant: "primary",
         onClick: () => handleReactivate(client.id),
         disabled: client.status !== "suspended",
@@ -316,7 +320,7 @@ export default function MobileClientsList({
             count: selected.length,
             onClear: clearSelection,
             actions: [
-              { label: "Verify clients", icon: Shield, onClick: handleBatchVerify },
+              { label: "Verify clients", icon: SealCheck, onClick: handleBatchVerify },
               { label: "Suspend clients", icon: Ban, onClick: handleBatchSuspend },
               { label: "Archive clients", icon: Archive, onClick: handleBatchArchive },
             ],

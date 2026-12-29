@@ -2,7 +2,7 @@
 "use client";
 
 import {
-  Gauge,
+  Speedometer,
   Wrench,
   CheckCircle as CheckCircle2,
   Circle,
@@ -134,7 +134,7 @@ export default function FleetVehicleRow({
           </span>
 
           <span className="inline-flex items-center gap-1">
-            <Gauge size={11} className="flex-shrink-0 text-[var(--color-ink-subtle)]" aria-hidden="true" />
+            <Speedometer size={11} className="flex-shrink-0 text-[var(--color-ink-subtle)]" aria-hidden="true" />
             <span className="font-mono tracking-tight">{formatMileage(item.current_mileage)} km</span>
           </span>
 

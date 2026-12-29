@@ -12,7 +12,7 @@ import {
   Calendar,
   Phone,
   Check,
-  Gauge,
+  Speedometer,
   Wrench,
   CalendarDots as CalendarDays,
   Pulse as Activity,
@@ -300,7 +300,7 @@ export default function FleetTimelineCalendar({
                             </span>
                             <span className="hidden sm:inline text-[var(--color-surface-border)]">•</span>
                             <div className="hidden sm:flex items-center gap-1 text-2xs text-[var(--color-ink-subtle)]">
-                              <Gauge size={10} className="text-[var(--color-primary)]" aria-hidden="true" />
+                              <Speedometer size={10} className="text-[var(--color-primary)]" aria-hidden="true" />
                               <span className="font-mono">{vehicle.current_mileage || 0} km</span>
                             </div>
                           </div>
@@ -393,7 +393,7 @@ export default function FleetTimelineCalendar({
 
               <div className="grid grid-cols-2 sm:grid-cols-4 items-center gap-4 text-xs">
                 <div className="flex items-center gap-2">
-                  <Gauge size={14} className="text-[var(--color-ink-muted)] shrink-0" aria-hidden="true" />
+                  <Speedometer size={14} className="text-[var(--color-ink-muted)] shrink-0" aria-hidden="true" />
                   <div className="flex flex-col">
                     <span className="text-2xs text-[var(--color-ink-subtle)] uppercase font-bold">Odometer</span>
                     <span className="font-bold text-[var(--color-ink)] font-mono">

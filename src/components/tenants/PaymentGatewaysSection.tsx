@@ -5,8 +5,9 @@ import { useState } from "react";
 import {
   CreditCard,
   DeviceMobile as Smartphone,
-  Buildings as Building2,
-  CurrencyDollar as DollarSign,
+  Bank,
+  PaypalLogo,
+  StripeLogo,
   Plus,
   CheckCircle as CheckCircle2,
   XCircle,
@@ -100,11 +101,11 @@ export function PaymentGatewaysSection({
       case "airtel_money":
         return Smartphone;
       case "bank":
-        return Building2;
+        return Bank;
       case "stripe":
-        return CreditCard;
+        return StripeLogo;
       case "paypal":
-        return DollarSign;
+        return PaypalLogo;
       default:
         return CreditCard;
     }

@@ -6,6 +6,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
+  CalendarCheck,
   MagnifyingGlass as Search,
   User,
   SignOut as LogOut,
@@ -15,7 +16,6 @@ import {
   Question as HelpCircle,
   CreditCard,
   Users,
-  CalendarDots as CalendarDays,
   Car,
   CaretDown as ChevronDown,
   Buildings as Building2,
@@ -46,7 +46,7 @@ interface SearchScope {
 const SEARCH_SCOPES: SearchScope[] = [
   { id: "all", label: "All", placeholder: "Search anything...", isBrand: true },
   { id: "clients", label: "Clients", placeholder: "Search clients...", icon: Users },
-  { id: "bookings", label: "Bookings", placeholder: "Search bookings...", icon: CalendarDays },
+  { id: "bookings", label: "Bookings", placeholder: "Search bookings...", icon: CalendarCheck },
   { id: "fleet", label: "Fleet", placeholder: "Search fleet...", icon: Car },
 ];
 

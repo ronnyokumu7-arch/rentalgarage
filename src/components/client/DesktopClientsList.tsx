@@ -3,12 +3,13 @@
 
 import { useRouter } from "next/navigation";
 import {
+  ArrowCounterClockwise,
+  SealCheck,
   Users,
   Envelope as Mail,
   Phone,
   User,
   Archive,
-  Shield,
   CircleNotch as Loader2,
   Clock,
   ChatCircle as MessageCircle,
@@ -207,7 +208,7 @@ export default function DesktopClientsList({
             : client.verification_status === "rejected" || client.status === "pending"
               ? "Start Verification"
               : "Suspend Client",
-        icon: client.verification_status === "under_review" ? Clock : Shield,
+        icon: client.verification_status === "under_review" ? Clock : SealCheck,
         variant:
           client.verification_status === "under_review" ||
           client.verification_status === "rejected" ||
@@ -233,7 +234,7 @@ export default function DesktopClientsList({
       },
       {
         label: client.status === "suspended" ? "Reactivate Client" : undefined,
-        icon: Shield,
+        icon: ArrowCounterClockwise,
         variant: "primary",
         onClick: () => handleReactivate(client.id),
         disabled: client.status !== "suspended",

@@ -5,17 +5,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Car,
-  MapPin,
-  CalendarBlank,
-  Clock,
-  CurrencyDollar,
-  User,
-  XCircle,
-  Phone,
-} from "@phosphor-icons/react";
+import { ArrowLeft, Car, MapPin, CalendarBlank, Clock, Money, User, XCircle, Phone } from "@phosphor-icons/react";
 
 import { useClientAuth } from "@/context/ClientAuthProvider";
 import { clientsApi, type PortalBooking } from "@/lib/api/clients";
@@ -245,7 +235,7 @@ export default function ClientBookingDetailsPage() {
 
         {/* ─── Sidebar Column ──────────────────────────────────────────── */}
         <div className="space-y-6">
-          <SectionCard title="Pricing" icon={<CurrencyDollar size={20} className="text-primary" weight="bold" />}>
+          <SectionCard title="Pricing" icon={<Money size={20} className="text-primary" weight="bold" />}>
             <div className="space-y-3">
               <PriceRow label="Daily Rate" value={booking.daily_rate} currency={booking.currency_code} />
               {booking.billable_days && booking.billable_days > 1 && (

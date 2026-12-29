@@ -4,7 +4,7 @@
 "use client";
 
 import { useState } from "react";
-import { Gauge, Tag } from "@phosphor-icons/react";
+import { Speedometer, Tag } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
 import TextAreaField from "@/components/forms/TextAreaField";
 import TextField from "@/components/forms/TextField";
@@ -78,7 +78,7 @@ export default function ApproveCarOfferModal({ partner, offer, onClose }: Props)
       />
       <TextField
         label="Mileage now (km)"
-        icon={Gauge}
+        icon={Speedometer}
         inputMode="numeric"
         value={mileage}
         onChange={(e) => setMileage(e.target.value.replace(/[^\d]/g, "").slice(0, 7))}

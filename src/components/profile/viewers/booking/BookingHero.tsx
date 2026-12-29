@@ -11,7 +11,7 @@ import {
   DotsThreeVertical as MoreVertical,
   Phone,
   Car,
-  Gauge,
+  Speedometer,
   Link,
   ArrowUpRight,
 } from "@phosphor-icons/react/ssr";
@@ -107,7 +107,7 @@ export default function BookingHero({
                     <span className="font-mono text-[var(--color-ink-subtle)] shrink-0">{vehicle.plate_number}</span>
                   </span>
                   <span className="flex items-center gap-1.5 truncate">
-                    <Gauge size={12} className="text-[var(--color-ink-subtle)] shrink-0" aria-hidden="true" />
+                    <Speedometer size={12} className="text-[var(--color-ink-subtle)] shrink-0" aria-hidden="true" />
                     <span className="truncate">{vehicle.current_mileage} km</span>
                   </span>
                 </div>

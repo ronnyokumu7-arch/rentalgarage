@@ -1,5 +1,5 @@
 // src/components/tenants/wizard/StepCompliance.tsx
-import { FileText, CurrencyDollar as DollarSign, Globe } from "@phosphor-icons/react/ssr";
+import { FileText, Coins, Globe } from "@phosphor-icons/react/ssr";
 import type { OnboardingFormData } from "@/hooks/useTenantOnboarding";
 
 interface StepComplianceProps {
@@ -58,7 +58,7 @@ export default function StepCompliance({ formData, updateField }: StepCompliance
               <option value="EUR">Euro (€)</option>
               <option value="GBP">British Pound (£)</option>
             </select>
-            <DollarSign
+            <Coins
               size={16}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
               aria-hidden="true"

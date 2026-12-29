@@ -1,6 +1,6 @@
 // src/components/partner/car/CarHealthCard.tsx
 // Is anything due? Service mileage and insurance, at a glance.
-import { Gauge, ShieldCheck, Heartbeat } from "@phosphor-icons/react";
+import { Wrench, ShieldCheck, Heartbeat } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import StatusBadge from "@/components/ui/StatusBadge";
 import PortalCard from "@/components/partner/shared/PortalCard";
@@ -54,7 +54,7 @@ export default function CarHealthCard({ car }: { car: PortalCarDetail }) {
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <HealthRow
-          icon={Gauge}
+          icon={Wrench}
           title="Service"
           status={service}
           line={service.line}

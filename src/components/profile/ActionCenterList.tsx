@@ -7,7 +7,7 @@ import {
   Calendar,
   Eye,
   Briefcase,
-  CurrencyDollar as DollarSign,
+  Money,
   Car,
   Shield,
   Users,
@@ -31,7 +31,7 @@ interface ActionCenterListProps {
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
   compliance: Shield,
   fleet: Car,
-  finance: DollarSign,
+  finance: Money,
   booking: Briefcase,
   hr: Users,
   operations: Tag,

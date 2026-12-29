@@ -4,9 +4,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  FileText,
+  Signature,
   Receipt,
-  CurrencyDollar as DollarSign,
   SquaresFour as LayoutDashboard,
   PiggyBank,
   FilePlus as FilePlus2,
@@ -32,13 +31,13 @@ type TabId = "overview" | "invoices" | "contracts" | "payments";
 const TABS: { id: TabId; label: string; icon: React.ElementType }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "invoices", label: "Invoices", icon: Receipt },
-  { id: "contracts", label: "Contracts", icon: FileText },
-  { id: "payments", label: "Payments", icon: DollarSign },
+  { id: "contracts", label: "Contracts", icon: Signature },
+  { id: "payments", label: "Payments", icon: Banknote },
 ];
 
 const MOBILE_TABS: { id: TabId; label: string; icon: React.ElementType }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "payments", label: "Payments", icon: DollarSign },
+  { id: "payments", label: "Payments", icon: Banknote },
 ];
 
 const VALID_TABS = new Set<TabId>(["overview", "invoices", "contracts", "payments"]);

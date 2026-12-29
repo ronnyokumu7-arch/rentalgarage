@@ -11,8 +11,8 @@ import SiteMark from "@/components/brand/SiteMark";
 import BrandArt from "@/components/brand/BrandArt";
 import { useSiteBrand } from "@/context/site-brand";
 import {
+  CalendarCheck,
   SquaresFour as LayoutDashboard,
-  Car,
   Users,
   UserCircle,
   SignOut as LogOut,
@@ -25,7 +25,7 @@ import PersonName from "@/components/ui/PersonName";
 // ─── Navigation Configuration ────────────────────────────────────────────────
 const NAV_ITEMS = [
   { href: "/client/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/client/bookings", label: "My Bookings", icon: Car },
+  { href: "/client/bookings", label: "My Bookings", icon: CalendarCheck },
   { href: "/client/drivers", label: "My Drivers", icon: Users },
   { href: "/client/profile", label: "Profile", icon: UserCircle },
 ];

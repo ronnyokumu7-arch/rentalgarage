@@ -5,6 +5,7 @@ import { useSetPageHeader } from "@/context/page-header-context";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Signature,
   Users,
   UserCircle,
   Briefcase,
@@ -42,7 +43,7 @@ interface TabItem {
 
 const TABS: TabItem[] = [
   { id: "company", label: "Company", icon: Users },
-  { id: "contract", label: "Contract", icon: Briefcase, hiddenOnMobile: true },
+  { id: "contract", label: "Contract", icon: Signature, hiddenOnMobile: true },
 ];
 
 const VALID_TABS = new Set<DriverTab>(["company", "contract"]);

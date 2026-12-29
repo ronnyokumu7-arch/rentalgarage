@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context"; // ✅ Added for profile routing
 import { getProfilePathForRole } from "@/lib/auth-routing";
 import {
+  Wallet,
+  Receipt,
   CaretLeft as ChevronLeft,
   CaretRight as ChevronRight,
   SlidersHorizontal,
@@ -14,14 +16,13 @@ import {
   HardDrives as ServerCog,
   Shield as ShieldHalf,
   SquaresFour as LayoutDashboard,
-  FileText,
   Signature as FileSignature,
   Users,
   Buildings as Building2,
   Palette,
   Bell,
   Scroll as ScrollText,
-  CurrencyDollar as DollarSign,
+  Money,
   User, // ✅ Added for Profile Settings icon
 } from "@phosphor-icons/react/ssr";
 
@@ -168,7 +169,7 @@ export function SettingsSubPanel({
     ],
     financials: [
       { id: "billing", title: "Billing & Subscription", description: "Manage your subscription", icon: LandmarkIcon },
-      { id: "payments", title: "Payment Methods", description: "Accepted payment gateways", icon: FileSignature },
+      { id: "payments", title: "Payment Methods", description: "Accepted payment gateways", icon: Wallet },
     ],
     system: [],
     advanced: [],
@@ -225,9 +226,9 @@ export function SettingsLeaf({ moduleId, onBack }: { moduleId: string; onBack: (
 export function FinancialsPanel({ onBack, onNavigate }: { onBack: () => void; onNavigate: (panel: string) => void }) {
   const FINANCIAL_TABS = [
     { id: "overview", label: "Overview", description: "Financial health", icon: LayoutDashboard },
-    { id: "invoices", label: "Invoices", description: "Track and send bills", icon: FileText },
+    { id: "invoices", label: "Invoices", description: "Track and send bills", icon: Receipt },
     { id: "contracts", label: "Contracts", description: "Manage agreements", icon: FileSignature },
-    { id: "payments", label: "Payments", description: "Reconcile incoming payments", icon: DollarSign },
+    { id: "payments", label: "Payments", description: "Reconcile incoming payments", icon: Money },
   ];
   return (
     <ParentPanel title="Financials" onBack={onBack}>

@@ -14,7 +14,7 @@ import {
   Wrench,
   Folder,
   FolderPlus,
-  Gauge,
+  Speedometer,
   Funnel,
   CarProfile as CarFront,
   PencilSimple as Pencil,
@@ -418,7 +418,7 @@ export default function MobileFleetList({
           onClear: clearSelection,
           actions: [
             { label: "Add to collection", icon: FolderPlus, onClick: handleBatchAddToCollection, primary: true },
-            { label: "Update mileage", icon: Gauge, onClick: handleBatchMileage },
+            { label: "Update mileage", icon: Speedometer, onClick: handleBatchMileage },
             { label: "Send to maintenance", icon: Wrench, onClick: handleBatchMaintenance },
             { label: "Archive", icon: Archive, onClick: () => void handleBatchArchive() },
           ],

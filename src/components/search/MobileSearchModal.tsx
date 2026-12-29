@@ -6,6 +6,7 @@ import BrandArt from "@/components/brand/BrandArt";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
+  CalendarCheck,
   MagnifyingGlass as SearchIcon,
   X,
   CircleNotch as Loader2,
@@ -38,7 +39,7 @@ interface SearchScopeDef {
 const SEARCH_SCOPES: SearchScopeDef[] = [
   { id: "all", label: "All", placeholder: "Search anything...", isBrand: true },
   { id: "clients", label: "Clients", placeholder: "Search clients...", icon: Users },
-  { id: "bookings", label: "Bookings", placeholder: "Search bookings...", icon: CalendarDays },
+  { id: "bookings", label: "Bookings", placeholder: "Search bookings...", icon: CalendarCheck },
   { id: "fleet", label: "Fleet", placeholder: "Search fleet...", icon: Car },
 ];
 

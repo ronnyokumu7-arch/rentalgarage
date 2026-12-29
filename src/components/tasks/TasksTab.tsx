@@ -12,7 +12,7 @@ import {
   Wrench,
   Buildings as Building2,
   Briefcase,
-  CurrencyDollar as DollarSign,
+  Money,
   Shield,
   Car,
   Archive,
@@ -72,7 +72,7 @@ interface TasksTabProps {
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
   compliance: Shield,
   fleet: Car,
-  finance: DollarSign,
+  finance: Money,
   booking: Briefcase,
   hr: Users,
   operations: Building2,

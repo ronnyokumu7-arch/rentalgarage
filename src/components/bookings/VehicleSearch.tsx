@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Car, Hash, Gauge } from "@phosphor-icons/react/ssr";
+import { Car, Hash, Speedometer } from "@phosphor-icons/react/ssr";
 import type { Vehicle } from "@/lib/types";
 import AnchoredDropdown from "@/components/ui/AnchoredDropdown";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -112,7 +112,7 @@ export default function VehicleSearch({
                     <span className="font-mono">{vehicle.plate_number}</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Gauge size={10} aria-hidden="true" />
+                    <Speedometer size={10} aria-hidden="true" />
                     <span>{vehicle.current_mileage} km</span>
                   </div>
                   <div className="col-span-2 flex items-center justify-between pt-1 border-t border-[var(--color-surface-border)]">

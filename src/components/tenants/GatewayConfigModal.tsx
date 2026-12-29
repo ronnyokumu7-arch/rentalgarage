@@ -3,10 +3,11 @@
 
 import { useState } from "react";
 import {
-  CreditCard,
   DeviceMobile as Smartphone,
-  Buildings as Building2,
-  CurrencyDollar as DollarSign,
+  Bank,
+  Coins,
+  PaypalLogo,
+  StripeLogo,
   X,
   CircleNotch as Loader2,
   CheckCircle as CheckCircle2,
@@ -72,7 +73,7 @@ const GATEWAY_META: Record<
     requirements: ["Merchant API Key", "Service Provider Code", "Callback URL"],
   },
   bank: {
-    icon: Building2,
+    icon: Bank,
     color: "text-blue-400",
     bg: "bg-blue-500/10 border-blue-500/20",
     title: "Direct Bank Transfer",
@@ -80,7 +81,7 @@ const GATEWAY_META: Record<
     requirements: ["Bank Statement Access", "Reconciliation Workflow", "Branch Details"],
   },
   stripe: {
-    icon: CreditCard,
+    icon: StripeLogo,
     color: "text-purple-400",
     bg: "bg-purple-500/10 border-purple-500/20",
     title: "Stripe Payments",
@@ -88,7 +89,7 @@ const GATEWAY_META: Record<
     requirements: ["Stripe Dashboard Access", "Webhook Endpoint", "PCI Compliance"],
   },
   paypal: {
-    icon: DollarSign,
+    icon: PaypalLogo,
     color: "text-indigo-400",
     bg: "bg-indigo-500/10 border-indigo-500/20",
     title: "PayPal Checkout",
@@ -108,12 +109,12 @@ const GATEWAY_FIELDS: Record<
     { key: "merchant_code", label: "Merchant Code", placeholder: "Enter Merchant Code" },
   ],
   bank: [
-    { key: "bank_name", label: "Bank Name", placeholder: "e.g., Equity Bank, KCB", icon: Building2 },
+    { key: "bank_name", label: "Bank Name", placeholder: "e.g., Equity Bank, KCB", icon: Bank },
     { key: "account_name", label: "Account Name", placeholder: "e.g., Rental Garage Ltd", icon: User },
     { key: "account_number", label: "Account Number", placeholder: "Enter Account Number", icon: Hash },
     { key: "branch_code", label: "Branch Code (Optional)", placeholder: "e.g., 01 or 123", icon: Hash },
     { key: "swift_code", label: "SWIFT / BIC Code (Optional)", placeholder: "e.g., EQBLKENX", icon: Globe },
-    { key: "currency", label: "Currency", placeholder: "e.g., KES, USD, EUR", icon: DollarSign },
+    { key: "currency", label: "Currency", placeholder: "e.g., KES, USD, EUR", icon: Coins },
   ],
   stripe: [
     { key: "publishable_key", label: "Publishable Key", placeholder: "pk_live_..." },
