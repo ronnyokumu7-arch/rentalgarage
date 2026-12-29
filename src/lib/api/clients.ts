@@ -155,7 +155,7 @@ export const clientsApi = {
 
   get: (id: number, config?: AxiosRequestConfig) => apiClient.get<Client>(`/clients/${id}`, config).then((r) => r.data),
 
-  create: (data: ClientCreate) => apiClient.post<Client>("/clients", normalizeClientNames(data)).then((r) => r.data),
+  create: (data: ClientCreate) => apiClient.post<Client>("/clients/", normalizeClientNames(data)).then((r) => r.data),
 
   update: (id: number, data: ClientUpdate) =>
     apiClient.patch<Client>(`/clients/${id}`, normalizeClientNames(data)).then((r) => r.data),
@@ -239,7 +239,7 @@ export const clientsApi = {
   // ── Related Data (STAFF dashboard only) ────────────────────────────────────
   getBookings: (clientId: number) =>
     apiClient
-      .get<PaginatedResponse<Booking>>("/bookings", { params: { client_id: clientId } })
+      .get<PaginatedResponse<Booking>>("/bookings/", { params: { client_id: clientId } })
       .then((r) => r.data.items),
 
   // ── ✅ CLIENT PORTAL: self-service (client token only) ─────────────────────

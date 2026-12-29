@@ -25,6 +25,6 @@ export const clientProfileApi = {
 
   bookings: (clientId: number) =>
     apiClient
-      .get<PaginatedResponse<Booking>>("/bookings", { ...quiet, params: { client_id: clientId, page_size: 100 } })
+      .get<PaginatedResponse<Booking>>("/bookings/", { ...quiet, params: { client_id: clientId, page_size: 100 } })
       .then((r) => r.data.items),
 };

@@ -40,7 +40,7 @@ export const vehiclesApi = {
   get: (id: number, config?: AxiosRequestConfig) =>
     apiClient.get<Vehicle>(`/vehicles/${id}`, config).then((r) => r.data),
 
-  create: (data: VehicleCreate) => apiClient.post<Vehicle>("/vehicles", data).then((r) => r.data),
+  create: (data: VehicleCreate) => apiClient.post<Vehicle>("/vehicles/", data).then((r) => r.data),
 
   update: (id: number, data: VehicleUpdate) => apiClient.patch<Vehicle>(`/vehicles/${id}`, data).then((r) => r.data),
 
@@ -61,7 +61,7 @@ export const vehiclesApi = {
 
   getBookings: (vehicleId: number, config?: AxiosRequestConfig) =>
     apiClient
-      .get<PaginatedResponse<Booking>>("/bookings", { ...config, params: { vehicle_id: vehicleId } })
+      .get<PaginatedResponse<Booking>>("/bookings/", { ...config, params: { vehicle_id: vehicleId } })
       .then((r) => r.data.items),
 
   updateMileage: (id: number, data: MileageUpdatePayload) =>

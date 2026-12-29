@@ -55,7 +55,7 @@ export const bookingsApi = {
 
   quote: (data: BookingQuote) => apiClient.post<PricingResult>("/bookings/quote", data).then((r) => r.data),
 
-  create: (data: BookingCreate) => apiClient.post<Booking>("/bookings", data).then((r) => r.data),
+  create: (data: BookingCreate) => apiClient.post<Booking>("/bookings/", data).then((r) => r.data),
 
   update: (id: number, data: BookingUpdate) => apiClient.patch<Booking>(`/bookings/${id}`, data).then((r) => r.data),
 

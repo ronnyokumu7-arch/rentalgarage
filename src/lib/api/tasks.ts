@@ -41,7 +41,7 @@ const mapToScheduledTask = (task: any): ScheduledTask => {
 // API Methods
 // ---------------------------------------------------------------------------
 export const tasksApi = {
-  create: (data: TaskCreate) => apiClient.post<Task>("/tasks", data).then((r) => r.data),
+  create: (data: TaskCreate) => apiClient.post<Task>("/tasks/", data).then((r) => r.data),
 
   // ✅ FIXED: Unwrap .items, enforce page_size param
   getMyTasks: (params?: { status?: string; category?: string; page?: number; page_size?: number }) =>
