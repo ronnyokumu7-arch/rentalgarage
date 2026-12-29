@@ -182,7 +182,7 @@ export default function DashboardPage() {
 
               {outstanding > 0 && <OutstandingBalanceBar amount={outstanding} />}
 
-              {/* The swiping cards stay cards (their own distinct look). */}
+              {/* Swiping section: edge to edge, slides in an inner box of fixed height. */}
               <MobileCarouselCard vehicles={vehicles} />
 
               {/* Phones: the widgets below run edge to edge (no side borders or

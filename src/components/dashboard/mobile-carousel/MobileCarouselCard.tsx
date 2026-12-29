@@ -17,7 +17,6 @@ interface MobileCarouselCardProps {
 }
 
 export default function MobileCarouselCard({ vehicles }: MobileCarouselCardProps) {
-
   const [dismissedPromoIds, setDismissedPromoIds] = useState<string[]>([]);
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -102,84 +101,100 @@ export default function MobileCarouselCard({ vehicles }: MobileCarouselCardProps
 
   const togglePin = () => setPinned((p) => !p);
 
+  // Phones: the section runs edge to edge (like the widgets below it); the slides sit in
+  // their own inner box. Every slide is laid in the same grid cell, so the box is always as
+  // tall as the tallest slide: it never grows or shrinks while the slides change.
+  const OUTER = "-mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-surface border-y border-surface-border";
+  const INNER = "relative rounded-ui border border-surface-border bg-surface-sunken/40 overflow-hidden";
+
   if (slides.length === 1 && activeSlide === "fleet") {
     return (
-      <div className="bg-surface rounded-ui border border-surface-border shadow-card overflow-hidden">
-        <MobileFleetStatusSlide vehicles={vehicles} />
-      </div>
+      <section className={OUTER}>
+        <div className={INNER}>
+          <MobileFleetStatusSlide vehicles={vehicles} />
+        </div>
+      </section>
     );
   }
 
   const showPromoX = activeSlide === "promo" && activePromos[0];
 
   return (
-    <div
-      className="bg-surface rounded-ui border border-surface-border shadow-card overflow-hidden flex flex-col relative"
+    <section
+      className={OUTER}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onTouchStart={() => setTouched(true)}
       onTouchEnd={() => window.setTimeout(() => setTouched(false), 3000)}
     >
-      {/* ── Control cluster: dots + dismiss + pin (Absolute Top Right) ── */}
-      <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
-        {slides.length > 1 && (
-          <div className="flex items-center gap-1 mr-1">
-            {slides.map((key, i) => (
-              <button
-                key={key}
-                type="button"
-                aria-label={`Go to slide ${i + 1}`}
-                onClick={() => goTo(i)}
-                className={`
+      <div className={INNER}>
+        {/* ── Control cluster: dots + dismiss + pin (Absolute Top Right) ── */}
+        <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
+          {slides.length > 1 && (
+            <div className="flex items-center gap-1 mr-1">
+              {slides.map((key, i) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={`Go to slide ${i + 1}`}
+                  onClick={() => goTo(i)}
+                  className={`
                   transition-all duration-300 rounded-full
                   ${i === index ? "w-4 h-1.5 bg-primary" : "w-1.5 h-1.5 bg-ink-faint/40 hover:bg-ink-muted"}
                   ${hintPulse && i !== index ? "animate-pulse" : ""}
                 `}
-              />
-            ))}
-          </div>
-        )}
+                />
+              ))}
+            </div>
+          )}
 
-        {showPromoX && (
+          {showPromoX && (
+            <button
+              onClick={() => handleDismissPromo(activePromos[0].id)}
+              aria-label="Dismiss promo"
+              className="p-1.5 rounded-ui text-ink-muted hover:bg-surface-hover hover:text-ink transition-colors bg-surface/50 backdrop-blur-sm"
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+
           <button
-            onClick={() => handleDismissPromo(activePromos[0].id)}
-            aria-label="Dismiss promo"
-            className="p-1.5 rounded-ui text-ink-muted hover:bg-surface-hover hover:text-ink transition-colors bg-surface/50 backdrop-blur-sm"
+            onClick={togglePin}
+            aria-label={pinned ? "Unpin slide" : "Pin this slide"}
+            className={`p-1.5 rounded-ui transition-all bg-surface/50 backdrop-blur-sm ${
+              pinned
+                ? "text-primary bg-primary/10 hover:bg-primary/15"
+                : "text-ink-muted hover:bg-surface-hover hover:text-ink"
+            }`}
           >
-            <X size={14} aria-hidden="true" />
+            <Pin
+              size={14}
+              weight="regular"
+              className={pinned ? "fill-primary/30 rotate-45" : "rotate-45"}
+              aria-hidden="true"
+            />
           </button>
-        )}
+        </div>
 
-        <button
-          onClick={togglePin}
-          aria-label={pinned ? "Unpin slide" : "Pin this slide"}
-          className={`p-1.5 rounded-ui transition-all bg-surface/50 backdrop-blur-sm ${
-            pinned
-              ? "text-primary bg-primary/10 hover:bg-primary/15"
-              : "text-ink-muted hover:bg-surface-hover hover:text-ink"
-          }`}
-        >
-          <Pin
-            size={14}
-            weight="regular"
-            className={pinned ? "fill-primary/30 rotate-45" : "rotate-45"}
-            aria-hidden="true"
-          />
-        </button>
-      </div>
-
-      {/* ✅ Slide viewport — natural height, no more forced min-height */}
-      <div className="relative flex flex-col">
-        <div
-          key={activeSlide}
-          onTouchStart={onSwipeStart}
-          onTouchEnd={onSwipeEnd}
-          className="animate-in fade-in slide-in-from-right-3 animate-duration-200 flex flex-col"
-        >
-          {activeSlide === "fleet" && <MobileFleetStatusSlide vehicles={vehicles} />}
-          {activeSlide === "promo" && activePromos[0] && <MobilePromoSlide promo={activePromos[0]} />}
+        {/* Slides, all in one grid cell: the cell takes the tallest one's height. The hidden
+          ones are invisible (out of the tab order and screen readers too). */}
+        <div className="grid" onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
+          {slides.map((key) => (
+            <div
+              key={key}
+              // The old slide fades out first, then the new one fades in: never both at once.
+              className={`col-start-1 row-start-1 flex flex-col transition-[opacity,visibility] motion-reduce:transition-none ${
+                key === activeSlide
+                  ? "opacity-100 visible duration-200 delay-150"
+                  : "opacity-0 invisible pointer-events-none duration-150"
+              }`}
+            >
+              {key === "fleet" && <MobileFleetStatusSlide vehicles={vehicles} />}
+              {key === "promo" && activePromos[0] && <MobilePromoSlide promo={activePromos[0]} />}
+            </div>
+          ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
