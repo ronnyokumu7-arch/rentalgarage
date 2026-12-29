@@ -5,6 +5,7 @@ import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import DashboardShell from "@/components/layout/DashboardShell";
+import ShellSkeleton from "@/components/layout/ShellSkeleton";
 import { tenantAdminNav } from "@/lib/nav-config";
 import AuthGuard from "@/components/AuthGuard";
 import { getHomePathForRole } from "@/lib/auth-routing";
@@ -64,11 +65,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   // important for browser Back/forward restoration: the wrong navigation must
   // never be visible even for one render.
   if (isLoading || (isAuthenticated && (!user || redirectChecks))) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-[var(--color-bg)]">
-        <div className="w-8 h-8 border-2 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    // The app's outline (no data, no links) rather than a blank spinner.
+    return <ShellSkeleton />;
   }
 
   return (

@@ -1,13 +1,16 @@
 "use client";
 
-import { ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { ReactNode, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import Sidebar from "./Sidebar";
 import Topbar from "./TopBar";
 import BottomNav from "./BottomNav";
 import PullUpNav from "./PullUpNav";
 import type { NavItem } from "@/lib/nav-config";
 import { PageHeaderProvider, usePageHeader } from "@/context/page-header-context";
+
+/** Opened many times a day, on phones above all. */
+const DAILY_PAGES = ["/dashboard", "/dashboard/bookings", "/dashboard/clients", "/dashboard/fleet"];
 
 interface DashboardShellProps {
   children: ReactNode;
@@ -24,7 +27,21 @@ export default function DashboardShell({ children, navItems }: DashboardShellPro
 
 function ShellInner({ children, navItems }: { children: ReactNode; navItems: NavItem[] }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { header } = usePageHeader();
+
+  // Load the daily pages' code quietly once the app is idle, so the first
+  // tap on them doesn't wait for it. Only the page frames come from the
+  // server here; no agency data is fetched by this.
+  useEffect(() => {
+    const run = () => DAILY_PAGES.forEach((href) => router.prefetch(href));
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(run, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = window.setTimeout(run, 2000);
+    return () => window.clearTimeout(t);
+  }, [router]);
 
   return (
     <div className="min-h-screen text-ink flex transition-colors duration-300 bg-[var(--color-shell,var(--color-bg))]">
