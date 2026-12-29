@@ -129,12 +129,6 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
       : []),
   ];
 
-  const scrollToIndex = (index: number) => {
-    if (!containerRef.current) return;
-    containerRef.current.scrollTo({ left: index * (cardWidth + 12), behavior: "smooth" });
-    setScrollIndex(index);
-  };
-
   const handleScroll = () => {
     if (!containerRef.current) return;
     const newIndex = Math.round(containerRef.current.scrollLeft / (cardWidth + 12));
@@ -210,26 +204,6 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
           );
         })}
       </div>
-
-      {statsData.length > 1 && (
-        <div className="mt-2.5 flex items-center justify-center gap-1.5" aria-hidden="true">
-          {statsData.map((item, dotIndex) => (
-            <button
-              key={item.id}
-              type="button"
-              tabIndex={-1}
-              onClick={() => scrollToIndex(dotIndex)}
-              className="flex h-3 items-center"
-            >
-              <span
-                className={`block rounded-full transition-[width,background-color] duration-300 ${
-                  dotIndex === scrollIndex ? "h-1 w-4 bg-primary" : "h-1 w-1 bg-ink-faint/40"
-                }`}
-              />
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
