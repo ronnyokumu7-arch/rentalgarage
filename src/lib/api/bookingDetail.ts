@@ -5,7 +5,7 @@
 import apiClient from "@/lib/api-client";
 import { contractsApi } from "@/lib/api/contracts";
 import { invoicesApi } from "@/lib/api/invoices";
-import type { Booking, CancellationReason, EarlyEndReason } from "@/lib/types";
+import type { Booking, BookingUpdate, CancellationReason, EarlyEndReason } from "@/lib/types";
 
 const quiet = { skipToast: true } as const;
 
@@ -206,6 +206,20 @@ export interface BookingOverview {
   checkin?: OverviewCheckIn | null;
 }
 
+/** The server sends amounts as text ("0.00"); the edit window compares them as numbers. */
+function editQuoteNumbers(quote: EditQuote): EditQuote {
+  const numbers = <T extends object>(row: T) =>
+    Object.fromEntries(Object.entries(row).map(([key, value]) => [key, Number(value)])) as T;
+  return {
+    ...quote,
+    price_before: Number(quote.price_before),
+    price_after: Number(quote.price_after),
+    delta_amount: Number(quote.delta_amount),
+    rate_choice: quote.rate_choice && numbers(quote.rate_choice),
+    money: numbers(quote.money),
+  };
+}
+
 const post = (path: string, body: unknown = {}) => apiClient.post<Booking>(path, body, quiet).then((r) => r.data);
 
 export const bookingDetailApi = {
@@ -230,6 +244,12 @@ export const bookingDetailApi = {
   /** Save a date change. */
   applyChange: (id: number, change: DateChange & { note?: string; refund?: number }) =>
     apiClient.post<ChangeQuote>(`/bookings/${id}/changes`, change, quiet).then((r) => r.data),
+  /** What an edit would do (price, money, contract). Nothing is saved. Send only what changed. */
+  quoteEdit: (id: number, change: BookingUpdate) =>
+    apiClient.post<EditQuote>(`/bookings/${id}/edit/quote`, change, quiet).then((r) => editQuoteNumbers(r.data)),
+  /** Save an edit. The invoices and contract follow. */
+  applyEdit: (id: number, change: BookingUpdate) =>
+    apiClient.patch<Booking>(`/bookings/${id}`, change, quiet).then((r) => r.data),
   /** What checking the car in would do. Nothing is saved. */
   checkInQuote: (id: number, input: Omit<CheckInInput, "note" | "early_end_reason">) =>
     apiClient.post<CheckInQuote>(`/bookings/${id}/check-in/quote`, input, quiet).then((r) => r.data),
@@ -380,6 +400,30 @@ export const cancellationRulesApi = {
 export interface DateChange {
   new_pickup_at?: string;
   new_return_at?: string;
+}
+
+export interface EditQuote {
+  changed: string[];
+  /** What the client is charged for the booking, after any discount. */
+  price_before: number;
+  price_after: number;
+  delta_amount: number;
+  days_before: number | null;
+  days_after: number | null;
+  currency_code: string;
+  /** Another car or driver with another rate: keep the agreed price, or take the new rate. */
+  rate_choice: { agreed_rate: number; new_rate: number; agreed_total: number; new_total: number } | null;
+  money: {
+    kept: number;
+    charged_before: number;
+    charged_after: number;
+    /** The most that can go back because the price dropped. The agency chooses how much (refund). */
+    overpaid: number;
+    refund_owed: number;
+    client_owes: number;
+  };
+  /** "resign": signed version kept, client signs again · "updates": unsigned · "kept": stays as signed */
+  contract: "resign" | "updates" | "kept" | null;
 }
 
 export interface ChangeQuote {

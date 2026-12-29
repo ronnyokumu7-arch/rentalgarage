@@ -99,13 +99,11 @@ export function useBookingButtons(props: Props | null): { stepButton: ReactNode;
     items.push({ icon: CalendarDots, label: "Change dates", onClick: () => actions.open("dates") });
   }
   if (!archived && status !== "cancelled") {
-    if (!contract || !overview?.readiness.contract_signed) {
-      items.push({
-        icon: FileText,
-        label: contract ? "Refresh contract" : "Make contract",
-        onClick: () => void actions.makeContract(),
-      });
-    }
+    items.push({
+      icon: FileText,
+      label: !contract ? "Make contract" : contract.signed_by_client ? "New contract version" : "Refresh contract",
+      onClick: () => void actions.makeContract(),
+    });
     if (contract) {
       items.push({ icon: PaperPlaneTilt, label: "Send contract", onClick: () => actions.open("send_contract") });
     }

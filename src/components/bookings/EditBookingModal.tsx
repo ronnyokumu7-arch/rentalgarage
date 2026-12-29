@@ -7,10 +7,13 @@ import {
   CalendarDots as CalendarDays,
   Car,
   MapPin,
-  UserCircle,
 } from "@phosphor-icons/react/ssr";
 import Modal from "@/components/ui/Modal";
-import { bookingsApi } from "@/lib/api/bookings";
+import Spinner from "@/components/ui/Spinner";
+import EditBookingOutcome from "@/components/bookings/EditBookingOutcome";
+import { NO_REFUND_PICK, refundAmount, type RefundPick } from "@/components/booking-detail/RefundChoice";
+import { getApiErrorMessage, getApiFieldErrors } from "@/lib/api-error";
+import { bookingDetailApi, type EditQuote } from "@/lib/api/bookingDetail";
 import { clientsApi } from "@/lib/api/clients";
 import { driversApi } from "@/lib/api/drivers";
 import { vehiclesApi } from "@/lib/api/vehicles";
@@ -56,6 +59,12 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
   const [drivers, setDrivers] = useState<DriverListItem[]>([]);
   const [loadingOptions, setLoadingOptions] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [useNewRate, setUseNewRate] = useState(false);
+  const [pick, setPick] = useState<RefundPick>(NO_REFUND_PICK);
+  const [quote, setQuote] = useState<EditQuote | null>(null);
+  const [quoting, setQuoting] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ message: string; refund?: string } | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -95,47 +104,107 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
       .concat(current && !vehicles.some((vehicle) => vehicle.id === current.id) ? [current] : []);
   }, [booking.vehicle_id, vehicles]);
 
+  const started = booking.status === "active";
+  const oldService = booking.service_type || "selfdrive";
+
+  // Only what really changed is sent, so nothing else on the booking moves.
+  const terms: BookingUpdate = {};
+  if (clientId && Number(clientId) !== booking.client_id) terms.client_id = Number(clientId);
+  if (vehicleId && Number(vehicleId) !== booking.vehicle_id) terms.vehicle_id = Number(vehicleId);
+  if (serviceType !== oldService) terms.service_type = serviceType as BookingUpdate["service_type"];
+  if (pickupAt && pickupAt !== toLocalDateTime(booking.pickup_at || booking.start_date))
+    terms.pickup_at = toIso(pickupAt);
+  if (returnAt && returnAt !== toLocalDateTime(booking.scheduled_return_at || booking.end_date))
+    terms.scheduled_return_at = toIso(returnAt);
+  if (serviceType === "pro_driver") {
+    if (driverId && Number(driverId) !== booking.driver_id) terms.driver_id = Number(driverId);
+  } else if (oldService === "pro_driver" && booking.driver_id) {
+    terms.driver_id = null;
+  }
+
+  const places: BookingUpdate = {};
+  if (pickupLocation.trim() !== (booking.pickup_location || "").trim())
+    places.pickup_location = pickupLocation.trim() || null;
+  if (returnLocation.trim() !== (booking.return_location || "").trim())
+    places.return_location = returnLocation.trim() || null;
+  if (destination.trim() !== (booking.destination || "").trim()) places.destination = destination.trim() || null;
+
+  // Places don't touch the price, so only the terms are worked out by the server.
+  const termsKey = Object.keys(terms).length ? JSON.stringify(terms) : "";
+  const placesChanged = Object.keys(places).length > 0;
+  const missing =
+    !pickupAt || !returnAt
+      ? "Choose a pickup time and a return time."
+      : new Date(returnAt) <= new Date(pickupAt)
+        ? "The return time must be after the pickup time."
+        : serviceType === "pro_driver" && !driverId
+          ? "Choose a driver."
+          : null;
+  const askKey = open && !missing && termsKey ? `${termsKey}|${useNewRate}` : "";
+
+  // Another car or driver: back to the agreed price until the agency picks.
+  useEffect(() => setUseNewRate(false), [vehicleId, driverId, serviceType, open]);
+  // New amounts: the refund is chosen again.
+  useEffect(() => {
+    setPick(NO_REFUND_PICK);
+    setFailure(null);
+  }, [askKey, open]);
+
+  useEffect(() => {
+    setProblem(null);
+    if (!askKey) {
+      setQuote(null);
+      setQuoting(false);
+      return;
+    }
+    let live = true;
+    setQuoting(true);
+    const timer = setTimeout(async () => {
+      try {
+        const q = await bookingDetailApi.quoteEdit(booking.id, { ...terms, use_new_rate: useNewRate });
+        if (live) setQuote(q);
+      } catch (error) {
+        if (live) {
+          setQuote(null);
+          setProblem(getApiErrorMessage(error, "This change can't be made."));
+        }
+      } finally {
+        if (live) setQuoting(false);
+      }
+    }, 350);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+    // `askKey` stands for `terms` and `useNewRate`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [askKey, booking.id]);
+
+  const overpaid = quote?.money.overpaid ?? 0;
+  const refund = overpaid > 0 ? refundAmount(pick, overpaid) : null;
+  const ready =
+    !missing && (termsKey ? Boolean(quote) && !quoting && !(overpaid > 0 && refund === null) : placesChanged);
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!vehicleId || !pickupAt || !returnAt) {
-      toast.error("Choose a vehicle, pickup time, and return time.");
-      return;
-    }
-    if (new Date(returnAt) <= new Date(pickupAt)) {
-      toast.error("The return time must be after the pickup time.");
-      return;
-    }
-
-    const pickupIso = toIso(pickupAt);
-    const returnIso = toIso(returnAt);
-    if (!pickupIso || !returnIso) {
-      toast.error("Please enter valid pickup and return times.");
-      return;
-    }
-
-    const payload: BookingUpdate = {
-      client_id: Number(clientId),
-      vehicle_id: Number(vehicleId),
-      service_type: serviceType as BookingUpdate["service_type"],
-      // Keep the legacy calendar fields synchronized with the exact timestamps.
-      start_date: pickupIso,
-      end_date: returnIso,
-      pickup_at: pickupIso,
-      scheduled_return_at: returnIso,
-      pickup_location: pickupLocation.trim() || null,
-      return_location: returnLocation.trim() || null,
-      destination: destination.trim() || null,
-      driver_id: serviceType === "pro_driver" && driverId ? Number(driverId) : null,
-    };
-
+    if (!ready || saving) return;
     setSaving(true);
+    setFailure(null);
     try {
-      const updated = await bookingsApi.update(booking.id, payload);
+      const updated = await bookingDetailApi.applyEdit(booking.id, {
+        ...terms,
+        ...places,
+        ...(termsKey ? { use_new_rate: useNewRate } : {}),
+        ...(refund !== null ? { refund } : {}),
+      });
       toast.success("Booking details updated.");
       onSaved(updated);
       onClose();
-    } catch {
-      // The shared API client already presents the server's useful error message.
+    } catch (error) {
+      setFailure({
+        message: getApiErrorMessage(error, "We couldn't save these changes."),
+        refund: getApiFieldErrors(error)?.refund,
+      });
     } finally {
       setSaving(false);
     }
@@ -162,7 +231,7 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
           <button
             type="submit"
             form="edit-booking-form"
-            disabled={saving || loadingOptions}
+            disabled={saving || loadingOptions || !ready}
             className="inline-flex items-center gap-2 rounded-ui bg-[var(--color-primary)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? (
@@ -205,7 +274,7 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
               value={vehicleId}
               onChange={(event) => setVehicleId(event.target.value)}
               className={`${inputClass} mt-1.5`}
-              disabled={loadingOptions}
+              disabled={loadingOptions || started}
             >
               {selectableVehicles.map((vehicle) => (
                 <option key={vehicle.id} value={vehicle.id}>
@@ -260,6 +329,7 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
                 value={pickupAt}
                 onChange={(event) => setPickupAt(event.target.value)}
                 className={`${inputClass} mt-1.5`}
+                disabled={started}
                 required
               />
             </label>
@@ -311,10 +381,42 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
           </label>
         </section>
 
-        <p className="flex items-start gap-2 text-xs text-[var(--color-ink-muted)]">
-          <UserCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> Changing the vehicle or times may
-          update the booking price and is blocked if it would overlap another booking.
-        </p>
+        {started && (
+          <p className="text-sm text-ink-muted">The trip has started, so its car and pickup time can&apos;t change.</p>
+        )}
+
+        <div aria-live="polite">
+          {missing || problem ? (
+            <p
+              className="rounded-ui border border-danger-border bg-danger-bg p-3 text-sm text-danger-text"
+              role="alert"
+            >
+              {missing || problem}
+            </p>
+          ) : quote ? (
+            <EditBookingOutcome
+              quote={quote}
+              rateOf={terms.vehicle_id ? "this car" : "this driver"}
+              useNewRate={useNewRate}
+              onUseNewRate={setUseNewRate}
+              pick={pick}
+              onPick={setPick}
+              refund={refund}
+              refundError={failure?.refund}
+            />
+          ) : quoting ? (
+            <div className="flex justify-center py-4">
+              <Spinner size="md" label="Working out the new price" />
+            </div>
+          ) : (
+            placesChanged && <p className="text-sm text-ink-muted">The price and the invoice stay the same.</p>
+          )}
+        </div>
+        {failure && !failure.refund && (
+          <p className="rounded-ui border border-danger-border bg-danger-bg p-3 text-sm text-danger-text" role="alert">
+            {failure.message}
+          </p>
+        )}
       </form>
     </Modal>
   );

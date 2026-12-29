@@ -3,7 +3,7 @@
 
 import { Calendar, Car, User, Money as Banknote, UserCircle } from "@phosphor-icons/react/ssr";
 import { brand } from "@/lib/brand";
-import type { PublicContractView } from "@/lib/types";
+import type { ContractPrice, PublicContractView } from "@/lib/types";
 import { displayPhone } from "@/lib/phone";
 
 interface Props {
@@ -46,8 +46,8 @@ const numberToWords = (value: number): string => {
   return `${numberToWords(Math.floor(value / scale.value))} ${scale.name}${remainder ? `${remainder < 100 ? " and " : " "}${numberToWords(remainder)}` : ""}`;
 };
 
-const getRentalDuration = (startDate: string, endDate: string) => {
-  const duration = Math.round(
+const getRentalDuration = (startDate: string, endDate: string, billableDays?: number | null) => {
+  const duration = billableDays || Math.round(
     (new Date(endDate).getTime() - new Date(startDate).getTime()) / 86_400_000,
   );
   if (Number.isNaN(duration)) return "—";
@@ -96,7 +96,7 @@ export default function PublicContractDetails({ contract }: Props) {
         <DetailSection
           title="Rental Period"
           icon={<Calendar size={18} aria-hidden="true" />}
-          primary={getRentalDuration(contract.start_date, contract.end_date)}
+          primary={getRentalDuration(contract.start_date, contract.end_date, contract.billable_days)}
           secondary={`${formatDate(contract.start_date)} → ${formatDate(contract.end_date)}`}
         />
 
@@ -109,6 +109,51 @@ export default function PublicContractDetails({ contract }: Props) {
         />
       </div>
 
+      {contract.price && <PriceBreakdown price={contract.price} />}
+    </div>
+  );
+}
+
+const amount = (value: string) => Number(value).toLocaleString("en-US", { maximumFractionDigits: 2 });
+
+/** How the total adds up: the same lines the contract PDF prints. */
+function PriceBreakdown({ price }: { price: ContractPrice }) {
+  const row = "flex items-baseline justify-between gap-4 py-2.5 text-sm";
+  const ink = brand.colors.ink;
+  return (
+    <div className="mt-6 border-t pt-5 sm:mt-8" style={{ borderColor: brand.colors.light.surfaceBorder }}>
+      <h3 className="mb-1 text-xs font-bold uppercase tracking-wider" style={{ color: ink.subtle }}>
+        Price ({price.currency})
+      </h3>
+      <dl data-contract-price>
+        {price.lines.map((line) => (
+          <div key={line.label} className={row}>
+            <dt style={{ color: ink.muted }}>
+              {line.label}
+              {line.detail ? `, ${line.detail}` : ""}
+            </dt>
+            <dd className="shrink-0 tabular-nums" style={{ color: ink.primary }}>{amount(line.amount)}</dd>
+          </div>
+        ))}
+        {Number(price.discount) > 0 && (
+          <div className={row}>
+            <dt style={{ color: ink.muted }}>
+              Discount{price.discount_reason ? ` (${price.discount_reason})` : ""}
+            </dt>
+            <dd className="shrink-0 tabular-nums" style={{ color: ink.primary }}>-{amount(price.discount)}</dd>
+          </div>
+        )}
+        <div className={`${row} border-t font-bold`} style={{ borderColor: brand.colors.light.surfaceBorder, color: ink.primary }}>
+          <dt>Total</dt>
+          <dd className="shrink-0 tabular-nums">{amount(price.total)}</dd>
+        </div>
+        {Number(price.deposit) > 0 && (
+          <div className={row}>
+            <dt style={{ color: ink.muted }}>Refundable deposit, separate from the total</dt>
+            <dd className="shrink-0 tabular-nums" style={{ color: ink.primary }}>{amount(price.deposit)}</dd>
+          </div>
+        )}
+      </dl>
     </div>
   );
 }

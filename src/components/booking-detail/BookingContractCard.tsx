@@ -63,7 +63,7 @@ export default function BookingContractCard({ booking, overview, failed, actions
     const status = contractStatus(contract.status, contract.signed_by_client, contract.handover_signed_at);
     const version = contract.version ?? 1;
     const versions = contract.versions ?? [];
-    // Signed before, dates changed since: waiting for the client to sign the new version.
+    // Signed before, booking changed since: waiting for the client to sign the new version.
     const resign = !closed && versions.length > 0 && !contract.signed_by_client && contract.status !== "void";
     body = (
       <div className="space-y-4">
@@ -78,7 +78,8 @@ export default function BookingContractCard({ booking, overview, failed, actions
             <div>
               <p className="text-sm font-bold text-warning-text">The client needs to sign again</p>
               <p className="mt-0.5 text-sm text-warning-text">
-                The dates changed after they signed. Version {version} has the new dates; send them the same link.
+                The booking changed after they signed. Version {version} has the latest details; send them the same
+                link. What they signed before is kept below.
               </p>
             </div>
           </div>

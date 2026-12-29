@@ -690,6 +690,11 @@ export interface BookingUpdate {
   parking_fees?: number;
   delivery_fee?: number; // ✅ NEW
   service_details?: Record<string, any>;
+
+  /** Another car or driver: true takes its rate. Left out: the agreed price stays. */
+  use_new_rate?: boolean;
+  /** Needed when the edit leaves the client overpaid (0 = no refund). */
+  refund?: number;
 }
 
 export interface BookingQuote {
@@ -769,6 +774,16 @@ export interface Contract {
   client_name?: string | null;
 }
 
+/** The lines less the discount add up to the total. The deposit is separate. */
+export interface ContractPrice {
+  currency: string;
+  lines: { label: string; detail?: string | null; amount: string }[];
+  discount: string;
+  discount_reason?: string | null;
+  total: string;
+  deposit: string;
+}
+
 export interface PublicContractView {
   contract_number: string;
   booking_id: number;
@@ -789,7 +804,11 @@ export interface PublicContractView {
   vehicle_plate: string;
   start_date: string;
   end_date: string;
+  billable_days?: number | null;
+  version?: number;
+  /** What the client is charged for the booking (as signed, once signed). */
   total_amount: string;
+  price?: ContractPrice | null;
   currency_code: string;
   invoice_token?: string | null;
   invoice_status?: string | null;

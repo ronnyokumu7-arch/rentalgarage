@@ -27,6 +27,7 @@ import type { BookingMoney } from "@/lib/booking-detail/money";
 import toast from "@/lib/notifications";
 import type { Booking, CancellationReason } from "@/lib/types";
 import { copyText } from "@/lib/utils/clipboard";
+import { confirmAction } from "@/lib/utils/confirmAction";
 
 export type BookingDialog =
   | "edit"
@@ -204,13 +205,28 @@ export function useBookingActions(
         "We couldn't change the dates."
       ),
 
-    makeContract: () =>
-      run(
+    /** Makes or refreshes the contract. A signed one is kept as signed, and a new version is made to sign. */
+    makeContract: async () => {
+      const signed = Boolean(contract?.signed_by_client);
+      if (
+        signed &&
+        !(await confirmAction(
+          "Make a new contract version? It takes the booking's latest details, and the client has to sign it. The contract they already signed is kept as it is.",
+          { confirmLabel: "Make new version" }
+        ))
+      )
+        return false;
+      return run(
         "contract",
         () => bookingDetailApi.makeContract(id),
-        contract ? "Contract refreshed with the latest details." : "Contract ready. Send it to the client next.",
+        signed
+          ? "New contract version ready. Send it to the client to sign."
+          : contract
+            ? "Contract refreshed with the latest details."
+            : "Contract ready. Send it to the client next.",
         "We couldn't make the contract."
-      ),
+      );
+    },
     copyContractLink: () =>
       contract &&
       run(
