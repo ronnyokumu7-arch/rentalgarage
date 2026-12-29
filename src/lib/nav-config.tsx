@@ -17,6 +17,7 @@ import {
   HardDrives,
   Lifebuoy,
   ListChecks,
+  Globe,
 } from "@phosphor-icons/react/ssr";
 import type { Icon, IconProps } from "@phosphor-icons/react";
 
@@ -65,6 +66,7 @@ const PremiumLifeBuoyIcon = navIcon(Lifebuoy);
 const PremiumTasksIcon = navIcon(ListChecks);
 const PremiumDriversIcon = navIcon(SteeringWheel);
 const PremiumFleetIcon = navIcon(CarProfile);
+const PremiumWebsiteIcon = navIcon(Globe);
 
 // ─── EXPORTABLE ICON MAP ──────────────────────────────────────────────────────
 export const navIconMap: Record<string, React.ElementType> = {
@@ -79,6 +81,7 @@ export const navIconMap: Record<string, React.ElementType> = {
   Team: PremiumTeamIcon,
   Drivers: PremiumDriversIcon,
   Tasks: PremiumTasksIcon,
+  Website: PremiumWebsiteIcon,
   Agencies: PremiumBuildingIcon,
   Subscriptions: PremiumCreditCardIcon,
   System: PremiumServerIcon,
@@ -107,5 +110,6 @@ export const tenantAdminNav: NavItem[] = [
   { label: "Financials", href: "/dashboard/financials", icon: PremiumWalletIcon },
   { label: "Reports", href: "/dashboard/reports", icon: PremiumBarChartIcon },
   { label: "Tasks", href: "/dashboard/tasks", icon: PremiumTasksIcon },
+  { label: "Website", href: "/dashboard/website", icon: PremiumWebsiteIcon },
   { label: "Settings", href: "/dashboard/settings", icon: PremiumSettingsIcon },
 ];

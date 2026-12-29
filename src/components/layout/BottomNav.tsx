@@ -32,6 +32,7 @@ const ROUTE_ACCENT: Array<{ match: string; color: string }> = [
   { match: "/dashboard/drivers", color: "var(--color-primary)" },
   { match: "/dashboard/partners", color: "var(--color-primary)" },
   { match: "/dashboard/tasks", color: "var(--color-primary)" },
+  { match: "/dashboard/website", color: "var(--color-primary)" },
   { match: "/dashboard/settings", color: "var(--color-primary)" },
   { match: "/dashboard/reports", color: "var(--color-primary)" },
 ];

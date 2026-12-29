@@ -27,6 +27,7 @@ import {
   TrendUp as TrendingUp,
   Lifebuoy as LifeBuoy,
   HardDrives as Server,
+  Globe,
 } from "@phosphor-icons/react/ssr";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -574,6 +575,30 @@ export const PAGE_REGISTRY: PageEntry[] = [
       "dashboard metrics",
       "kpi",
       "kpis",
+    ],
+  },
+
+  /* ── Website (the agency's own site: requests, listed cars, key) ── */
+  {
+    id: "website",
+    label: "Website",
+    description: "Requests from your website and the cars it shows",
+    href: "/dashboard/website",
+    icon: Globe,
+    section: "bookings",
+    roles: ["tenant_admin", "tenant_staff"],
+    aliases: [
+      "website",
+      "site",
+      "web",
+      "online",
+      "enquiry",
+      "enquiries",
+      "inquiry",
+      "website requests",
+      "leads",
+      "website key",
+      "listing",
     ],
   },
 

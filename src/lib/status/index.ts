@@ -29,6 +29,7 @@ import {
   Money,
   PaperPlaneTilt,
   PencilLine,
+  PhoneCall,
   Prohibit,
   Signature,
   UserMinus,
@@ -315,4 +316,13 @@ export const AGENCY_REQUEST_STATUS: StatusMap<AgencyRequestStatus> = {
   new: { label: "New", tone: "brand", hint: "Waiting for your review" },
   approved: { label: "Approved", tone: "success", icon: CheckCircle, hint: "An agency was created from this request" },
   rejected: { label: "Rejected", tone: "neutral", icon: XCircle, hint: "Turned down; the requester wasn't told" },
+};
+
+// Requests customers send from the agency's own website (Website → Requests).
+export type WebsiteRequestStatus = "new" | "contacted" | "booked" | "closed";
+export const WEBSITE_REQUEST_STATUS: StatusMap<WebsiteRequestStatus> = {
+  new: { label: "New", tone: "brand", hint: "Waiting for a call back" },
+  contacted: { label: "Contacted", tone: "info", icon: PhoneCall, hint: "You've spoken to the customer" },
+  booked: { label: "Booked", tone: "success", icon: CheckCircle, hint: "Turned into a booking" },
+  closed: { label: "Closed", tone: "neutral", icon: XCircle, hint: "Not going ahead" },
 };
