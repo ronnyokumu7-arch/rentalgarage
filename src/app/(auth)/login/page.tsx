@@ -135,7 +135,7 @@ export default function LoginPage() {
             <div className="relative group">
               <input
                 type="email"
-                className="w-full h-12 pl-11 pr-4 rounded-ui bg-gray-50/50 dark:bg-gray-800/50 border border-gray-200/60 dark:border-gray-700/60 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all text-sm text-gray-900 dark:text-white"
+                className="w-full h-12 pl-11 pr-4 rounded-ui bg-gray-50/50 dark:bg-gray-800/50 border border-gray-200/60 dark:border-gray-700/60 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-sm text-gray-900 dark:text-white"
                 placeholder="you@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -144,7 +144,7 @@ export default function LoginPage() {
                 autoFocus
               />
               <Mail
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-purple-500 transition-colors"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors"
                 size={18}
                 aria-hidden="true"
               />
@@ -159,7 +159,7 @@ export default function LoginPage() {
               </label>
               <Link
                 href="/forgot-password"
-                className="text-xs font-medium text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors"
+                className="text-xs font-medium text-primary-text hover:text-primary-hover transition-colors"
               >
                 Forgot password?
               </Link>
@@ -167,7 +167,7 @@ export default function LoginPage() {
             <div className="relative group">
               <input
                 type={showPassword ? "text" : "password"}
-                className="w-full h-12 pl-11 pr-11 rounded-ui bg-gray-50/50 dark:bg-gray-800/50 border border-gray-200/60 dark:border-gray-700/60 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 outline-none transition-all text-sm text-gray-900 dark:text-white"
+                className="w-full h-12 pl-11 pr-11 rounded-ui bg-gray-50/50 dark:bg-gray-800/50 border border-gray-200/60 dark:border-gray-700/60 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all text-sm text-gray-900 dark:text-white"
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -175,7 +175,7 @@ export default function LoginPage() {
                 autoComplete="current-password"
               />
               <Lock
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-purple-500 transition-colors"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors"
                 size={18}
                 aria-hidden="true"
               />
@@ -205,8 +205,8 @@ export default function LoginPage() {
                   w-5 h-5 rounded-ui border-2 transition-all duration-200
                   ${
                     rememberMe
-                      ? "bg-purple-600 border-purple-600"
-                      : "border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 group-hover:border-purple-500/50"
+                      ? "bg-primary border-primary"
+                      : "border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 group-hover:border-primary/50"
                   }
                 `}
                 >
@@ -234,11 +234,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="auth-sign-in-button w-full h-12 rounded-ui flex items-center justify-center gap-2 text-sm font-semibold text-white relative overflow-hidden group"
-              style={{
-                background: "linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)",
-                boxShadow: "0 4px 16px rgba(124, 58, 237, 0.30)",
-              }}
+              className="btn-primary auth-sign-in-button w-full h-12 rounded-ui flex items-center justify-center gap-2 text-sm font-semibold text-white relative overflow-hidden group"
             >
               {/* ✅ Shine Effect */}
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -269,7 +265,7 @@ export default function LoginPage() {
             New to {siteBrand.name}?{" "}
             <a
               href={`${siteBrand.url}/request-demo`}
-              className="font-semibold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors inline-flex items-center gap-0.5 group"
+              className="font-semibold text-primary-text hover:text-primary-hover transition-colors inline-flex items-center gap-0.5 group"
             >
               Request access
               <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />

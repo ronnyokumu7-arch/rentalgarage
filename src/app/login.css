@@ -275,3 +275,21 @@
     flex-direction: column;
   }
 }
+
+/* app.royride.com: Royride Petrol instead of the purple (see ROYRIDE PETROL in globals.css). */
+[data-site="royride"] .auth-dark {
+  --color-primary: #78b8d2;
+  --color-primary-text: #78b8d2;
+}
+[data-site="royride"] .auth-light {
+  --color-primary: #005b7f;
+  --color-primary-hover: #004d6c;
+  --color-primary-text: #005b7f;
+  --color-primary-muted: rgba(0, 91, 127, 0.1);
+}
+[data-site="royride"] .auth-root ::selection {
+  background: #005b7f;
+}
+[data-site="royride"] .auth-text-gradient-primary {
+  background-image: linear-gradient(135deg, #78b8d2, #005b7f, #78b8d2);
+}

@@ -163,6 +163,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
+      // The brand's colours (globals.css): app.royride.com swaps the purple for Royride Petrol.
+      data-site={site.id}
       className={`${sansFont.variable} ${displayFont.variable} ${monoFont.variable} ${wordmarkFont.variable}`}
     >
       <head>

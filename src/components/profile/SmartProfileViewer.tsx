@@ -50,8 +50,8 @@ const TARGET_CONFIG: Record<
   booking: {
     icon: CalendarDays,
     label: "Booking Profile",
-    colorClass: "bg-purple-500/5 border-purple-500/10 text-purple-600 dark:text-purple-400",
-    accentColor: "text-purple-600 dark:text-purple-400",
+    colorClass: "bg-primary-subtle border-primary/10 text-primary-text",
+    accentColor: "text-primary-text",
   },
 };
 

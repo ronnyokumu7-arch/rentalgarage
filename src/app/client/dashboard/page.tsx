@@ -12,6 +12,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, BOOKING_STATUS, statusOf } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
 
 // Flip to true once /client/bookings/new exists.
 const NEW_BOOKING_ENABLED = false;
@@ -96,27 +97,14 @@ export default function ClientDashboardPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <StatCard label="Active bookings" value={activeBookings.length.toString()} note="In progress now" icon={Car} />
         <StatCard
-          label="Active Bookings"
-          value={activeBookings.length.toString()}
-          subtext="Currently in progress"
-          icon={Car}
-          gradient="from-violet-500 to-purple-600"
-        />
-        <StatCard
-          label="Total Bookings"
+          label="All bookings"
           value={bookings.length.toString()}
-          subtext="All time history"
+          note="Since you joined"
           icon={CalendarCheck}
-          gradient="from-emerald-500 to-teal-600"
         />
-        <StatCard
-          label="My Drivers"
-          value="—"
-          subtext="Manage in My Drivers"
-          icon={Users}
-          gradient="from-amber-500 to-orange-600"
-        />
+        <StatCard label="My drivers" value="—" icon={Users} href="/client/drivers" linkLabel="Manage" />
       </div>
 
       {/* Quick Actions */}
@@ -227,41 +215,5 @@ export default function ClientDashboardPage() {
         )}
       </motion.div>
     </div>
-  );
-}
-
-// ─── Reusable Stat Card Component ────────────────────────────────────────────
-function StatCard({
-  label,
-  value,
-  subtext,
-  icon: Icon,
-  gradient,
-}: {
-  label: string;
-  value: string;
-  subtext: string;
-  icon: any;
-  gradient: string;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="bg-surface rounded-ui border border-surface-border shadow-card p-5 flex flex-col justify-between h-full"
-    >
-      <div className="flex items-start justify-between mb-4">
-        <div
-          className={`w-10 h-10 rounded-ui bg-gradient-to-br ${gradient} flex items-center justify-center shadow-lg`}
-        >
-          <Icon size={20} className="text-white" weight="bold" />
-        </div>
-      </div>
-      <div>
-        <p className="text-2xs font-bold uppercase tracking-wider text-ink-muted mb-1">{label}</p>
-        <p className="text-2xl font-bold text-ink font-display tracking-tight">{value}</p>
-        <p className="text-xs text-ink-subtle mt-1">{subtext}</p>
-      </div>
-    </motion.div>
   );
 }

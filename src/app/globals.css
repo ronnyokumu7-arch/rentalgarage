@@ -661,6 +661,133 @@
   box-shadow: 0 4px 14px -4px rgba(139, 92, 246, 0.8);
 }
 
+/* ══════════════════════════════════════════════════════════
+   ROYRIDE PETROL - app.royride.com only (<html data-site="royride">, set in
+   app/layout.tsx from lib/site-brand). Royride's own blue from royride.com
+   (car-rental-premium lib/brand/palettes.ts): #005B7F, ice tints, deep navy.
+   Only the brand colour changes; greens, ambers and reds keep their meaning.
+   Every other address keeps the Rental Garage purple above.
+   ═══════════════════════════════════════════════════════════ */
+
+/* Light (and the always-light sign-in and link pages, in any theme). */
+html[data-site="royride"]:not(.dark, .premium),
+[data-site="royride"] :is(.auth-light, .force-light) {
+  --color-primary: #005b7f;
+  --color-primary-hover: #004d6c;
+  --color-primary-active: #003f59;
+  --color-primary-muted: rgba(0, 91, 127, 0.1);
+  --color-primary-subtle: rgba(0, 91, 127, 0.05);
+  --color-primary-text: #005b7f;
+  --color-primary-glow: rgba(0, 91, 127, 0.15);
+  --color-primary-gradient: linear-gradient(135deg, #0b7099 0%, #005b7f 55%, #00445f 100%);
+  --color-primary-gradient-light: linear-gradient(135deg, #78b8d2 0%, #005b7f 100%);
+  --section-primary: #eef6f9;
+  --btn-primary-bg: var(--color-primary-gradient);
+  --shadow-btn-primary:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(6, 38, 54, 0.18),
+    0 4px 12px -4px rgba(0, 91, 127, 0.45);
+  --shadow-btn-primary-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(6, 38, 54, 0.18),
+    0 8px 20px -6px rgba(0, 91, 127, 0.6);
+  --shadow-card-hover: 0 8px 25px -8px rgba(0, 91, 127, 0.12), 0 1px 3px 0 rgba(44, 38, 32, 0.08);
+  --shadow-glow: 0 0 40px rgba(0, 91, 127, 0.06);
+  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #005b7f;
+  --shadow-focus-ring: 0 0 0 3px rgba(0, 91, 127, 0.25);
+}
+
+/* Dark (Premium starts from these too). Ice blue reads on dark; buttons stay deep so white text reads. */
+html[data-site="royride"]:is(.dark, .premium) {
+  --color-primary: #78b8d2;
+  --color-primary-hover: #2e90b8;
+  --color-primary-active: #005b7f;
+  --color-primary-muted: rgba(120, 184, 210, 0.15);
+  --color-primary-subtle: rgba(120, 184, 210, 0.06);
+  --color-primary-text: #78b8d2;
+  --color-primary-glow: rgba(120, 184, 210, 0.2);
+  --color-primary-gradient: linear-gradient(135deg, #2e90b8 0%, #005b7f 100%);
+  --color-primary-gradient-light: linear-gradient(135deg, #aed5e5 0%, #78b8d2 100%);
+  --section-primary: rgba(120, 184, 210, 0.08);
+  --btn-primary-bg: linear-gradient(135deg, #0b7099 0%, #005b7f 55%, #00445f 100%);
+  --shadow-btn-primary:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 4px 14px -4px rgba(46, 144, 184, 0.5);
+  --shadow-btn-primary-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.4),
+    0 8px 22px -6px rgba(46, 144, 184, 0.65);
+  --shadow-glow: 0 0 40px rgba(120, 184, 210, 0.06);
+  --shadow-focus: 0 0 0 2px #1a1714, 0 0 0 4px #78b8d2;
+  --shadow-focus-ring: 0 0 0 3px rgba(120, 184, 210, 0.3);
+}
+
+/* Premium: obsidian with a petrol tint, and an ice-and-petrol glow instead of purple and gold. */
+html[data-site="royride"].premium {
+  --color-bg: #060a0d;
+  --color-bg-elevated: #0c1318;
+  --color-bg-gradient: linear-gradient(160deg, #060a0d 0%, #0c1318 50%, #121c23 100%);
+  --color-surface: #0d151b;
+  --color-surface-warm: #111b22;
+  --color-surface-hover: #16232b;
+  --color-surface-active: #1b2a33;
+  --color-surface-sunken: #080d11;
+  --color-surface-border: rgba(214, 234, 242, 0.07);
+  --color-surface-border-strong: rgba(214, 234, 242, 0.12);
+  --color-surface-border-subtle: rgba(214, 234, 242, 0.04);
+  --color-rail: #040709;
+  --color-shell: #040709;
+  --color-partner-header: rgba(4, 7, 9, 0.78);
+  --color-primary-gradient: linear-gradient(135deg, #2e90b8 0%, #005b7f 55%, #00445f 100%);
+  --shadow-btn-primary:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 6px 20px -6px rgba(46, 144, 184, 0.7);
+  --shadow-card:
+    inset 0 1px 0 rgba(214, 234, 242, 0.04), 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+  --shadow-card-hover:
+    inset 0 1px 0 rgba(214, 234, 242, 0.06), 0 10px 30px -10px rgba(0, 91, 127, 0.4), 0 1px 3px rgba(0, 0, 0, 0.5);
+  --color-canvas-glow:
+    radial-gradient(60% 540px at 12% -140px, rgba(0, 91, 127, 0.8), transparent 70%),
+    radial-gradient(42% 460px at 90% -120px, rgba(120, 184, 210, 0.32), transparent 70%),
+    radial-gradient(95% 680px at 50% -280px, rgba(0, 77, 108, 0.65), transparent 75%),
+    radial-gradient(50% 480px at 100% 105%, rgba(0, 91, 127, 0.22), transparent 70%);
+}
+html[data-site="royride"].premium .page-title {
+  background: linear-gradient(90deg, #f2f8fb 0%, #d6eaf2 55%, #aed5e5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+html[data-site="royride"].premium .app-bottomnav {
+  background: rgba(4, 7, 9, 0.82) !important;
+  box-shadow: 0 -10px 30px -12px rgba(0, 91, 127, 0.4);
+}
+html[data-site="royride"].premium .app-bottomnav::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(120, 184, 210, 0.7) 30%,
+    rgba(46, 144, 184, 0.6) 75%,
+    transparent
+  );
+}
+html[data-site="royride"].premium .bottomnav-pill[data-active] {
+  box-shadow: 0 4px 14px -4px rgba(46, 144, 184, 0.8);
+}
+
+/* Sign-in panel: the shimmering last word of the heading ("Get paid", "Car Hire"). */
+.auth-accent-text {
+  background: linear-gradient(135deg, #c4b5fd, #8b5cf6, #a78bfa);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 24px rgba(167, 139, 250, 0.25));
+}
+[data-site="royride"] .auth-accent-text {
+  background-image: linear-gradient(135deg, #aed5e5, #2e90b8, #78b8d2);
+  filter: drop-shadow(0 0 24px rgba(46, 144, 184, 0.3));
+}
+[data-site="royride"] .text-gradient-primary {
+  background-image: linear-gradient(135deg, #78b8d2, #005b7f, #78b8d2);
+}
+
 /* Desktop, every theme: the stuck page header's background reaches the panel walls
    (over the page's 2rem side gutter), so content never peeks past its edges while
    scrolling. Background only: the header's text and buttons don't move. */

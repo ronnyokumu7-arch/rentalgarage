@@ -348,7 +348,7 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
 
         <section className="space-y-4 border-t border-[var(--color-surface-border)] pt-5">
           <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-ink)]">
-            <MapPin size={17} className="text-purple-500" aria-hidden="true" /> Trip locations
+            <MapPin size={17} className="text-primary-text" aria-hidden="true" /> Trip locations
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">

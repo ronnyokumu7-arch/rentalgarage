@@ -155,7 +155,7 @@ export default function AirportTransferForm({ formId, onClose, prefill }: Airpor
       {/* ── Section 3: Locations ──────────────────────────────────── */}
       <section className={sectionClass}>
         <div className="flex items-center gap-2.5 mb-4">
-          <div className="w-7 h-7 rounded-ui bg-purple-500/10 text-purple-500 flex items-center justify-center">
+          <div className="w-7 h-7 rounded-ui bg-primary-muted text-primary-text flex items-center justify-center">
             <MapPin size={16} aria-hidden="true" />
           </div>
           <h3 className="text-sm font-bold text-[var(--color-ink)]">Locations</h3>

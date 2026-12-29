@@ -251,7 +251,7 @@ export default function BookingHero({
                             onSendInvoice();
                             setIsMenuOpen(false);
                           }}
-                          className="w-full flex items-center justify-between gap-2.5 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-xs font-semibold text-violet-600 dark:text-violet-400 hover:bg-violet-500/5 transition-colors group"
+                          className="w-full flex items-center justify-between gap-2.5 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-xs font-semibold text-primary-text hover:bg-primary-subtle transition-colors group"
                         >
                           <span className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                             <Link size={14} className="shrink-0" aria-hidden="true" />

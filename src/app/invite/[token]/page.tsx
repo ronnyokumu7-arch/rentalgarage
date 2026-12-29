@@ -264,7 +264,7 @@ export default function PublicInvitePage() {
             {branding?.phone && (
               <>
                 Questions? Call{" "}
-                <a href={`tel:${branding.phone}`} className="font-bold hover:underline text-purple-700">
+                <a href={`tel:${branding.phone}`} className="font-bold hover:underline text-primary-text">
                   {branding.phone}
                 </a>
                 .

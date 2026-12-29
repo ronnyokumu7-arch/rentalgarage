@@ -159,8 +159,8 @@ export default function GenerateContractModal({ open, onClose, onGenerated }: Ge
 
     return (
       <div className="flex items-center gap-3 min-w-0 flex-1">
-        <div className="w-10 h-10 rounded-ui bg-gradient-to-br from-violet-500/20 to-violet-500/5 border border-violet-500/20 flex items-center justify-center flex-shrink-0">
-          <FileSignature size={16} className="text-violet-600 dark:text-violet-400" aria-hidden="true" />
+        <div className="w-10 h-10 rounded-ui bg-primary-muted border border-primary/20 flex items-center justify-center flex-shrink-0">
+          <FileSignature size={16} className="text-primary-text" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">

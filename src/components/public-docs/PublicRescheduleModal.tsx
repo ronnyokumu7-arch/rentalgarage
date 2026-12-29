@@ -77,8 +77,8 @@ export default function PublicRescheduleModal({
   };
 
   const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
-    e.currentTarget.style.borderColor = "#6D28D9";
-    e.currentTarget.style.boxShadow = "0 0 0 3px rgba(109, 40, 217, 0.15)";
+    e.currentTarget.style.borderColor = "var(--color-primary)";
+    e.currentTarget.style.boxShadow = "var(--shadow-focus-ring)";
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -177,24 +177,7 @@ export default function PublicRescheduleModal({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-xs font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{
-              background: "linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%)",
-              color: "#FFFFFF",
-              boxShadow: "0 2px 8px rgba(109, 40, 217, 0.25)",
-              cursor: isSubmitting ? "not-allowed" : "pointer",
-              opacity: isSubmitting ? 0.5 : 1,
-            }}
-            onMouseEnter={(e) => {
-              if (!isSubmitting) {
-                e.currentTarget.style.transform = "translateY(-1px)";
-                e.currentTarget.style.boxShadow = "0 4px 12px rgba(109, 40, 217, 0.35)";
-              }
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "0 2px 8px rgba(109, 40, 217, 0.25)";
-            }}
+            className="btn-primary flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <>

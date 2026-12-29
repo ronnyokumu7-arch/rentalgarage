@@ -134,9 +134,9 @@ export default function DrivingArrangementSection({
 
       {/* SELF DRIVE: Client's own DL details + upload */}
       {isSelfDrive && (
-        <div className="mt-2 p-4 rounded-ui bg-purple-500/5 border border-purple-500/20 space-y-4 animate-in fade-in slide-in-from-top-2 animate-duration-300">
+        <div className="mt-2 p-4 rounded-ui bg-primary-subtle border border-primary/20 space-y-4 animate-in fade-in slide-in-from-top-2 animate-duration-300">
           <div className="flex items-center gap-2">
-            <Car size={14} className="text-purple-500" aria-hidden="true" />
+            <Car size={14} className="text-primary-text" aria-hidden="true" />
             <h4 className="text-xs font-bold text-[var(--color-ink)]">Your Driving License</h4>
           </div>
 

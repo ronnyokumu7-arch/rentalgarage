@@ -75,7 +75,7 @@ export default function ForgotPasswordPage() {
               <div className="relative group">
                 <input
                   type="email"
-                  className="w-full h-11 pl-10 pr-3 rounded-ui border outline-none transition-all text-sm"
+                  className="w-full h-11 pl-10 pr-3 rounded-ui border outline-none transition-all text-sm focus:border-primary! focus:shadow-[var(--shadow-focus-ring)]"
                   style={{
                     backgroundColor: "#F7F4F0",
                     borderColor: "#E8E4DE",
@@ -87,14 +87,6 @@ export default function ForgotPasswordPage() {
                   required
                   autoComplete="email"
                   autoFocus
-                  onFocus={(e) => {
-                    e.currentTarget.style.borderColor = "#7C3AED";
-                    e.currentTarget.style.boxShadow = "0 0 0 3px rgba(124, 58, 237, 0.20)";
-                  }}
-                  onBlur={(e) => {
-                    e.currentTarget.style.borderColor = "#E8E4DE";
-                    e.currentTarget.style.boxShadow = "none";
-                  }}
                 />
                 <Mail
                   className="absolute left-3.5 top-1/2 -translate-y-1/2 transition-colors"
@@ -108,23 +100,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-ui flex items-center justify-center gap-2 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{
-                background: "linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)",
-                color: "#FFFFFF",
-                boxShadow: "0 2px 8px rgba(124, 58, 237, 0.30)",
-                transition: "all 0.2s ease",
-              }}
-              onMouseEnter={(e) => {
-                if (!loading) {
-                  e.currentTarget.style.transform = "translateY(-1px)";
-                  e.currentTarget.style.boxShadow = "0 4px 16px rgba(124, 58, 237, 0.40)";
-                }
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 2px 8px rgba(124, 58, 237, 0.30)";
-              }}
+              className="btn-primary w-full h-11 rounded-ui flex items-center justify-center gap-2 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <>
@@ -173,20 +149,7 @@ export default function ForgotPasswordPage() {
           </p>
           <Link
             href="/login"
-            className="inline-flex h-10 px-6 rounded-ui items-center justify-center text-sm font-semibold text-white"
-            style={{
-              background: "linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)",
-              boxShadow: "0 2px 8px rgba(124, 58, 237, 0.30)",
-              transition: "all 0.2s ease",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = "translateY(-1px)";
-              e.currentTarget.style.boxShadow = "0 4px 16px rgba(124, 58, 237, 0.40)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "0 2px 8px rgba(124, 58, 237, 0.30)";
-            }}
+            className="btn-primary inline-flex h-10 px-6 rounded-ui items-center justify-center text-sm font-semibold text-white"
           >
             Back to login
           </Link>

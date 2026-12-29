@@ -265,7 +265,7 @@ export default function NewUserForm({
         {/* Section 2: Compliance & documents */}
         <section className={sectionClass}>
           <div className="flex items-center gap-2 mb-3">
-            <div className={`w-6 h-6 rounded-ui flex items-center justify-center bg-purple-500/10 text-purple-500`}>
+            <div className={`w-6 h-6 rounded-ui flex items-center justify-center bg-primary-muted text-primary-text`}>
               <Shield size={14} aria-hidden="true" />
             </div>
             <h3 className="text-sm font-bold text-[var(--color-ink)]">Compliance & Documents</h3>

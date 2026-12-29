@@ -329,14 +329,9 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
                 transition={{ delay: 0.5, duration: 0.6 }}
               >
                 <motion.span
-                  className="text-4xl lg:text-5xl font-bold font-display inline-block"
+                  className="auth-accent-text text-4xl lg:text-5xl font-bold font-display inline-block"
                   animate={{
                     backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
-                    textShadow: [
-                      "0 0 20px rgba(167, 139, 250, 0)",
-                      "0 0 40px rgba(167, 139, 250, 0.3)",
-                      "0 0 20px rgba(167, 139, 250, 0)",
-                    ],
                   }}
                   transition={{
                     backgroundPosition: {
@@ -344,17 +339,6 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
                       repeat: Infinity,
                       ease: "easeInOut",
                     },
-                    textShadow: {
-                      duration: 4,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    },
-                  }}
-                  style={{
-                    background: "linear-gradient(135deg, #C4B5FD, #8B5CF6, #A78BFA)",
-                    backgroundSize: "200% 200%",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
                   }}
                 >
                   {signIn.headingAccent}
@@ -438,7 +422,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
                 </div>
                 <span className="text-[#1C1917] font-bold text-xl tracking-tight">
                   {namePart}
-                  <span className="text-[#7C3AED]">{accentPart}</span>
+                  <span className="text-primary">{accentPart}</span>
                 </span>
               </>
             )}
