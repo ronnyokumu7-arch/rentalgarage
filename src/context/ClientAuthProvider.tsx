@@ -85,6 +85,7 @@ function toPortalClient(raw: Record<string, unknown>): PortalClient {
     driving_arrangement: str(raw.driving_arrangement),
     status: str(raw.status),
     verification_status: str(raw.verification_status),
+    tax_pin: str(raw.tax_pin),
     residential_address: str(raw.residential_address),
     work_address: str(raw.work_address),
     next_of_kin_name: str(raw.next_of_kin_name),

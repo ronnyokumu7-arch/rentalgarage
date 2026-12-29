@@ -32,6 +32,7 @@ export function ClientDetailsCard({ client, onEdit }: { client: Client; onEdit?:
           <ProfileFact label="Phone" value={displayPhone(c.phone)} />
           <ProfileFact label="Email" value={c.email} />
           <ProfileFact label={c.id_type === "passport" ? "Passport" : "ID number"} value={c.id_number} />
+          <ProfileFact label="KRA PIN" value={c.tax_pin} />
           <ProfileFact label="Home" value={c.residential_address} />
           <ProfileFact label="Work" value={c.work_address} />
           <ProfileFact label="Client portal" value={c.is_portal_user ? "Set up" : null} />

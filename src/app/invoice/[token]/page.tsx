@@ -17,6 +17,7 @@ import {
 import toast from "@/lib/notifications";
 import { usePublicInvoice } from "@/hooks/public-docs/usePublicInvoice";
 import { brand } from "@/lib/brand";
+import { invoiceDocumentWord, invoiceFileName } from "@/lib/invoice-document";
 import "@/app/public.css";
 
 import PublicInvoiceHeader from "@/components/public-docs/PublicInvoiceHeader";
@@ -61,7 +62,7 @@ export default function PublicInvoicePage() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `Invoice-${invoice.invoice_number}.pdf`;
+      link.download = invoiceFileName(invoice);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -303,7 +304,8 @@ export default function PublicInvoicePage() {
                 </>
               ) : (
                 <>
-                  <Download size={14} aria-hidden="true" /> Download {isQuotation ? "PDF" : "invoice"}
+                  <Download size={14} aria-hidden="true" /> Download{" "}
+                  {isQuotation ? "PDF" : invoiceDocumentWord(invoice).toLowerCase()}
                 </>
               )}
             </button>

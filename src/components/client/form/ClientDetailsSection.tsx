@@ -1,10 +1,11 @@
 // src/components/client/form/ClientDetailsSection.tsx
 "use client";
 
-import { User, Camera, Upload, Envelope as Mail, CreditCard, FileText } from "@phosphor-icons/react/ssr";
+import { User, Camera, Upload, Envelope as Mail, CreditCard, FileText, Hash } from "@phosphor-icons/react/ssr";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
 import { normalizePersonName } from "@/lib/client-name";
+import { TAX_PIN_HINT, TAX_PIN_LABEL, TAX_PIN_MAX, TAX_PIN_PLACEHOLDER, tidyTaxPin } from "@/lib/tax-pin";
 import DocUploadSlot from "./DocUploadSlot";
 import type { SectionProps } from "./types";
 
@@ -236,6 +237,40 @@ export default function ClientDetailsSection({
               fieldId="field-idFront"
             />
           </div>
+        </div>
+      </div>
+
+      {/* Tax PIN (optional) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+        <div id="field-tax_pin">
+          <label htmlFor="client-tax-pin" className={labelClass}>
+            {TAX_PIN_LABEL}
+          </label>
+          <div className="relative">
+            <Hash
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)]"
+              aria-hidden="true"
+            />
+            <input
+              id="client-tax-pin"
+              type="text"
+              value={formData.tax_pin || ""}
+              onChange={(e) => updateField("tax_pin", e.target.value)}
+              onBlur={(e) => updateField("tax_pin", tidyTaxPin(e.target.value))}
+              placeholder={TAX_PIN_PLACEHOLDER}
+              maxLength={TAX_PIN_MAX + 4}
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              className={`${inputCls("tax_pin")} pl-9 font-mono uppercase`}
+            />
+          </div>
+          {hasErr("tax_pin") ? (
+            renderError("tax_pin")
+          ) : (
+            <p className="mt-1 text-xs text-[var(--color-ink-muted)]">{TAX_PIN_HINT}</p>
+          )}
         </div>
       </div>
 

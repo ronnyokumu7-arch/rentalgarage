@@ -282,6 +282,16 @@ export const bookingDetailApi = {
     apiClient
       .get<Blob>(`/contracts/${contractId}/pdf`, { ...quiet, responseType: "blob", timeout: 60000 })
       .then((r) => r.data),
+  /** The invoice PDF (a receipt once it is paid in full). */
+  invoicePdf: (invoiceId: number) =>
+    apiClient
+      .get<Blob>(`/invoices/${invoiceId}/pdf`, { ...quiet, responseType: "blob", timeout: 60000 })
+      .then((r) => r.data),
+  /** Receipt PDF for one received payment. */
+  paymentReceipt: (paymentId: number) =>
+    apiClient
+      .get<Blob>(`/payments/${paymentId}/receipt`, { ...quiet, responseType: "blob", timeout: 60000 })
+      .then((r) => r.data),
 };
 
 export const bookingInvoiceApi = {

@@ -15,6 +15,7 @@ import NewClientForm from "@/components/client/NewClientForm";
 import { env } from "@/lib/env";
 import { getApiErrorMessageFromBody } from "@/lib/api-error";
 import { normalizePersonName } from "@/lib/client-name";
+import { tidyTaxPin } from "@/lib/tax-pin";
 import { useSessionDraft } from "@/hooks/useSessionDraft";
 import "@/app/public.css";
 
@@ -41,6 +42,7 @@ export default function PublicInvitePage() {
     phone: "",
     id_type: "national_id",
     id_number: "",
+    tax_pin: "",
     residential_address: "",
     work_address: "",
     next_of_kin_name: "",
@@ -112,6 +114,7 @@ export default function PublicInvitePage() {
         id_number: formData.id_number?.trim().toUpperCase() || "",
 
         email: formData.email?.trim() || undefined,
+        tax_pin: formData.tax_pin ? tidyTaxPin(formData.tax_pin) || undefined : undefined,
         residential_address: formData.residential_address?.trim() || undefined,
         work_address: formData.work_address?.trim() || undefined,
         next_of_kin_name: formData.next_of_kin_name?.trim() || undefined,

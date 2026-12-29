@@ -2,12 +2,13 @@
 // The client edits their addresses and emergency contact in one window.
 "use client";
 
-import { User as UserIcon } from "@phosphor-icons/react";
+import { Hash, User as UserIcon } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
 import PhoneField from "@/components/forms/PhoneField";
 import TextField from "@/components/forms/TextField";
 import type { OwnContactForm } from "@/hooks/client-portal/useOwnContactForm";
 import LocationField from "@/components/forms/LocationField";
+import { TAX_PIN_HINT, TAX_PIN_LABEL, TAX_PIN_MAX, TAX_PIN_PLACEHOLDER, tidyTaxPin } from "@/lib/tax-pin";
 
 export default function OwnContactEditModal({ form }: { form: OwnContactForm }) {
   const errors = form.fieldErrors;
@@ -52,6 +53,21 @@ export default function OwnContactEditModal({ form }: { form: OwnContactForm }) 
         onChange={(value) => form.set("next_of_kin_phone", value)}
         error={errors.next_of_kin_phone}
         hint="Someone we can call if something happens on a trip."
+      />
+      <TextField
+        label={TAX_PIN_LABEL}
+        icon={Hash}
+        maxLength={TAX_PIN_MAX + 4}
+        placeholder={TAX_PIN_PLACEHOLDER}
+        autoCapitalize="characters"
+        autoComplete="off"
+        spellCheck={false}
+        className="font-mono uppercase"
+        value={form.values.tax_pin}
+        onChange={(e) => form.set("tax_pin", e.target.value)}
+        onBlur={(e) => form.set("tax_pin", tidyTaxPin(e.target.value))}
+        error={errors.tax_pin}
+        hint={TAX_PIN_HINT}
       />
     </FormModal>
   );

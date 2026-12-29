@@ -24,6 +24,7 @@ export interface PortalClient {
   status: string | null;
   verification_status: string | null;
 
+  tax_pin: string | null;
   residential_address: string | null;
   work_address: string | null;
   next_of_kin_name: string | null;
@@ -43,6 +44,7 @@ export interface PortalProfileUpdate {
   work_address?: string | null;
   next_of_kin_name?: string | null;
   next_of_kin_phone?: string | null;
+  tax_pin?: string | null;
 }
 
 // ─── Portal drivers (GET/POST/PATCH/DELETE /clients/me/drivers) ──────────────

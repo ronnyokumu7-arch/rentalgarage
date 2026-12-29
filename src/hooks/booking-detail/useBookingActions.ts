@@ -17,6 +17,7 @@ import {
   type CheckInInput,
   type DateChange,
   type OverviewCharge,
+  type OverviewInvoice,
   type OverviewPayment,
   type OverviewRefund,
   type RecordPaymentInput,
@@ -28,6 +29,8 @@ import toast from "@/lib/notifications";
 import type { Booking, CancellationReason } from "@/lib/types";
 import { copyText } from "@/lib/utils/clipboard";
 import { confirmAction } from "@/lib/utils/confirmAction";
+import { saveBlob } from "@/lib/download-blob";
+import { invoiceDocumentWord, invoiceFileName } from "@/lib/invoice-document";
 
 export type BookingDialog =
   | "edit"
@@ -275,6 +278,29 @@ export function useBookingActions(
         },
         "Contract downloaded.",
         "We couldn't download the contract."
+      ),
+
+    /** The invoice PDF: a receipt once it is paid in full. */
+    downloadInvoice: (invoice: OverviewInvoice) => {
+      const word = invoiceDocumentWord(invoice);
+      return run(
+        `invoice_pdf_${invoice.id}`,
+        async () => saveBlob(await bookingDetailApi.invoicePdf(invoice.id), invoiceFileName(invoice)),
+        `${word} downloaded.`,
+        `We couldn't download the ${word.toLowerCase()}.`
+      );
+    },
+    /** Receipt for one payment that arrived. */
+    downloadPaymentReceipt: (payment: OverviewPayment, invoiceNumber?: string) =>
+      run(
+        `receipt_pdf_${payment.id}`,
+        async () =>
+          saveBlob(
+            await bookingDetailApi.paymentReceipt(payment.id),
+            `Receipt_${invoiceNumber ?? "payment"}_${payment.id}.pdf`
+          ),
+        "Receipt downloaded.",
+        "We couldn't download the receipt."
       ),
 
     /** Copies the client's payment link, making the invoice first if there isn't one. */

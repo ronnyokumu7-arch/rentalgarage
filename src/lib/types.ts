@@ -162,6 +162,9 @@ export interface Client {
   vetted_at: string | null;
   rejection_notes: string | null;
 
+  /** Optional KRA PIN (or foreign tax ID), printed on invoices and receipts. */
+  tax_pin?: string | null;
+
   // Addresses & Documents
   residential_address: string | null;
   work_address: string | null;
@@ -207,6 +210,7 @@ export type ClientCreate = {
   dl_number?: string | null;
   dl_expiry?: string | null;
   dl_issued_date?: string | null;
+  tax_pin?: string | null;
   residential_address?: string | null;
   work_address?: string | null;
   next_of_kin_name?: string | null;
@@ -232,6 +236,7 @@ export type ClientUpdate = Partial<{
   dl_number: string | null;
   dl_expiry: string | null;
   dl_issued_date: string | null;
+  tax_pin: string | null;
   residential_address: string | null;
   work_address: string | null;
   next_of_kin_name: string | null;

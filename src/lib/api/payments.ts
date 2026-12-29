@@ -35,6 +35,16 @@ export const paymentsApi = {
     return res.data;
   },
 
+  /** Receipt PDF for one received (completed) payment. */
+  downloadReceipt: async (id: number, config?: AxiosRequestConfig): Promise<Blob> => {
+    const res = await apiClient.get<Blob>(`/payments/${id}/receipt`, {
+      ...config,
+      responseType: "blob",
+      timeout: 60000,
+    });
+    return res.data;
+  },
+
   exportCsv: async (params?: { start_date?: string; end_date?: string }) => {
     return apiClient.get("/payments/export/csv", {
       params,

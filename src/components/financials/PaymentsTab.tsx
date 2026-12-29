@@ -15,6 +15,7 @@ import { useFocusFromUrl } from "@/hooks/useFocusFromUrl";
 import PaymentsTable from "./payments/PaymentsTable";
 import type { PaymentStatus } from "@/lib/types";
 import { paymentsApi } from "@/lib/api/payments";
+import { saveBlob } from "@/lib/download-blob";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import Pagination from "@/components/ui/Pagination";
 
@@ -96,6 +97,21 @@ export default function PaymentsTab() {
     setStatusFilter("all");
     setDateFilter("all");
     setMethodFilter("all");
+  };
+
+  /** Receipt PDF for one received payment. */
+  const handleDownloadReceipt = async (id: number) => {
+    const payment = filteredPayments.find((item) => item.id === id);
+    const loadingToastId = toast.loading("Making the receipt...");
+    try {
+      const blob = await paymentsApi.downloadReceipt(id);
+      saveBlob(blob, `Receipt_${payment?.invoice_number ?? "payment"}_${id}.pdf`);
+      toast.dismiss(loadingToastId);
+      toast.success("Receipt downloaded");
+    } catch {
+      toast.dismiss(loadingToastId);
+      toast.error("We couldn't make the receipt. Please try again.");
+    }
   };
 
   const handleConfirmPayment = async (id: number) => {
@@ -232,7 +248,7 @@ export default function PaymentsTab() {
             <PaymentsTable
               data={filteredPayments}
               onExportCsv={() => {}}
-              onDownloadPdf={() => {}}
+              onDownloadPdf={handleDownloadReceipt}
               onIssueRefund={() => {}}
               onConfirmPayment={handleConfirmPayment}
               confirmingPaymentId={confirmingPaymentId}
@@ -296,7 +312,7 @@ export default function PaymentsTab() {
             <PaymentsTable
               data={paginatedPayments}
               onExportCsv={() => {}}
-              onDownloadPdf={() => {}}
+              onDownloadPdf={handleDownloadReceipt}
               onIssueRefund={() => {}}
               onConfirmPayment={handleConfirmPayment}
               confirmingPaymentId={confirmingPaymentId}

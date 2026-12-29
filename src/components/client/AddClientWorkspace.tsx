@@ -27,6 +27,7 @@ import toast from "@/lib/notifications";
 import { copyText } from "@/lib/utils/clipboard";
 import { errorToastShown } from "@/lib/api-client";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
+import { tidyTaxPin } from "@/lib/tax-pin";
 
 type Tab = "invite" | "manual";
 
@@ -40,6 +41,7 @@ const EMPTY_CLIENT_FORM: Record<string, string> = {
   dl_number: "",
   dl_expiry: "",
   dl_issued_date: "",
+  tax_pin: "",
   residential_address: "",
   work_address: "",
   next_of_kin_name: "",
@@ -225,6 +227,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
           phone: formData.phone,
           id_type: formData.id_type,
           id_number: formData.id_number,
+          tax_pin: formData.tax_pin ? tidyTaxPin(formData.tax_pin) : undefined,
           residential_address: formData.residential_address || undefined,
           work_address: formData.work_address || undefined,
           next_of_kin_name: formData.next_of_kin_name || undefined,

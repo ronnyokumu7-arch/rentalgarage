@@ -155,7 +155,8 @@ export default function PaymentsTable({
       });
     }
 
-    if (onDownloadPdf) {
+    // Only money that arrived has a receipt.
+    if (onDownloadPdf && payment.status === "completed") {
       actions.push({
         label: "Download Receipt",
         icon: Download,

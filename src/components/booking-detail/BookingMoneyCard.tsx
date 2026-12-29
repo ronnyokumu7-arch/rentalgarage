@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle,
   Clock,
+  DownloadSimple,
   HandCoins,
   Link as LinkIcon,
   Prohibit,
@@ -14,6 +15,7 @@ import {
 } from "@phosphor-icons/react";
 import PortalCard from "@/components/partner/shared/PortalCard";
 import StatusBadge from "@/components/ui/StatusBadge";
+import Button from "@/components/ui/Button";
 import type { BookingActions } from "@/hooks/booking-detail/useBookingActions";
 import type { BookingOverview } from "@/lib/api/bookingDetail";
 import { dateTime } from "@/lib/booking-detail/format";
@@ -22,6 +24,7 @@ import BookingDepositCharges from "@/components/booking-detail/BookingDepositCha
 import { formatMoney } from "@/lib/fleet/constants";
 import { INVOICE_STATUS, PAYMENT_STATUS, statusOf, type StatusInfo } from "@/lib/status";
 import type { Booking } from "@/lib/types";
+import { invoiceDocumentWord } from "@/lib/invoice-document";
 
 /** A reported payment the agency turned down (stored as "failed"). */
 const TURNED_DOWN: StatusInfo = { label: "Turned down", tone: "danger", icon: Prohibit };
@@ -258,6 +261,16 @@ export default function BookingMoneyCard({ booking, overview, money, failed, act
                           {formatMoney(inv.amount_due, inv.currency_code)}
                         </span>
                         <StatusBadge {...statusOf(INVOICE_STATUS, inv.status)} />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          icon={DownloadSimple}
+                          disabled={busy}
+                          loading={actions.busy === `invoice_pdf_${inv.id}`}
+                          onClick={() => void actions.downloadInvoice(inv)}
+                        >
+                          {invoiceDocumentWord(inv)}
+                        </Button>
                       </div>
                     </li>
                   ))}
@@ -300,6 +313,23 @@ export default function BookingMoneyCard({ booking, overview, money, failed, act
                           <StatusBadge
                             {...(p.status === "failed" ? TURNED_DOWN : statusOf(PAYMENT_STATUS, p.status))}
                           />
+                          {p.status === "completed" && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              icon={DownloadSimple}
+                              disabled={busy}
+                              loading={actions.busy === `receipt_pdf_${p.id}`}
+                              onClick={() =>
+                                void actions.downloadPaymentReceipt(
+                                  p,
+                                  overview?.invoices.find((i) => i.id === p.invoice_id)?.invoice_number
+                                )
+                              }
+                            >
+                              Receipt
+                            </Button>
+                          )}
                         </div>
                       </div>
                       {p.status === "pending" && !closed && (

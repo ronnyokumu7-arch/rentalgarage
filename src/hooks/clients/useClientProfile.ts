@@ -9,6 +9,7 @@ import { clientsApi } from "@/lib/api/clients";
 import type { Client, DrivingArrangement } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { confirmAction } from "@/lib/utils/confirmAction";
+import { tidyTaxPin } from "@/lib/tax-pin";
 
 /* ──────────────────────────────────────────────────────────────────────
    Form shape
@@ -25,6 +26,7 @@ export interface ClientProfileFormData {
   next_of_kin_phone: string;
   id_type: "national_id" | "passport";
   id_number: string;
+  tax_pin: string;
 
   // Client DL (self_drive only)
   dl_number: string;
@@ -62,6 +64,7 @@ const emptyForm: ClientProfileFormData = {
   next_of_kin_phone: "",
   id_type: "national_id",
   id_number: "",
+  tax_pin: "",
   dl_number: "",
   dl_expiry: "",
   dl_issued_date: "",
@@ -83,6 +86,7 @@ export const buildFormDataFromClient = (data: Client): ClientProfileFormData => 
   next_of_kin_phone: data.next_of_kin_phone || "",
   id_type: data.id_type || "national_id",
   id_number: data.id_number || "",
+  tax_pin: data.tax_pin || "",
   dl_number: data.dl_number || "",
   dl_expiry: stripDate(data.dl_expiry),
   dl_issued_date: stripDate(data.dl_issued_date),
@@ -217,6 +221,8 @@ export function useClientProfile(clientId: number) {
           phone: formData.phone,
           id_type: formData.id_type,
           id_number: formData.id_number || undefined,
+          // Empty clears it (optional field).
+          tax_pin: tidyTaxPin(formData.tax_pin) || null,
         });
 
         if (avatarFile) {

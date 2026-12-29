@@ -51,6 +51,7 @@ export function OwnContactCard({ client, onEdit }: { client: PortalClient; onEdi
           <ProfileFact label="Work" value={c.work_address} />
           <ProfileFact label="Emergency contact" value={c.next_of_kin_name} />
           <ProfileFact label="Their phone" value={displayPhone(c.next_of_kin_phone)} />
+          <ProfileFact label="KRA PIN" value={c.tax_pin} />
         </dl>
       </PortalCard>
     </div>

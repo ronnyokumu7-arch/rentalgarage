@@ -20,6 +20,7 @@ import { statusOf, INVOICE_STATUS, AVATAR_TONE } from "@/lib/status";
 import type { Invoice } from "@/lib/types";
 import TableLink from "@/components/ui/TableLink";
 import { COL, flexCol } from "@/components/ui/tableColumns";
+import { isPaidInFull } from "@/lib/invoice-document";
 
 interface InvoicesTableProps {
   data: Invoice[];
@@ -66,7 +67,11 @@ export default function InvoicesTable({
   const getInvoiceActions = (invoice: Invoice): RowAction<Invoice>[] => {
     const actions: RowAction<Invoice>[] = [
       {
-        label: "Download Invoice",
+        label: isPaidInFull(invoice)
+          ? "Download Receipt"
+          : invoice.doc_type === "quotation"
+            ? "Download Quotation"
+            : "Download Invoice",
         icon: Download,
         variant: "default",
         onClick: () => onDownload(invoice.id),

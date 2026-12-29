@@ -8,6 +8,7 @@ import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 import { copyText } from "@/lib/utils/clipboard";
 import { useStatusCounts } from "@/hooks/useStatusCounts";
+import { invoiceFileName } from "@/lib/invoice-document";
 
 const matchesSearch = (invoice: Invoice, search: string) => {
   if (!search) return true;
@@ -113,7 +114,8 @@ export function useInvoices() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `Invoice-${id}.pdf`;
+      // Fully paid: the PDF is a receipt, and is named so.
+      link.download = invoiceFileName(invoices.find((inv) => inv.id === id) ?? {}, id);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

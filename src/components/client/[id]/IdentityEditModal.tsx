@@ -7,6 +7,7 @@ import { normalizePersonName } from "@/lib/client-name";
 import type { Client } from "@/lib/types";
 import type { ClientProfileFormData } from "@/hooks/clients/useClientProfile";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
+import { TAX_PIN_LABEL, TAX_PIN_MAX, TAX_PIN_PLACEHOLDER, tidyTaxPin } from "@/lib/tax-pin";
 
 interface IdentityEditModalProps {
   open: boolean;
@@ -113,12 +114,29 @@ export default function IdentityEditModal({
               onChange={(value) => updateField("phone", value)}
             />
           </div>
-          <div className="sm:col-span-2">
+          <div>
             <label className={labelClass}>ID Number</label>
             <input
               value={formData.id_number}
               onChange={(e) => updateField("id_number", e.target.value)}
               className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="client-tax-pin-edit" className={labelClass}>
+              {TAX_PIN_LABEL} (optional)
+            </label>
+            <input
+              id="client-tax-pin-edit"
+              value={formData.tax_pin}
+              onChange={(e) => updateField("tax_pin", e.target.value)}
+              onBlur={(e) => updateField("tax_pin", tidyTaxPin(e.target.value))}
+              placeholder={TAX_PIN_PLACEHOLDER}
+              maxLength={TAX_PIN_MAX + 4}
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              className={`${inputClass} font-mono uppercase`}
             />
           </div>
         </div>
