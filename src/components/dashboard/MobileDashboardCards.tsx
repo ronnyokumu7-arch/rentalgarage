@@ -1,7 +1,7 @@
 // src/components/dashboard/MobileDashboardCards.tsx
 "use client";
 
-import { ArrowUpRight, Bank as Landmark } from "@phosphor-icons/react/ssr";
+import { ArrowDownRight, ArrowUpRight, Money } from "@phosphor-icons/react/ssr";
 
 /* ──────────────────────────────────────────────────────────────────────
    Mobile Hero Earnings — hero number, label, subtitle, trend.
@@ -25,35 +25,35 @@ export function MobileHeroEarnings({
   changeLabel = "vs last month",
 }: MobileHeroEarningsProps) {
   return (
-    <div className="animate-in fade-in slide-up animate-duration-200 pt-1 pb-3"
-    >
-      <div className="flex items-center gap-2 mb-0.5">
-        <div className="w-6 h-6 rounded-ui bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-          <Landmark size={13} className="text-white" aria-hidden="true" />
-        </div>
-        <p className="text-2xs font-medium text-ink-muted uppercase tracking-wider">{label}</p>
+    <div className="animate-in fade-in slide-up animate-duration-200 pt-1 pb-3">
+      <div className="flex items-center gap-2">
+        <span className="flex h-6 w-6 items-center justify-center rounded-ui bg-primary-muted text-primary-text">
+          <Money size={13} aria-hidden="true" />
+        </span>
+        <p className="text-xs font-medium text-ink-muted">{label}</p>
       </div>
 
-      {/* ✅ PREMIUM GRADIENT TEXT (unchanged) */}
-      <p className="text-3xl font-bold tracking-tight font-display mt-0.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-blue-500 bg-clip-text text-transparent">
-        {value}
-      </p>
+      <p className="mt-1.5 font-display text-3xl font-bold tracking-tight text-ink-primary">{value}</p>
 
-      <div className="flex items-center gap-3 mt-0.5">
-        <p className="text-xs text-ink-subtle">{subtitle}</p>
+      <div className="mt-1 flex items-center gap-3">
         {change && (
-          <div
-            className={`flex items-center gap-0.5 text-2xs font-semibold ${
-              change.positive ? "text-success" : "text-danger"
+          <span
+            className={`flex items-center gap-0.5 text-xs font-semibold ${
+              change.positive ? "text-success-text" : "text-danger-text"
             }`}
           >
-            <ArrowUpRight size={12} aria-hidden="true" />
+            {change.positive ? (
+              <ArrowUpRight size={12} weight="bold" aria-hidden="true" />
+            ) : (
+              <ArrowDownRight size={12} weight="bold" aria-hidden="true" />
+            )}
             {change.value}
-            <span className="text-ink-muted font-normal">{changeLabel}</span>
-          </div>
+            <span className="font-normal text-ink-subtle">{changeLabel}</span>
+          </span>
         )}
+        <p className="truncate text-xs text-ink-subtle">{subtitle}</p>
       </div>
-      <div className="mt-2.5 h-px bg-surface-border/60" />
+      <div className="mt-3 h-px bg-surface-border/60" />
     </div>
   );
 }

@@ -33,22 +33,22 @@ export default function BookingActionsSheet({
   const [pending, setPending] = useState<string | null>(null);
 
   const toneColor = {
-    success: "text-emerald-600 dark:text-emerald-400",
-    warning: "text-amber-600 dark:text-amber-400",
-    danger: "text-rose-600 dark:text-rose-400",
-    info: "text-blue-600 dark:text-blue-400",
+    success: "text-success-text",
+    warning: "text-warning-text",
+    danger: "text-danger-text",
+    info: "text-info-text",
   }[statusTone];
 
   const toneBg = {
-    success: "bg-emerald-500",
-    warning: "bg-amber-500",
-    danger: "bg-rose-500",
-    info: "bg-blue-500",
+    success: "bg-success",
+    warning: "bg-warning",
+    danger: "bg-danger",
+    info: "bg-info",
   }[statusTone];
 
   const actionTone = {
-    success: "text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 border-emerald-500/20",
-    danger: "text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 border-rose-500/20",
+    success: "text-success-text hover:bg-success-bg border-success-border",
+    danger: "text-danger-text hover:bg-danger-bg border-danger-border",
     default: "text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)] border-[var(--color-surface-border)]/60",
   };
 
@@ -76,7 +76,7 @@ export default function BookingActionsSheet({
           className={`flex items-center gap-2 px-3 py-2.5 rounded-ui bg-[var(--color-surface-hover)]/50 border border-[var(--color-surface-border)]/60 mb-2 ${toneColor}`}
         >
           <span className={`w-2 h-2 rounded-full ${toneBg}`} />
-          <span className="text-xs font-bold uppercase tracking-wider">{statusLabel}</span>
+          <span className="text-xs font-semibold">{statusLabel}</span>
         </div>
 
         {actions.map((action) => (

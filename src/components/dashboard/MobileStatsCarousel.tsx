@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import {
   TrendUp as TrendingUp,
   TrendDown as TrendingDown,
-  WarningCircle as AlertCircle,
+  Receipt,
   Wallet,
   CalendarDots as CalendarRange,
   Calendar,
@@ -58,41 +58,41 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
   const statsData = [
     {
       id: "week",
-      label: "This Week",
+      label: "This week",
       value: `KES ${thisWeekRevenue.toLocaleString()}`,
-      subtext: "Earnings this wk",
+      subtext: "Earned",
       trend: {
         value: `${isWeekGrowth ? "+" : ""}${weekOverWeekPercent}%`,
         positive: isWeekGrowth,
         icon: isWeekGrowth ? TrendingUp : TrendingDown,
-        textColor: isWeekGrowth ? "text-emerald-500" : "text-rose-500",
+        textColor: isWeekGrowth ? "text-success-text" : "text-danger-text",
       },
       icon: CalendarRange,
-      gradient: "from-emerald-500 to-teal-600",
+      tone: "brand",
     },
     {
       id: "month",
-      label: "This Month",
+      label: "This month",
       value: `KES ${mtdRevenue.toLocaleString()}`,
-      subtext: "Earnings this mo",
+      subtext: "Earned",
       trend: {
         value: `${isPositiveGrowth ? "+" : ""}${monthOverMonthPercent}%`,
         positive: isPositiveGrowth,
         icon: isPositiveGrowth ? TrendingUp : TrendingDown,
-        textColor: isPositiveGrowth ? "text-emerald-500" : "text-rose-500",
+        textColor: isPositiveGrowth ? "text-success-text" : "text-danger-text",
       },
       icon: TrendingUp,
-      gradient: "from-amber-500 to-orange-600",
+      tone: "brand",
     },
     ...(pendingPayments > 0
       ? [
           {
             id: "pending",
-            label: "Pending",
+            label: "Waiting to be paid",
             value: `KES ${pendingPayments.toLocaleString()}`,
-            subtext: "Collect pending payments",
-            icon: AlertCircle,
-            gradient: "from-rose-500 to-red-600",
+            subtext: "Unpaid invoices",
+            icon: Receipt,
+            tone: "warning",
             href: "/dashboard/financials?tab=invoices",
           },
         ]
@@ -101,17 +101,17 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
       ? [
           {
             id: "year",
-            label: "This Year",
+            label: "This year",
             value: `KES ${thisYearRevenue.toLocaleString()}`,
-            subtext: "Earnings this yr",
+            subtext: "Earned",
             trend: {
               value: `${isYearGrowth ? "+" : ""}${yearOverYearPercent}%`,
               positive: !!isYearGrowth,
               icon: isYearGrowth ? TrendingUp : TrendingDown,
-              textColor: isYearGrowth ? "text-emerald-500" : "text-rose-500",
+              textColor: isYearGrowth ? "text-success-text" : "text-danger-text",
             },
             icon: Calendar,
-            gradient: "from-violet-500 to-purple-600",
+            tone: "brand",
           },
         ]
       : []),
@@ -119,11 +119,11 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
       ? [
           {
             id: "platform",
-            label: "Platform Fee",
+            label: "Platform fee",
             value: `KES ${parseFloat(commission.today_total).toLocaleString()}`,
             subtext: `${commission.today_count} trip${commission.today_count !== 1 ? "s" : ""} today`,
             icon: Wallet,
-            gradient: "from-blue-500 to-indigo-600",
+            tone: "brand",
           },
         ]
       : []),
@@ -157,14 +157,16 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
           // ✅ Fixed h-[96px] container ensures every card is identical size
           const innerContent = (
             <div
-              className={`w-full h-[96px] bg-surface rounded-ui border border-surface-border shadow-card p-3.5 flex flex-col justify-between transition-all duration-300 ${isLinked ? "cursor-pointer hover:border-[var(--color-primary)]/40 group/card" : ""} ${scrollIndex === index ? "ring-2 ring-primary/20 shadow-glow" : ""}`}
+              className={`w-full h-[96px] bg-surface rounded-ui border border-surface-border shadow-card p-3.5 flex flex-col justify-between transition-all duration-300 ${isLinked ? "cursor-pointer hover:border-[var(--color-primary)]/40 group/card" : ""} ${scrollIndex === index ? "border-primary/30" : ""}`}
             >
               {/* Top Section: Label, Value, Trend */}
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-0.5 flex-1 min-w-0">
-                    <p className="text-3xs font-bold uppercase tracking-wider text-ink-muted truncate">{item.label}</p>
-                    <p className="text-sm font-bold text-ink tracking-tight font-display truncate">{item.value}</p>
+                    <p className="truncate text-2xs font-medium text-ink-muted">{item.label}</p>
+                    <p className="truncate font-display text-base font-bold tracking-tight text-ink-primary">
+                      {item.value}
+                    </p>
 
                     <div className="flex items-center gap-1.5 min-w-0">
                       {item.trend && (
@@ -185,11 +187,13 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
                     </div>
                   </div>
 
-                  <div
-                    className={`w-7 h-7 rounded-ui bg-gradient-to-br ${item.gradient} flex items-center justify-center shrink-0 shadow-sm mt-0.5`}
+                  <span
+                    className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-ui ${
+                      item.tone === "warning" ? "bg-warning-bg text-warning-text" : "bg-primary-muted text-primary-text"
+                    }`}
                   >
-                    <item.icon size={12} className="text-white" aria-hidden="true" />
-                  </div>
+                    <item.icon size={14} aria-hidden="true" />
+                  </span>
                 </div>
               </div>
 

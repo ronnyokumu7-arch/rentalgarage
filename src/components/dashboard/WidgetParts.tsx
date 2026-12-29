@@ -24,11 +24,11 @@ export function WidgetHeader({
 }) {
   return (
     <header className="flex items-center gap-3.5 border-b border-surface-border px-5 py-3.5">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-ui bg-gradient-brand text-on-brand shadow-sm">
-        <HeaderIcon size={20} aria-hidden="true" />
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-ui bg-primary-muted text-primary-text">
+        <HeaderIcon size={18} aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <h3 className="flex items-center gap-1.5 text-sm font-bold tracking-tight text-ink-primary">
+        <h3 className="flex items-center gap-1.5 text-sm font-semibold tracking-tight text-ink-primary">
           {title}
           {live && <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" aria-hidden="true" />}
         </h3>
@@ -116,9 +116,7 @@ export function WidgetTabs<T extends string>({
               }`}
             >
               <TabIcon size={14} weight={isActive ? "bold" : "regular"} aria-hidden="true" className="shrink-0" />
-              <span className={`truncate ${count !== undefined ? "hidden @min-[400px]:inline" : ""}`}>
-                {tabLabel}
-              </span>
+              <span className={`truncate ${count !== undefined ? "hidden @min-[400px]:inline" : ""}`}>{tabLabel}</span>
               {count !== undefined && <span className="font-sans opacity-70">{count}</span>}
             </button>
           );

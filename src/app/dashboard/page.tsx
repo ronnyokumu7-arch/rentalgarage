@@ -7,17 +7,13 @@ import {
   Pulse as Activity,
   ChartBar as BarChart3,
   Money,
-  ArrowUpRight,
   Lightning as Zap,
-  Bank as Landmark,
   TrendUp as TrendingUp,
-  WarningCircle as AlertCircle,
+  Receipt,
   Wallet,
   CalendarDots as CalendarRange,
   ChartLine as LineChart,
-  CaretRight as ChevronRight,
 } from "@phosphor-icons/react/ssr";
-import Link from "next/link";
 
 import { useDashboardStats } from "@/hooks/dashboard/useDashboardStats";
 import { useNeedsAttention } from "@/hooks/dashboard/useNeedsAttention";
@@ -25,7 +21,8 @@ import ActionCenterWidget from "@/components/dashboard/ActionCenterWidget";
 import RecentActivityWidget from "@/components/dashboard/RecentActivityWidget";
 import FleetCalendar from "@/components/calendar/FleetCalendar";
 import SoftLockBanner from "@/components/dashboard/SoftLockBanner";
-import DesktopStatCard from "@/components/dashboard/DesktopStatCard";
+import StatCard from "@/components/ui/StatCard";
+import OutstandingBalanceBar from "@/components/dashboard/OutstandingBalanceBar";
 import MobileStatsCarousel from "@/components/dashboard/MobileStatsCarousel";
 import { MobileHeroEarnings } from "@/components/dashboard/MobileDashboardCards";
 import MobileCarouselCard from "@/components/dashboard/mobile-carousel/MobileCarouselCard";
@@ -33,6 +30,7 @@ import { DesktopFleetStatus } from "@/components/dashboard/DesktopSidePanels";
 import NeedsAttentionWidget from "@/components/dashboard/attention/NeedsAttentionWidget";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import PageHeader from "@/components/ui/PageHeader";
+import { PageSkeleton } from "@/components/layout/ShellSkeleton";
 import { BELOW_LG_QUERY, useMediaQuery } from "@/hooks/useIsPhone";
 
 const TABS = [
@@ -73,11 +71,8 @@ export default function DashboardPage() {
   }, [isMobile]);
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="w-10 h-10 rounded-full border-3 border-primary/20 border-t-primary animate-spin" />
-      </div>
-    );
+    // The same outline the app shows while it opens, not a spinner.
+    return <PageSkeleton />;
   }
 
   const currentTabInfo = {
@@ -122,6 +117,7 @@ export default function DashboardPage() {
   const hasYearOverYearData = lastYearSamePeriodRevenue != null && lastYearSamePeriodRevenue > 0;
   const showPlatformFee = commission != null && commission.today_count > 0;
 
+  const outstanding = commission ? parseFloat(commission.outstanding_balance) || 0 : 0;
   const desktopGridCols = showPlatformFee ? "lg:grid-cols-6" : "lg:grid-cols-5";
 
   return (
@@ -138,7 +134,7 @@ export default function DashboardPage() {
       </PageHeader>
 
       {activeTab === "overview" && (
-        <div key="overview" className="animate-in fade-in slide-up animate-duration-200 space-y-4">
+        <div key="overview" className="animate-in fade-in slide-up animate-duration-200 space-y-4 lg:space-y-6">
           {commission && (
             <SoftLockBanner
               outstandingBalance={commission.outstanding_balance}
@@ -150,7 +146,7 @@ export default function DashboardPage() {
             <div className="space-y-3">
               <MobileHeroEarnings
                 value={`KES ${thisYearRevenue.toLocaleString()}`}
-                label="This Year (YTD)"
+                label="Earned this year"
                 subtitle={
                   hasYearOverYearData
                     ? `Last year: KES ${lastYearSamePeriodRevenue!.toLocaleString()}`
@@ -181,23 +177,7 @@ export default function DashboardPage() {
                 commission={commission}
               />
 
-              {commission && parseFloat(commission.outstanding_balance) > 0 && (
-                <div className="flex items-center justify-between p-3.5 rounded-ui bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/30">
-                  <div>
-                    <p className="text-2xs text-amber-700 dark:text-amber-400 font-medium">Outstanding Balance</p>
-                    <p className="text-sm font-bold text-amber-800 dark:text-amber-300">
-                      KES {parseFloat(commission.outstanding_balance).toLocaleString()}
-                    </p>
-                  </div>
-                  <Link
-                    href="/commission/pay"
-                    className="flex items-center gap-1 px-3.5 py-1.5 rounded-ui bg-amber-600 text-white text-xs font-medium hover:bg-amber-700 transition-colors"
-                  >
-                    Pay
-                    <ArrowUpRight size={12} aria-hidden="true" />
-                  </Link>
-                </div>
-              )}
+              {outstanding > 0 && <OutstandingBalanceBar amount={outstanding} />}
 
               <MobileCarouselCard vehicles={vehicles} />
 
@@ -212,113 +192,61 @@ export default function DashboardPage() {
             <>
               <div className={`grid grid-cols-2 ${desktopGridCols} gap-4`}>
                 <div className="col-span-2">
-                  <DesktopStatCard
-                    label="This Year (YTD)"
+                  <StatCard
+                    size="lg"
+                    label="Earned this year"
                     value={`KES ${thisYearRevenue.toLocaleString()}`}
-                    subtext={
+                    icon={Money}
+                    note={
                       hasYearOverYearData
                         ? `Last year: KES ${lastYearSamePeriodRevenue!.toLocaleString()}`
-                        : "Total revenue collected this year"
+                        : "Money collected since 1 January"
                     }
-                    icon={Landmark}
-                    gradient="from-violet-500 to-purple-600"
-                    size="lg"
                     trend={
                       hasYearOverYearData
                         ? { value: `${isYearGrowth ? "+" : ""}${yearOverYearPercent}%`, positive: isYearGrowth }
                         : undefined
                     }
                     trendLabel="vs last year"
-                    delay={0.1}
                   />
                 </div>
-                <DesktopStatCard
-                  label="This Week"
+                <StatCard
+                  label="This week"
                   value={`KES ${thisWeekRevenue.toLocaleString()}`}
-                  subtext="Earnings this week"
                   icon={CalendarRange}
-                  gradient="from-emerald-500 to-teal-600"
-                  size="md"
                   trend={{ value: `${isWeekGrowth ? "+" : ""}${weekOverWeekPercent}%`, positive: isWeekGrowth }}
                   trendLabel="vs last week"
-                  delay={0.2}
                 />
-                <DesktopStatCard
-                  label="This Month"
+                <StatCard
+                  label="This month"
                   value={`KES ${mtdRevenue.toLocaleString()}`}
-                  subtext="Earnings this month"
                   icon={TrendingUp}
-                  gradient="from-amber-500 to-orange-600"
-                  size="md"
                   trend={{
                     value: `${isPositiveGrowth ? "+" : ""}${monthOverMonthPercent}%`,
                     positive: isPositiveGrowth,
                   }}
                   trendLabel="vs last month"
-                  delay={0.3}
                 />
-
-                {/* ✅ PENDING CARD WITH CTA */}
-                <Link href="/dashboard/financials?tab=invoices" className="block h-full group">
-                  <div className="h-full bg-surface rounded-ui border border-surface-border shadow-card hover:shadow-card-hover hover:border-[var(--color-primary)]/40 transition-all duration-300 overflow-hidden relative h-[120px]">
-                    <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rose-500 to-red-600" />
-                    <div className="p-5 h-full flex flex-col justify-between">
-                      <div className="flex items-start justify-between">
-                        <div className="space-y-1 min-w-0">
-                          <p className="text-2xs font-bold uppercase tracking-wider text-ink-muted">Pending Payments</p>
-                          <p className="text-xl font-bold text-ink tracking-tight font-display truncate">
-                            KES {pendingPayments.toLocaleString()}
-                          </p>
-                          <p className="text-xs text-ink-subtle truncate">Awaiting collection</p>
-                        </div>
-                        <div className="rounded-ui bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center shrink-0 opacity-80 group-hover:opacity-100 transition-opacity w-10 h-10">
-                          <AlertCircle size={16} className="text-white" aria-hidden="true" />
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-end mt-1 h-4">
-                        <span className="text-2xs font-bold text-[var(--color-primary)] flex items-center gap-0.5 opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
-                          View Invoices <ChevronRight size={12} aria-hidden="true" />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-
+                <StatCard
+                  label="Waiting to be paid"
+                  value={`KES ${pendingPayments.toLocaleString()}`}
+                  icon={Receipt}
+                  tone={pendingPayments > 0 ? "warning" : "brand"}
+                  note={pendingPayments > 0 ? "Unpaid invoices" : "Nothing owed"}
+                  href="/dashboard/financials?tab=invoices"
+                  linkLabel="Invoices"
+                />
                 {showPlatformFee && (
-                  <DesktopStatCard
-                    label="Platform Fee"
+                  <StatCard
+                    label="Platform fee today"
                     value={`KES ${parseFloat(commission.today_total).toLocaleString()}`}
-                    subtext={`From ${commission.today_count} trip${commission.today_count !== 1 ? "s" : ""} today`}
                     icon={Wallet}
-                    gradient="from-blue-500 to-indigo-600"
-                    size="md"
-                    delay={0.5}
+                    note={`From ${commission.today_count} trip${commission.today_count !== 1 ? "s" : ""}`}
                   />
                 )}
               </div>
 
-              {commission && parseFloat(commission.outstanding_balance) > 0 && (
-                <div className="animate-in fade-in slide-up animate-duration-200 flex items-center justify-between p-4 rounded-ui bg-warning/10 border border-warning/20">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-ui bg-warning/20 flex items-center justify-center">
-                      <Money size={16} className="text-warning-text" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-ink">Outstanding Balance</p>
-                      <p className="text-sm font-bold text-warning-text">
-                        KES {parseFloat(commission.outstanding_balance).toLocaleString()}
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    href="/commission/pay"
-                    className="flex items-center gap-1 px-4 py-2 rounded-ui bg-warning text-white text-xs font-bold hover:bg-warning-hover transition-all"
-                  >
-                    Pay Now
-                    <ArrowUpRight size={14} aria-hidden="true" />
-                  </Link>
-                </div>
-              )}
+              {outstanding > 0 && <OutstandingBalanceBar amount={outstanding} />}
 
               <div className="grid lg:grid-cols-3 gap-6 items-start">
                 <div className="lg:col-span-2">

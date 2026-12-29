@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "@/lib/notifications";
 import {
-  Car,
+  CarProfile,
   Clock,
   CircleNotch as Loader2,
   DotsThreeVertical as MoreVertical,
@@ -107,7 +107,7 @@ export default function ReturningTodayTabContent({
   if (returns.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center">
-        <div className="w-14 h-14 rounded-ui bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+        <div className="w-14 h-14 rounded-ui bg-primary-muted text-primary-text flex items-center justify-center mb-3">
           <CheckCircle2 size={24} aria-hidden="true" />
         </div>
         <p className="text-sm font-bold text-[var(--color-ink)]">No vehicles returning</p>
@@ -140,7 +140,7 @@ export default function ReturningTodayTabContent({
             key={`returning-${booking.id}`}
             className={`group relative rounded-ui overflow-hidden border bg-[var(--color-surface)] hover:shadow-sm transition-all duration-200 ${
               overdue
-                ? "border-rose-500/40 hover:border-rose-500/70"
+                ? "border-danger-border hover:border-danger/60"
                 : "border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/40"
             }`}
           >
@@ -149,13 +149,11 @@ export default function ReturningTodayTabContent({
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div
-                    className={`w-9 h-9 rounded-ui flex items-center justify-center shadow-sm flex-shrink-0 ${
-                      overdue
-                        ? "bg-rose-500/10 text-rose-500"
-                        : "bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
+                    className={`w-9 h-9 rounded-ui flex items-center justify-center flex-shrink-0 ${
+                      overdue ? "bg-danger-bg text-danger-text" : "bg-primary-muted text-primary-text"
                     }`}
                   >
-                    <Car size={18} aria-hidden="true" />
+                    <CarProfile size={18} aria-hidden="true" />
                   </div>
 
                   <div className="min-w-0 flex-1">
@@ -191,11 +189,9 @@ export default function ReturningTodayTabContent({
                 className={`mt-3 pt-3 border-t border-[var(--color-surface-border)]/40 flex items-center justify-between gap-3`}
               >
                 <div className="flex items-center gap-2">
-                  <Clock size={14} className={overdue ? "text-rose-500" : "text-emerald-500"} aria-hidden="true" />
+                  <Clock size={14} className={overdue ? "text-danger-text" : "text-ink-subtle"} aria-hidden="true" />
                   <div>
-                    <p
-                      className={`text-xs font-bold ${overdue ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}`}
-                    >
+                    <p className={`text-xs font-bold ${overdue ? "text-danger-text" : "text-ink-primary"}`}>
                       {returnRelative(returnAt, overdue)}
                     </p>
                   </div>
@@ -219,13 +215,13 @@ export default function ReturningTodayTabContent({
                   </button>
                   <button
                     onClick={() => handleComplete(booking.id)}
-                    className="px-2.5 py-1 rounded-ui text-2xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+                    className="px-2.5 py-1 rounded-ui text-2xs font-bold text-success-text hover:bg-success-bg transition-colors"
                   >
                     Mark Returned
                   </button>
                   <button
                     onClick={() => handleCancel(booking.id)}
-                    className="px-2.5 py-1 rounded-ui text-2xs font-bold text-rose-500 hover:bg-rose-500/10 transition-colors"
+                    className="px-2.5 py-1 rounded-ui text-2xs font-bold text-danger-text hover:bg-danger-bg transition-colors"
                   >
                     Cancel
                   </button>

@@ -4,6 +4,7 @@
 import { useState, useEffect } from "react";
 import { Warning as AlertTriangle, Info, ArrowSquareOut as ExternalLink, X } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
+import { buttonClass } from "@/components/ui/Button";
 
 interface SoftLockBannerProps {
   outstandingBalance: string;
@@ -58,33 +59,30 @@ export default function SoftLockBanner({ outstandingBalance, daysUntilLock, isPa
     // Calm, informative, no countdown framing. Their operations are NOT limited.
     // The debt must be settled before any plan transition (enforced on backend).
     return (
-      <div className="mb-6 p-4 rounded-ui border-2 relative bg-sky-50 border-sky-200 text-sky-900">
+      <div className="p-4 rounded-ui border relative bg-info-bg border-info-border text-ink-primary">
         <button
           onClick={handleSnooze}
-          className="absolute top-3 right-3 p-1 rounded-ui hover:bg-black/5 transition-colors"
+          className="absolute top-3 right-3 p-1 rounded-ui text-ink-muted hover:bg-surface-hover hover:text-ink-primary transition-colors"
           title="Dismiss for 24 hours"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
 
         <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 flex-shrink-0 mt-0.5 text-sky-600" aria-hidden="true" />
+          <Info className="w-5 h-5 flex-shrink-0 mt-0.5 text-info-text" aria-hidden="true" />
           <div className="flex-1">
             <h3 className="text-sm font-bold mb-1">Outstanding Balance from Previous Period</h3>
-            <p className="text-xs leading-relaxed mb-3">
+            <p className="text-xs leading-relaxed mb-3 text-ink-secondary">
               You have KES {balance.toLocaleString()} in unpaid platform commission from a previous billing period. Your
               operations are unaffected, but this balance must be settled before you can change your subscription plan.
             </p>
             <div className="flex items-center gap-3">
-              <Link
-                href="/commission/pay"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-ui bg-white border border-current text-xs font-bold hover:shadow-md transition-all"
-              >
+              <Link href="/commission/pay" className={buttonClass({ variant: "secondary", size: "sm" })}>
                 Settle Now <ExternalLink size={12} aria-hidden="true" />
               </Link>
               <button
                 onClick={handleSnooze}
-                className="text-xs font-semibold underline hover:no-underline transition-all"
+                className="text-xs font-semibold text-ink-muted underline hover:text-ink-primary hover:no-underline transition-colors"
               >
                 Remind me later
               </button>
@@ -100,17 +98,15 @@ export default function SoftLockBanner({ outstandingBalance, daysUntilLock, isPa
 
   return (
     <div
-      className={`mb-6 p-4 rounded-ui border-2 relative ${
-        urgency === "urgent"
-          ? "bg-rose-50 border-rose-300 text-rose-900"
-          : "bg-amber-50 border-amber-300 text-amber-900"
+      className={`p-4 rounded-ui border relative text-ink-primary ${
+        urgency === "urgent" ? "bg-danger-bg border-danger-border" : "bg-warning-bg border-warning-border"
       }`}
     >
       {/* ✅ X close button (top-right, only for warning state) */}
       {!isLocked && (
         <button
           onClick={handleSnooze}
-          className="absolute top-3 right-3 p-1 rounded-ui hover:bg-black/5 transition-colors"
+          className="absolute top-3 right-3 p-1 rounded-ui text-ink-muted hover:bg-surface-hover hover:text-ink-primary transition-colors"
           title="Dismiss for 24 hours"
         >
           <X className="w-4 h-4" aria-hidden="true" />
@@ -119,14 +115,14 @@ export default function SoftLockBanner({ outstandingBalance, daysUntilLock, isPa
 
       <div className="flex items-start gap-3">
         <AlertTriangle
-          className={`w-5 h-5 flex-shrink-0 mt-0.5 ${urgency === "urgent" ? "text-rose-600" : "text-amber-600"}`}
+          className={`w-5 h-5 flex-shrink-0 mt-0.5 ${urgency === "urgent" ? "text-danger-text" : "text-warning-text"}`}
           aria-hidden="true"
         />
         <div className="flex-1">
           <h3 className="text-sm font-bold mb-1">
             {urgency === "urgent" ? "Payment Overdue — Operations Limited" : "Outstanding Commission Balance"}
           </h3>
-          <p className="text-xs leading-relaxed mb-3">
+          <p className="text-xs leading-relaxed mb-3 text-ink-secondary">
             {urgency === "urgent"
               ? `You owe KES ${balance.toLocaleString()} in platform commission. Your account is currently in view-only mode. Pay now to unlock contracts, invoices, and vehicle management.`
               : `You have KES ${balance.toLocaleString()} in unpaid commission${
@@ -136,17 +132,14 @@ export default function SoftLockBanner({ outstandingBalance, daysUntilLock, isPa
                 }. Pay at your convenience to avoid service interruption.`}
           </p>
           <div className="flex items-center gap-3">
-            <Link
-              href="/commission/pay"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-ui bg-white border border-current text-xs font-bold hover:shadow-md transition-all"
-            >
+            <Link href="/commission/pay" className={buttonClass({ variant: "secondary", size: "sm" })}>
               Pay Now <ExternalLink size={12} aria-hidden="true" />
             </Link>
             {/* ✅ "Remind me later" link (only for warning state) */}
             {!isLocked && (
               <button
                 onClick={handleSnooze}
-                className="text-xs font-semibold underline hover:no-underline transition-all"
+                className="text-xs font-semibold text-ink-muted underline hover:text-ink-primary hover:no-underline transition-colors"
               >
                 Remind me later
               </button>

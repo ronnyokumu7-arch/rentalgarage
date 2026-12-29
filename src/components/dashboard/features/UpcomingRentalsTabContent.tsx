@@ -5,7 +5,7 @@ import { APP_MESSAGES } from "@/lib/app-messages";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
-  Car,
+  CarProfile,
   MapPin,
   CircleNotch as Loader2,
   DotsThreeVertical as MoreVertical,
@@ -99,7 +99,7 @@ export default function UpcomingRentalsTabContent({ rentals, loading, refetch }:
   if (rentals.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-8 text-center">
-        <div className="w-14 h-14 rounded-ui bg-gradient-to-br from-blue-500/10 to-blue-500/5 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3">
+        <div className="w-14 h-14 rounded-ui bg-primary-muted text-primary-text flex items-center justify-center mb-3">
           <Calendar size={24} aria-hidden="true" />
         </div>
         <p className="text-sm font-bold text-[var(--color-ink)]">No upcoming rentals</p>
@@ -130,11 +130,9 @@ export default function UpcomingRentalsTabContent({ rentals, loading, refetch }:
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div
-                    className={`w-9 h-9 rounded-ui flex items-center justify-center shadow-sm flex-shrink-0 ${
-                      isConfirmed ? "bg-blue-500/10 text-blue-500" : "bg-amber-500/10 text-amber-500"
-                    }`}
+                    className={`w-9 h-9 rounded-ui flex items-center justify-center flex-shrink-0 ${"bg-primary-muted text-primary-text"}`}
                   >
-                    <Car size={18} aria-hidden="true" />
+                    <CarProfile size={18} aria-hidden="true" />
                   </div>
 
                   <div className="min-w-0 flex-1">
@@ -179,9 +177,7 @@ export default function UpcomingRentalsTabContent({ rentals, loading, refetch }:
                 <div className="flex flex-col items-center px-2">
                   <span className="text-2xs font-bold text-[var(--color-ink-muted)] tabular-nums">{days || 0}d</span>
                   <div className="w-8 h-px bg-[var(--color-surface-border)] my-0.5" />
-                  <span className="text-3xs font-medium text-[var(--color-ink-subtle)] uppercase tracking-wider">
-                    Duration
-                  </span>
+                  <span className="text-3xs font-medium text-[var(--color-ink-subtle)]">Duration</span>
                 </div>
 
                 <div className="flex items-center gap-2 text-right">
@@ -228,7 +224,7 @@ export default function UpcomingRentalsTabContent({ rentals, loading, refetch }:
                   {isConfirmed && (
                     <button
                       onClick={() => handleActivate(booking.id)}
-                      className="px-2.5 py-1 rounded-ui text-2xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+                      className="px-2.5 py-1 rounded-ui text-2xs font-bold text-success-text hover:bg-success-bg transition-colors"
                     >
                       Start Trip
                     </button>
@@ -236,7 +232,7 @@ export default function UpcomingRentalsTabContent({ rentals, loading, refetch }:
                   {(isPending || isConfirmed) && (
                     <button
                       onClick={() => handleCancel(booking.id)}
-                      className="px-2.5 py-1 rounded-ui text-2xs font-bold text-rose-500 hover:bg-rose-500/10 transition-colors"
+                      className="px-2.5 py-1 rounded-ui text-2xs font-bold text-danger-text hover:bg-danger-bg transition-colors"
                     >
                       Cancel
                     </button>
