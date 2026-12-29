@@ -67,6 +67,20 @@ const wordmarkFont = localFont({
   fallback: ["system-ui", "Segoe UI", "sans-serif"],
 });
 
+// 5. Rental Garage logo - its own cut of Outfit (R without the upright stick), only the
+// letters of "RentalGarage" (about 3 KB per weight). "block": the logo waits for its font
+// instead of flashing a stand-in with an ordinary R.
+const rgWordmarkFont = localFont({
+  src: [
+    { path: "./fonts/rg-wordmark-400.woff2", weight: "400" },
+    { path: "./fonts/rg-wordmark-600.woff2", weight: "600" },
+  ],
+  variable: "--font-wordmark-rg",
+  display: "block",
+  preload: false,
+  fallback: ["system-ui", "Segoe UI", "sans-serif"],
+});
+
 // ── Metadata - Premium SEO ────────────────────────────────────
 // Chosen per address: app.royride.com previews as Royride Car Hire, every
 // other address as Rental Garage (see src/lib/site-brand.ts).
@@ -163,9 +177,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      // The brand's colours (globals.css): app.royride.com swaps the purple for Royride Petrol.
+      // The brand's colours (globals.css): app.royride.com swaps the Midnight navy for Royride Petrol.
       data-site={site.id}
-      className={`${sansFont.variable} ${displayFont.variable} ${monoFont.variable} ${wordmarkFont.variable}`}
+      className={`${sansFont.variable} ${displayFont.variable} ${monoFont.variable} ${wordmarkFont.variable} ${rgWordmarkFont.variable}`}
     >
       <head>
         {/* DNS Prefetch for external resources */}

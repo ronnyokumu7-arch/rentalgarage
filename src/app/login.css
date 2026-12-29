@@ -48,7 +48,7 @@
 }
 
 .auth-root ::selection {
-  background: #7c3aed;
+  background: #22407a;
   color: white;
 }
 
@@ -68,8 +68,8 @@
   --color-surface: #1a1714;
   --color-surface-hover: #2c2823;
   --color-surface-border: rgba(255, 248, 240, 0.06);
-  --color-primary: #a78bfa;
-  --color-primary-text: #a78bfa;
+  --color-primary: #9db4e0;
+  --color-primary-text: #9db4e0;
 }
 
 .auth-light {
@@ -84,10 +84,10 @@
   --color-surface-hover: #faf8f5;
   --color-surface-active: #f5f2ed;
   --color-surface-border: rgba(44, 38, 32, 0.08);
-  --color-primary: #7c3aed;
-  --color-primary-hover: #6d28d9;
-  --color-primary-text: #6d28d9;
-  --color-primary-muted: rgba(124, 58, 237, 0.1);
+  --color-primary: #22407a;
+  --color-primary-hover: #1b3463;
+  --color-primary-text: #1b3463;
+  --color-primary-muted: rgba(34, 64, 122, 0.1);
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -235,7 +235,7 @@
 
 /* ── Premium Text Gradients ────────────────────────────────── */
 .auth-text-gradient-primary {
-  background: linear-gradient(135deg, #a78bfa, #7c3aed, #a78bfa);
+  background: linear-gradient(135deg, #9db4e0, #22407a, #9db4e0);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -262,7 +262,7 @@
 
 .auth-glass-premium-hover:hover {
   background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(167, 139, 250, 0.15);
+  border-color: rgba(157, 180, 224, 0.15);
   transition: all 0.3s ease;
 }
 
@@ -276,7 +276,7 @@
   }
 }
 
-/* app.royride.com: Royride Petrol instead of the purple (see ROYRIDE PETROL in globals.css). */
+/* app.royride.com: Royride Petrol instead of the Midnight navy (see ROYRIDE PETROL in globals.css). */
 [data-site="royride"] .auth-dark {
   --color-primary: #78b8d2;
   --color-primary-text: #78b8d2;

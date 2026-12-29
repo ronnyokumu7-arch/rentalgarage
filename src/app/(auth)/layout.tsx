@@ -272,7 +272,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
           transition={{ delay: 0.2, duration: 0.6 }}
         >
           {showWordmark ? (
-            <BrandArt kind="wordmark" surface="dark" className="h-10" priority />
+            <BrandArt kind="wordmark" surface="dark" className="h-10" />
           ) : (
             <motion.div
               className="flex items-center gap-3"
@@ -414,7 +414,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
             transition={{ delay: 0.2, duration: 0.4 }}
           >
             {showWordmark ? (
-              <BrandArt kind="wordmark" surface="light" className="h-9" priority />
+              <BrandArt kind="wordmark" surface="light" className="h-9" />
             ) : (
               <>
                 <div className="auth-brand-mark w-10 h-10 rounded-ui bg-gradient-brand flex items-center justify-center text-white font-bold text-sm">

@@ -17,25 +17,16 @@ export interface SiteBrand {
   image?: { url: string; alt: string };
   /** X (Twitter) handle, if the brand has one. */
   twitterHandle?: string;
-  /** A typed logo (components/brand/TextWordmark): the name in two parts, the second in the
-   *  brand colour. Shown wherever the logo appears when the brand has no logo art. */
+  /** The typed logo (components/brand/TextWordmark): the name in two parts, the second in the
+   *  brand colour. Shown wherever the logo appears. */
   textLogo?: [string, string];
-  /** The brand's own logo art in light/dark versions (components/brand/BrandArt). */
-  art?: { wordmark: ThemedArt; mark: ThemedArt };
+  /** The logo's short version for small square spots (collapsed menus, search chip), e.g.
+   *  "R" + "G". None: those spots show the whole logo, or the initials. */
+  textMark?: [string, string];
   /** Browser tab, home-screen and install icons (files in /public). */
   icons: SiteIcons;
   /** What the sign-in pages show. */
   signIn: SignInBrand;
-}
-
-/** One logo, see-through, in two versions: dark letters (light surfaces) and light letters (dark surfaces). */
-export interface ThemedArt {
-  onLight: string;
-  onDark: string;
-  /** Optional version for the Premium theme only (used in its place of onDark). */
-  onPremium?: string;
-  width: number;
-  height: number;
 }
 
 export interface SiteIcons {
@@ -76,26 +67,13 @@ export const RENTAL_GARAGE: SiteBrand = {
   // Full address: page links point at rentalgarage.co.ke (the landing site, a separate
   // project), but the picture lives in this app.
   image: {
-    url: "https://app.rentalgarage.co.ke/og-image.png?v=2",
+    url: "https://app.rentalgarage.co.ke/og-image.png?v=3",
     alt: "Rental Garage: vehicle rental management software for car rental agencies",
   },
-  // The official logos. The emails use wordmark-on-dark.png too (backend app/core/brand.py).
-  art: {
-    wordmark: {
-      onLight: "/brand/rental-garage/wordmark-on-light.png",
-      onDark: "/brand/rental-garage/wordmark-on-dark.png",
-      // Premium: white "Rental", near-black "Garage" over the purple glow.
-      onPremium: "/brand/rental-garage/wordmark-on-premium.png",
-      width: 824,
-      height: 128,
-    },
-    mark: {
-      onLight: "/brand/rental-garage/mark-on-light.png",
-      onDark: "/brand/rental-garage/mark-on-dark.png",
-      width: 412,
-      height: 256,
-    },
-  },
+  // The official logo, typed: "Rental" + navy "Garage", the R without its upright stick.
+  // Emails and icons use the same logo as pictures (public/brand/rental-garage/).
+  textLogo: ["Rental", "Garage"],
+  textMark: ["R", "G"],
   icons: {
     ico: "/favicon.ico",
     png16: "/favicon-16x16.png",
@@ -154,9 +132,9 @@ const BY_HOST: Record<string, SiteBrand> = {
   "app.royride.com": ROYRIDE,
 };
 
-/** True when the brand has a logo to show (art or a text logo), not just initials and a name. */
+/** True when the brand has a logo to show, not just initials and a name. */
 export function hasWordmark(site: SiteBrand): boolean {
-  return Boolean(site.art || site.textLogo);
+  return Boolean(site.textLogo);
 }
 
 /** True on Rental Garage's own addresses; false on an agency's own address (white-label). */

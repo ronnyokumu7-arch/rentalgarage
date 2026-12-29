@@ -28,10 +28,10 @@
   --public-text-faint: #78716c;
 
   /* ── BRAND COLORS ────────────────────────────────── */
-  --public-primary: #6d28d9;
-  --public-primary-hover: #5b21b6;
-  --public-primary-muted: rgba(109, 40, 217, 0.08);
-  --public-primary-text: #6d28d9;
+  --public-primary: #1b3463;
+  --public-primary-hover: #142748;
+  --public-primary-muted: rgba(27, 52, 99, 0.08);
+  --public-primary-text: #1b3463;
 
   --public-secondary: #d97706;
   --public-secondary-hover: #b45309;
@@ -54,7 +54,7 @@
   /* ── SHADOWS (Subtle for depth) ──────────────────── */
   --public-shadow-card: 0 1px 3px rgba(28, 25, 23, 0.08);
   --public-shadow-card-hover: 0 8px 24px rgba(28, 25, 23, 0.12);
-  --public-shadow-focus: 0 0 0 3px rgba(109, 40, 217, 0.15);
+  --public-shadow-focus: 0 0 0 3px rgba(27, 52, 99, 0.15);
 
   /* ── RADIUS ──────────────────────────────────────── */
   --public-radius-sm: 0.375rem;
@@ -109,12 +109,12 @@
   --color-ink-faint: #a8a39e !important;
   --color-ink-inverse: #faf8f5 !important;
 
-  --color-primary: #7c3aed !important;
-  --color-primary-hover: #6d28d9 !important;
-  --color-primary-active: #5b21b6 !important;
-  --color-primary-muted: rgba(124, 58, 237, 0.1) !important;
-  --color-primary-subtle: rgba(124, 58, 237, 0.05) !important;
-  --color-primary-text: #6d28d9 !important;
+  --color-primary: #22407a !important;
+  --color-primary-hover: #1b3463 !important;
+  --color-primary-active: #142748 !important;
+  --color-primary-muted: rgba(34, 64, 122, 0.1) !important;
+  --color-primary-subtle: rgba(34, 64, 122, 0.05) !important;
+  --color-primary-text: #1b3463 !important;
 
   --color-danger: #b91c1c !important;
   --color-danger-bg: rgba(185, 28, 28, 0.1) !important;
@@ -201,7 +201,7 @@
 
 /* ✅ Links */
 .public-root a {
-  color: #7c3aed !important;
+  color: #22407a !important;
 }
 
 /* ✅ Inputs & selects */
@@ -240,7 +240,7 @@
 }
 
 .public-root ::selection {
-  background: #7c3aed;
+  background: #22407a;
   color: white;
 }
 
@@ -282,7 +282,7 @@
 .public-btn-primary:hover {
   background: var(--public-primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25);
+  box-shadow: 0 4px 12px rgba(27, 52, 99, 0.25);
 }
 
 .public-btn-secondary {
@@ -481,7 +481,7 @@
   }
 }
 
-/* app.royride.com: Royride Petrol instead of the purple (see ROYRIDE PETROL in globals.css). */
+/* app.royride.com: Royride Petrol instead of the Midnight navy (see ROYRIDE PETROL in globals.css). */
 [data-site="royride"] .public-root {
   --public-primary: #005b7f;
   --public-primary-hover: #004d6c;

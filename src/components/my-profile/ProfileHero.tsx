@@ -43,7 +43,7 @@ interface ProfileHeroProps {
   /** What the middle of the ring says; defaults to "score/total" (e.g. "87" for a score out of 100). */
   ringText?: string;
   /**
-   * Phones only, "banner": the ring sits inside the purple banner (gold, no card of its own),
+   * Phones only, "banner": the ring sits inside the brand-colour banner (gold, no card of its own),
    * `phoneMenu` sits beside the name, and the actions row spans the full width.
    */
   phoneLayout?: "banner";

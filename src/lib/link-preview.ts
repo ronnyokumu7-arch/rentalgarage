@@ -62,7 +62,8 @@ export async function linkPreviewMetadata(kind: LinkPreviewKind, token?: string)
   const shown: LinkPreviewKind = label?.kind ?? kind;
   const title = titleFor(shown, label);
   const description = WORDS[shown].text;
-  const image = { url: `/link-previews/${site.id}/${shown}.png`, width: 1200, height: 630, alt: WORDS[shown].title };
+  // ?v= : bump it when the pictures change, so WhatsApp and others fetch them again.
+  const image = { url: `/link-previews/${site.id}/${shown}.png?v=2`, width: 1200, height: 630, alt: WORDS[shown].title };
 
   return {
     // The agency's own name stands alone; plain wording keeps the site name after it.

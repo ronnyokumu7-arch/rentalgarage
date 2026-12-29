@@ -221,15 +221,15 @@
 .auth-light,
 .force-light {
   /* ── PRIMARY: Deep Purple-Indigo ───────────────────────── */
-  --color-primary: #7c3aed;
-  --color-primary-hover: #6d28d9;
-  --color-primary-active: #5b21b6;
-  --color-primary-muted: rgba(124, 58, 237, 0.1);
-  --color-primary-subtle: rgba(124, 58, 237, 0.05);
-  --color-primary-text: #6d28d9;
-  --color-primary-glow: rgba(124, 58, 237, 0.15);
-  --color-primary-gradient: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
-  --color-primary-gradient-light: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+  --color-primary: #22407a;
+  --color-primary-hover: #1b3463;
+  --color-primary-active: #142748;
+  --color-primary-muted: rgba(34, 64, 122, 0.1);
+  --color-primary-subtle: rgba(34, 64, 122, 0.05);
+  --color-primary-text: #1b3463;
+  --color-primary-glow: rgba(34, 64, 122, 0.15);
+  --color-primary-gradient: linear-gradient(135deg, #22407a 0%, #142748 100%);
+  --color-primary-gradient-light: linear-gradient(135deg, #9db4e0 0%, #22407a 100%);
 
   /* ── SECONDARY: Warm Gold ──────────────────────────────── */
   --color-secondary: #d97706;
@@ -338,10 +338,10 @@
   --btn-danger-bg: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
   --shadow-btn-primary:
     inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(44, 38, 32, 0.12),
-    0 4px 12px -4px rgba(124, 58, 237, 0.45);
+    0 4px 12px -4px rgba(34, 64, 122, 0.45);
   --shadow-btn-primary-hover:
     inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(44, 38, 32, 0.14),
-    0 8px 20px -6px rgba(124, 58, 237, 0.6);
+    0 8px 20px -6px rgba(34, 64, 122, 0.6);
   --shadow-btn-danger:
     inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(44, 38, 32, 0.12),
     0 4px 12px -4px rgba(220, 38, 38, 0.4);
@@ -351,12 +351,12 @@
   --shadow-btn-pressed: inset 0 1px 2px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(44, 38, 32, 0.12);
 
   --shadow-card: 0 1px 3px 0 rgba(44, 38, 32, 0.06), 0 1px 2px -1px rgba(44, 38, 32, 0.04);
-  --shadow-card-hover: 0 8px 25px -8px rgba(124, 58, 237, 0.12), 0 1px 3px 0 rgba(44, 38, 32, 0.08);
-  --shadow-glow: 0 0 40px rgba(124, 58, 237, 0.06);
+  --shadow-card-hover: 0 8px 25px -8px rgba(34, 64, 122, 0.12), 0 1px 3px 0 rgba(44, 38, 32, 0.08);
+  --shadow-glow: 0 0 40px rgba(34, 64, 122, 0.06);
   --shadow-glow-gold: 0 0 40px rgba(217, 119, 6, 0.06);
 
-  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #7c3aed;
-  --shadow-focus-ring: 0 0 0 3px rgba(124, 58, 237, 0.25);
+  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #22407a;
+  --shadow-focus-ring: 0 0 0 3px rgba(34, 64, 122, 0.25);
 
   /* ── RADIUS ──────────────────────────────────────────────── */
   /* One corner size for the whole app: buttons, cards, inputs, menus, modals.
@@ -386,15 +386,15 @@
 .dark,
 .premium {
   /* ── PRIMARY - Glowing Purple ──────────────────────────── */
-  --color-primary: #a78bfa;
-  --color-primary-hover: #8b5cf6;
-  --color-primary-active: #7c3aed;
-  --color-primary-muted: rgba(167, 139, 250, 0.15);
-  --color-primary-subtle: rgba(167, 139, 250, 0.06);
-  --color-primary-text: #a78bfa;
-  --color-primary-glow: rgba(167, 139, 250, 0.2);
-  --color-primary-gradient: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
-  --color-primary-gradient-light: linear-gradient(135deg, #c4b5fd 0%, #a78bfa 100%);
+  --color-primary: #9db4e0;
+  --color-primary-hover: #6f8fcc;
+  --color-primary-active: #22407a;
+  --color-primary-muted: rgba(157, 180, 224, 0.15);
+  --color-primary-subtle: rgba(157, 180, 224, 0.06);
+  --color-primary-text: #9db4e0;
+  --color-primary-glow: rgba(157, 180, 224, 0.2);
+  --color-primary-gradient: linear-gradient(135deg, #9db4e0 0%, #22407a 100%);
+  --color-primary-gradient-light: linear-gradient(135deg, #c3d2ee 0%, #9db4e0 100%);
 
   /* ── SECONDARY - Warm Gold Glow ────────────────────────── */
   --color-secondary: #f59e0b;
@@ -433,7 +433,7 @@
   --color-ink-subtle: #78716c !important;
   --color-ink-faint: #57534e !important;
   --color-ink-inverse: #1c1917;
-  --color-on-brand: #ffffff; /* the gradient stays deep purple in dark mode */
+  --color-on-brand: #ffffff; /* the gradient stays deep navy in dark mode */
 
   /* ── STATUS BADGES - Bright & Glowing ──────────────────── */
   --status-confirmed: #60a5fa;
@@ -478,7 +478,7 @@
   --color-info-border: rgba(96, 165, 250, 0.25);
 
   /* ── SECTION COLORS - Dark Mode Premium ─────────────────── */
-  --section-primary: rgba(167, 139, 250, 0.08);
+  --section-primary: rgba(157, 180, 224, 0.08);
   --section-secondary: rgba(245, 158, 11, 0.08);
   --section-success: rgba(52, 211, 153, 0.08);
   --section-danger: rgba(248, 113, 113, 0.08);
@@ -493,14 +493,14 @@
   --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.95);
   --shadow-dropdown: var(--shadow-lg);
   /* Buttons: a deeper fill than the light lilac primary, so white text stays readable. */
-  --btn-primary-bg: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  --btn-primary-bg: linear-gradient(135deg, #6f8fcc 0%, #1b3463 100%);
   --btn-danger-bg: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
   --shadow-btn-primary:
     inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.5),
-    0 4px 14px -4px rgba(139, 92, 246, 0.5);
+    0 4px 14px -4px rgba(111, 143, 204, 0.5);
   --shadow-btn-primary-hover:
     inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 2px 4px rgba(0, 0, 0, 0.5),
-    0 8px 22px -6px rgba(139, 92, 246, 0.65);
+    0 8px 22px -6px rgba(111, 143, 204, 0.65);
   --shadow-btn-danger:
     inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.5),
     0 4px 14px -4px rgba(220, 38, 38, 0.45);
@@ -511,58 +511,58 @@
 
   --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.5), 0 1px 2px -1px rgba(0, 0, 0, 0.4);
   --shadow-card-hover: 0 8px 25px -8px rgba(0, 0, 0, 0.7), 0 1px 3px 0 rgba(0, 0, 0, 0.4);
-  --shadow-glow: 0 0 40px rgba(167, 139, 250, 0.06);
+  --shadow-glow: 0 0 40px rgba(157, 180, 224, 0.06);
   --shadow-glow-gold: 0 0 40px rgba(245, 158, 11, 0.06);
 
-  --shadow-focus: 0 0 0 2px #1a1714, 0 0 0 4px #a78bfa;
-  --shadow-focus-ring: 0 0 0 3px rgba(167, 139, 250, 0.3);
+  --shadow-focus: 0 0 0 2px #1a1714, 0 0 0 4px #9db4e0;
+  --shadow-focus-ring: 0 0 0 3px rgba(157, 180, 224, 0.3);
 }
 
 /* ══════════════════════════════════════════════════════════
-   ✨ PREMIUM - dark, with a brand glow (purple + gold)
+   ✨ PREMIUM - dark, with a brand glow (Midnight navy + ice blue)
    Everything from Dark above, then these on top. The glow sits
    behind the top of the app frame (.app-canvas), Canva-style.
    ═══════════════════════════════════════════════════════════ */
 
 .premium {
-  --color-bg: #0c0a12;
-  --color-bg-elevated: #15121d;
-  --color-bg-gradient: linear-gradient(160deg, #0c0a12 0%, #15121d 50%, #1d1928 100%);
+  --color-bg: #05070c;
+  --color-bg-elevated: #0b0f19;
+  --color-bg-gradient: linear-gradient(160deg, #05070c 0%, #0b0f19 50%, #101726 100%);
 
-  --color-surface: #16131f;
-  --color-surface-warm: #1c1827;
-  --color-surface-hover: #241f31;
-  --color-surface-active: #2b2539;
-  --color-surface-sunken: #100e17;
+  --color-surface: #0c111c;
+  --color-surface-warm: #101726;
+  --color-surface-hover: #151e31;
+  --color-surface-active: #1a253b;
+  --color-surface-sunken: #070a11;
 
-  --color-surface-border: rgba(237, 233, 254, 0.07);
-  --color-surface-border-strong: rgba(237, 233, 254, 0.12);
-  --color-surface-border-subtle: rgba(237, 233, 254, 0.04);
+  --color-surface-border: rgba(225, 232, 247, 0.07);
+  --color-surface-border-strong: rgba(225, 232, 247, 0.12);
+  --color-surface-border-subtle: rgba(225, 232, 247, 0.04);
 
   /* App frame (DashboardShell): the outer frame and icon rail sit a shade darker than the
      canvas, and the top bar is see-through so the glow shows behind it. Other themes
      leave these unset, so the frame falls back to --color-bg. */
-  --color-rail: #08070c;
-  --color-shell: #08070c;
+  --color-rail: #030508;
+  --color-shell: #030508;
   --color-topbar: transparent;
-  --color-partner-header: rgba(8, 7, 12, 0.78);
+  --color-partner-header: rgba(3, 5, 8, 0.78);
   /* The page header sits on the glow; it turns glassy only once it sticks while scrolling. */
   --color-pageheader: transparent;
 
-  /* Buttons and cards: richer brand purple, a soft glow, and a hairline top highlight. */
-  --color-primary-gradient: linear-gradient(135deg, #9d6bff 0%, #7c3aed 55%, #5b21b6 100%);
+  /* Buttons and cards: a richer brand navy, a soft glow, and a hairline top highlight. */
+  --color-primary-gradient: linear-gradient(135deg, #4a6fb8 0%, #22407a 55%, #142748 100%);
   --shadow-btn-primary:
     inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.5),
-    0 6px 20px -6px rgba(139, 92, 246, 0.7);
+    0 6px 20px -6px rgba(111, 143, 204, 0.7);
   --shadow-card:
-    inset 0 1px 0 rgba(237, 233, 254, 0.04), 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+    inset 0 1px 0 rgba(225, 232, 247, 0.04), 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
   --shadow-card-hover:
-    inset 0 1px 0 rgba(237, 233, 254, 0.06), 0 10px 30px -10px rgba(124, 58, 237, 0.35), 0 1px 3px rgba(0, 0, 0, 0.5);
+    inset 0 1px 0 rgba(225, 232, 247, 0.06), 0 10px 30px -10px rgba(34, 64, 122, 0.35), 0 1px 3px rgba(0, 0, 0, 0.5);
   --color-canvas-glow:
-    radial-gradient(60% 540px at 12% -140px, rgba(124, 58, 237, 0.75), transparent 70%),
-    radial-gradient(42% 460px at 90% -120px, rgba(245, 158, 11, 0.42), transparent 70%),
-    radial-gradient(95% 680px at 50% -280px, rgba(109, 40, 217, 0.6), transparent 75%),
-    radial-gradient(50% 480px at 100% 105%, rgba(124, 58, 237, 0.2), transparent 70%);
+    radial-gradient(60% 540px at 12% -140px, rgba(34, 64, 122, 0.75), transparent 70%),
+    radial-gradient(42% 460px at 90% -120px, rgba(157, 180, 224, 0.32), transparent 70%),
+    radial-gradient(95% 680px at 50% -280px, rgba(27, 52, 99, 0.6), transparent 75%),
+    radial-gradient(50% 480px at 100% 105%, rgba(34, 64, 122, 0.2), transparent 70%);
 }
 
 .premium .app-canvas {
@@ -582,9 +582,9 @@
   }
 }
 
-/* Page titles: a soft light-to-lavender sheen. */
+/* Page titles: a soft light-to-ice-blue sheen. */
 .premium .page-title {
-  background: linear-gradient(90deg, #f5f3ff 0%, #ddd6fe 55%, #c4b5fd 100%);
+  background: linear-gradient(90deg, #f3f6fc 0%, #d3def3 55%, #c3d2ee 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent !important;
@@ -635,11 +635,11 @@
   filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.25));
 }
 
-/* Phone bottom nav: dark glass with a purple-to-gold hairline on top; the current
+/* Phone bottom nav: dark glass with an ice-blue hairline on top; the current
    tab is a glowing brand pill. */
 .premium .app-bottomnav {
-  background: rgba(8, 7, 12, 0.82) !important;
-  box-shadow: 0 -10px 30px -12px rgba(124, 58, 237, 0.35);
+  background: rgba(3, 5, 8, 0.82) !important;
+  box-shadow: 0 -10px 30px -12px rgba(34, 64, 122, 0.35);
 }
 .premium .app-bottomnav::before {
   content: "";
@@ -649,8 +649,8 @@
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(167, 139, 250, 0.7) 30%,
-    rgba(251, 191, 36, 0.6) 75%,
+    rgba(157, 180, 224, 0.7) 30%,
+    rgba(111, 143, 204, 0.6) 75%,
     transparent
   );
   z-index: 1;
@@ -658,7 +658,7 @@
 .premium .bottomnav-pill[data-active] {
   background: var(--color-primary-gradient) !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 14px -4px rgba(139, 92, 246, 0.8);
+  box-shadow: 0 4px 14px -4px rgba(111, 143, 204, 0.8);
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -666,7 +666,7 @@
    app/layout.tsx from lib/site-brand). Royride's own blue from royride.com
    (car-rental-premium lib/brand/palettes.ts): #005B7F, ice tints, deep navy.
    Only the brand colour changes; greens, ambers and reds keep their meaning.
-   Every other address keeps the Rental Garage purple above.
+   Every other address keeps the Rental Garage Midnight navy above.
    ═══════════════════════════════════════════════════════════ */
 
 /* Light (and the always-light sign-in and link pages, in any theme). */
@@ -719,7 +719,7 @@ html[data-site="royride"]:is(.dark, .premium) {
   --shadow-focus-ring: 0 0 0 3px rgba(120, 184, 210, 0.3);
 }
 
-/* Premium: obsidian with a petrol tint, and an ice-and-petrol glow instead of purple and gold. */
+/* Premium: obsidian with a petrol tint, and an ice-and-petrol glow instead of the Midnight navy. */
 html[data-site="royride"].premium {
   --color-bg: #060a0d;
   --color-bg-elevated: #0c1318;
@@ -773,12 +773,12 @@ html[data-site="royride"].premium .bottomnav-pill[data-active] {
 
 /* Sign-in panel: the shimmering last word of the heading ("Get paid", "Car Hire"). */
 .auth-accent-text {
-  background: linear-gradient(135deg, #c4b5fd, #8b5cf6, #a78bfa);
+  background: linear-gradient(135deg, #c3d2ee, #6f8fcc, #9db4e0);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 24px rgba(167, 139, 250, 0.25));
+  filter: drop-shadow(0 0 24px rgba(157, 180, 224, 0.25));
 }
 [data-site="royride"] .auth-accent-text {
   background-image: linear-gradient(135deg, #aed5e5, #2e90b8, #78b8d2);
@@ -1417,7 +1417,7 @@ html[data-density="comfortable"] {
 
 /* ── Premium Text Gradients ────────────────────────────────── */
 .text-gradient-primary {
-  background: linear-gradient(135deg, #a78bfa, #7c3aed, #a78bfa);
+  background: linear-gradient(135deg, #9db4e0, #22407a, #9db4e0);
   background-size: 200% 200%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1442,7 +1442,7 @@ html[data-density="comfortable"] {
 
 .glass-premium-hover:hover {
   background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(167, 139, 250, 0.15);
+  border-color: rgba(157, 180, 224, 0.15);
   transition: all 0.3s ease;
 }
 
@@ -1483,73 +1483,85 @@ body[data-pullup-open="true"] [data-fab-stack] {
   transform: translateY(20px) !important;
 }
 
-/* An agency's text logo (components/brand/TextWordmark): Royride's "roy" + "ride",
-   copied from royride.com. Its own colours, not the app's: the logo's grey and
-   #005B7F on light surfaces; silver and glowing blue on dark ones. .wm-auto
-   follows the theme (light on always-light pages); .wm-on-light/.wm-on-dark
-   never change (sign-in panels). The ring over the "i" uses --wm-ring. */
+/* Typed logos (components/brand/TextWordmark). Their own colours, not the app's.
+   .wm-auto follows the theme (light on always-light pages); .wm-on-light/.wm-on-dark
+   never change (sign-in panels). One block per brand: .wm-<brand id>. */
 .wm {
+  line-height: 1;
+}
+
+/* Rental Garage: the official logo, "Rental" (ink) + "Garage" (Midnight navy), in its
+   own cut of Outfit whose R has no upright stick (fonts/README.md). */
+.wm-rental-garage {
+  font-family: var(--font-wordmark-rg), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+.wm-rental-garage .wm-a {
+  font-weight: 400;
+}
+.wm-rental-garage .wm-b {
+  font-weight: 600;
+}
+.wm-rental-garage:is(.wm-on-light, .wm-auto) .wm-a {
+  color: #0e0c0a;
+}
+.wm-rental-garage:is(.wm-on-light, .wm-auto) .wm-b {
+  color: #22407a;
+}
+.wm-rental-garage.wm-on-dark .wm-a,
+:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)).wm-rental-garage .wm-a {
+  color: #f7f4f0;
+}
+.wm-rental-garage.wm-on-dark .wm-b,
+:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)).wm-rental-garage .wm-b {
+  background-image: linear-gradient(180deg, #d3def3 0%, #9db4e0 50%, #6f8fcc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.wm-rental-garage.wm-on-dark .wm-b-wrap,
+:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)).wm-rental-garage .wm-b-wrap {
+  filter: drop-shadow(0 0 0.35em rgb(111 143 204 / 0.35));
+}
+
+/* Royride: "roy" + "ride", copied from royride.com: the logo's grey and #005B7F on light
+   surfaces; silver and glowing blue on dark ones. The ring over the "i" uses --wm-ring. */
+.wm-royride {
   font-family: var(--font-wordmark), system-ui, sans-serif;
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1;
   text-transform: lowercase;
 }
-.wm-on-light,
-.wm-auto {
+.wm-royride:is(.wm-on-light, .wm-auto) {
   --wm-ring: #005b7f;
 }
-.wm-on-light .wm-a,
-.wm-auto .wm-a {
+.wm-royride:is(.wm-on-light, .wm-auto) .wm-a {
   color: #8e8e93;
   background: none;
 }
-.wm-on-light .wm-b,
-.wm-auto .wm-b {
+.wm-royride:is(.wm-on-light, .wm-auto) .wm-b {
   color: #005b7f;
   background: none;
 }
-.wm-on-dark,
-:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)) {
+.wm-royride.wm-on-dark,
+:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)).wm-royride {
   --wm-ring: #4fa6cb;
 }
-.wm-on-dark .wm-a,
-:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)) .wm-a {
+.wm-royride.wm-on-dark .wm-a,
+:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)).wm-royride .wm-a {
   background-image: linear-gradient(180deg, #ffffff 0%, #d4d4da 55%, #a9a9b2 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.wm-on-dark .wm-b,
-:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)) .wm-b {
+.wm-royride.wm-on-dark .wm-b,
+:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)).wm-royride .wm-b {
   background-image: linear-gradient(180deg, #a6ddf2 0%, #4fa6cb 48%, #1d7faa 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.wm-on-dark .wm-b-wrap,
-:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)) .wm-b-wrap {
+.wm-royride.wm-on-dark .wm-b-wrap,
+:where(.dark, .premium) .wm-auto:not(:where(.auth-light *, .force-light *)).wm-royride .wm-b-wrap {
   filter: drop-shadow(0 0 0.35em rgb(46 144 184 / 0.38));
-}
-
-/* Brand logo in two versions (components/brand/BrandArt): dark letters on the
-   light theme, light letters on the dark theme. The theme is a class on <html>. */
-.brand-art-dark {
-  display: none;
-}
-:is(.dark, .premium) .brand-art-light {
-  display: none;
-}
-:is(.dark, .premium) .brand-art-dark {
-  display: block;
-}
-/* Premium has its own logo version where the brand gives one (see BrandArt). */
-.brand-art-premium {
-  display: none;
-}
-.premium .brand-art-premium {
-  display: block;
-}
-.premium .brand-art-not-premium {
-  display: none;
 }

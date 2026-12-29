@@ -74,7 +74,7 @@ export default function Topbar({ pageTitle, pageDescription, onInfoClick }: Topb
   // "All" scope mark: the site's initials (RG, or R on app.royride.com).
   const siteBrand = useSiteBrand();
   const brandInitials = siteBrand.signIn.initials;
-  const hasBrandArt = Boolean(siteBrand.art);
+  const hasBrandArt = Boolean(siteBrand.textMark);
   const { user, tenant, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();

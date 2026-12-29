@@ -19,7 +19,7 @@ export default function TopBarBrand() {
       aria-label={`${name}, home`}
       className="flex flex-col justify-center flex-shrink-0 min-w-0"
     >
-      <BrandArt kind="wordmark" className="h-6 sm:h-7" priority />
+      <BrandArt kind="wordmark" className="h-6 sm:h-7" />
     </Link>
   );
 }

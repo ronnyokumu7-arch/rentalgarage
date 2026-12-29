@@ -190,7 +190,7 @@ function ClientShell({ children }: { children: React.ReactNode }) {
             <Menu size={24} weight="bold" />
           </button>
           {hasBrandArt ? (
-            <BrandArt kind="wordmark" className="h-6" priority />
+            <BrandArt kind="wordmark" className="h-6" />
           ) : (
             <span className="font-display font-bold text-lg text-ink-primary tracking-tight">{siteName}</span>
           )}

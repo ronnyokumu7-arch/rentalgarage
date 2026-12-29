@@ -13,6 +13,13 @@ with `next/font/local` from `src/app/layout.tsx`:
 weight 700 and cut to basic Latin plus the dotless "ı", for the text logo only
 (components/brand/TextWordmark). License: `OFL-Figtree.txt`.
 
+`rg-wordmark-400.woff2` and `rg-wordmark-600.woff2` are the Rental Garage logo
+("Rental" 400 + "Garage" 600): Outfit (google/fonts, `ofl/outfit`) fixed at those
+weights, cut to the letters of "RentalGarage" (about 3 KB each), renamed
+"Rental Garage Wordmark", and in the 400 weight the R has no upright stick, like
+the official logo. Built by `scripts/brand/build-rg-wordmark-font.py`.
+License: `OFL-Outfit.txt`.
+
 The Latin subset matches the previous Google Fonts configuration. Keep each
 font's SIL Open Font License with its redistributed font files when updating
 or replacing these assets.

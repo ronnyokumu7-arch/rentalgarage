@@ -1,12 +1,19 @@
 // src/components/brand/TextWordmark.tsx
-// An agency's text logo, typed instead of a picture: sharp at any size and right
-// in every theme. Today only Royride (app.royride.com) has one, copied from
-// royride.com's own Wordmark: grey "roy" + blue "ride" in Figtree Bold, with the
-// logo's small open ring above the "i" (drawn as an SVG over a dotless "ı").
-// Colours and font live in globals.css (.wm*). Size it with a text-* class.
+// A brand's text logo, typed instead of a picture: sharp at any size and right
+// in every theme. Each brand has its own look (globals.css .wm-<brand id>):
+// - Rental Garage: "Rental" + navy "Garage" in its own cut of Outfit, whose R has
+//   no upright stick, like the official logo (fonts/README.md).
+// - Royride (app.royride.com), copied from royride.com's own Wordmark: grey "roy" +
+//   blue "ride" in Figtree Bold, with the logo's small open ring above the "i"
+//   (drawn as an SVG over a dotless "ı").
+// Size it with a text-* class.
 "use client";
 
+import type { SiteBrand } from "@/lib/site-brand";
+
 interface TextWordmarkProps {
+  /** Whose logo: picks the font, colours and details. */
+  look: SiteBrand["id"];
   /** The two parts of the name: the second is the coloured one. */
   parts: [string, string];
   /** The name read out by screen readers. */
@@ -19,7 +26,7 @@ interface TextWordmarkProps {
 
 const SURFACE = { auto: "wm-auto", light: "wm-on-light", dark: "wm-on-dark" };
 
-/** The logo's open ring, placed over the dotless "ı". */
+/** Royride's open ring, placed over the dotless "ı". */
 function Ring() {
   return (
     <svg
@@ -42,29 +49,41 @@ function Ring() {
   );
 }
 
-export default function TextWordmark({ parts, label, surface = "auto", className = "text-2xl" }: TextWordmarkProps) {
-  const [first, second] = parts;
-  // The ring takes the place of the first "i" in the coloured part.
-  const i = second.toLowerCase().indexOf("i");
-
+/** The coloured part, with Royride's ring in place of its first "i". */
+function SecondPart({ text, ring }: { text: string; ring: boolean }) {
+  const i = ring ? text.toLowerCase().indexOf("i") : -1;
+  if (i < 0) return <span className="wm-b">{text}</span>;
   return (
-    <span role="img" aria-label={label} className={`wm ${SURFACE[surface]} inline-flex items-baseline ${className}`}>
+    <>
+      {i > 0 && <span className="wm-b">{text.slice(0, i)}</span>}
+      <span className="wm-b relative">
+        ı
+        <Ring />
+      </span>
+      {i + 1 < text.length && <span className="wm-b">{text.slice(i + 1)}</span>}
+    </>
+  );
+}
+
+export default function TextWordmark({
+  look,
+  parts,
+  label,
+  surface = "auto",
+  className = "text-2xl",
+}: TextWordmarkProps) {
+  const [first, second] = parts;
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      className={`wm wm-${look} ${SURFACE[surface]} inline-flex items-baseline ${className}`}
+    >
       <span aria-hidden="true" className="wm-a">
         {first}
       </span>
       <span aria-hidden="true" className="wm-b-wrap inline-flex items-baseline">
-        {i < 0 ? (
-          <span className="wm-b">{second}</span>
-        ) : (
-          <>
-            {i > 0 && <span className="wm-b">{second.slice(0, i)}</span>}
-            <span className="wm-b relative">
-              ı
-              <Ring />
-            </span>
-            {i + 1 < second.length && <span className="wm-b">{second.slice(i + 1)}</span>}
-          </>
-        )}
+        <SecondPart text={second} ring={look === "royride"} />
       </span>
     </span>
   );

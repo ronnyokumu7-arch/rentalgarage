@@ -18,8 +18,8 @@ interface PremiumTabSwitcherProps {
 /**
  * Page sub-tabs, used app-wide. Same shape as the page header buttons
  * (e.g. Partners → Contract wording): fine border, rounded, semibold.
- * Hover lifts calmly (border warms, soft purple-tinted shadow, icon turns
- * purple); nothing moves. The selected tab has a faint purple tint and border.
+ * Hover lifts calmly (border warms, soft brand-tinted shadow, icon turns
+ * brand colour); nothing moves. The selected tab has a faint brand tint and border.
  * Only colour, background, border and shadow transition.
  */
 const TAB_BASE =

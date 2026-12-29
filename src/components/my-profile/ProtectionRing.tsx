@@ -22,7 +22,7 @@ export default function ProtectionRing({
   score: number;
   total: number;
   level: ProtectionLevel;
-  /** On the purple banner: a gold ring and white number instead of the level colour on a card. */
+  /** On the brand-colour banner: a gold ring and white number instead of the level colour on a card. */
   onBrand?: boolean;
   /** The ring's size classes; default 64px. */
   sizeClass?: string;

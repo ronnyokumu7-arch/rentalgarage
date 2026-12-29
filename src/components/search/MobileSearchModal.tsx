@@ -83,7 +83,7 @@ export default function MobileSearchModal({ open, onClose }: MobileSearchModalPr
   // "All" scope mark: the site's initials (RG, or R on app.royride.com).
   const siteBrand = useSiteBrand();
   const brandInitials = siteBrand.signIn.initials;
-  const hasBrandArt = Boolean(siteBrand.art);
+  const hasBrandArt = Boolean(siteBrand.textMark);
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");

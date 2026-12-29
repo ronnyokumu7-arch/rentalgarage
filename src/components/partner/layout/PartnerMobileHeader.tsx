@@ -21,7 +21,7 @@ export default function PartnerMobileHeader({ onOpenMenu }: { onOpenMenu: () => 
       </button>
       {hasWordmark(site) ? (
         <span className="flex flex-col items-center gap-0.5">
-          <BrandArt kind="wordmark" className="h-5" priority />
+          <BrandArt kind="wordmark" className="h-5" />
           <span className="text-2xs font-semibold uppercase tracking-wider text-primary leading-none">Partner</span>
         </span>
       ) : (
