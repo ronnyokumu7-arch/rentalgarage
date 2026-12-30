@@ -48,9 +48,11 @@ export default function VehiclePhotosCard({ name, photos }: { name: string; phot
         icon={Camera}
         title="Photos"
         description={
-          list.length
-            ? `${list.length} of ${MAX_PHOTOS}. The first one is the cover.`
-            : `Up to ${MAX_PHOTOS} photos. The first one becomes the cover.`
+          list.length > MAX_PHOTOS
+            ? `${list.length} photos. A car now takes up to ${MAX_PHOTOS}: remove ${list.length - MAX_PHOTOS} to add another.`
+            : list.length
+              ? `${list.length} of ${MAX_PHOTOS}. The first one is the cover.`
+              : `Up to ${MAX_PHOTOS} photos. The first one becomes the cover.`
         }
       >
         <input

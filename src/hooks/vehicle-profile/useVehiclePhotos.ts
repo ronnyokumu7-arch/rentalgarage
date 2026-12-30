@@ -8,7 +8,9 @@ import toast from "@/lib/notifications";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { vehicleProfileApi, type VehiclePhoto } from "@/lib/api/vehicleProfile";
 
-export const MAX_PHOTOS = 8;
+// 4 per car (2026-12-30; the server checks it too). A car that had more keeps
+// them until some are removed.
+export const MAX_PHOTOS = 4;
 
 export function useVehiclePhotos(vehicleId: number) {
   const [photos, setPhotos] = useState<VehiclePhoto[] | null>(null);
