@@ -10,6 +10,7 @@ import {
   HandCoins,
   Link as LinkIcon,
   Prohibit,
+  SealCheck,
   Wallet,
   WarningCircle,
 } from "@phosphor-icons/react";
@@ -17,7 +18,7 @@ import PortalCard from "@/components/partner/shared/PortalCard";
 import StatusBadge from "@/components/ui/StatusBadge";
 import Button from "@/components/ui/Button";
 import type { BookingActions } from "@/hooks/booking-detail/useBookingActions";
-import type { BookingOverview } from "@/lib/api/bookingDetail";
+import type { BookingOverview, OverviewReceipt } from "@/lib/api/bookingDetail";
 import { dateTime } from "@/lib/booking-detail/format";
 import { countedInvoices, invoicePurpose, PAYMENT_METHOD_LABEL, type BookingMoney } from "@/lib/booking-detail/money";
 import BookingDepositCharges from "@/components/booking-detail/BookingDepositCharges";
@@ -32,6 +33,38 @@ const PAID_BACK: StatusInfo = { label: "Paid back", tone: "success", icon: Arrow
 const UNDONE: StatusInfo = { label: "Undone", tone: "neutral", icon: Prohibit };
 /** Overpaid money the agency decided not to refund (no money moved). */
 const KEPT: StatusInfo = { label: "Kept, no refund", tone: "info", icon: HandCoins };
+
+/** A kept receipt that no longer stands, in words (a valid one needs none). */
+const RECEIPT_NOTE: Record<OverviewReceipt["status"], string | null> = {
+  valid: null,
+  replaced: "Receipt replaced: the bill changed after it was paid",
+  cancelled: "Receipt cancelled",
+};
+
+/** Opens a receipt exactly as first printed and kept (nothing when none was kept). */
+function OriginalButton({
+  receipt,
+  busy,
+  actions,
+}: {
+  receipt: OverviewReceipt | undefined;
+  busy: boolean;
+  actions: BookingActions;
+}) {
+  if (!receipt) return null;
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      icon={SealCheck}
+      disabled={busy}
+      loading={actions.busy === `receipt_original_${receipt.id}`}
+      onClick={() => void actions.downloadReceiptOriginal(receipt)}
+    >
+      Original
+    </Button>
+  );
+}
 
 interface Props {
   booking: Booking;
@@ -163,6 +196,10 @@ export default function BookingMoneyCard({ booking, overview, money, failed, act
   const invoices = overview ? countedInvoices(overview) : [];
   const payments = overview?.payments ?? [];
   const refunds = overview?.refunds ?? [];
+  // Newest first from the server: the first match is the latest kept receipt.
+  const receipts = overview?.receipts ?? [];
+  const paidReceipt = (invoiceId: number) => receipts.find((r) => r.kind === "paid" && r.invoice_id === invoiceId);
+  const paymentReceipt = (paymentId: number) => receipts.find((r) => r.payment_id === paymentId);
   const busy = Boolean(actions.busy);
 
   return (
@@ -248,32 +285,38 @@ export default function BookingMoneyCard({ booking, overview, money, failed, act
                 </p>
               ) : (
                 <ul className="mt-2 divide-y divide-surface-border">
-                  {invoices.map((inv) => (
-                    <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                      <div className="min-w-0">
-                        <p className="font-mono text-sm font-semibold text-ink-primary">{inv.invoice_number}</p>
-                        <p className="text-xs text-ink-muted">
-                          {invoicePurpose(inv)} · {inv.due_date ? `Due ${dateTime(inv.due_date)}` : "No due date"}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-semibold text-ink-primary">
-                          {formatMoney(inv.amount_due, inv.currency_code)}
-                        </span>
-                        <StatusBadge {...statusOf(INVOICE_STATUS, inv.status)} />
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          icon={DownloadSimple}
-                          disabled={busy}
-                          loading={actions.busy === `invoice_pdf_${inv.id}`}
-                          onClick={() => void actions.downloadInvoice(inv)}
-                        >
-                          {invoiceDocumentWord(inv)}
-                        </Button>
-                      </div>
-                    </li>
-                  ))}
+                  {invoices.map((inv) => {
+                    const kept = paidReceipt(inv.id);
+                    const note = kept ? RECEIPT_NOTE[kept.status] : null;
+                    return (
+                      <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                        <div className="min-w-0">
+                          <p className="font-mono text-sm font-semibold text-ink-primary">{inv.invoice_number}</p>
+                          <p className="text-xs text-ink-muted">
+                            {invoicePurpose(inv)} · {inv.due_date ? `Due ${dateTime(inv.due_date)}` : "No due date"}
+                            {note && ` · ${note}`}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-semibold text-ink-primary">
+                            {formatMoney(inv.amount_due, inv.currency_code)}
+                          </span>
+                          <StatusBadge {...statusOf(INVOICE_STATUS, inv.status)} />
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            icon={DownloadSimple}
+                            disabled={busy}
+                            loading={actions.busy === `invoice_pdf_${inv.id}`}
+                            onClick={() => void actions.downloadInvoice(inv)}
+                          >
+                            {invoiceDocumentWord(inv)}
+                          </Button>
+                          {kept && <OriginalButton receipt={kept} busy={busy} actions={actions} />}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
@@ -330,6 +373,7 @@ export default function BookingMoneyCard({ booking, overview, money, failed, act
                               Receipt
                             </Button>
                           )}
+                          <OriginalButton receipt={paymentReceipt(p.id)} busy={busy} actions={actions} />
                         </div>
                       </div>
                       {p.status === "pending" && !closed && (

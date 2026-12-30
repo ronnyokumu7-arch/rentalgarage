@@ -102,6 +102,20 @@ export interface OverviewEvent {
   created_at: string;
 }
 
+/** A receipt kept as its original (its first print): one payment's, or the paid
+ * invoice's. Its status now: still valid, replaced (the bill changed after it was
+ * paid) or cancelled (the payment or the invoice was voided). */
+export interface OverviewReceipt {
+  id: number;
+  invoice_id: number;
+  payment_id: number | null;
+  kind: "payment" | "paid";
+  receipt_no: string;
+  amount: number;
+  issued_at: string | null;
+  status: "valid" | "replaced" | "cancelled";
+}
+
 /** Money paid back to the client, or ("kept") overpaid money the agency decided not to
  * refund. Its own record: the original payment is never changed. */
 export interface OverviewRefund {
@@ -210,6 +224,8 @@ export interface BookingOverview {
   payments: OverviewPayment[];
   /** Missing from an older server. */
   refunds?: OverviewRefund[];
+  /** Missing from an older server. */
+  receipts?: OverviewReceipt[];
   money?: OverviewMoney | null;
   readiness: OverviewReadiness;
   history: OverviewEvent[];
@@ -306,6 +322,15 @@ export const bookingDetailApi = {
   invoicePdf: (invoiceId: number) =>
     apiClient
       .get<Blob>(`/invoices/${invoiceId}/pdf`, { ...quiet, responseType: "blob", timeout: 60000 })
+      .then((r) => r.data),
+  /** A receipt exactly as first printed and kept (not a new drawing). */
+  receiptOriginalPdf: (invoiceId: number, receiptId: number) =>
+    apiClient
+      .get<Blob>(`/invoices/${invoiceId}/receipts/${receiptId}/original`, {
+        ...quiet,
+        responseType: "blob",
+        timeout: 60000,
+      })
       .then((r) => r.data),
   /** Receipt PDF for one received payment. */
   paymentReceipt: (paymentId: number) =>

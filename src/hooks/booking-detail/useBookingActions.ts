@@ -19,6 +19,7 @@ import {
   type OverviewCharge,
   type OverviewInvoice,
   type OverviewPayment,
+  type OverviewReceipt,
   type OverviewRefund,
   type RecordPaymentInput,
   type RecordRefundInput,
@@ -317,6 +318,19 @@ export function useBookingActions(
           ),
         "Receipt downloaded.",
         "We couldn't download the receipt."
+      ),
+
+    /** A receipt's original: exactly as first printed and kept. */
+    downloadReceiptOriginal: (receipt: OverviewReceipt) =>
+      run(
+        `receipt_original_${receipt.id}`,
+        async () =>
+          saveBlob(
+            await bookingDetailApi.receiptOriginalPdf(receipt.invoice_id, receipt.id),
+            `receipt-${receipt.receipt_no}-original.pdf`
+          ),
+        "Original receipt downloaded.",
+        "We couldn't download the original receipt."
       ),
 
     /** Copies the client's payment link, making the invoice first if there isn't one. */
