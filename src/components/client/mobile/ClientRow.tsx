@@ -17,6 +17,10 @@ import { clientAvatarStatus } from "@/lib/clients/avatar";
 import { DRIVING_ARRANGEMENT } from "@/components/client/DrivingArrangementPill";
 import { displayPhone } from "@/lib/phone";
 
+// Call and WhatsApp chips: one look, one size.
+const CHIP =
+  "inline-flex items-center justify-center gap-1.5 w-28 h-7 rounded-ui bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-border)] transition-colors text-2xs font-bold text-[var(--color-ink)]";
+
 interface ClientRowProps {
   client: ClientListItem;
   index: number;
@@ -100,9 +104,9 @@ export default function ClientRow({
                 href={`tel:${phone.replace(/\s/g, "")}`}
                 aria-label={`Call ${displayPhone(phone)}`}
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-ui bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-border)] transition-colors text-2xs font-bold text-[var(--color-ink)]"
+                className={CHIP}
               >
-                <Phone size={10} className="text-[var(--color-ink-muted)] flex-shrink-0" aria-hidden="true" />
+                <Phone size={12} className="text-[var(--color-ink-muted)] flex-shrink-0" aria-hidden="true" />
                 Call
               </a>
 
@@ -112,9 +116,14 @@ export default function ClientRow({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-ui bg-[var(--color-whatsapp)] hover:bg-[var(--color-whatsapp-hover)] transition-colors text-2xs font-bold text-white"
+                  className={CHIP}
                 >
-                  <WhatsappLogo size={12} weight="fill" className="flex-shrink-0" aria-hidden="true" />
+                  <WhatsappLogo
+                    size={12}
+                    weight="fill"
+                    className="text-[var(--color-whatsapp)] flex-shrink-0"
+                    aria-hidden="true"
+                  />
                   WhatsApp
                 </a>
               )}
