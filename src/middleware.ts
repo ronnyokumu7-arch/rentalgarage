@@ -12,7 +12,6 @@ const PUBLIC_ROUTES = [
   "/invite/",
   "/vetting/",
   "/contracts/view/",
-  "/check/", // ✅ Public agreement check (QR on signed contracts)
   "/invoice/",
   "/commission/pay",
   "/portal/", // ✅ Public quotation portal (token links)

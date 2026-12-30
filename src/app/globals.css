@@ -48,6 +48,8 @@
   --color-success-bg: var(--color-success-bg);
   --color-success-border: var(--color-success-border);
   --color-success-text: var(--color-success-text);
+  --color-whatsapp: var(--color-whatsapp);
+  --color-whatsapp-hover: var(--color-whatsapp-hover);
   --color-surface: var(--color-surface);
   --color-surface-active: var(--color-surface-active);
   --color-surface-border: var(--color-surface-border);
@@ -301,6 +303,10 @@
   --color-success-bg: rgba(5, 150, 105, 0.1);
   --color-success-text: #047857;
   --color-success-border: rgba(5, 150, 105, 0.2);
+
+  /* WhatsApp's own green, only for WhatsApp buttons. Same in every theme. */
+  --color-whatsapp: #25d366;
+  --color-whatsapp-hover: #1ebe5d;
 
   --color-warning: #d97706;
   --color-warning-bg: rgba(217, 119, 6, 0.1);

@@ -3,7 +3,7 @@
 
 import {
   Phone,
-  ChatCircle as MessageCircle,
+  WhatsappLogo,
   CheckCircle as CheckCircle2,
   Circle,
   DotsThreeVertical as MoreVertical,
@@ -98,11 +98,12 @@ export default function ClientRow({
             <>
               <a
                 href={`tel:${phone.replace(/\s/g, "")}`}
+                aria-label={`Call ${displayPhone(phone)}`}
                 onClick={(e) => e.stopPropagation()}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-ui bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-border)] transition-colors text-2xs font-bold text-[var(--color-ink)]"
               >
                 <Phone size={10} className="text-[var(--color-ink-muted)] flex-shrink-0" aria-hidden="true" />
-                <span className="font-mono tracking-tight whitespace-nowrap">{displayPhone(phone)}</span>
+                Call
               </a>
 
               {waNumber && (
@@ -111,10 +112,10 @@ export default function ClientRow({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-ui bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-border)] transition-colors text-2xs font-bold text-[var(--color-ink)]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-ui bg-[var(--color-whatsapp)] hover:bg-[var(--color-whatsapp-hover)] transition-colors text-2xs font-bold text-white"
                 >
-                  <MessageCircle size={10} className="text-[var(--color-ink-muted)] flex-shrink-0" aria-hidden="true" />
-                  Message
+                  <WhatsappLogo size={12} weight="fill" className="flex-shrink-0" aria-hidden="true" />
+                  WhatsApp
                 </a>
               )}
             </>

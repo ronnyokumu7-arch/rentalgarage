@@ -57,6 +57,12 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
   },
 
+  // The agreement check (the QR on signed contracts) lives on Rental Garage's
+  // website: a link to the app's old address still lands there.
+  async redirects() {
+    return [{ source: "/check/:token", destination: "https://rentalgarage.co.ke/check/:token", permanent: false }];
+  },
+
   // ─────────────────────────────────────────────────────────────────────────
   // 🔒 SECURITY HEADERS + CONTENT SECURITY POLICY
   // ─────────────────────────────────────────────────────────────────────────
