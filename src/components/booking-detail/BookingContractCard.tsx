@@ -6,6 +6,7 @@ import {
   FileText,
   Link as LinkIcon,
   PaperPlaneTilt,
+  SealCheck,
   Signature,
 } from "@phosphor-icons/react";
 import ProfileFact from "@/components/my-profile/ProfileFact";
@@ -15,12 +16,21 @@ import type { BookingActions } from "@/hooks/booking-detail/useBookingActions";
 import type { BookingOverview } from "@/lib/api/bookingDetail";
 import { dateTime } from "@/lib/booking-detail/format";
 import { contractStatus } from "@/lib/status";
+import type { ContractVersionStatus } from "@/lib/api/bookingDetail";
 import type { Booking } from "@/lib/types";
 
 const button =
   "inline-flex items-center gap-2 rounded-ui border border-surface-border bg-surface px-3 py-2 text-sm font-semibold text-ink-primary transition-colors hover:bg-surface-hover disabled:opacity-60";
 const primary =
   "inline-flex items-center gap-2 rounded-ui bg-primary px-3 py-2 text-sm font-semibold text-on-brand transition-opacity hover:opacity-90 disabled:opacity-60";
+
+// Plain status words (no pills), as on the public check page.
+const VERSION_STATUS: Record<ContractVersionStatus, { text: string; tone: string }> = {
+  valid: { text: "Valid", tone: "text-success-text" },
+  awaiting_signature: { text: "Awaiting signature", tone: "text-warning-text" },
+  expired: { text: "Expired", tone: "text-danger-text" },
+  cancelled: { text: "Cancelled", tone: "text-ink-muted" },
+};
 
 interface Props {
   booking: Booking;
@@ -85,6 +95,18 @@ export default function BookingContractCard({ booking, overview, failed, actions
           </div>
         )}
         <dl className="divide-y divide-surface-border">
+          {contract.version_status && (
+            <ProfileFact
+              label={`Version ${version}`}
+              value={`${VERSION_STATUS[contract.version_status].text}${
+                contract.has_original
+                  ? " · original kept"
+                  : contract.signed_before_originals
+                    ? " · signed before originals were kept"
+                    : ""
+              }`}
+            />
+          )}
           <ProfileFact
             label="Client signed"
             value={contract.client_signed_at ? dateTime(contract.client_signed_at) : signed ? "Yes" : "Not yet"}
@@ -116,6 +138,16 @@ export default function BookingContractCard({ booking, overview, failed, actions
           <button type="button" className={button} disabled={busy} onClick={() => void actions.downloadContract()}>
             <DownloadSimple size={16} weight="bold" aria-hidden="true" /> Download
           </button>
+          {contract.has_original && (
+            <button
+              type="button"
+              className={button}
+              disabled={busy}
+              onClick={() => void actions.downloadContractOriginal(version)}
+            >
+              <SealCheck size={16} weight="bold" aria-hidden="true" /> Original
+            </button>
+          )}
         </div>
         {versions.length > 0 && (
           <div>
@@ -126,6 +158,11 @@ export default function BookingContractCard({ booking, overview, failed, actions
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-ink-primary">
                       Version {v.version}
+                      {v.status && (
+                        <span className={`ml-2 font-semibold ${VERSION_STATUS[v.status].tone}`}>
+                          {VERSION_STATUS[v.status].text}
+                        </span>
+                      )}
                       {v.pickup_at && v.return_at ? ` · ${dateTime(v.pickup_at)} → ${dateTime(v.return_at)}` : ""}
                     </p>
                     <p className="text-xs text-ink-muted">
@@ -134,14 +171,25 @@ export default function BookingContractCard({ booking, overview, failed, actions
                       {v.reason ? `: ${v.reason}` : ""}.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    className={button}
-                    disabled={busy}
-                    onClick={() => void actions.downloadContractVersion(v.version)}
-                  >
-                    <DownloadSimple size={16} weight="bold" aria-hidden="true" /> Version {v.version}
-                  </button>
+                  {v.has_original ? (
+                    <button
+                      type="button"
+                      className={button}
+                      disabled={busy}
+                      onClick={() => void actions.downloadContractOriginal(v.version)}
+                    >
+                      <SealCheck size={16} weight="bold" aria-hidden="true" /> Original
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={button}
+                      disabled={busy}
+                      onClick={() => void actions.downloadContractVersion(v.version)}
+                    >
+                      <DownloadSimple size={16} weight="bold" aria-hidden="true" /> Version {v.version}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

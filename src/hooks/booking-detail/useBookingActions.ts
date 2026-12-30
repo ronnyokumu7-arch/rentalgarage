@@ -263,6 +263,22 @@ export function useBookingActions(
         `Version ${version} downloaded.`,
         "We couldn't download that version."
       ),
+    downloadContractOriginal: (version: number) =>
+      contract &&
+      run(
+        "contract_pdf",
+        async () => {
+          const blob = await bookingDetailApi.contractOriginalPdf(contract.id, version);
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${contract.contract_number}-v${version}-original.pdf`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        },
+        `Original of version ${version} downloaded.`,
+        "We couldn't download the original."
+      ),
     downloadContract: () =>
       contract &&
       run(

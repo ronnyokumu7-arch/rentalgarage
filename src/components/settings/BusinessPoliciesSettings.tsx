@@ -17,10 +17,16 @@ import {
   X,
 } from "@phosphor-icons/react/ssr";
 import { useTenantPolicies } from "@/hooks/settings/useTenantPolicies";
-import { PolicyCategory } from "@/lib/api/policies";
+import { PolicyCategory, type ClauseService } from "@/lib/api/policies";
 import { MarkdownLitePreview } from "@/lib/markdownLite";
 import CancellationRulesCard from "@/components/settings/CancellationRulesCard";
 import ClauseBlockEditor from "@/components/settings/ClauseBlockEditor";
+import ClauseServicesPicker, {
+  ALL_SERVICES,
+  onlyForLabel,
+  sameServices,
+  servicesForSave,
+} from "@/components/settings/ClauseServicesPicker";
 import StatusBadge from "@/components/ui/StatusBadge";
 
 const CATEGORY_TABS = [
@@ -178,6 +184,11 @@ export default function BusinessPoliciesSettings() {
                       <p className="text-xs text-[var(--color-ink-muted)] mt-0.5 truncate">
                         {toPlainPreview(clause.effectiveContent)}
                       </p>
+                      {onlyForLabel(clause.appliesTo) && (
+                        <p className="text-2xs font-semibold text-[var(--color-primary)] mt-0.5 truncate">
+                          {onlyForLabel(clause.appliesTo)}
+                        </p>
+                      )}
                     </div>
                     <ChevronDown
                       className={`w-4 h-4 shrink-0 text-[var(--color-ink-subtle)] transition-transform duration-200 ${
@@ -192,13 +203,14 @@ export default function BusinessPoliciesSettings() {
                     <ClauseEditorPanel
                       initialTitle={clause.override?.title ?? clause.defaultTitle}
                       initialContent={clause.override?.content ?? clause.defaultContent}
+                      initialAppliesTo={clause.appliesTo}
                       defaultContent={isStandard ? clause.defaultContent : null}
                       overrideActive={clause.override?.is_active ?? false}
                       saving={s.saving}
-                      onSave={(t, c) =>
+                      onSave={(t, c, a) =>
                         isStandard
-                          ? s.saveOverride(activeCategory, clause.clauseKey!, t, c, clause.override?.id ?? null)
-                          : s.updateCustomClause(clause.override!.id, t, c)
+                          ? s.saveOverride(activeCategory, clause.clauseKey!, t, c, clause.override?.id ?? null, a)
+                          : s.updateCustomClause(clause.override!.id, t, c, a)
                       }
                       onToggle={clause.override ? () => s.toggleOverride(clause.override!.id) : undefined}
                       onReset={
@@ -233,8 +245,8 @@ export default function BusinessPoliciesSettings() {
                 overrideActive={false}
                 saving={s.saving}
                 createMode
-                onSave={async (t, c) => {
-                  const ok = await s.addCustomClause(activeCategory, t, c);
+                onSave={async (t, c, a) => {
+                  const ok = await s.addCustomClause(activeCategory, t, c, a);
                   if (ok) setAdding(false);
                   return ok;
                 }}
@@ -263,6 +275,7 @@ export default function BusinessPoliciesSettings() {
 function ClauseEditorPanel({
   initialTitle,
   initialContent,
+  initialAppliesTo = null,
   defaultContent,
   overrideActive,
   saving,
@@ -275,11 +288,13 @@ function ClauseEditorPanel({
 }: {
   initialTitle: string;
   initialContent: string;
+  /** null = every service. */
+  initialAppliesTo?: ClauseService[] | null;
   defaultContent: string | null;
   overrideActive: boolean;
   saving: boolean;
   createMode?: boolean;
-  onSave: (t: string, c: string) => Promise<boolean> | Promise<void> | void;
+  onSave: (t: string, c: string, appliesTo: ClauseService[] | null) => Promise<boolean> | Promise<void> | void;
   onReset?: () => void;
   onToggle?: () => void;
   onDelete?: () => void;
@@ -287,8 +302,10 @@ function ClauseEditorPanel({
 }) {
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
+  const startServices = initialAppliesTo?.length ? initialAppliesTo : ALL_SERVICES;
+  const [services, setServices] = useState<ClauseService[]>(startServices);
   const [showDefault, setShowDefault] = useState(false);
-  const dirty = title !== initialTitle || content !== initialContent;
+  const dirty = title !== initialTitle || content !== initialContent || !sameServices(services, startServices);
 
   return (
     <div className="px-4 sm:px-5 pb-5 pt-2 bg-[var(--color-surface-hover)]/30">
@@ -315,6 +332,8 @@ function ClauseEditorPanel({
               <ClauseBlockEditor value={content} onChange={setContent} />
             </div>
           </div>
+
+          <ClauseServicesPicker value={services} onChange={setServices} />
 
           {defaultContent && (
             <div>
@@ -354,8 +373,8 @@ function ClauseEditorPanel({
       {/* Actions */}
       <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-[var(--color-surface-border)]/60">
         <button
-          disabled={!dirty || saving || !title.trim()}
-          onClick={() => onSave(title, content)}
+          disabled={!dirty || saving || !title.trim() || services.length === 0}
+          onClick={() => onSave(title, content, servicesForSave(services))}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ui text-xs font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95 shadow-sm shadow-[var(--color-primary)]/20"
         >
           {saving ? (

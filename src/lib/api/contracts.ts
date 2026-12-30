@@ -4,6 +4,36 @@ import { getContractShareUrl } from "@/lib/public-links";
 import type { AxiosRequestConfig } from "axios";
 import type { Contract, PublicContractView, PaginatedResponse } from "@/lib/types";
 
+export type CheckVersionStatus = "valid" | "awaiting_signature" | "expired" | "cancelled";
+
+export interface PublicContractCheck {
+  agency: string | null;
+  contract_number: string;
+  booking_number: string | null;
+  vehicle: string | null;
+  plate: string | null;
+  /** Initial and surname only ("J. Doe"). */
+  renter: string | null;
+  pickup_at: string | null;
+  return_at: string | null;
+  current_version: number;
+  versions: {
+    version: number;
+    status: CheckVersionStatus;
+    signed_at: string | null;
+    replaced_at: string | null;
+    has_original: boolean;
+  }[];
+}
+
+export interface PublicSealMatch {
+  matched: boolean;
+  version?: number;
+  status?: CheckVersionStatus;
+  signed_at?: string | null;
+  seal_code?: string;
+}
+
 export const contractsApi = {
   // ✅ Unwrap .items from PaginatedResponse, added page/page_size params
   list: (params?: { booking_id?: number; contract_status?: string; page?: number; page_size?: number }) =>
@@ -47,6 +77,26 @@ export const contractsApi = {
   publicSubmitHandover: (token: string, payload: { checklist: Record<string, boolean>; signature: string }) =>
     apiClient
       .post<{ message: string; handover_signed_at: string }>(`/contracts/public/${token}/handover`, payload)
+      .then((r) => r.data),
+
+  // The public check page (/check/<token>): every version and whether it is valid.
+  publicCheck: (token: string, config?: AxiosRequestConfig) =>
+    apiClient.get<PublicContractCheck>(`/contracts/public/check/${token}`, config).then((r) => r.data),
+
+  /** Is the seal code printed on a copy genuine? */
+  publicVerifySeal: (token: string, sealCode: string) =>
+    apiClient
+      .post<PublicSealMatch>(`/contracts/public/check/${token}/verify`, { seal_code: sealCode }, { skipToast: true })
+      .then((r) => r.data),
+
+  /** The original signed PDF, for a genuine seal code. */
+  publicOriginalPdf: (token: string, sealCode: string) =>
+    apiClient
+      .post<Blob>(
+        `/contracts/public/check/${token}/original`,
+        { seal_code: sealCode },
+        { responseType: "blob", timeout: 60000, skipToast: true }
+      )
       .then((r) => r.data),
 
   // ✅ 60s timeout for the public PDF as well

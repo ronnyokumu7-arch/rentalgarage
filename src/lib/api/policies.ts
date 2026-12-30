@@ -3,6 +3,16 @@ import apiClient from "@/lib/api-client";
 
 export type PolicyCategory = "agency_policies" | "statutory_declaration" | "general_conditions";
 
+/** The services a clause can apply to (a booking's service). */
+export type ClauseService = "selfdrive" | "pro_driver" | "airport_transfer" | "wedding";
+
+export const CLAUSE_SERVICES: { value: ClauseService; label: string }[] = [
+  { value: "selfdrive", label: "Self drive" },
+  { value: "pro_driver", label: "With a driver" },
+  { value: "airport_transfer", label: "Airport transfer" },
+  { value: "wedding", label: "Wedding" },
+];
+
 export interface CategoryLabel {
   value: PolicyCategory;
   label: string;
@@ -17,6 +27,8 @@ export interface PolicyClauseDTO {
   display_order: number;
   is_custom: boolean;
   policy_id: number | null;
+  /** Only these services; missing or null = every service. */
+  applies_to?: ClauseService[] | null;
 }
 
 /** Full policy document response (defaults or effective). */
@@ -35,6 +47,7 @@ export interface TenantPolicyRow {
   content: string;
   is_active: boolean;
   display_order: number;
+  applies_to?: ClauseService[] | null;
   created_at: string;
   updated_at: string;
 }
@@ -46,6 +59,7 @@ export interface PolicyCreatePayload {
   content: string;
   is_active?: boolean;
   display_order?: number;
+  applies_to?: ClauseService[] | null;
 }
 
 export interface PolicyUpdatePayload {
@@ -53,6 +67,8 @@ export interface PolicyUpdatePayload {
   content?: string;
   is_active?: boolean;
   display_order?: number;
+  /** null = every service again. */
+  applies_to?: ClauseService[] | null;
 }
 
 export const policiesApi = {

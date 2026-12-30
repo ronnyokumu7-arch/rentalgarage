@@ -4,7 +4,14 @@
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "@/lib/notifications";
-import { policiesApi, PolicyCategory, PolicyClauseDTO, CategoryLabel, TenantPolicyRow } from "@/lib/api/policies";
+import {
+  policiesApi,
+  PolicyCategory,
+  PolicyClauseDTO,
+  CategoryLabel,
+  TenantPolicyRow,
+  type ClauseService,
+} from "@/lib/api/policies";
 
 export interface ClauseViewState {
   category: PolicyCategory;
@@ -19,6 +26,8 @@ export interface ClauseViewState {
   /** The effective title/content (custom if active, else default). */
   effectiveTitle: string;
   effectiveContent: string;
+  /** The services it applies to (null = every service). */
+  appliesTo: ClauseService[] | null;
 }
 
 export function useTenantPolicies() {
@@ -71,6 +80,7 @@ export function useTenantPolicies() {
           isCustom,
           effectiveTitle: isCustom ? override!.title : d.title,
           effectiveContent: isCustom ? override!.content : d.content,
+          appliesTo: isCustom ? (override!.applies_to ?? null) : null,
         };
       });
 
@@ -86,6 +96,7 @@ export function useTenantPolicies() {
           isCustom: r.is_active,
           effectiveTitle: r.title,
           effectiveContent: r.content,
+          appliesTo: r.applies_to ?? null,
         });
       }
 
@@ -113,14 +124,15 @@ export function useTenantPolicies() {
     clauseKey: string,
     title: string,
     content: string,
-    existingId?: number | null
+    existingId?: number | null,
+    appliesTo: ClauseService[] | null = null
   ): Promise<boolean> => {
     setSaving(true);
     try {
       if (existingId) {
-        await policiesApi.update(existingId, { title, content, is_active: true });
+        await policiesApi.update(existingId, { title, content, is_active: true, applies_to: appliesTo });
       } else {
-        await policiesApi.create({ category, clause_key: clauseKey, title, content });
+        await policiesApi.create({ category, clause_key: clauseKey, title, content, applies_to: appliesTo });
       }
       toast.success(APP_MESSAGES.toastClauseSavedNewContractsWillUseYourVersion);
       await load();
@@ -159,7 +171,12 @@ export function useTenantPolicies() {
   };
 
   // ── CUSTOM CLAUSE (clause_key === null) MUTATIONS ───────────────────────
-  const addCustomClause = async (category: PolicyCategory, title: string, content: string): Promise<boolean> => {
+  const addCustomClause = async (
+    category: PolicyCategory,
+    title: string,
+    content: string,
+    appliesTo: ClauseService[] | null = null
+  ): Promise<boolean> => {
     setSaving(true);
     try {
       await policiesApi.create({
@@ -168,6 +185,7 @@ export function useTenantPolicies() {
         title,
         content,
         display_order: 999,
+        applies_to: appliesTo,
       });
       toast.success(APP_MESSAGES.toastCustomClauseAdded);
       await load();
@@ -180,10 +198,15 @@ export function useTenantPolicies() {
     }
   };
 
-  const updateCustomClause = async (id: number, title: string, content: string) => {
+  const updateCustomClause = async (
+    id: number,
+    title: string,
+    content: string,
+    appliesTo: ClauseService[] | null = null
+  ) => {
     setSaving(true);
     try {
-      await policiesApi.update(id, { title, content });
+      await policiesApi.update(id, { title, content, applies_to: appliesTo });
       toast.success(APP_MESSAGES.toastClauseUpdated);
       await load();
     } catch {

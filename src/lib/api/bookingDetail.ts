@@ -24,7 +24,15 @@ export interface OverviewContract {
   version?: number;
   /** Earlier versions the client signed, newest first. */
   versions?: OverviewContractVersion[];
+  /** The version as it stands. */
+  version_status?: ContractVersionStatus;
+  /** Its signed original is kept (saved straight after signing). */
+  has_original?: boolean;
+  /** Signed before originals were kept: there is none. */
+  signed_before_originals?: boolean;
 }
+
+export type ContractVersionStatus = "valid" | "awaiting_signature" | "expired" | "cancelled";
 
 export interface OverviewContractVersion {
   version: number;
@@ -35,6 +43,9 @@ export interface OverviewContractVersion {
   client_signed_at: string | null;
   replaced_at: string;
   reason: string | null;
+  /** "expired" (a newer version replaced it) or "cancelled". */
+  status?: ContractVersionStatus;
+  has_original?: boolean;
 }
 
 export interface OverviewInvoice {
@@ -277,6 +288,15 @@ export const bookingDetailApi = {
   contractVersionPdf: (contractId: number, version: number) =>
     apiClient
       .get<Blob>(`/contracts/${contractId}/versions/${version}/pdf`, { ...quiet, responseType: "blob", timeout: 60000 })
+      .then((r) => r.data),
+  /** The original PDF the client signed, exactly as saved at signing. */
+  contractOriginalPdf: (contractId: number, version: number) =>
+    apiClient
+      .get<Blob>(`/contracts/${contractId}/versions/${version}/original`, {
+        ...quiet,
+        responseType: "blob",
+        timeout: 60000,
+      })
       .then((r) => r.data),
   contractPdf: (contractId: number) =>
     apiClient
