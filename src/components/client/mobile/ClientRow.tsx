@@ -17,9 +17,9 @@ import { clientAvatarStatus } from "@/lib/clients/avatar";
 import { DRIVING_ARRANGEMENT } from "@/components/client/DrivingArrangementPill";
 import { displayPhone } from "@/lib/phone";
 
-// Call and WhatsApp chips: one look, one size.
+// Call and WhatsApp chips: one look and height, each as wide as its words.
 const CHIP =
-  "inline-flex items-center justify-center gap-1.5 w-28 h-7 rounded-ui bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-border)] transition-colors text-2xs font-bold text-[var(--color-ink)]";
+  "inline-flex items-center gap-1.5 h-7 px-2.5 rounded-ui bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-border)] transition-colors text-2xs font-bold text-[var(--color-ink)]";
 
 interface ClientRowProps {
   client: ClientListItem;
