@@ -2,87 +2,45 @@
 "use client";
 
 import { useMemo } from "react";
+import { useAuth } from "@/context/auth-context";
 import { useDashboard } from "@/hooks/useDashboard";
 import { useCommission } from "@/hooks/useCommission";
-import { lastMonthSoFar } from "@/lib/dashboard/revenue";
+import { useDashboardEarnings } from "@/hooks/dashboard/useDashboardEarnings";
+
+/** Change in percent, or null when there is nothing to compare with. */
+function change(now: number, before: number): string | null {
+  return before > 0 ? (((now - before) / before) * 100).toFixed(1) : null;
+}
 
 export function useDashboardStats() {
-  const { loading, stats, alerts, vehicles, payments } = useDashboard();
+  const { user } = useAuth();
+  const { loading, stats, alerts, vehicles } = useDashboard();
   const { summary: commission } = useCommission();
+  const identity = useMemo(
+    () => ({ userId: user?.id, tenantId: user?.tenant_id ?? undefined }),
+    [user?.id, user?.tenant_id]
+  );
+  // Counted on the server (same rule as Financials: deposits are held, not earned).
+  const { data: earned } = useDashboardEarnings(identity);
+  const money = (value: number | string | undefined) => Math.round(Number(value || 0));
 
   // ── THIS WEEK (Mon-Sun) ─────────────────────────────────────
-  const thisWeekRevenue = useMemo(() => {
-    const now = new Date();
-    const day = now.getDay(); // 0 = Sunday, 1 = Monday
-    const diffToMonday = day === 0 ? -6 : 1 - day;
-    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
-    const weekStart = monday.getTime();
-
-    return (payments || [])
-      .filter((p) => p.status === "completed")
-      .filter((p) => new Date(p.paid_at || p.created_at).getTime() >= weekStart)
-      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
-  }, [payments]);
-
-  const lastWeekRevenue = useMemo(() => {
-    const now = new Date();
-    const day = now.getDay();
-    const diffToMonday = day === 0 ? -6 : 1 - day;
-    const thisMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
-    const lastMonday = new Date(thisMonday.getFullYear(), thisMonday.getMonth(), thisMonday.getDate() - 7);
-
-    // ✅ Fair comparison: only include elapsed days of last week
-    const currentDayOfWeek = day === 0 ? 6 : day - 1; // 0 = Monday, 6 = Sunday
-    const lastWeekEnd = lastMonday.getTime() + (currentDayOfWeek + 1) * 24 * 60 * 60 * 1000 - 1;
-
-    return (payments || [])
-      .filter((p) => p.status === "completed")
-      .filter((p) => {
-        const t = new Date(p.paid_at || p.created_at).getTime();
-        return t >= lastMonday.getTime() && t <= lastWeekEnd;
-      })
-      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
-  }, [payments]);
-
-  const weekOverWeekPercent =
-    lastWeekRevenue > 0 ? (((thisWeekRevenue - lastWeekRevenue) / lastWeekRevenue) * 100).toFixed(1) : "0.0";
+  const thisWeekRevenue = money(earned?.this_week);
+  const lastWeekRevenue = money(earned?.last_week_so_far);
+  /** null: nothing was collected by this day last week. */
+  const weekOverWeekPercent = change(thisWeekRevenue, lastWeekRevenue);
   const isWeekGrowth = thisWeekRevenue >= lastWeekRevenue;
 
   // ── THIS MONTH ──────────────────────────────────────────────
-  const mtdRevenue = stats.mtdRevenue || 0;
-  const lastMonthRevenue = useMemo(() => lastMonthSoFar(payments || [], new Date()), [payments]);
-  const monthOverMonthPercent =
-    lastMonthRevenue > 0 ? (((mtdRevenue - lastMonthRevenue) / lastMonthRevenue) * 100).toFixed(1) : null;
+  const mtdRevenue = money(earned?.this_month);
+  const lastMonthRevenue = money(earned?.last_month_so_far);
+  const monthOverMonthPercent = change(mtdRevenue, lastMonthRevenue);
   const isPositiveGrowth = mtdRevenue >= lastMonthRevenue;
 
   // ── THIS YEAR ───────────────────────────────────────────────
-  const thisYearRevenue = useMemo(() => {
-    const now = new Date();
-    const yearStart = new Date(now.getFullYear(), 0, 1).getTime();
-    return (payments || [])
-      .filter((p) => p.status === "completed")
-      .filter((p) => new Date(p.paid_at || p.created_at).getTime() >= yearStart)
-      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
-  }, [payments]);
-
-  const lastYearSamePeriodRevenue = useMemo(() => {
-    const now = new Date();
-    const lastYearStart = new Date(now.getFullYear() - 1, 0, 1).getTime();
-    const lastYearSameDay = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-    const lastYearEnd = lastYearSameDay.getTime() + 24 * 60 * 60 * 1000 - 1;
-    return (payments || [])
-      .filter((p) => p.status === "completed")
-      .filter((p) => {
-        const t = new Date(p.paid_at || p.created_at).getTime();
-        return t >= lastYearStart && t <= lastYearEnd;
-      })
-      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
-  }, [payments]);
-
-  const yearOverYearPercent =
-    lastYearSamePeriodRevenue > 0
-      ? (((thisYearRevenue - lastYearSamePeriodRevenue) / lastYearSamePeriodRevenue) * 100).toFixed(1)
-      : "0.0";
+  const thisYearRevenue = money(earned?.this_year);
+  const lastYearSamePeriodRevenue = money(earned?.last_year_so_far);
+  const yearOverYearPercent = change(thisYearRevenue, lastYearSamePeriodRevenue) ?? "0.0";
   const isYearGrowth = thisYearRevenue >= lastYearSamePeriodRevenue;
 
   return {
@@ -106,7 +64,7 @@ export function useDashboardStats() {
     lastYearSamePeriodRevenue,
     yearOverYearPercent,
     isYearGrowth,
-    // Pending
-    pendingPayments: stats.pendingPayments || 0,
+    // Pending: every open invoice, not the first page of them
+    pendingPayments: money(earned?.waiting_to_be_paid),
   };
 }

@@ -16,7 +16,8 @@ import Link from "next/link";
 interface MobileStatsCarouselProps {
   thisWeekRevenue: number;
   lastWeekRevenue: number;
-  weekOverWeekPercent: string;
+  /** null: nothing was collected by this day last week. */
+  weekOverWeekPercent: string | null;
   isWeekGrowth: boolean;
 
   mtdRevenue: number;
@@ -42,7 +43,7 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
 
   const {
     thisWeekRevenue = 0,
-    weekOverWeekPercent = "0.0",
+    weekOverWeekPercent = null,
     isWeekGrowth = false,
     mtdRevenue = 0,
     monthOverMonthPercent = null,
@@ -62,12 +63,15 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
       label: "This week",
       value: `KES ${thisWeekRevenue.toLocaleString()}`,
       subtext: "Earned",
-      trend: {
-        value: `${isWeekGrowth ? "+" : ""}${weekOverWeekPercent}%`,
-        positive: isWeekGrowth,
-        icon: isWeekGrowth ? TrendingUp : TrendingDown,
-        textColor: isWeekGrowth ? "text-success-text" : "text-danger-text",
-      },
+      trend:
+        weekOverWeekPercent !== null
+          ? {
+              value: `${isWeekGrowth ? "+" : ""}${weekOverWeekPercent}%`,
+              positive: isWeekGrowth,
+              icon: isWeekGrowth ? TrendingUp : TrendingDown,
+              textColor: isWeekGrowth ? "text-success-text" : "text-danger-text",
+            }
+          : undefined,
       icon: CalendarRange,
       tone: "brand",
     },

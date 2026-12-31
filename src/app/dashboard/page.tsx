@@ -221,14 +221,19 @@ export default function DashboardPage() {
                   label="This week"
                   value={`KES ${thisWeekRevenue.toLocaleString()}`}
                   icon={CalendarRange}
-                  trend={{ value: `${isWeekGrowth ? "+" : ""}${weekOverWeekPercent}%`, positive: isWeekGrowth }}
+                  note="None by this day last week"
+                  trend={
+                    weekOverWeekPercent !== null
+                      ? { value: `${isWeekGrowth ? "+" : ""}${weekOverWeekPercent}%`, positive: isWeekGrowth }
+                      : undefined
+                  }
                   trendLabel="vs last week"
                 />
                 <StatCard
                   label="This month"
                   value={`KES ${mtdRevenue.toLocaleString()}`}
                   icon={TrendingUp}
-                  note="Nothing collected by this day last month"
+                  note="None by this day last month"
                   trend={
                     monthOverMonthPercent !== null
                       ? { value: `${isPositiveGrowth ? "+" : ""}${monthOverMonthPercent}%`, positive: isPositiveGrowth }

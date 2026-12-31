@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/auth-context";
 import { tasksApi } from "@/lib/api/tasks";
 import { invoicesApi } from "@/lib/api/invoices";
-import { paymentsApi } from "@/lib/api/payments";
 import {
   DASHBOARD_VISIBLE_PAGE_SIZE,
   dashboardQueryKeys,
@@ -45,14 +44,6 @@ export function useDashboard() {
     retry: false,
   });
 
-  // ✅ FIX: Removed staleTime: 0.
-  const paymentsQuery = useQuery({
-    queryKey: dashboardQueryKeys.payments(identity),
-    queryFn: () => loadDashboardQuery("payments", () => paymentsApi.list()),
-    enabled: identity.userId !== undefined && identity.tenantId !== undefined,
-    retry: false,
-  });
-
   const bookings = useMemo(
     () => (bookingsQuery.data ?? []).slice(0, DASHBOARD_VISIBLE_PAGE_SIZE),
     [bookingsQuery.data]
@@ -65,13 +56,12 @@ export function useDashboard() {
 
   const tasks = tasksQuery.data ?? [];
   const invoices = useMemo(() => invoicesQuery.data ?? [], [invoicesQuery.data]);
-  const payments = useMemo(() => paymentsQuery.data ?? [], [paymentsQuery.data]);
 
   // The page spinner is for the first load only. A query that failed retries
   // when the page mounts and counts as loading again; if that put the spinner
   // back, the page would unmount and remount for ever (a fetch loop that
   // floods the server). Once the first load is over, the page stays.
-  const firstLoad = [bookingsQuery, clientsQuery, vehiclesQuery, tasksQuery, invoicesQuery, paymentsQuery].some(
+  const firstLoad = [bookingsQuery, clientsQuery, vehiclesQuery, tasksQuery, invoicesQuery].some(
     (query) => query.isLoading
   );
   const loadedOnce = useRef(false);
@@ -84,36 +74,14 @@ export function useDashboard() {
     const fleetSize = vehicles.filter((v) => !v.is_archived).length;
     const totalClients = clients.filter((c) => !c.is_archived).length;
 
-    const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-
-    const totalRevenue = payments
-      .filter((p) => p.status === "completed")
-      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
-
-    const mtdRevenue = payments
-      .filter((p) => {
-        if (p.status !== "completed") return false;
-        const d = new Date(p.paid_at || p.created_at);
-        return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-      })
-      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
-
-    const pendingPayments = invoices
-      .filter((inv) => ["sent", "overdue", "partially_paid"].includes(inv.status))
-      .reduce((sum, inv) => sum + Number(inv.remaining_balance || 0), 0);
-
+    // Money (earned, waiting to be paid) is counted on the server: useDashboardEarnings.
     return {
       activeBookings,
       completedBookings,
       fleetSize,
       totalClients,
-      mtdRevenue,
-      totalRevenue,
-      pendingPayments,
     };
-  }, [bookings, vehicles, clients, invoices, payments]);
+  }, [bookings, vehicles, clients]);
 
   const alerts = useMemo(() => {
     const vehiclesDueService = vehicles.filter((v) => {
@@ -150,6 +118,5 @@ export function useDashboard() {
     bookings,
     clients,
     invoices,
-    payments,
   };
 }

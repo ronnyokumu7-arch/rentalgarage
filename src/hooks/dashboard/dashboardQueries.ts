@@ -22,8 +22,6 @@ export const dashboardQueryKeys = {
     ["dashboard-data", userId ?? null, tenantId ?? null, "tasks"] as const,
   invoices: ({ userId, tenantId }: DashboardIdentity) =>
     ["dashboard-data", userId ?? null, tenantId ?? null, "invoices"] as const,
-  payments: ({ userId, tenantId }: DashboardIdentity) =>
-    ["dashboard-data", userId ?? null, tenantId ?? null, "payments"] as const,
 };
 
 async function loadDashboardData<T>(resource: string, load: () => Promise<T>): Promise<T> {
