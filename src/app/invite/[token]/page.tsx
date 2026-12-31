@@ -189,7 +189,7 @@ export default function PublicInvitePage() {
     return (
       <div className="public-root min-h-screen flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-4 text-center">
-          <Loader2 className="h-10 w-10 animate-spin" style={{ color: "#6D28D9" }} aria-hidden="true" />
+          <Loader2 className="h-10 w-10 animate-spin text-[var(--color-primary)]" aria-hidden="true" />
           <p className="font-medium text-sm" style={{ color: "#57534E" }}>
             Verifying your invite link...
           </p>
@@ -277,8 +277,7 @@ export default function PublicInvitePage() {
           {fromPortal && (
             <a
               href={`/portal/${token}`}
-              className="mt-5 inline-flex rounded-ui px-4 py-3 text-sm font-bold text-white"
-              style={{ background: "#6D28D9" }}
+              className="mt-5 inline-flex rounded-ui px-4 py-3 text-sm font-bold text-white bg-[var(--color-primary)]"
             >
               Return to your client portal
             </a>

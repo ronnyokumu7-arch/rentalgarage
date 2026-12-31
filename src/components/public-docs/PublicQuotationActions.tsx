@@ -30,20 +30,11 @@ export default function PublicQuotationActions({
 
   return (
     <div
-      className="mt-6 p-4 sm:p-6 rounded-ui"
-      style={{
-        background: "linear-gradient(135deg, rgba(109, 40, 217, 0.04) 0%, rgba(109, 40, 217, 0.08) 100%)",
-        border: "1px solid rgba(109, 40, 217, 0.15)",
-      }}
+      className="mt-6 p-4 sm:p-6 rounded-ui border border-[var(--color-primary-muted)] bg-[var(--color-primary-subtle)]"
     >
       <div className="flex items-start gap-3 mb-4">
-        <div
-          className="p-2 rounded-ui shrink-0"
-          style={{
-            background: "rgba(109, 40, 217, 0.10)",
-          }}
-        >
-          <CheckCircle2 size={18} style={{ color: "#6D28D9" }} aria-hidden="true" />
+        <div className="p-2 rounded-ui shrink-0 bg-[var(--color-primary-muted)]">
+          <CheckCircle2 size={18} className="text-[var(--color-primary)]" aria-hidden="true" />
         </div>
         <div>
           <h4 className="text-sm font-bold" style={{ color: "#1C1917" }}>

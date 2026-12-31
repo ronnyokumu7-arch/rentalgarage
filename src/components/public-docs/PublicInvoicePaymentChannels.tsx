@@ -61,18 +61,6 @@ export default function PublicInvoicePaymentChannels({ invoice }: PublicInvoiceP
     border: "1px solid rgba(28, 25, 23, 0.06)",
   };
 
-  const activeTabStyle: React.CSSProperties = {
-    background: "#FFFFFF",
-    borderColor: "#6D28D9",
-    boxShadow: "0 0 0 3px rgba(109, 40, 217, 0.10)",
-    color: "#6D28D9",
-  };
-
-  const inactiveTabStyle: React.CSSProperties = {
-    background: "#FFFFFF",
-    borderColor: "rgba(28, 25, 23, 0.10)",
-    color: "#44403C",
-  };
 
   const instructionBoxStyle: React.CSSProperties = {
     padding: "1rem",
@@ -144,8 +132,11 @@ export default function PublicInvoicePaymentChannels({ invoice }: PublicInvoiceP
                   key={ch.id}
                   type="button"
                   onClick={() => setActiveChannel(ch.id)}
-                  className="px-3 py-2 rounded-ui border text-xs font-bold flex items-center gap-1.5 transition-colors"
-                  style={isActive ? activeTabStyle : inactiveTabStyle}
+                  className={`px-3 py-2 rounded-ui border bg-[var(--color-surface)] text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                    isActive
+                      ? "border-[var(--color-primary)] text-[var(--color-primary)] shadow-[0_0_0_3px_var(--color-primary-muted)]"
+                      : "border-[var(--color-surface-border-strong)] text-[var(--color-ink-secondary)]"
+                  }`}
                 >
                   <Icon size={13} aria-hidden="true" /> {ch.label}
                 </button>

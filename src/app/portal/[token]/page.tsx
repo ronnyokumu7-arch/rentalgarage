@@ -16,10 +16,8 @@ import { quotationsApi, type PublicQuotation } from "@/lib/api/invoices";
 import { brand } from "@/lib/brand";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import "@/app/public.css";
+import { formatDay, formatDayTime } from "@/lib/format-date";
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-}
 
 export default function ClientPortalPage() {
   const params = useParams();
@@ -140,7 +138,7 @@ export default function ClientPortalPage() {
             </p>
             {quotation.status === "sent" && (
               <p className="mt-2 text-xs font-medium text-amber-700">
-                Offer valid until {new Date(quotation.share_token_expires_at).toLocaleDateString()}.
+                Offer valid until {formatDay(quotation.share_token_expires_at)}.
               </p>
             )}
           </div>
@@ -159,8 +157,8 @@ export default function ClientPortalPage() {
                 <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-stone-800">
                   <CalendarDays size={17} aria-hidden="true" /> Rental dates
                 </div>
-                <p className="text-xs text-stone-700">Pickup: {formatDate(quotation.pickup_at)}</p>
-                <p className="mt-1 text-xs text-stone-700">Return: {formatDate(quotation.scheduled_return_at)}</p>
+                <p className="text-xs text-stone-700">Pickup: {formatDayTime(quotation.pickup_at)}</p>
+                <p className="mt-1 text-xs text-stone-700">Return: {formatDayTime(quotation.scheduled_return_at)}</p>
               </div>
             </div>
 

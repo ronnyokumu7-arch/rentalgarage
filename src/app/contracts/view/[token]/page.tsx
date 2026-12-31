@@ -15,6 +15,7 @@ import PublicContractStatusBanner, {
 } from "@/components/contracts/public/PublicContractStatusBanner";
 import ContractLoadingState from "@/components/ui/ContractLoadingState";
 import ContractErrorState from "@/components/ui/ContractErrorState";
+import { formatDay } from "@/lib/format-date";
 
 const DEFAULT_HANDOVER_ITEMS = [
   "Spare tyre",
@@ -25,12 +26,6 @@ const DEFAULT_HANDOVER_ITEMS = [
   "Catalytic converter",
 ];
 
-const formatDate = (dateStr: string) => {
-  if (!dateStr) return "—";
-  return new Date(dateStr)
-    .toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-    .replace(/ /g, ", ");
-};
 
 export default function PublicContractViewPage() {
   const params = useParams();
@@ -149,7 +144,7 @@ export default function PublicContractViewPage() {
 
         <div className="mt-6 sm:mt-8 text-center">
           <p className="text-xs" style={{ color: brand.colors.ink.faint }}>
-            Secured by Rental Garage • Contract generated on {formatDate(contract.created_at)}
+            Secured by Rental Garage • Contract generated on {formatDay(contract.created_at)}
           </p>
         </div>
       </div>

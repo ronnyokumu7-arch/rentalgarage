@@ -3,14 +3,15 @@ export const brand = {
   name: "Rental Garage",
 
   colors: {
-    // ── PRIMARY: Deep Indigo-Navy (Wealth, Trust, Authority) ──────────
-    // Rich like a bespoke suit, authoritative like a private bank
-    primary: "#3730A3", // Indigo 800 - Deep, confident
-    primaryHover: "#312E81", // Indigo 900 - Even deeper on hover
-    primaryLight: "#818CF8", // Indigo 400 - For subtle accents
-    primaryMuted: "rgba(55, 48, 163, 0.08)", // Ultra-subtle backgrounds
-    primaryGlow: "rgba(55, 48, 163, 0.15)", // For glow effects
-    primaryGradient: "linear-gradient(135deg, #4338CA 0%, #312E81 100%)",
+    // ── PRIMARY: the site's brand tokens (globals.css) ────────────────
+    // Midnight on Rental Garage, Royride Petrol on app.royride.com. Never hex
+    // here: a hard-coded colour can't follow the brand or the white-label.
+    primary: "var(--color-primary)",
+    primaryHover: "var(--color-primary-hover)",
+    primaryLight: "var(--color-primary-gradient-light)",
+    primaryMuted: "var(--color-primary-muted)",
+    primaryGlow: "var(--color-primary-glow)",
+    primaryGradient: "var(--color-primary-gradient)",
 
     // ── SECONDARY: Warm Gold (Premium, Luxury, Value) ─────────────────
     // Like fine jewelry - subtle but unmistakably premium
@@ -92,8 +93,8 @@ export const brand = {
     // ── GRADIENTS: Rich, Dimensional, Premium ──────────────────────────
     gradients: {
       // Primary brand gradient - the "hero" gradient
-      brand: "linear-gradient(145deg, #4338CA 0%, #312E81 45%, #1E1B4B 100%)",
-      brandLight: "linear-gradient(145deg, #818CF8 0%, #4338CA 100%)",
+      brand: "var(--color-primary-gradient)",
+      brandLight: "var(--color-primary-gradient-light)",
 
       // Secondary - warm gold
       gold: "linear-gradient(145deg, #FCD34D 0%, #D97706 50%, #92400E 100%)",
@@ -108,13 +109,13 @@ export const brand = {
       bgDark: "linear-gradient(160deg, #0C0A09 0%, #14110E 50%, #1A1714 100%)",
 
       // Stat cards
-      statPrimary: "linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)",
+      statPrimary: "linear-gradient(135deg, var(--color-primary-subtle) 0%, var(--color-primary-muted) 100%)",
       statSuccess: "linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)",
       statWarning: "linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)",
       statDanger: "linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%)",
 
       // Dark stat cards
-      statPrimaryDark: "linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(79, 70, 229, 0.08) 100%)",
+      statPrimaryDark: "linear-gradient(135deg, var(--color-primary-muted) 0%, var(--color-primary-subtle) 100%)",
       statSuccessDark: "linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.08) 100%)",
       statWarningDark: "linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.08) 100%)",
       statDangerDark: "linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.08) 100%)",
@@ -132,14 +133,14 @@ export const brand = {
 
       // Cards with warm shadows
       card: "0 1px 3px 0 rgba(44, 38, 32, 0.06), 0 1px 2px -1px rgba(44, 38, 32, 0.04)",
-      cardHover: "0 8px 25px -8px rgba(55, 48, 163, 0.12), 0 1px 3px 0 rgba(44, 38, 32, 0.08)",
+      cardHover: "0 8px 25px -8px var(--color-primary-glow), 0 1px 3px 0 rgba(44, 38, 32, 0.08)",
 
       // Premium glow
-      glow: "0 0 40px rgba(55, 48, 163, 0.08)",
+      glow: "0 0 40px var(--color-primary-muted)",
       glowGold: "0 0 40px rgba(217, 119, 6, 0.08)",
 
       // Focus state
-      focus: "0 0 0 2px #FFFFFF, 0 0 0 4px #4338CA",
+      focus: "0 0 0 2px #FFFFFF, 0 0 0 4px var(--color-primary)",
       focusRing: "0 0 0 3px rgba(67, 56, 202, 0.25)",
     },
 
@@ -147,9 +148,9 @@ export const brand = {
     darkShadows: {
       card: "0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px -1px rgba(0, 0, 0, 0.3)",
       cardHover: "0 8px 25px -8px rgba(0, 0, 0, 0.6), 0 1px 3px 0 rgba(0, 0, 0, 0.3)",
-      glow: "0 0 40px rgba(99, 102, 241, 0.06)",
-      focus: "0 0 0 2px #1A1714, 0 0 0 4px #6366F1",
-      focusRing: "0 0 0 3px rgba(99, 102, 241, 0.30)",
+      glow: "0 0 40px var(--color-primary-subtle)",
+      focus: "0 0 0 2px #1A1714, 0 0 0 4px var(--color-primary)",
+      focusRing: "0 0 0 3px var(--color-primary-glow)",
     },
   },
 

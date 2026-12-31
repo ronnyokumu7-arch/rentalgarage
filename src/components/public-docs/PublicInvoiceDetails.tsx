@@ -5,6 +5,7 @@ import { User, Car, Calendar, Money as Banknote, UserCircle } from "@phosphor-ic
 import { brand } from "@/lib/brand";
 import { percentText } from "@/lib/invoice-price";
 import type { PublicInvoiceView } from "@/lib/types";
+import { formatDay } from "@/lib/format-date";
 
 interface PublicInvoiceDetailsProps {
   invoice: PublicInvoiceView;
@@ -118,7 +119,7 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
           </div>
           <div>
             <p className="text-sm font-bold" style={nameStyle}>
-              Due: {new Date(invoice.due_date).toLocaleDateString()}
+              Due: {formatDay(invoice.due_date)}
             </p>
             <p className="text-xs" style={subTextStyle}>
               Payment deadline

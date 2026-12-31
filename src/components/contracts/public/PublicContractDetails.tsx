@@ -5,16 +5,12 @@ import { Calendar, Car, User, Money as Banknote, UserCircle } from "@phosphor-ic
 import { brand } from "@/lib/brand";
 import type { ContractPrice, PublicContractView } from "@/lib/types";
 import { displayPhone } from "@/lib/phone";
+import { formatDay } from "@/lib/format-date";
 
 interface Props {
   contract: PublicContractView;
 }
 
-const formatDate = (dateStr: string) => {
-  if (!dateStr) return "—";
-  return new Date(dateStr)
-    .toLocaleDateString("en-GB", { day: "numeric", month: "numeric", year: "2-digit" });
-};
 
 const numberToWords = (value: number): string => {
   const smallNumbers = [
@@ -97,7 +93,7 @@ export default function PublicContractDetails({ contract }: Props) {
           title="Rental Period"
           icon={<Calendar size={18} aria-hidden="true" />}
           primary={getRentalDuration(contract.start_date, contract.end_date, contract.billable_days)}
-          secondary={`${formatDate(contract.start_date)} → ${formatDate(contract.end_date)}`}
+          secondary={`${formatDay(contract.start_date)} → ${formatDay(contract.end_date)}`}
         />
 
         {/* Financials */}

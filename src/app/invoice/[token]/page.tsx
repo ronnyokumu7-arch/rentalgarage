@@ -28,6 +28,7 @@ import PublicDepositLine from "@/components/public-docs/PublicDepositLine";
 import PublicBookingConfirmation from "@/components/public-docs/PublicBookingConfirmation";
 import PublicQuotationActions from "@/components/public-docs/PublicQuotationActions";
 import PublicRescheduleModal from "@/components/public-docs/PublicRescheduleModal";
+import { formatDay } from "@/lib/format-date";
 
 export default function PublicInvoicePage() {
   const params = useParams();
@@ -351,7 +352,7 @@ export default function PublicInvoicePage() {
         <div className="mt-6 sm:mt-8 text-center">
           <p className="text-xs" style={{ color: brand.colors.ink.faint }}>
             Secured by Rental Garage • {isQuotation ? "Quotation" : "Invoice"} generated on{" "}
-            {invoice.created_at ? new Date(invoice.created_at).toLocaleDateString() : "—"}
+            {formatDay(invoice.created_at)}
           </p>
         </div>
       </div>
