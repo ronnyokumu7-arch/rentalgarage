@@ -1,6 +1,7 @@
 // src/components/public-docs/PublicInvoicePaymentForm.tsx
 // The client tells the agency they paid: steps 2 and 3 after "Pay the agency".
-//   2. How much: in full (locked) or part of it (never more than is left; the server refuses more too).
+//   2. How much: in full (locked) or part of it (whole shillings, never more
+//      than is left; the server refuses both too).
 //   3. How they paid, and the proof: for M-Pesa / Airtel they paste the SMS (the code is
 //      picked out) or type the code; for bank or cash a reference is optional, but
 //      sending without one asks first.
@@ -13,6 +14,7 @@ import TextAreaField from "@/components/forms/TextAreaField";
 import TextField from "@/components/forms/TextField";
 import type { PaymentMethod, PublicInvoiceView } from "@/lib/types";
 import { cleanReference, parseMpesaMessage } from "@/lib/public-docs/mpesaMessage";
+import { isWholeAmount, NO_CENTS } from "@/lib/whole-money";
 import PaymentStepHeading from "./PaymentStepHeading";
 
 type Method = Extract<PaymentMethod, "mpesa" | "airtel_money" | "bank" | "manual">;
@@ -74,7 +76,9 @@ export default function PublicInvoicePaymentForm({
         ? "Enter an amount above 0."
         : partValue > left
           ? `That's more than the ${money(left)} left to pay.`
-          : undefined
+          : !isWholeAmount(part) && partValue !== left
+            ? NO_CENTS
+            : undefined
       : undefined;
   const amount = plan === "full" ? left : plan === "part" && !partError && partValue > 0 ? partValue : null;
 
@@ -146,10 +150,10 @@ export default function PublicInvoicePaymentForm({
               label={`Amount you paid (${cur})`}
               required
               type="number"
-              inputMode="decimal"
+              inputMode="numeric"
               min={1}
               max={left}
-              step="any"
+              step={1}
               value={part}
               onChange={(e) => setPart(e.target.value)}
               error={partError}
