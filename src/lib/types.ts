@@ -567,6 +567,16 @@ export interface BookingVehicleRelation {
   status?: VehicleStatus;
 }
 
+/** A booking's money as the lists show it: the price after any invoice discount
+ *  (without the refundable deposit), and where the payment stands. */
+export interface BookingListMoney {
+  charged: number | string;
+  deposit: number | string;
+  client_owes: number | string;
+  refund_owed: number | string;
+  state: "unpaid" | "partly_paid" | "paid" | "refund_owed" | "nothing_due";
+}
+
 export interface Booking {
   id: number;
   booking_number?: string | null;
@@ -583,6 +593,8 @@ export interface Booking {
   total_amount: number;
   currency_code: string;
   status: BookingStatus;
+  /** Lists only: what the booking really costs and what is owed, from its invoices (server booking_money). */
+  money?: BookingListMoney | null;
   is_archived: boolean;
   archived_at: string | null;
   created_at: string;

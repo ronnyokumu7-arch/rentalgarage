@@ -152,7 +152,7 @@ export default function BookingsListMobile({
             {sortedBookings.map((item) => {
               const client = getClient(clientMap, item.client_id);
               const vehicle = getVehicle(vehicleMap, item.vehicle_id);
-              const paymentPill = buildPaymentPill(Number(item.total_amount || 0), paymentMap.get(item.id));
+              const paymentPill = buildPaymentPill(item, paymentMap.get(item.id));
 
               return (
                 <BookingCard

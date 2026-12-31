@@ -113,6 +113,9 @@ export interface PortalBooking {
   daily_rate: number | string | null;
   billable_days: number | null;
   total_amount: number | string;
+  /** What the client is charged after any discount (no deposit); null if it couldn't be worked out. */
+  amount_charged?: number | string | null;
+  discount_amount?: number | string;
   toll_fees: number | string;
   parking_fees: number | string;
   delivery_fee: number | string;
@@ -123,6 +126,10 @@ export interface PortalBooking {
   driver: { full_name: string; phone: string | null } | null;
   created_at: string;
 }
+
+/** The total a client sees: what they're charged after any discount, else the booking's price. */
+export const portalTotal = (b: Pick<PortalBooking, "amount_charged" | "total_amount">): number =>
+  b.amount_charged != null ? Number(b.amount_charged) : Number(b.total_amount || 0);
 
 const normalizeClientNames = (data: ClientCreate | ClientUpdate) => ({
   ...data,

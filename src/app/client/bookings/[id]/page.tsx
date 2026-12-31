@@ -8,7 +8,7 @@ import Link from "next/link";
 import { ArrowLeft, Car, MapPin, CalendarBlank, Clock, Money, User, XCircle, Phone } from "@phosphor-icons/react";
 
 import { useClientAuth } from "@/context/ClientAuthProvider";
-import { clientsApi, type PortalBooking } from "@/lib/api/clients";
+import { clientsApi, portalTotal, type PortalBooking } from "@/lib/api/clients";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { BOOKING_STATUS, statusOf } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
@@ -256,11 +256,21 @@ export default function ClientBookingDetailsPage() {
                 <PriceRow label="Delivery Fee" value={booking.delivery_fee} currency={booking.currency_code} />
               )}
 
+              {Number(booking.discount_amount) > 0 && (
+                <PriceRow
+                  label="Discount"
+                  value={booking.discount_amount}
+                  currency={booking.currency_code}
+                  muted
+                  minus
+                />
+              )}
+
               <div className="pt-3 mt-3 border-t border-surface-border">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-bold text-ink">Total</p>
                   <p className="text-xl font-bold text-ink font-display">
-                    {booking.currency_code} {Number(booking.total_amount || 0).toLocaleString()}
+                    {booking.currency_code} {portalTotal(booking).toLocaleString()}
                   </p>
                 </div>
               </div>
@@ -333,17 +343,21 @@ function PriceRow({
   value,
   currency,
   muted = false,
+  minus = false,
 }: {
   label: string;
   value: number | string | null | undefined;
   currency?: string;
   muted?: boolean;
+  /** Taken off the price (a discount): shown as − KES 2,000. */
+  minus?: boolean;
 }) {
   const numValue = Number(value || 0);
   return (
     <div className="flex items-center justify-between">
       <p className={`text-sm ${muted ? "text-ink-muted" : "text-ink"}`}>{label}</p>
       <p className={`text-sm font-medium ${muted ? "text-ink-muted" : "text-ink font-semibold"}`}>
+        {minus ? "− " : ""}
         {currency || "KES"} {numValue.toLocaleString()}
       </p>
     </div>

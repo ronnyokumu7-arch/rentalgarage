@@ -18,6 +18,7 @@ import { useState } from "react";
 import toast from "@/lib/notifications";
 import { bookingsApi } from "@/lib/api/bookings";
 import type { Booking } from "@/lib/types";
+import { listPrice } from "@/lib/booking-detail/money";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { BOOKING_STATUS, statusOf } from "@/lib/status";
 
@@ -183,7 +184,7 @@ export default function UpcomingRentalsTabContent({ rentals, loading, refetch }:
                 <div className="flex items-center gap-2 text-right">
                   <div>
                     <p className="text-xs font-bold text-[var(--color-ink)] leading-tight">
-                      {Number(booking.total_amount).toLocaleString()}
+                      {listPrice(booking).toLocaleString()}
                     </p>
                     <p className="text-3xs font-medium text-[var(--color-ink-muted)] leading-tight">
                       {booking.currency_code || "KES"} Total

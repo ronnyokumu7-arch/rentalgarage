@@ -6,6 +6,7 @@ import { CalendarDots as CalendarDays } from "@phosphor-icons/react/ssr";
 import DataTable, { ColumnMeta } from "@/components/ui/DataTable";
 import { formatPlate } from "@/lib/fleet/constants";
 import type { Booking, Client, Vehicle } from "@/lib/types";
+import { listPrice } from "@/lib/booking-detail/money";
 import { getBookingActions, type BookingActionsContext } from "./getBookingActions";
 import { flexCol } from "@/components/ui/tableColumns";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -166,7 +167,7 @@ export default function BookingsListDesktop({
       meta: { width: 125, align: "right" } as ColumnMeta,
       cell: ({ row }: { row: { original: Booking } }) => (
         <span className="text-sm font-semibold text-[var(--color-ink)] tabular-nums whitespace-nowrap">
-          {Number(row.original.total_amount).toLocaleString()}
+          {listPrice(row.original).toLocaleString()}
         </span>
       ),
     },

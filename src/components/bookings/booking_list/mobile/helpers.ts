@@ -1,5 +1,15 @@
 // src/components/bookings/booking_list/mobile/helpers.ts
+import type { Booking } from "@/lib/types";
 import type { BookingPaymentPill, PaymentSnapshot } from "./types";
+
+/** The server's word for where the payment stands (booking.money.state). */
+const STATE_PILL: Record<NonNullable<Booking["money"]>["state"], BookingPaymentPill> = {
+  paid: { label: "Paid", tone: "success", isPaid: true, isPartial: false },
+  partly_paid: { label: "Partly paid", tone: "warning", isPaid: false, isPartial: true },
+  unpaid: { label: "Unpaid", tone: "warning", isPaid: false, isPartial: false },
+  refund_owed: { label: "Refund owed", tone: "warning", isPaid: true, isPartial: false },
+  nothing_due: { label: "Nothing due", tone: "neutral", isPaid: true, isPartial: false },
+};
 
 export const getWhatsAppNumber = (rawPhone?: string | null): string | null => {
   if (!rawPhone) return null;
@@ -11,7 +21,14 @@ export const getWhatsAppNumber = (rawPhone?: string | null): string | null => {
   return digits;
 };
 
-export const buildPaymentPill = (total: number, snapshot?: PaymentSnapshot): BookingPaymentPill => {
+export const buildPaymentPill = (
+  booking: Pick<Booking, "money" | "total_amount">,
+  snapshot?: PaymentSnapshot
+): BookingPaymentPill => {
+  // The server's sums: discounts, the deposit and refunds counted as on the booking page.
+  if (booking.money) return STATE_PILL[booking.money.state] ?? STATE_PILL.unpaid;
+  // An older server: the invoices this page loaded, against the booking's price.
+  const total = Number(booking.total_amount || 0);
   const paid = snapshot?.amount_paid || 0;
 
   if (total > 0 && paid >= total) {

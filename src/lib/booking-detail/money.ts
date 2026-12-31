@@ -67,6 +67,11 @@ export function invoicePurpose(inv: OverviewInvoice): string {
 export const countedInvoices = (overview: BookingOverview) =>
   overview.invoices.filter((inv) => inv.doc_type === "invoice" && inv.status !== "void");
 
+/** What a list shows as the booking's price: what its invoices charge after any
+ *  discount (no deposit), else its own total (an older server sends no money). */
+export const listPrice = (booking: Pick<Booking, "money" | "total_amount">): number =>
+  booking.money ? Number(booking.money.charged) : Number(booking.total_amount || 0);
+
 const OPEN: OverviewInvoice["status"][] = ["draft", "sent", "partially_paid", "overdue"];
 
 export function bookingMoney(booking: Booking, overview: BookingOverview | null): BookingMoney {

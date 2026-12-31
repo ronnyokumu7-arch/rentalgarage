@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Car, CalendarBlank, Clock, WarningCircle, ArrowRight, Plus } from "@phosphor-icons/react";
 
 import { useClientAuth } from "@/context/ClientAuthProvider";
-import { clientsApi, type PortalBooking } from "@/lib/api/clients";
+import { clientsApi, portalTotal, type PortalBooking } from "@/lib/api/clients";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, BOOKING_STATUS, statusOf } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
@@ -230,7 +230,7 @@ function BookingCard({ booking }: { booking: PortalBooking }) {
         <div>
           <p className="text-2xs font-bold uppercase tracking-wider text-ink-muted">Total</p>
           <p className="text-lg font-bold text-ink font-display">
-            {booking.currency_code} {Number(booking.total_amount || 0).toLocaleString()}
+            {booking.currency_code} {portalTotal(booking).toLocaleString()}
           </p>
         </div>
         <Link

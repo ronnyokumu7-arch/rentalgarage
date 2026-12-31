@@ -19,6 +19,7 @@ import { displayPhone } from "@/lib/phone";
 import { getClientDisplayName } from "@/lib/client-name";
 import { formatPlate } from "@/lib/fleet/constants";
 import type { Booking, Client, Vehicle } from "@/lib/types";
+import { listPrice } from "@/lib/booking-detail/money";
 import type { BookingPaymentPill } from "./types";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, BOOKING_STATUS, statusOf } from "@/lib/status";
@@ -161,7 +162,7 @@ export default function BookingCard({
         <div className="min-w-0">
           <p className="text-2xs font-bold uppercase tracking-wider text-ink-muted">Total</p>
           <p className="font-display text-lg font-bold text-ink">
-            {item.currency_code || "KES"} {Number(item.total_amount || 0).toLocaleString()}
+            {item.currency_code || "KES"} {listPrice(item).toLocaleString()}
           </p>
         </div>
         <StatusBadge
