@@ -3,6 +3,7 @@
 import { format } from "date-fns";
 import type { ProtectionItem, ProtectionLevel } from "@/hooks/my-profile/useAccountProtection";
 import type { Vehicle } from "@/lib/types";
+import { km } from "@/lib/km";
 
 const DAY_MS = 86_400_000;
 /** Insurance this close to expiry needs renewing now. */
@@ -66,15 +67,14 @@ function serviceItem(v: Vehicle): ProtectionItem {
     return {
       ...base,
       label: "Service overdue",
-      detail: `It was due at ${v.next_service_km.toLocaleString()} km.`,
+      detail: `It was due at ${km(v.next_service_km)}.`,
       done: false,
     };
-  if (left <= SERVICE_DUE_KM)
-    return { ...base, label: "Service due soon", detail: `${left.toLocaleString()} km to go.`, done: false };
+  if (left <= SERVICE_DUE_KM) return { ...base, label: "Service due soon", detail: `${km(left)} to go.`, done: false };
   return {
     ...base,
     label: "Service on track",
-    detail: `Next at ${v.next_service_km.toLocaleString()} km (${left.toLocaleString()} km to go).`,
+    detail: `Next at ${km(v.next_service_km)} (${km(left)} to go).`,
     done: true,
   };
 }

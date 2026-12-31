@@ -10,6 +10,7 @@ import TextField from "@/components/forms/TextField";
 import type { BookingActions, FormFailure } from "@/hooks/booking-detail/useBookingActions";
 import { clientName } from "@/lib/booking-detail/format";
 import type { Booking } from "@/lib/types";
+import { km } from "@/lib/km";
 
 export default function BookingStartDialog({
   booking,
@@ -37,7 +38,7 @@ export default function BookingStartDialog({
   const error =
     failure?.fieldErrors?.pickup_mileage ??
     (mileage.trim() !== "" && !valid
-      ? `Enter a whole number of at least ${last.toLocaleString()} km (the car's last reading).`
+      ? `Enter a whole number of at least ${km(last)} (the car's last reading).`
       : undefined);
 
   const submit = async () => {
@@ -83,7 +84,7 @@ export default function BookingStartDialog({
           value={mileage}
           onChange={(e) => setMileage(e.target.value)}
           error={error}
-          hint={`As shown on the dashboard. The car's last reading was ${last.toLocaleString()} km.`}
+          hint={`As shown on the dashboard. The car's last reading was ${km(last)}.`}
         />
         <p className="text-sm text-ink-muted">
           When the car comes back, you&apos;ll type its mileage again to see how far it went.

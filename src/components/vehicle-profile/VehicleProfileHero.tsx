@@ -15,6 +15,7 @@ import { SERVICE_DUE_KM } from "@/lib/vehicle-profile/readiness";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { vehicleStatus } from "@/lib/status";
 import type { Vehicle } from "@/lib/types";
+import { km } from "@/lib/km";
 
 const LEVEL_TEXT = { strong: "Ready", good: "Almost ready", attention: "Needs attention" } as const;
 const LEVEL_TONE = { strong: "text-success-text", good: "text-primary", attention: "text-warning-text" } as const;
@@ -103,8 +104,8 @@ export default function VehicleProfileHero({ vehicle, cover, photoCount, readine
       : kmLeft <= 0
         ? { label: "Service overdue", tone: "warning" as const }
         : kmLeft <= SERVICE_DUE_KM
-          ? { label: `Service in ${kmLeft.toLocaleString()} km`, tone: "warning" as const }
-          : { label: `Service in ${kmLeft.toLocaleString()} km`, tone: "neutral" as const };
+          ? { label: `Service in ${km(kmLeft)}`, tone: "warning" as const }
+          : { label: `Service in ${km(kmLeft)}`, tone: "neutral" as const };
 
   return (
     <section className="min-w-0 rounded-ui border border-surface-border bg-surface shadow-card">
@@ -166,12 +167,7 @@ export default function VehicleProfileHero({ vehicle, cover, photoCount, readine
               <StatusBadge {...status} size="md" />
             </li>
             <li>
-              <StatusBadge
-                tone="neutral"
-                icon={Speedometer}
-                label={`${vehicle.current_mileage.toLocaleString()} km`}
-                size="md"
-              />
+              <StatusBadge tone="neutral" icon={Speedometer} label={km(vehicle.current_mileage)} size="md" />
             </li>
             {serviceChip && (
               <li>

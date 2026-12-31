@@ -10,6 +10,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { bodyAndSeats } from "@/lib/fleet/body-types";
 import { formatMoney, formatPlate } from "@/lib/fleet/constants";
 import type { Vehicle } from "@/lib/types";
+import { km } from "@/lib/km";
 
 export default function VehicleDetailsCard({ vehicle, onEdit }: { vehicle: Vehicle; onEdit?: () => void }) {
   const v = vehicle;
@@ -39,11 +40,8 @@ export default function VehicleDetailsCard({ vehicle, onEdit }: { vehicle: Vehic
             label="Deposit"
             value={Number(v.deposit_amount ?? 0) > 0 ? formatMoney(Number(v.deposit_amount)) : "None"}
           />
-          <ProfileFact label="Mileage" value={`${v.current_mileage.toLocaleString()} km`} />
-          <ProfileFact
-            label="Next service"
-            value={v.next_service_km !== null ? `${v.next_service_km.toLocaleString()} km` : null}
-          />
+          <ProfileFact label="Mileage" value={km(v.current_mileage)} />
+          <ProfileFact label="Next service" value={v.next_service_km !== null ? km(v.next_service_km) : null} />
           <ProfileFact
             label="Insurer"
             value={[v.insurance_company, coverLabel(v.insurance_cover)].filter(Boolean).join(" · ") || null}

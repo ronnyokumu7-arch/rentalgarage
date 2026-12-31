@@ -99,8 +99,8 @@ export const INSURANCE_STATUS: Record<InsuranceStatus, { label: string; tone: St
   ok: { label: "Valid", tone: "success", line: "The insurance is up to date." },
 };
 
-/** "12,400 km" */
-export const km = (n: number) => `${new Intl.NumberFormat("en-KE").format(n)} km`;
+/** "12400 km": mileage has no thousands comma (src/lib/km.ts). */
+export { km } from "@/lib/km";
 
 /** Time-off wording for the car's owner. */
 export const TIME_OFF_STATUS: Record<TimeOffStatus, { label: string; tone: StatusTone }> = {

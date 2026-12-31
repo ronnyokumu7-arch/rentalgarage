@@ -10,6 +10,7 @@ import type { PartnerDialogs } from "@/hooks/agency-partners/usePartnerDialogs";
 import { CAR_OFFER_STATUS, formatDay } from "@/lib/agency-partners/format";
 import type { CarOffer } from "@/lib/agency-partners/types";
 import { bodyAndSeats } from "@/lib/fleet/body-types";
+import { km } from "@/lib/km";
 
 type DocKind = "insurance" | "inspection" | "service";
 const DOCS: { kind: DocKind; label: string }[] = [
@@ -29,8 +30,7 @@ interface Props {
 export default function CarOfferRow({ offer, blockedReason, dialogs, onOpenDocument, isOpening }: Props) {
   const status = CAR_OFFER_STATUS[offer.status];
   const toReview = offer.status === "submitted";
-  const mileage =
-    offer.current_mileage === null ? "mileage not given" : `${offer.current_mileage.toLocaleString("en-KE")} km`;
+  const mileage = offer.current_mileage === null ? "mileage not given" : km(offer.current_mileage);
 
   return (
     <li className="space-y-3 py-4">
@@ -50,8 +50,8 @@ export default function CarOfferRow({ offer, blockedReason, dialogs, onOpenDocum
               </span>
             )}
             {bodyAndSeats(offer.body_type, offer.seats) ?? "body type not given"} · {mileage}
-            {offer.next_service_km !== null && ` · next service ${offer.next_service_km.toLocaleString("en-KE")} km`} ·
-            insurance {offer.insurance_number ?? "—"}, expires {formatDay(offer.insurance_expiry)}
+            {offer.next_service_km !== null && ` · next service ${km(offer.next_service_km)}`} · insurance{" "}
+            {offer.insurance_number ?? "—"}, expires {formatDay(offer.insurance_expiry)}
             {offer.submitted_at && ` · sent ${formatDay(offer.submitted_at)}`}
           </p>
         </div>

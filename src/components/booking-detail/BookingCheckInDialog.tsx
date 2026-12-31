@@ -21,6 +21,7 @@ import { clientName } from "@/lib/booking-detail/format";
 import { EARLY_END_OPTIONS } from "@/lib/bookings/earlyEnd";
 import { formatMoney } from "@/lib/fleet/constants";
 import type { Booking, EarlyEndReason } from "@/lib/types";
+import { km } from "@/lib/km";
 
 interface Row {
   key: number;
@@ -28,8 +29,6 @@ interface Row {
   amount: string;
   note: string;
 }
-
-const km = (n: number) => `${n.toLocaleString()} km`;
 
 /** A typed row is ready when it has a type and an amount ("Other" also needs a note). */
 const rowReady = (r: Row) => r.kind !== "" && Number(r.amount) > 0 && (r.kind !== "other" || r.note.trim() !== "");

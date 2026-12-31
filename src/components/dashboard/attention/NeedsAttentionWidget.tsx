@@ -25,6 +25,7 @@ import { ATTENTION_FILTER, type AttentionKind } from "@/lib/attention/rules";
 import { formatMoney } from "@/lib/fleet/constants";
 import { MeasuredList, WidgetHeader, WidgetTabs, type WidgetTab } from "@/components/dashboard/WidgetParts";
 import AttentionRow, { type AttentionRowProps } from "./AttentionRow";
+import { km } from "@/lib/km";
 
 type Row = AttentionRowProps & { key: string };
 
@@ -151,7 +152,7 @@ function buildCategories(alerts: NeedsAttentionData): Category[] {
         tone: "warning",
         icon: v.km_over !== null ? Wrench : Speedometer,
         title: v.km_over !== null ? "Service due" : "Mileage needed",
-        urgency: v.km_over !== null ? `${v.km_over.toLocaleString()} km over` : "After trip",
+        urgency: v.km_over !== null ? `${km(v.km_over)} over` : "After trip",
         headline: v.plate_number,
         detail: join(v.vehicle_name, v.km_over === null && "log the return mileage"),
       })),

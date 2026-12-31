@@ -6,6 +6,7 @@ import PortalCard from "@/components/partner/shared/PortalCard";
 import { dateTime, dayCount, pickupAt, returnAt, serviceLabel, tripDays } from "@/lib/booking-detail/format";
 import { earlyEndLabel } from "@/lib/bookings/earlyEnd";
 import type { Booking } from "@/lib/types";
+import { km } from "@/lib/km";
 
 function progress(booking: Booking): number | null {
   if (booking.status !== "active") return null;
@@ -60,14 +61,14 @@ export default function BookingTripCard({ booking }: { booking: Booking }) {
           <ProfileFact label="Return place" value={booking.return_location ?? null} />
           {booking.actual_return_at && <ProfileFact label="Came back" value={dateTime(booking.actual_return_at)} />}
           {typeof booking.pickup_mileage === "number" && (
-            <ProfileFact label="Mileage out" value={`${booking.pickup_mileage.toLocaleString()} km`} />
+            <ProfileFact label="Mileage out" value={km(booking.pickup_mileage)} />
           )}
           {typeof booking.return_mileage === "number" && (
             <ProfileFact
               label="Mileage back"
-              value={`${booking.return_mileage.toLocaleString()} km${
+              value={`${km(booking.return_mileage)}${
                 typeof booking.pickup_mileage === "number"
-                  ? ` · ${(booking.return_mileage - booking.pickup_mileage).toLocaleString()} km driven`
+                  ? ` · ${km(booking.return_mileage - booking.pickup_mileage)} driven`
                   : ""
               }`}
             />

@@ -14,6 +14,7 @@ import { INSURANCE_WARNING_DAYS, daysUntil } from "@/lib/vehicle-profile/readine
 import StatusBadge from "@/components/ui/StatusBadge";
 import type { StatusTone } from "@/lib/status";
 import type { Vehicle } from "@/lib/types";
+import { km } from "@/lib/km";
 
 interface Doc {
   kind: VehicleDocumentKind;
@@ -55,9 +56,7 @@ function documents(v: Vehicle): Doc[] {
       label: "Service record",
       url: v.service_doc ?? null,
       detail:
-        v.next_service_km !== null
-          ? `Next service at ${v.next_service_km.toLocaleString()} km`
-          : "The latest service tag or invoice",
+        v.next_service_km !== null ? `Next service at ${km(v.next_service_km)}` : "The latest service tag or invoice",
       chip: null,
       optional: true,
     },
