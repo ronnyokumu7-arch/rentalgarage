@@ -10,6 +10,7 @@ import { useAuth } from "@/context/auth-context";
 import { useSessionDraft } from "@/hooks/useSessionDraft";
 import { parseSeats } from "@/lib/fleet/body-types";
 import { EMPTY_INSURANCE, type InsuranceDraft, insurancePayload, insuranceProblems } from "@/lib/fleet/insurance";
+import { isWholeAmount, NO_CENTS } from "@/lib/whole-money";
 
 export const currentYear = new Date().getFullYear();
 export const YEARS = Array.from({ length: currentYear - 2013 + 1 }, (_, i) => currentYear - i);
@@ -32,12 +33,13 @@ const EMPTY_VEHICLE_FORM = {
   features: "",
 };
 
-export type NewVehicleField = "make" | "model" | "year" | "plate_number" | "body_type" | "seats" | "daily_rate";
+export type NewVehicleField =
+  "make" | "model" | "year" | "plate_number" | "body_type" | "seats" | "daily_rate" | "deposit_amount";
 
 /** The steps of the phone flow, in order. Desktop shows the same sections on one page. */
 export const NEW_VEHICLE_STEPS = [
   { id: "car", label: "Car", fields: ["make", "model", "year", "plate_number", "body_type", "seats"] },
-  { id: "price", label: "Price", fields: ["daily_rate"] },
+  { id: "price", label: "Price", fields: ["daily_rate", "deposit_amount"] },
   { id: "insurance", label: "Insurance", fields: [] },
   { id: "documents", label: "Documents", fields: [] },
 ] as const satisfies readonly { id: string; label: string; fields: readonly NewVehicleField[] }[];
@@ -54,6 +56,8 @@ function requiredProblems(formData: typeof EMPTY_VEHICLE_FORM): Partial<Record<N
   if (!formData.body_type) problems.body_type = "Choose the body type.";
   if (parseSeats(formData.seats) === null) problems.seats = "Enter the seats (1 to 60).";
   if (!(parseFloat(formData.daily_rate) > 0)) problems.daily_rate = "Enter the daily rate.";
+  else if (!isWholeAmount(formData.daily_rate)) problems.daily_rate = NO_CENTS;
+  if (formData.deposit_amount.trim() && !isWholeAmount(formData.deposit_amount)) problems.deposit_amount = NO_CENTS;
   return problems;
 }
 

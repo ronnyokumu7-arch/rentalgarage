@@ -21,7 +21,8 @@ interface MobileStatsCarouselProps {
 
   mtdRevenue: number;
   lastMonthRevenue: number;
-  monthOverMonthPercent: string;
+  /** null: nothing was collected last month to compare with. */
+  monthOverMonthPercent: string | null;
   isPositiveGrowth: boolean;
 
   thisYearRevenue?: number | null;
@@ -44,7 +45,7 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
     weekOverWeekPercent = "0.0",
     isWeekGrowth = false,
     mtdRevenue = 0,
-    monthOverMonthPercent = "0.0",
+    monthOverMonthPercent = null,
     isPositiveGrowth = false,
     thisYearRevenue = null,
     lastYearSamePeriodRevenue = null,
@@ -75,12 +76,15 @@ export default function MobileStatsCarousel(props: MobileStatsCarouselProps) {
       label: "This month",
       value: `KES ${mtdRevenue.toLocaleString()}`,
       subtext: "Earned",
-      trend: {
-        value: `${isPositiveGrowth ? "+" : ""}${monthOverMonthPercent}%`,
-        positive: isPositiveGrowth,
-        icon: isPositiveGrowth ? TrendingUp : TrendingDown,
-        textColor: isPositiveGrowth ? "text-success-text" : "text-danger-text",
-      },
+      trend:
+        monthOverMonthPercent !== null
+          ? {
+              value: `${isPositiveGrowth ? "+" : ""}${monthOverMonthPercent}%`,
+              positive: isPositiveGrowth,
+              icon: isPositiveGrowth ? TrendingUp : TrendingDown,
+              textColor: isPositiveGrowth ? "text-success-text" : "text-danger-text",
+            }
+          : undefined,
       icon: TrendingUp,
       tone: "brand",
     },

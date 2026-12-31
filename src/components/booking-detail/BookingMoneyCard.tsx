@@ -22,6 +22,7 @@ import type { BookingOverview, OverviewReceipt } from "@/lib/api/bookingDetail";
 import { dateTime } from "@/lib/booking-detail/format";
 import { countedInvoices, invoicePurpose, PAYMENT_METHOD_LABEL, type BookingMoney } from "@/lib/booking-detail/money";
 import BookingDepositCharges from "@/components/booking-detail/BookingDepositCharges";
+import BookingPriceBreakdown from "@/components/booking-detail/BookingPriceBreakdown";
 import { formatMoney } from "@/lib/fleet/constants";
 import { INVOICE_STATUS, PAYMENT_STATUS, statusOf, type StatusInfo } from "@/lib/status";
 import type { Booking } from "@/lib/types";
@@ -274,6 +275,8 @@ export default function BookingMoneyCard({ booking, overview, money, failed, act
               checkedIn={Boolean(booking.checked_in_at)}
               canRefund={actions.canRefund}
             />
+
+            <BookingPriceBreakdown booking={booking} money={money} />
 
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted">Invoice</h3>

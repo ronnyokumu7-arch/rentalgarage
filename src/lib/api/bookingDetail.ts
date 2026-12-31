@@ -157,6 +157,10 @@ export interface OverviewMoney {
   booking_charged?: number;
   booking_received?: number;
   deposit_received?: number;
+  /** Original price + price change − discount = what it costs now. Missing from an older server. */
+  original_price?: number;
+  price_change?: number;
+  discount?: number;
 }
 
 export type ChargeKind = "late_return" | "fuel" | "damage" | "cleaning" | "tolls" | "fine" | "other";

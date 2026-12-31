@@ -70,7 +70,7 @@ function DepositDialog({
           inputMode="decimal"
           type="number"
           min={paid}
-          step="any"
+          step={1}
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
           error={error}
@@ -140,7 +140,7 @@ function AddChargeDialog({ booking, actions }: { booking: Booking; actions: Book
           inputMode="decimal"
           type="number"
           min={1}
-          step="any"
+          step={1}
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
           error={failure?.fieldErrors?.amount}

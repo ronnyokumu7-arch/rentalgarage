@@ -287,7 +287,7 @@ export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSucces
                   required
                   type="number"
                   min={0}
-                  step="0.01"
+                  step={1}
                   value={form.daily_rate}
                   onChange={(e) => setForm({ ...form, daily_rate: e.target.value })}
                   className={inputClass}
@@ -298,7 +298,7 @@ export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSucces
                 <input
                   type="number"
                   min={0}
-                  step="0.01"
+                  step={1}
                   value={form.deposit_amount}
                   onChange={(e) => setForm({ ...form, deposit_amount: e.target.value })}
                   placeholder="0 = no deposit"
@@ -384,7 +384,7 @@ export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSucces
                   <input
                     type="number"
                     min={0}
-                    step="0.01"
+                    step={1}
                     value={form.airport_transfer_base_rate}
                     onChange={(e) => setForm({ ...form, airport_transfer_base_rate: e.target.value })}
                     className={inputClass}
@@ -416,7 +416,7 @@ export default function VehicleDetailsModal({ vehicle, isOpen, onClose, onSucces
                   <input
                     type="number"
                     min={0}
-                    step="0.01"
+                    step={1}
                     value={form.wedding_base_rate}
                     onChange={(e) => setForm({ ...form, wedding_base_rate: e.target.value })}
                     className={inputClass}

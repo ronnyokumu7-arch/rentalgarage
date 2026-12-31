@@ -409,7 +409,7 @@ export default function BookingForm({ formId, onClose, prefill }: BookingFormPro
                   <input
                     type="number"
                     min="0"
-                    step="0.01"
+                    step={1}
                     value={formData.toll_fees || ""}
                     onChange={(e) => handleFeeChange("toll_fees", e.target.value)}
                     placeholder="Enter toll amount..."
@@ -445,7 +445,7 @@ export default function BookingForm({ formId, onClose, prefill }: BookingFormPro
                   <input
                     type="number"
                     min="0"
-                    step="0.01"
+                    step={1}
                     value={formData.parking_fees || ""}
                     onChange={(e) => handleFeeChange("parking_fees", e.target.value)}
                     placeholder="Enter parking amount..."
@@ -481,7 +481,7 @@ export default function BookingForm({ formId, onClose, prefill }: BookingFormPro
                   <input
                     type="number"
                     min="0"
-                    step="0.01"
+                    step={1}
                     value={formData.delivery_fee || ""}
                     onChange={(e) => handleFeeChange("delivery_fee", e.target.value)}
                     placeholder="Enter delivery fee amount..."

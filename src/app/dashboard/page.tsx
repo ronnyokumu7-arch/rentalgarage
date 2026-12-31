@@ -228,10 +228,12 @@ export default function DashboardPage() {
                   label="This month"
                   value={`KES ${mtdRevenue.toLocaleString()}`}
                   icon={TrendingUp}
-                  trend={{
-                    value: `${isPositiveGrowth ? "+" : ""}${monthOverMonthPercent}%`,
-                    positive: isPositiveGrowth,
-                  }}
+                  note="Nothing collected by this day last month"
+                  trend={
+                    monthOverMonthPercent !== null
+                      ? { value: `${isPositiveGrowth ? "+" : ""}${monthOverMonthPercent}%`, positive: isPositiveGrowth }
+                      : undefined
+                  }
                   trendLabel="vs last month"
                 />
                 <StatCard

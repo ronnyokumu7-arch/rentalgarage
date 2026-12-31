@@ -3,6 +3,7 @@
 
 import { User, Car, Calendar, Money as Banknote, UserCircle } from "@phosphor-icons/react/ssr";
 import { brand } from "@/lib/brand";
+import { percentText } from "@/lib/invoice-price";
 import type { PublicInvoiceView } from "@/lib/types";
 
 interface PublicInvoiceDetailsProps {
@@ -15,14 +16,12 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
   const discountPercent = Number(invoice.discount_percent || 0);
   const discountAmount = Number(invoice.discount_amount || 0);
   const hasDiscount = discountPercent > 0 && discountAmount > 0;
-  const discountPercentDisplay = discountPercent.toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 6,
-  });
+  // The original price first, whenever the total was changed or has fees in it.
+  const lines = invoice.price_lines ?? [];
+  const showLines = hasDiscount || lines.length > 1;
   const subtotal = amountDue + (hasDiscount ? discountAmount : 0);
   const formatMoney = (amount: number) =>
     `${invoice.currency_code} ${amount.toLocaleString(undefined, {
-      minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;
 
@@ -137,13 +136,20 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
             <Banknote size={18} style={iconStyle} aria-hidden="true" />
           </div>
           <div>
+            {showLines &&
+              lines.map((line) => (
+                <p key={line.label} className="text-xs" style={subTextStyle}>
+                  {line.label}
+                  {line.detail ? ` (${line.detail})` : ""}: {formatMoney(Number(line.amount))}
+                </p>
+              ))}
             {hasDiscount && (
               <>
                 <p className="text-xs" style={subTextStyle}>
                   Subtotal: {formatMoney(subtotal)}
                 </p>
                 <p className="text-xs font-semibold" style={{ color: brand.colors.success.text }}>
-                  Discount ({discountPercentDisplay}%): − {formatMoney(discountAmount)}
+                  Discount ({percentText(discountPercent)}%): − {formatMoney(discountAmount)}
                 </p>
                 {invoice.discount_reason && (
                   <p className="text-xs" style={subTextStyle}>

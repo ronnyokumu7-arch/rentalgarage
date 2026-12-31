@@ -11,6 +11,9 @@ import type { Booking, Invoice } from "@/lib/types";
 import toast from "react-hot-toast";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { INVOICE_STATUS, statusOf } from "@/lib/status";
+import { listPrice } from "@/lib/booking-detail/money";
+import { invoicePrice, percentText, totalForRate } from "@/lib/invoice-price";
+import { amountInput, isWholeAmount, NO_CENTS } from "@/lib/whole-money";
 
 interface CreateInvoiceModalProps {
   open: boolean;
@@ -122,73 +125,28 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
       ? effectiveDailyRate * billableDays
       : grossAmount - additionalFeesTotal;
   const otherCharges = grossAmount - rentalOrServiceSubtotal - additionalFeesTotal;
-  const dailyRateInput = adjustedDailyRate.trim() ? Number(adjustedDailyRate) : NaN;
-  const totalInput = adjustedTotal.trim() ? Number(adjustedTotal) : NaN;
-  const activePriceInput = priceEditMode === "daily_rate" ? adjustedDailyRate : adjustedTotal;
-  const parsedActivePrice = priceEditMode === "daily_rate" ? dailyRateInput : totalInput;
-  const validAdjustedPrice =
-    activePriceInput.trim() !== "" &&
-    Number.isFinite(parsedActivePrice) &&
-    parsedActivePrice >= 0 &&
-    !/\.\d{3,}$/.test(activePriceInput.trim());
-  const unroundedTargetTotal =
-    priceEditMode === "daily_rate"
-      ? dailyRateInput * billableDays + (grossAmount - effectiveDailyRate * billableDays)
-      : totalInput;
-  const hasValidTargetTotal = validAdjustedPrice && Number.isFinite(unroundedTargetTotal) && unroundedTargetTotal >= 0;
-  const roundMoney = (amount: number) => Math.round((amount + Number.EPSILON) * 100) / 100;
-  const amountDue = hasValidTargetTotal ? roundMoney(unroundedTargetTotal) : 0;
-  const discountAmount = hasValidTargetTotal ? roundMoney(Math.max(0, grossAmount - amountDue)) : 0;
-  const discountPercent = grossAmount > 0 ? Number(((discountAmount / grossAmount) * 100).toFixed(6)) : 0;
-  const priceIncrease = hasValidTargetTotal ? roundMoney(Math.max(0, amountDue - grossAmount)) : 0;
+  // The total is the price, exactly as typed. The daily rate box only helps to
+  // work a total out; the rate on file never changes (lib/invoice-price.ts).
+  const rateIsWhole = priceEditMode !== "daily_rate" || !adjustedDailyRate.trim() || isWholeAmount(adjustedDailyRate);
+  const hasValidTargetTotal = isWholeAmount(adjustedTotal) && rateIsWhole;
+  const price = invoicePrice(grossAmount, hasValidTargetTotal ? Number(adjustedTotal) : grossAmount);
   const amountPaid = Number(existingInvoice?.amount_paid) || 0;
-  const balanceDue = Math.max(0, amountDue - amountPaid);
-  const discountBelowPaidAmount = Boolean(existingInvoice) && amountPaid > amountDue;
-  const discountPercentDisplay = discountPercent.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 6,
-  });
+  const balanceDue = Math.max(0, price.total - amountPaid);
+  const discountBelowPaidAmount = Boolean(existingInvoice) && amountPaid > price.total;
   const formatMoney = (amount: number) =>
-    `${selectedBookingObj?.currency_code || "KES"} ${amount.toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
+    `${selectedBookingObj?.currency_code || "KES"} ${amount.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
   const handleDailyRateChange = (value: string) => {
     setAdjustedDailyRate(value);
-    const rate = value.trim() ? Number(value) : NaN;
-    if (!Number.isFinite(rate) || rate < 0 || !billableDays) {
-      setAdjustedTotal("");
-      return;
-    }
-
-    const total = rate * billableDays + (grossAmount - effectiveDailyRate * billableDays);
-    setAdjustedTotal(total >= 0 ? roundMoney(total).toFixed(2) : "");
-  };
-
-  const handleTotalChange = (value: string) => {
-    setAdjustedTotal(value);
-    const total = value.trim() ? Number(value) : NaN;
-    if (!Number.isFinite(total) || total < 0 || !billableDays) {
-      setAdjustedDailyRate("");
-      return;
-    }
-
-    const rate = (total - (grossAmount - effectiveDailyRate * billableDays)) / billableDays;
-    setAdjustedDailyRate(rate >= 0 ? rate.toFixed(2) : "");
+    if (!isWholeAmount(value)) return;
+    setAdjustedTotal(amountInput(totalForRate(grossAmount, effectiveDailyRate, billableDays, Number(value))));
   };
 
   const handlePriceEditModeChange = (mode: "daily_rate" | "total") => {
     if (mode === priceEditMode) return;
-
-    if (mode === "daily_rate" && Number.isFinite(totalInput)) {
-      const rate = (totalInput - (grossAmount - effectiveDailyRate * billableDays)) / billableDays;
-      setAdjustedDailyRate(rate >= 0 ? rate.toFixed(2) : "");
-    } else if (mode === "total" && Number.isFinite(dailyRateInput)) {
-      const total = dailyRateInput * billableDays + (grossAmount - effectiveDailyRate * billableDays);
-      setAdjustedTotal(total >= 0 ? roundMoney(total).toFixed(2) : "");
-    }
-
+    // The total stays as it is. Going to the rate box starts empty (its hint is the
+    // rate on file); coming back shows the rate on file again.
+    setAdjustedDailyRate(mode === "daily_rate" ? "" : amountInput(effectiveDailyRate));
     setPriceEditMode(mode);
   };
 
@@ -199,8 +157,8 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
         ? Number(existingInvoice.amount_due)
         : Number(selectedBookingObj.total_amount);
       setPriceEditMode(canEditDailyRate && !existingInvoice ? "daily_rate" : "total");
-      setAdjustedDailyRate(effectiveDailyRate > 0 ? effectiveDailyRate.toFixed(2) : "");
-      setAdjustedTotal(Number.isFinite(currentTotal) ? currentTotal.toFixed(2) : "");
+      setAdjustedDailyRate(effectiveDailyRate > 0 ? amountInput(effectiveDailyRate) : "");
+      setAdjustedTotal(amountInput(currentTotal));
       setDiscountReason(existingInvoice?.discount_reason || "");
       setDueDate((existingInvoice?.due_date || selectedBookingObj.end_date).split("T")[0]);
       setNotes(existingInvoice?.notes || `Auto-generated for Booking #${selectedBookingObj.booking_number}`);
@@ -221,15 +179,15 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
     }
 
     if (!selectedBookingId || !dueDate || !hasValidTargetTotal) {
-      toast.error("Enter a valid daily rate or invoice total");
+      toast.error(`Enter the invoice total. ${NO_CENTS}`);
       return;
     }
 
     setLoading(true);
     try {
       const payload: GenerateInvoicePayload = {
-        adjusted_total: amountDue,
-        discount_reason: discountAmount > 0 ? discountReason.trim() || undefined : "",
+        adjusted_total: price.total,
+        discount_reason: price.discount > 0 ? discountReason.trim() || undefined : "",
         due_date: new Date(dueDate).toISOString(),
         notes: notes,
       };
@@ -299,7 +257,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
             </span>
             <span className="text-2xs text-[var(--color-ink-subtle)]">•</span>
             <span className="text-2xs font-bold text-[var(--color-primary)]">
-              {booking.currency_code} {Number(booking.total_amount).toLocaleString()}
+              {booking.currency_code} {listPrice(booking).toLocaleString()}
             </span>
           </div>
         </div>
@@ -312,7 +270,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
       open={open}
       onClose={handleClose}
       title="Generate Invoice"
-      subtitle="Adjust the rental rate or invoice total; reductions are shown as discounts"
+      subtitle="Set the price the client pays. A lower total is a discount; the daily rate on file never changes."
       size="wide"
     >
       <div className="space-y-6">
@@ -372,7 +330,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                   Current Total
                 </p>
                 <p className="text-sm font-bold text-[var(--color-ink)]">
-                  {selectedBookingObj.currency_code} {Number(selectedBookingObj.total_amount).toLocaleString()}
+                  {selectedBookingObj.currency_code} {listPrice(selectedBookingObj).toLocaleString()}
                 </p>
               </div>
             </div>
@@ -426,23 +384,25 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                 </span>
                 <span className="font-bold text-[var(--color-ink)]">{formatMoney(grossAmount)}</span>
               </div>
-              {discountAmount > 0 && (
+              {price.discount > 0 && (
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[var(--color-success-text)]">Discount ({discountPercentDisplay}%)</span>
+                  <span className="text-[var(--color-success-text)]">
+                    Discount ({percentText(price.discountPercent)}%)
+                  </span>
                   <span className="font-semibold text-[var(--color-success-text)]">
-                    − {formatMoney(discountAmount)}
+                    − {formatMoney(price.discount)}
                   </span>
                 </div>
               )}
-              {priceIncrease > 0 && (
+              {price.adjustment > 0 && (
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[var(--color-ink-muted)]">Price increase</span>
-                  <span className="font-semibold text-[var(--color-ink)]">+ {formatMoney(priceIncrease)}</span>
+                  <span className="text-[var(--color-ink-muted)]">Price adjustment</span>
+                  <span className="font-semibold text-[var(--color-ink)]">+ {formatMoney(price.adjustment)}</span>
                 </div>
               )}
               <div className="flex items-center justify-between gap-3 pt-2 border-t border-[var(--color-surface-border)]">
                 <span className="text-sm font-bold text-[var(--color-ink)]">Invoice total</span>
-                <span className="text-sm font-bold text-[var(--color-ink)]">{formatMoney(amountDue)}</span>
+                <span className="text-sm font-bold text-[var(--color-ink)]">{formatMoney(price.total)}</span>
               </div>
               {existingInvoice && amountPaid > 0 && (
                 <>
@@ -491,7 +451,7 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                   </button>
                 </div>
                 <p className="mt-1.5 text-2xs text-[var(--color-ink-muted)]">
-                  Fees and other booking charges remain unchanged.
+                  A new daily rate only works out the total: fees stay as they are, and the rate on file is kept.
                 </p>
               </div>
             )}
@@ -499,17 +459,18 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
             <div className={`grid gap-3 ${canEditDailyRate ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
               {canEditDailyRate && (
                 <div>
-                  <label className={labelClass}>Adjusted daily rate ({selectedBookingObj.currency_code})</label>
+                  <label className={labelClass}>Daily rate ({selectedBookingObj.currency_code})</label>
                   <input
                     type="number"
-                    step="0.01"
+                    step={1}
+                    inputMode="numeric"
                     min="0"
                     value={adjustedDailyRate}
                     onChange={(e) => handleDailyRateChange(e.target.value)}
                     disabled={priceEditMode !== "daily_rate"}
                     className={`${inputClass} disabled:opacity-60 disabled:cursor-not-allowed`}
-                    placeholder="0.00"
-                    aria-invalid={priceEditMode === "daily_rate" && !hasValidTargetTotal}
+                    placeholder={`${amountInput(effectiveDailyRate)} on file`}
+                    aria-invalid={!rateIsWhole}
                   />
                 </div>
               )}
@@ -517,39 +478,34 @@ export default function CreateInvoiceModal({ open, onClose, onCreated }: CreateI
                 <label className={labelClass}>Adjusted invoice total ({selectedBookingObj.currency_code})</label>
                 <input
                   type="number"
-                  step="0.01"
+                  step={1}
+                  inputMode="numeric"
                   min="0"
                   value={adjustedTotal}
-                  onChange={(e) => handleTotalChange(e.target.value)}
+                  onChange={(e) => setAdjustedTotal(e.target.value)}
                   disabled={canEditDailyRate && priceEditMode !== "total"}
                   className={`${inputClass} disabled:opacity-60 disabled:cursor-not-allowed`}
-                  placeholder="0.00"
-                  aria-invalid={priceEditMode === "total" && !hasValidTargetTotal}
+                  placeholder="0"
+                  aria-invalid={!isWholeAmount(adjustedTotal)}
                 />
               </div>
             </div>
             {!hasValidTargetTotal && (
-              <p className="-mt-2 text-2xs text-[var(--color-danger-text)]">
-                Enter a non-negative amount with no more than two decimal places.
-              </p>
+              <p className="-mt-2 text-2xs text-[var(--color-danger-text)]">Enter the price. {NO_CENTS}</p>
             )}
-            {discountAmount > 0 && (
-              <p className="-mt-2 text-xs text-[var(--color-ink-muted)]">
-                The discount percentage is calculated from the price reduction.
-              </p>
+            {price.discount > 0 && (
+              <div>
+                <label className={labelClass}>Discount reason</label>
+                <input
+                  type="text"
+                  value={discountReason}
+                  onChange={(e) => setDiscountReason(e.target.value)}
+                  maxLength={500}
+                  className={inputClass}
+                  placeholder="Optional reason for this discount"
+                />
+              </div>
             )}
-
-            <div>
-              <label className={labelClass}>Discount reason</label>
-              <input
-                type="text"
-                value={discountReason}
-                onChange={(e) => setDiscountReason(e.target.value)}
-                maxLength={500}
-                className={inputClass}
-                placeholder="Optional reason for this discount"
-              />
-            </div>
 
             <div>
               <label className={labelClass}>

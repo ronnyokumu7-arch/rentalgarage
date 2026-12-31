@@ -116,6 +116,8 @@ export interface PortalBooking {
   /** What the client is charged after any discount (no deposit); null if it couldn't be worked out. */
   amount_charged?: number | string | null;
   discount_amount?: number | string;
+  /** What an agreed total added to (or took off) the original price. Missing from an older server. */
+  price_change?: number | string;
   toll_fees: number | string;
   parking_fees: number | string;
   delivery_fee: number | string;

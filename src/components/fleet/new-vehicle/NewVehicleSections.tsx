@@ -120,7 +120,7 @@ export function PriceFields({ form }: FormProps) {
           type="number"
           inputMode="decimal"
           min={0}
-          step="any"
+          step={1}
           placeholder="e.g. 3500"
           value={formData.daily_rate}
           onChange={(e) => updateField("daily_rate", e.target.value)}
@@ -133,10 +133,11 @@ export function PriceFields({ form }: FormProps) {
           type="number"
           inputMode="decimal"
           min={0}
-          step="any"
+          step={1}
           placeholder="0 = no deposit"
           value={formData.deposit_amount}
           onChange={(e) => updateField("deposit_amount", e.target.value)}
+          error={problems.deposit_amount}
           hint="Held on each booking and given back at return, less any extra charges."
         />
       </div>

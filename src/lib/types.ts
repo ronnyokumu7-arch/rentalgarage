@@ -1001,6 +1001,8 @@ export interface PublicInvoiceView {
   discount_amount?: number | string;
   discount_percent?: number | string;
   discount_reason?: string | null;
+  /** The original price at the daily rate on file, fees and any adjustment, as on the PDF. */
+  price_lines?: { label: string; detail?: string | null; amount: number | string }[];
   notes?: string | null;
   paid_at?: string | null;
 }

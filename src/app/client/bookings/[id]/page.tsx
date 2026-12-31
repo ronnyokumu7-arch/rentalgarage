@@ -256,6 +256,16 @@ export default function ClientBookingDetailsPage() {
                 <PriceRow label="Delivery Fee" value={booking.delivery_fee} currency={booking.currency_code} />
               )}
 
+              {Number(booking.price_change || 0) !== 0 && (
+                <PriceRow
+                  label="Price adjustment"
+                  value={Math.abs(Number(booking.price_change))}
+                  currency={booking.currency_code}
+                  muted
+                  minus={Number(booking.price_change) < 0}
+                />
+              )}
+
               {Number(booking.discount_amount) > 0 && (
                 <PriceRow
                   label="Discount"

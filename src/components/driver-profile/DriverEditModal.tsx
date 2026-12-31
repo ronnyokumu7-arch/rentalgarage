@@ -42,7 +42,7 @@ export default function DriverEditModal({ form }: { form: DriverEdit }) {
       type="number"
       inputMode="decimal"
       min={0}
-      step="any"
+      step={1}
       value={v[field]}
       onChange={(e) => form.set(field, e.target.value)}
       error={errors[field]}

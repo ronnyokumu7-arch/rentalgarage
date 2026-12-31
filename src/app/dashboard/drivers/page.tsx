@@ -20,6 +20,8 @@ import { useDrivers } from "@/hooks/drivers/useDrivers";
 import { clientsApi } from "@/lib/api/clients";
 import type { DriverListItem, DriverStatus, DriverPayMode, DriverEmploymentType, Client } from "@/lib/types";
 import { shownDriverStatus } from "@/lib/drivers/shownStatus";
+import { isWholeAmount, NO_CENTS } from "@/lib/whole-money";
+import toast from "react-hot-toast";
 import type { DriverFilter } from "@/hooks/drivers/useDrivers";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import DesktopDriversList from "@/components/drivers/DesktopDriversList";
@@ -238,6 +240,11 @@ export default function DriversPage() {
   const num = (v: string) => (v.trim() === "" ? undefined : parseFloat(v));
 
   const handleSubmit = async () => {
+    const fees = [form.daily_fee, form.overtime_hourly_fee, form.night_accommodation_fee, form.delivery_commission];
+    if (fees.some((fee) => fee.trim() !== "" && !isWholeAmount(fee))) {
+      toast.error(`Check the fees. ${NO_CENTS}`);
+      return;
+    }
     setSaving(true);
     const payload: any = {
       full_name: form.full_name,
@@ -557,7 +564,7 @@ export default function DriversPage() {
                 <input
                   className={inputClass}
                   type="number"
-                  step="0.01"
+                  step={1}
                   value={form.daily_fee}
                   onChange={(e) => set("daily_fee", e.target.value)}
                   placeholder="—"
@@ -568,7 +575,7 @@ export default function DriversPage() {
                 <input
                   className={inputClass}
                   type="number"
-                  step="0.01"
+                  step={1}
                   value={form.overtime_hourly_fee}
                   onChange={(e) => set("overtime_hourly_fee", e.target.value)}
                   placeholder="—"
@@ -579,7 +586,7 @@ export default function DriversPage() {
                 <input
                   className={inputClass}
                   type="number"
-                  step="0.01"
+                  step={1}
                   value={form.night_accommodation_fee}
                   onChange={(e) => set("night_accommodation_fee", e.target.value)}
                   placeholder="—"
@@ -590,7 +597,7 @@ export default function DriversPage() {
                 <input
                   className={inputClass}
                   type="number"
-                  step="0.01"
+                  step={1}
                   value={form.delivery_commission}
                   onChange={(e) => set("delivery_commission", e.target.value)}
                   placeholder="—"

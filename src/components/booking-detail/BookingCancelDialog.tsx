@@ -21,6 +21,7 @@ import Spinner from "@/components/ui/Spinner";
 import type { BookingActions, FormFailure } from "@/hooks/booking-detail/useBookingActions";
 import { bookingDetailApi, type CancelPreview } from "@/lib/api/bookingDetail";
 import { clientName } from "@/lib/booking-detail/format";
+import { NO_CENTS } from "@/lib/whole-money";
 import { formatMoney } from "@/lib/fleet/constants";
 import type { Booking, CancellationReason } from "@/lib/types";
 
@@ -135,10 +136,14 @@ export default function BookingCancelDialog({ booking, actions }: { booking: Boo
   const chosen = reason ? option(reason) : undefined;
   const value = fee.trim() === "" ? NaN : Number(fee);
   const tooMuch = preview ? value > preview.charged : false;
-  const valid = Number.isFinite(value) && value >= 0 && !tooMuch;
+  const valid = Number.isInteger(value) && value >= 0 && !tooMuch;
   const feeError =
     failure?.fieldErrors?.fee ??
-    (tooMuch && preview ? `It can't be more than the booking's ${formatMoney(preview.charged, currency)}.` : undefined);
+    (tooMuch && preview
+      ? `It can't be more than the booking's ${formatMoney(preview.charged, currency)}.`
+      : value % 1
+        ? NO_CENTS
+        : undefined);
   const changed = chosen !== undefined && valid && value !== chosen.fee;
   const overpaid = preview && valid ? overpaidOf(preview, value) : 0;
   const refund = overpaid > 0 ? refundAmount(pick, overpaid) : null;
@@ -213,7 +218,7 @@ export default function BookingCancelDialog({ booking, actions }: { booking: Boo
                   inputMode="decimal"
                   type="number"
                   min={0}
-                  step="any"
+                  step={1}
                   value={fee}
                   onChange={(e) => setFee(e.target.value)}
                   error={feeError}

@@ -1,6 +1,7 @@
 // src/lib/fleet/insurance.ts
 // A car's own insurance cover and excess (user decisions 2026-12-24). The contract's
 // "Insurance Excess" clause uses them; no excess = no clause.
+import { NO_CENTS } from "@/lib/whole-money";
 import type { InsuranceCover, Vehicle } from "@/lib/types";
 
 export const COVER_OPTIONS: { value: InsuranceCover; label: string }[] = [
@@ -56,6 +57,8 @@ export function insuranceProblems(d: InsuranceDraft): Partial<Record<keyof Insur
       out.excess_percent = "Enter a percentage above 0, up to 100.";
     if (amount !== null && !(amount >= 0)) out.excess_amount = "Enter 0 or more, or leave it empty.";
   }
+  if (d.excess_kind !== "none" && !out.excess_amount && amount !== null && !Number.isInteger(amount))
+    out.excess_amount = NO_CENTS;
   return out;
 }
 

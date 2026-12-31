@@ -4,6 +4,7 @@
 import { useMemo } from "react";
 import { useDashboard } from "@/hooks/useDashboard";
 import { useCommission } from "@/hooks/useCommission";
+import { lastMonthSoFar } from "@/lib/dashboard/revenue";
 
 export function useDashboardStats() {
   const { loading, stats, alerts, vehicles, payments } = useDashboard();
@@ -49,9 +50,9 @@ export function useDashboardStats() {
 
   // ── THIS MONTH ──────────────────────────────────────────────
   const mtdRevenue = stats.mtdRevenue || 0;
-  const lastMonthRevenue = mtdRevenue * 0.85; // existing estimate
+  const lastMonthRevenue = useMemo(() => lastMonthSoFar(payments || [], new Date()), [payments]);
   const monthOverMonthPercent =
-    lastMonthRevenue > 0 ? (((mtdRevenue - lastMonthRevenue) / lastMonthRevenue) * 100).toFixed(1) : "0.0";
+    lastMonthRevenue > 0 ? (((mtdRevenue - lastMonthRevenue) / lastMonthRevenue) * 100).toFixed(1) : null;
   const isPositiveGrowth = mtdRevenue >= lastMonthRevenue;
 
   // ── THIS YEAR ───────────────────────────────────────────────

@@ -34,6 +34,11 @@ export interface BookingMoney {
   mainInvoice: OverviewInvoice | null;
   /** What the booking itself costs (no deposit, no extra charges). */
   rent: number;
+  /** The price at the daily rate on file, before any change (null from an older server). */
+  originalPrice: number | null;
+  /** What an agreed total added (or took off without a recorded discount). */
+  priceChange: number;
+  discount: number;
   /** Deposit asked and paid (held for the client until check-in). */
   depositAsked: number;
   depositPaid: number;
@@ -119,6 +124,9 @@ export function bookingMoney(booking: Booking, overview: BookingOverview | null)
     invoiced,
     mainInvoice,
     rent: server?.rent ?? charged,
+    originalPrice: server?.original_price ?? null,
+    priceChange: server?.price_change ?? 0,
+    discount: server?.discount ?? 0,
     depositAsked: server?.deposit_asked ?? 0,
     depositPaid: server?.deposit_paid ?? 0,
     extras: server?.extras ?? 0,
