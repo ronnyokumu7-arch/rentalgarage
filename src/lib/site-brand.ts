@@ -103,7 +103,7 @@ export const ROYRIDE: SiteBrand = {
   title: "Royride Car Hire",
   description: "Book, sign and pay for your Royride car hire online.",
   url: "https://app.royride.com",
-  image: { url: "/brand/royride-og.png", alt: "Royride Car Hire" },
+  image: { url: "/brand/royride-og.png?v=2", alt: "Royride Car Hire" },
   // Typed like royride.com's own logo (grey "roy", blue "ride", the ring over the i),
   // so it is sharp and right in every theme. The old logo file had a white background.
   textLogo: ["roy", "ride"],

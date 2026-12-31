@@ -32,7 +32,7 @@ function Ring() {
     <svg
       viewBox="0 0 20 20"
       aria-hidden="true"
-      className="absolute left-1/2 top-[0.13em] h-[0.25em] w-[0.25em] -translate-x-[10%]"
+      className="absolute left-1/2 top-[0.085em] h-[0.25em] w-[0.25em] -translate-x-[10%]"
     >
       <circle
         cx="10"
