@@ -23,6 +23,7 @@ import { useClientActions } from "@/hooks/client-profile/useClientActions";
 import { useClientOverview } from "@/hooks/client-profile/useClientOverview";
 import { useClientProfile } from "@/hooks/clients/useClientProfile";
 import { clientReadiness } from "@/lib/client-profile/readiness";
+import InvitedClientProfile from "@/components/client-profile/InvitedClientProfile";
 
 export default function ClientProfileView({ clientId }: { clientId: number }) {
   useSetPageHeader("Client", "Their details, documents, money and rentals.");
@@ -52,6 +53,21 @@ export default function ClientProfileView({ clientId }: { clientId: number }) {
         >
           Back to Clients
         </Link>
+      </div>
+    );
+  }
+
+  // Invited (link sent, not filled in): only their link to offer.
+  if (c.is_invited) {
+    return (
+      <div className="space-y-6 pb-10">
+        <Link
+          href="/dashboard/clients"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted transition-colors hover:text-primary"
+        >
+          <ArrowLeft size={16} weight="bold" aria-hidden="true" /> Clients
+        </Link>
+        <InvitedClientProfile client={c} onChanged={refresh} />
       </div>
     );
   }

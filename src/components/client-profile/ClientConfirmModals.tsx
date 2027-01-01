@@ -1,17 +1,16 @@
 // src/components/client-profile/ClientConfirmModals.tsx
-// Second looks for suspending and archiving a client, and the emailed portal invite (link can be copied).
+// Second looks for suspending and archiving a client, and the emailed portal invite (sent again by WhatsApp, SMS or Copy link).
 "use client";
 
 import { useState } from "react";
-import { Check, Copy } from "@phosphor-icons/react";
 import FormModal from "@/components/forms/FormModal";
 import TextAreaField from "@/components/forms/TextAreaField";
 import type { ClientActions } from "@/hooks/client-profile/useClientActions";
-import { copyText } from "@/lib/utils/clipboard";
+import Modal from "@/components/ui/Modal";
+import ShareLinkButtons from "@/components/ui/ShareLinkButtons";
 
 export default function ClientConfirmModals({ name, actions }: { name: string; actions: ClientActions }) {
   const [reason, setReason] = useState("");
-  const [copied, setCopied] = useState(false);
   const close = () => actions.confirm(null);
 
   if (actions.confirming === "suspend") {
@@ -61,30 +60,24 @@ export default function ClientConfirmModals({ name, actions }: { name: string; a
   if (actions.confirming === "invite") {
     const link = actions.inviteLink;
     return (
-      <FormModal
+      <Modal
         open
         onClose={close}
         title="Portal invite sent"
-        subtitle="We emailed them a link to choose a password. It works for 48 hours. You can also copy it and send it yourself."
-        submitLabel={copied ? "Copied" : "Copy link"}
-        submitting={!link}
-        submittingLabel="Making the link…"
-        onSubmit={() => {
-          if (!link) return;
-          void copyText(link);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2000);
-        }}
+        subtitle="We emailed them a link to choose a password. It works for 48 hours. You can also send it yourself."
+        size="sm"
       >
-        <div className="flex items-start gap-2 rounded-ui border border-surface-border bg-surface-sunken p-3">
-          {copied ? (
-            <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-success" />
-          ) : (
-            <Copy size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-ink-subtle" />
-          )}
-          <p className="min-w-0 break-all font-mono text-xs text-ink-primary">{link ?? "Making the link…"}</p>
-        </div>
-      </FormModal>
+        {link ? (
+          <ShareLinkButtons
+            url={link}
+            text="Set your password for the client portal here:"
+            note="The link expires in 48 hours."
+            sms
+          />
+        ) : (
+          <p className="py-4 text-center text-sm text-ink-muted">Making the link…</p>
+        )}
+      </Modal>
     );
   }
 

@@ -80,8 +80,9 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
   const clientDraftKey = user?.id && user.tenant_id ? `rg:draft:client:${user.tenant_id}:${user.id}` : null;
   const clientDraftData = {
     activeTab,
+    // The last made link isn't kept: reopening starts a fresh invite (the
+    // client's row on the list shares that link again).
     inviteForm,
-    invite,
     formData,
     pendingClientId,
     pendingArrangement,
@@ -90,7 +91,6 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
   const clientDraft = useSessionDraft(clientDraftKey, clientDraftData, (saved) => {
     setActiveTab(saved.activeTab);
     setInviteForm(saved.inviteForm ?? EMPTY_INVITE);
-    setInvite(saved.invite);
     setFormData(saved.formData);
     setPendingClientId(saved.pendingClientId);
     setPendingArrangement(saved.pendingArrangement);

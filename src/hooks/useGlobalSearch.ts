@@ -299,7 +299,8 @@ export function useGlobalSearch(query: string): UseGlobalSearchReturn {
     setError(null);
     try {
       const [c, b, v] = await Promise.all([
-        clientsApi.list(),
+        // Invited clients too (they open on their profile, which offers the link).
+        clientsApi.list({ include_invited: true }),
         bookingsApi.list({ page_size: 200 }),
         vehiclesApi.list({ page_size: 200 }),
       ]);

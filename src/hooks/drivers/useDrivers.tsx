@@ -202,9 +202,6 @@ export function useDrivers() {
         (t) => (
           <div className="flex flex-col gap-2">
             <span className="font-semibold text-sm">{APP_MESSAGES.toastDriverVerificationLinkGenerated}</span>
-            <code className="text-2xs bg-black/5 dark:bg-white/10 p-1.5 rounded-ui break-all font-mono">
-              {verificationLink}
-            </code>
             <button
               onClick={() => {
                 copyText(verificationLink);

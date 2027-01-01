@@ -27,7 +27,8 @@ import type { Client } from "@/lib/types";
 type Invited = Pick<Client, "id" | "full_name" | "phone"> &
   Partial<Pick<Client, "first_name" | "last_name" | "is_invited" | "invite_expires_at">>;
 
-export function useInvitedClientWindows(onChanged: () => void) {
+/** `onDeleted` runs instead of `onChanged` after a delete (e.g. leave the profile page). */
+export function useInvitedClientWindows(onChanged: () => void, onDeleted?: () => void) {
   const [sharing, setSharing] = useState<{ client: Invited; invite: ClientInvite | null } | null>(null);
   const [renewing, setRenewing] = useState<{ client: Invited; value: InviteFormValue } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -62,7 +63,7 @@ export function useInvitedClientWindows(onChanged: () => void) {
     try {
       await clientsApi.delete(client.id);
       toast.success(`${client.full_name} deleted`);
-      onChanged();
+      (onDeleted ?? onChanged)();
     } catch (error) {
       if (!errorToastShown(error)) toast.error("Couldn't delete this client. Try again.");
     }
@@ -180,5 +181,5 @@ export function useInvitedClientWindows(onChanged: () => void) {
     </>
   );
 
-  return { actionsFor, open, windows };
+  return { actionsFor, open, openShare, openRenew, remove, windows };
 }

@@ -15,7 +15,6 @@ import {
   ChatCircle as MessageCircle,
   PhoneCall,
   UserPlus,
-  Copy,
   CheckCircle,
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
@@ -33,7 +32,7 @@ import { clientsApi } from "@/lib/api/clients";
 import { getClientDisplayName } from "@/lib/client-name";
 import { useState } from "react";
 import TableLink from "@/components/ui/TableLink";
-import { copyText } from "@/lib/utils/clipboard";
+import ShareLinkButtons from "@/components/ui/ShareLinkButtons";
 import { useInvitedClientWindows } from "@/components/client/invite/useInvitedClientWindows";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -126,8 +125,6 @@ export default function DesktopClientsList({
   // ✅ Portal Invite State
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [inviteLink, setInviteLink] = useState("");
-  const [isInviting, setIsInviting] = useState(false);
-  const [copySuccess, setCopySuccess] = useState(false);
 
   // Invited rows (link sent, not filled in): share, new link or delete only.
   const invited = useInvitedClientWindows(refetch);
@@ -143,24 +140,12 @@ export default function DesktopClientsList({
 
   // ✅ Portal Invite Handler
   const handleInvitePortal = async (clientId: number) => {
-    setIsInviting(true);
-    setCopySuccess(false);
     try {
       const res = await clientsApi.inviteToPortal({ client_id: clientId, channel: "email" });
       setInviteLink(res.setup_url);
       setInviteModalOpen(true);
     } catch (err) {
       console.error("Failed to generate portal invite:", err);
-    } finally {
-      setIsInviting(false);
-    }
-  };
-
-  const handleCopyLink = () => {
-    if (inviteLink) {
-      copyText(inviteLink);
-      setCopySuccess(true);
-      setTimeout(() => setCopySuccess(false), 2000);
     }
   };
 
@@ -426,32 +411,22 @@ export default function DesktopClientsList({
         onClose={() => {
           setInviteModalOpen(false);
           setInviteLink("");
-          setCopySuccess(false);
         }}
         title="Portal Invite Sent"
-        subtitle="We emailed the client a link to choose a password. It expires in 48 hours. You can also copy it and send it yourself."
+        subtitle="We emailed the client a link to choose a password. It expires in 48 hours. You can also send it yourself."
         size="sm"
       >
-        <div className="space-y-4">
-          <div className="p-3 rounded-ui bg-[var(--color-bg)] border border-[var(--color-surface-border)] break-all text-xs font-mono text-[var(--color-ink)] max-h-32 overflow-y-auto">
-            {inviteLink || "Generating link..."}
-          </div>
-          <button
-            onClick={handleCopyLink}
-            disabled={!inviteLink || isInviting}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {copySuccess ? (
-              <>
-                <CheckCircle size={16} weight="bold" /> Copied!
-              </>
-            ) : (
-              <>
-                <Copy size={16} weight="bold" /> Copy Link
-              </>
-            )}
-          </button>
-        </div>
+        {inviteLink ? (
+          <ShareLinkButtons
+            url={inviteLink}
+            text="Set your password for the client portal here:"
+            note="The link expires in 48 hours."
+            whatsapp
+            sms
+          />
+        ) : (
+          <p className="py-4 text-center text-sm text-[var(--color-ink-muted)]">Getting the link…</p>
+        )}
       </Modal>
     </>
   );
