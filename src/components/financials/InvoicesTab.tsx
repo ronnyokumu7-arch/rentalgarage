@@ -20,6 +20,7 @@ import toast from "@/lib/notifications";
 import Pagination from "@/components/ui/Pagination";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { copyText } from "@/lib/utils/clipboard";
+import { formatDay } from "@/lib/format-date";
 import PersonName from "@/components/ui/PersonName";
 
 export default function InvoicesTab() {
@@ -224,8 +225,7 @@ export default function InvoicesTab() {
                     </p>
                     <p className="text-xs text-ink-muted mt-1 tabular-nums">
                       {quotation.currency_code} {Number(quotation.amount_due).toLocaleString()} ·{" "}
-                      {new Date(quotation.pickup_at).toLocaleDateString()} –{" "}
-                      {new Date(quotation.scheduled_return_at).toLocaleDateString()}
+                      {formatDay(quotation.pickup_at)} – {formatDay(quotation.scheduled_return_at)}
                     </p>
                   </div>
                   <button
