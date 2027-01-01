@@ -8,21 +8,20 @@ import { useTheme } from "next-themes";
 import {
   Car,
   Archive,
-  Shield,
   CircleNotch as Loader2,
-  Prohibit as Ban,
   Wrench,
   Folder,
   FolderPlus,
   Speedometer,
   Funnel,
   CarProfile as CarFront,
-  PencilSimple as Pencil,
 } from "@phosphor-icons/react/ssr";
 import { Plus } from "@phosphor-icons/react/ssr";
 import { FloatingButton, FloatingDock } from "@/components/ui/FloatingDock";
-import CardGrid, { RowAction } from "@/components/ui/CardGrid";
 import CollectionsModal from "@/components/fleet/CollectionsModal";
+import FleetProfileSheet from "@/components/fleet/profile-sheet/FleetProfileSheet";
+import type { SheetActionHandlers } from "@/components/fleet/profile-sheet/SheetActions";
+import { useNewBookingChoices } from "@/components/bookings/NewBookingButton";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import FleetBanners from "@/components/fleet/mobile/FleetBanners";
 import FleetSection from "@/components/fleet/mobile/FleetSection";
@@ -220,101 +219,48 @@ export default function MobileFleetList({
     setCollectionsModalOpen(true);
   };
 
-  // ─── Row actions ──────────────────────────────────────────────────
-  const getVehicleActions = (vehicle: Vehicle): RowAction<Vehicle>[] => {
-    const actions: RowAction<Vehicle>[] = [
-      {
-        label: "Vehicle Profile",
-        icon: Car,
-        onClick: () => router.push(`/dashboard/fleet/${vehicle.id}`),
+  // ─── Car sheet ───────────────────────────────────────────────────
+  // Tapping a car opens its profile sheet. The booking windows live here, not in
+  // the sheet, so "Book this car" can close the sheet and still open with the car picked.
+  const [sheetCar, setSheetCar] = useState<Vehicle | null>(null);
+  const [bookingCarId, setBookingCarId] = useState<number | null>(null);
+  const booking = useNewBookingChoices(bookingCarId ? { vehicleId: bookingCarId } : undefined);
+  const openSheet = (car: Vehicle) => {
+    setBookingCarId(car.id);
+    setSheetCar(car);
+  };
+  const closeSheet = () => setSheetCar(null);
+  // Every action closes the sheet first, then does its job.
+  const fromSheet = (run: (car: Vehicle) => void) => () => {
+    const car = sheetCar;
+    closeSheet();
+    if (car) run(car);
+  };
+  const sheetHandlers: SheetActionHandlers = {
+    bookingOptions: booking.options.map((o) => ({
+      ...o,
+      onSelect: () => {
+        closeSheet();
+        o.onSelect?.();
       },
-    ];
-
-    if (vehicle.is_archived) {
-      actions.push({
-        label: "Restore Vehicle",
-        icon: Archive,
-        variant: "primary",
-        onClick: () => handleStatusAction(vehicle.id, "restore"),
-      });
-      return actions;
-    }
-
-    actions.push({
-      label: "Edit Details",
-      icon: Pencil,
-      variant: "default",
-      onClick: () => {
-        setEditVehicle(vehicle);
-        setIsEditModalOpen(true);
-      },
-    });
-
-    if (vehicle.status === "pending_activation") {
-      actions.push({
-        label: "Activate Vehicle",
-        icon: Shield,
-        variant: "primary",
-        onClick: () => handleStatusAction(vehicle.id, "activate"),
-      });
-    }
-
-    if (vehicle.mileage_due || vehicle.status === "maintenance") {
-      actions.push({
-        label: "Update Mileage",
-        icon: Wrench,
-        variant: "default",
-        onClick: () => {
-          setGarageVehicle(vehicle);
-          setGarageModalOpen(true);
-        },
-      });
-    }
-
-    if (vehicle.status === "maintenance") {
-      actions.push({
-        label: "Reactivate Vehicle",
-        icon: Shield,
-        variant: "primary",
-        onClick: () => handleStatusAction(vehicle.id, "reactivate"),
-      });
-    }
-
-    if (vehicle.status === "available") {
-      actions.push({
-        label: "Send to Maintenance",
-        icon: Shield,
-        variant: "default",
-        onClick: () => handleStatusAction(vehicle.id, "maintenance"),
-      });
-    }
-
-    actions.push(
-      {
-        label: "Quick Garage",
-        icon: Wrench,
-        variant: "default",
-        separator: true,
-        onClick: () => {
-          setGarageVehicle(vehicle);
-          setGarageModalOpen(true);
-        },
-      },
-      {
-        label: "Archive",
-        icon: Archive,
-        variant: "default",
-        onClick: () => handleArchive(vehicle.id),
-      },
-      {
-        label: "Retire",
-        icon: Ban,
-        variant: "danger",
-        onClick: () => handleRetire(vehicle.id),
-      }
-    );
-
-    return actions;
+    })),
+    onViewTrip: (trip) => {
+      closeSheet();
+      router.push(`/dashboard/bookings/${trip.id}`);
+    },
+    onStatus: (action) => fromSheet((car) => handleStatusAction(car.id, action))(),
+    onUpdateKm: fromSheet((car) => {
+      setGarageVehicle(car);
+      setGarageModalOpen(true);
+    }),
+    onEdit: fromSheet((car) => {
+      setEditVehicle(car);
+      setIsEditModalOpen(true);
+    }),
+    onProfile: (section) =>
+      fromSheet((car) => router.push(`/dashboard/fleet/${car.id}${section ? `#${section}` : ""}`))(),
+    onArchive: fromSheet((car) => handleArchive(car.id)),
+    onRetire: fromSheet((car) => handleRetire(car.id)),
   };
 
   // ─── Derived data ────────────────────────────────────────────────
@@ -371,8 +317,7 @@ export default function MobileFleetList({
         toggleSelection(item);
         return;
       }
-      const trigger = document.querySelector(`[data-card-actions="${item.id}"] button`) as HTMLButtonElement | null;
-      trigger?.click();
+      openSheet(item);
     },
     onMoreClick: (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -380,8 +325,7 @@ export default function MobileFleetList({
         toggleSelection(item);
         return;
       }
-      const trigger = document.querySelector(`[data-card-actions="${item.id}"] button`) as HTMLButtonElement | null;
-      trigger?.click();
+      openSheet(item);
     },
   });
 
@@ -478,20 +422,8 @@ export default function MobileFleetList({
         </div>
       )}
 
-      {/* Hidden CardGrid to render action sheets */}
-      <div className="hidden">
-        <CardGrid
-          data={displayVehicles}
-          getCardId={(v: Vehicle) => v.id}
-          compact={true}
-          onCardClick={() => {}}
-          cardClassName="!p-0"
-          containerClassName="!p-0"
-          renderCardHeader={() => <div className="hidden" />}
-          renderCardBody={() => null}
-          rowActions={getVehicleActions}
-        />
-      </div>
+      <FleetProfileSheet vehicle={sheetCar} onClose={closeSheet} handlers={sheetHandlers} />
+      {booking.modals}
 
       {/* FAB stack */}
       {!isSelecting && !searchFocused && (

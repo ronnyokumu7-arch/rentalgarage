@@ -2,7 +2,6 @@
 "use client";
 
 import {
-  Speedometer,
   Wrench,
   CheckCircle as CheckCircle2,
   Circle,
@@ -19,7 +18,6 @@ const formatPlate = (plate: string) => plate.toUpperCase();
 // Prices are whole shillings: "7,500", never "7,500.00".
 const formatPrice = (amount: number | string) =>
   Math.round(Number(amount)).toLocaleString("en-KE", { maximumFractionDigits: 0 });
-const formatMileage = (km: number) => km.toString();
 
 interface FleetVehicleRowProps {
   item: Vehicle;
@@ -128,27 +126,6 @@ export default function FleetVehicleRow({
           <span className={item.body_type && item.seats ? undefined : "text-warning-text"}>
             {bodyAndSeats(item.body_type, item.seats) ?? "Body type not set"}
           </span>
-
-          <span className="inline-flex items-center gap-1">
-            <Speedometer size={11} className="flex-shrink-0 text-[var(--color-ink-subtle)]" aria-hidden="true" />
-            <span className="font-mono tracking-tight">{formatMileage(item.current_mileage)} km</span>
-          </span>
-
-          {item.next_service_km ? (
-            <span className={`inline-flex items-center gap-1 ${needsMileageAttention ? "text-warning-text" : ""}`}>
-              <Wrench
-                size={11}
-                className={`flex-shrink-0 ${needsMileageAttention ? "" : "text-[var(--color-ink-subtle)]"}`}
-                aria-hidden="true"
-              />
-              <span className="font-mono tracking-tight">{formatMileage(item.next_service_km)} km</span>
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-[var(--color-ink-subtle)]">
-              <Wrench size={11} className="flex-shrink-0" aria-hidden="true" />
-              <span className="font-mono tracking-tight italic">Not set</span>
-            </span>
-          )}
         </div>
       </div>
 

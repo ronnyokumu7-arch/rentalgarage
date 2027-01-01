@@ -269,6 +269,8 @@ export interface Vehicle {
   seats: number | null;
   status: VehicleStatus;
   daily_rate: number;
+  /** What a whole month costs (empty = monthly hire not offered). */
+  monthly_rate?: number | string | null;
   /** Security deposit a client pays for this car (0 = none). New bookings copy it. */
   deposit_amount?: number | string | null;
   /** The car's own cover, used in the contract's Insurance Excess clause. */
