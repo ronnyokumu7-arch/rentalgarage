@@ -3,13 +3,15 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import { ImageSquare } from "@phosphor-icons/react/ssr";
 import { getVehicleBodyIcon, getVehicleBrandLogoUrl } from "@/components/fleet/vehicle-avatar";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { bodyAndSeats } from "@/lib/fleet/body-types";
 import { vehicleStatus } from "@/lib/status";
 import type { Vehicle } from "@/lib/types";
 
-export default function SheetHeader({ vehicle }: { vehicle: Vehicle }) {
+/** `onAddPhotos`: shown as a small link when the car has no photos yet. */
+export default function SheetHeader({ vehicle, onAddPhotos }: { vehicle: Vehicle; onAddPhotos?: () => void }) {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark" || resolvedTheme === "premium";
   const logo = getVehicleBrandLogoUrl(vehicle);
@@ -48,7 +50,19 @@ export default function SheetHeader({ vehicle }: { vehicle: Vehicle }) {
           </span>
           <span className={body ? undefined : "text-warning-text"}>{body ?? "Body type not set"}</span>
         </div>
-        <StatusBadge {...status} size="sm" className="mt-2" />
+        <div className="mt-2 flex items-center gap-3">
+          <StatusBadge {...status} size="sm" />
+          {onAddPhotos && (
+            <button
+              type="button"
+              onClick={onAddPhotos}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            >
+              <ImageSquare size={14} aria-hidden="true" />
+              Add photos
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

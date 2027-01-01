@@ -25,7 +25,7 @@ export interface SheetActionHandlers {
   onStatus: (action: "activate" | "reactivate" | "restore" | "maintenance") => void;
   onUpdateKm: () => void;
   onEdit: () => void;
-  onProfile: (section?: "documents") => void;
+  onProfile: (section?: "documents" | "photos") => void;
   onArchive: () => void;
   onRetire: () => void;
 }

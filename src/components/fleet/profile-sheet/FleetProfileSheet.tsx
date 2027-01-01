@@ -1,20 +1,24 @@
 // src/components/fleet/profile-sheet/FleetProfileSheet.tsx
 // The sheet that opens when you tap a car on the phone Fleet page: a small
-// profile of the car (who it is, its trip, numbers, insurance, documents) with
-// the actions that fit its state. Shows the list's copy of the car at once,
-// then the fresh car and its trips once they load (only while open).
+// profile of the car (its photos, who it is, its trip, numbers, insurance,
+// documents) with the actions that fit its state. Shows the list's copy of the
+// car at once, then the fresh car, its photos and trips once they load (only
+// while open).
 "use client";
 
 import { useMemo } from "react";
 import { Warning } from "@phosphor-icons/react/ssr";
 import BottomSheet from "@/components/ui/BottomSheet";
 import { useVehicleDetail } from "@/hooks/fleet/useVehicleDetail";
+import { useVehiclePhotos } from "@/hooks/vehicle-profile/useVehiclePhotos";
+import { hasFeature } from "@/lib/plans/features";
 import { attentionNotes } from "@/lib/fleet/profile-sheet";
 import { tripNumbers } from "@/lib/vehicle-profile/trips";
 import type { Vehicle } from "@/lib/types";
 import SheetActions, { type SheetActionHandlers } from "./SheetActions";
 import SheetFacts from "./SheetFacts";
 import SheetHeader from "./SheetHeader";
+import SheetPhotoHeader from "./SheetPhotoHeader";
 import SheetTripCard from "./SheetTripCard";
 
 interface FleetProfileSheetProps {
@@ -29,10 +33,18 @@ function SheetBody({ listed, handlers }: { listed: Vehicle; handlers: SheetActio
   const vehicle = detail.vehicle ?? listed;
   const currentTrip = useMemo(() => tripNumbers(detail.bookings).currentTrip, [detail.bookings]);
   const notes = attentionNotes(vehicle);
+  const { photos } = useVehiclePhotos(listed.id);
 
   return (
     <>
-      <SheetHeader vehicle={vehicle} />
+      {photos && photos.length > 0 ? (
+        <SheetPhotoHeader vehicle={vehicle} photos={photos} gallery={hasFeature("car_gallery")} />
+      ) : (
+        <SheetHeader
+          vehicle={vehicle}
+          onAddPhotos={photos && !vehicle.is_archived ? () => handlers.onProfile("photos") : undefined}
+        />
+      )}
       {currentTrip && <SheetTripCard booking={currentTrip} />}
       {notes.length > 0 && (
         <ul className="mt-4 space-y-1.5 rounded-ui border border-warning-border bg-warning-bg px-3.5 py-3">
