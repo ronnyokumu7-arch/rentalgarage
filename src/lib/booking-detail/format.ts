@@ -29,6 +29,13 @@ export function dateTime(iso: string | null | undefined): string {
   return format(d, d.getFullYear() === new Date().getFullYear() ? "EEE d MMM, HH:mm" : "EEE d MMM yyyy, HH:mm");
 }
 
+/** "2027-07-15T10:00" in the device's time, for date/time inputs. */
+export function toLocalInput(iso: string): string {
+  const d = new Date(iso);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+
 /** Days charged; falls back to calendar days. */
 export function tripDays(b: Booking): number {
   if (b.billable_days) return b.billable_days;

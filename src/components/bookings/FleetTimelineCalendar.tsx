@@ -3,6 +3,7 @@
 import { TooltipBubble } from "@/components/ui/Tooltip";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { BOOKING_STATUS, statusOf } from "@/lib/status";
+import { canBeBooked } from "@/lib/bookings/onTime";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { format, isToday as checkIsToday, startOfDay, endOfDay, isBefore } from "date-fns";
 import {
@@ -273,7 +274,7 @@ export default function FleetTimelineCalendar({
             <div className="divide-y divide-[var(--color-surface-border)] bg-[var(--color-surface)] max-h-[28rem] overflow-y-auto custom-scrollbar relative">
               {filteredVehicles.map((vehicle) => {
                 const vehicleBookings = bookings.filter((b) => b.vehicle_id === vehicle.id);
-                const isLocked = vehicle.status !== "available";
+                const isLocked = !canBeBooked(vehicle);
                 const isSelected = vehicle.id === selectedVehicleId;
 
                 return (

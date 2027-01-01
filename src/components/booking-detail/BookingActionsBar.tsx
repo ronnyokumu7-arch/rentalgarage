@@ -119,6 +119,7 @@ export function useBookingButtons(props: Props | null): { stepButton: ReactNode;
     items.push({ icon: DownloadSimple, label: "Download contract", onClick: () => void actions.downloadContract() });
   }
   if (!archived && status === "active") {
+    items.push({ icon: ArrowCounterClockwise, label: "Undo start", onClick: () => void actions.undoStart() });
     items.push({ icon: StopCircle, label: "End trip early", onClick: () => actions.open("check_in"), danger: true });
   }
   if (!archived && notStarted) {

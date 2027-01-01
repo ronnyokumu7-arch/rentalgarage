@@ -3,14 +3,16 @@
 // and the Bookings, Clients and Fleet pages filter by the same rules when opened
 // from its "View all" links (?status=late, licence, service_due, insurance…), so
 // the widget and the filtered list always agree.
+import { pickupMissed } from "@/lib/bookings/onTime";
 import type { Booking, Client, Vehicle } from "@/lib/types";
 
 /** The categories, most urgent first (the widget opens on the first with items). */
-export type AttentionKind = "late" | "insurance" | "licences" | "refunds" | "service";
+export type AttentionKind = "late" | "pickups" | "insurance" | "licences" | "refunds" | "service";
 
 /** Status-filter values the list pages accept for these categories. */
 export const ATTENTION_FILTER = {
   late: "late",
+  pickups: "not_started",
   refunds: "refund_owed",
   licences: "licence_problem",
   service: "service_due",
@@ -77,6 +79,39 @@ export function lateReturns(bookings: Booking[], now = Date.now()): LateReturn[]
       ];
     })
     .sort((a, b) => b.late_minutes - a.late_minutes);
+}
+
+/* ── Pickups nobody started ─────────────────────────────────────────── */
+
+export interface MissedPickup {
+  id: number;
+  booking_number: string | null;
+  client_name: string | null;
+  client_phone: string | null;
+  vehicle_name: string | null;
+  vehicle_plate: string | null;
+  pickup_at: string;
+  late_minutes: number;
+}
+
+/** Bookings whose pickup time passed without the trip starting, newest first. */
+export function missedPickups(bookings: Booking[], now = Date.now()): MissedPickup[] {
+  return bookings
+    .filter((b) => pickupMissed(b, now))
+    .map((b) => {
+      const at = new Date(b.pickup_at ?? b.start_date);
+      return {
+        id: b.id,
+        booking_number: b.booking_number ?? null,
+        client_name: b.client_name ?? b.client?.full_name ?? null,
+        client_phone: b.client_phone ?? b.client?.phone ?? null,
+        vehicle_name: b.vehicle_name ?? (b.vehicle ? `${b.vehicle.make} ${b.vehicle.model}` : null),
+        vehicle_plate: b.vehicle_plate ?? b.vehicle?.plate_number ?? null,
+        pickup_at: at.toISOString(),
+        late_minutes: Math.floor((now - at.getTime()) / 60_000),
+      };
+    })
+    .sort((a, b) => a.late_minutes - b.late_minutes);
 }
 
 /* ── Service ────────────────────────────────────────────────────────── */

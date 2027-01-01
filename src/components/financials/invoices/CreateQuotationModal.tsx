@@ -14,6 +14,7 @@ import { useSessionDraft } from "@/hooks/useSessionDraft";
 import { copyText } from "@/lib/utils/clipboard";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import LocationInput from "@/components/ui/LocationInput";
+import { canBeBooked } from "@/lib/bookings/onTime";
 
 interface CreateQuotationModalProps {
   open: boolean;
@@ -72,9 +73,9 @@ export default function CreateQuotationModal({ open, onClose, onCreated }: Creat
     let cancelled = false;
     setLoadingVehicles(true);
     vehiclesApi
-      .list({ status: "available", page_size: 200 })
+      .list({ page_size: 200 })
       .then((items) => {
-        if (!cancelled) setVehicles(items);
+        if (!cancelled) setVehicles(items.filter(canBeBooked));
       })
       .catch(() => {
         if (!cancelled) toast.error(APP_MESSAGES.toastCouldNotLoadAvailableVehicles);
@@ -252,21 +253,11 @@ export default function CreateQuotationModal({ open, onClose, onCreated }: Creat
           </label>
           <label>
             <span className={labelClass}>Pickup location</span>
-            <LocationInput
-              maxLength={255}
-              value={pickupLocation}
-              onChange={setPickupLocation}
-              className={inputClass}
-            />
+            <LocationInput maxLength={255} value={pickupLocation} onChange={setPickupLocation} className={inputClass} />
           </label>
           <label>
             <span className={labelClass}>Return location</span>
-            <LocationInput
-              maxLength={255}
-              value={returnLocation}
-              onChange={setReturnLocation}
-              className={inputClass}
-            />
+            <LocationInput maxLength={255} value={returnLocation} onChange={setReturnLocation} className={inputClass} />
           </label>
         </div>
 

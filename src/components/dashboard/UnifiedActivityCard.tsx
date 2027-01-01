@@ -87,6 +87,8 @@ const TONE: Record<string, StatusTone> = {
   vehicle_insurance_expiring: "danger",
   vehicle_returned: "warning",
   trip_overdue: "warning",
+  pickup_not_started: "warning",
+  trip_start_undone: "neutral",
   trip_ending_today: "warning",
   vehicle_rented: "info",
   mileage_due: "info",
@@ -119,6 +121,8 @@ const ICON: Record<string, Icon> = {
   dl_expired: ShieldAlert,
   vehicle_insurance_expiring: FileWarning,
   trip_overdue: AlertTriangle,
+  pickup_not_started: AlertTriangle,
+  trip_start_undone: Calendar,
   trip_ending_today: AlertTriangle,
   mileage_due: Speedometer,
 };

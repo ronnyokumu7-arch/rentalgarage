@@ -10,7 +10,8 @@ import { listPrice } from "@/lib/booking-detail/money";
 import { getBookingActions, type BookingActionsContext } from "./getBookingActions";
 import { flexCol } from "@/components/ui/tableColumns";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { statusOf, BOOKING_STATUS, AVATAR_TONE } from "@/lib/status";
+import { AVATAR_TONE } from "@/lib/status";
+import { bookingStatus } from "@/lib/bookings/onTime";
 import TableLink from "@/components/ui/TableLink";
 import { format } from "date-fns";
 
@@ -84,7 +85,7 @@ export default function BookingsListDesktop({
       cell: ({ row }: { row: { original: Booking } }) => {
         const booking = row.original;
         // The avatar takes the booking status colour, the same as its Status label.
-        const status = statusOf(BOOKING_STATUS, booking.status);
+        const status = bookingStatus(booking);
         return (
           <div className="flex items-center gap-3 min-w-0">
             <div
@@ -156,7 +157,7 @@ export default function BookingsListDesktop({
       cell: ({ row }: { row: { original: Booking } }) => (
         // A flex box centres it: on its own the label lines up by its icon's bottom and sits high.
         <div className="flex items-center">
-          <StatusBadge look="label" {...statusOf(BOOKING_STATUS, row.original.status)} />
+          <StatusBadge look="label" {...bookingStatus(row.original)} />
         </div>
       ),
     },

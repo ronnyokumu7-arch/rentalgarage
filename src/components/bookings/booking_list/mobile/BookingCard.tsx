@@ -22,7 +22,8 @@ import type { Booking, Client, Vehicle } from "@/lib/types";
 import { listPrice } from "@/lib/booking-detail/money";
 import type { BookingPaymentPill } from "./types";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { AVATAR_TONE, BOOKING_STATUS, statusOf } from "@/lib/status";
+import { AVATAR_TONE } from "@/lib/status";
+import { bookingStatus } from "@/lib/bookings/onTime";
 
 interface BookingCardProps {
   item: Booking;
@@ -65,7 +66,7 @@ export default function BookingCard({
     el?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, []);
 
-  const status = statusOf(BOOKING_STATUS, item.status);
+  const status = bookingStatus(item);
   const clientName = getClientDisplayName(client?.full_name) || `Client #${item.client_id}`;
   const phone = client?.phone ? displayPhone(client.phone) : null;
   const waNumber = getWhatsAppNumber(client?.phone);

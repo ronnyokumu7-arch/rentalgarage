@@ -11,6 +11,7 @@ import { format } from "date-fns";
 import {
   WarningCircle,
   Clock,
+  CalendarX,
   ShieldWarning,
   IdentificationCard,
   ArrowUUpLeft,
@@ -74,6 +75,25 @@ function buildCategories(alerts: NeedsAttentionData): Category[] {
         urgency: lateBy(b.late_minutes),
         headline: b.client_name ?? "Client",
         detail: join(b.vehicle_name, b.vehicle_plate, `due ${format(new Date(b.due_at), "d MMM, HH:mm")}`),
+        person: { phone: b.client_phone },
+        callPhone: b.client_phone,
+      })),
+    },
+    {
+      id: "pickups",
+      label: "Pickups",
+      icon: CalendarX,
+      page: "Bookings",
+      href: `/dashboard/bookings?status=${ATTENTION_FILTER.pickups}`,
+      rows: alerts.pickups.map((b) => ({
+        key: `pickup-${b.id}`,
+        href: `/dashboard/bookings/${b.id}`,
+        tone: "warning",
+        icon: CalendarX,
+        title: "Trip not started",
+        urgency: lateBy(b.late_minutes),
+        headline: b.client_name ?? "Client",
+        detail: join(b.vehicle_name, b.vehicle_plate, `pickup ${format(new Date(b.pickup_at), "d MMM, HH:mm")}`),
         person: { phone: b.client_phone },
         callPhone: b.client_phone,
       })),
@@ -209,7 +229,7 @@ export default function NeedsAttentionWidget({ alerts }: { alerts: NeedsAttentio
           </span>
           <p className="text-sm font-bold text-ink-primary">Nothing needs you right now.</p>
           <p className="mt-1 text-xs text-ink-muted">
-            Late returns, refunds, licences, insurance and service show here.
+            Late returns, missed pickups, refunds, licences, insurance and service show here.
           </p>
         </div>
       ) : (

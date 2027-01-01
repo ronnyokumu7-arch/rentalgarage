@@ -99,7 +99,7 @@ export function handoverReadiness(
     label: "Car is free",
     detail: r.vehicle_available
       ? "The car is available for this trip."
-      : "The car isn't available (rented, in the garage or not active yet).",
+      : "The car isn't here yet: it's on another trip, in the garage or not active.",
     done: r.vehicle_available,
     fixHref: `/dashboard/fleet/${booking.vehicle_id}`,
     fixLabel: "Open the car",

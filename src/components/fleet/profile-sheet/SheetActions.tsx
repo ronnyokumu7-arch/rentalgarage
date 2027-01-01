@@ -102,15 +102,22 @@ export default function SheetActions({
         </Button>
       );
     if (onTrip)
-      return currentTrip ? (
-        <Button
-          fullWidth
-          trailing={<ArrowRight size={16} weight="bold" aria-hidden="true" />}
-          onClick={() => h.onViewTrip(currentTrip)}
-        >
-          View trip
-        </Button>
-      ) : null;
+      return (
+        <div className="space-y-2">
+          {currentTrip && (
+            <Button
+              fullWidth
+              trailing={<ArrowRight size={16} weight="bold" aria-hidden="true" />}
+              onClick={() => h.onViewTrip(currentTrip)}
+            >
+              View trip
+            </Button>
+          )}
+          <PrimaryActionButton fullWidth icon={CalendarPlus} menu={h.bookingOptions}>
+            Book for later dates
+          </PrimaryActionButton>
+        </div>
+      );
     return (
       <PrimaryActionButton fullWidth icon={CalendarPlus} menu={h.bookingOptions}>
         Book this car

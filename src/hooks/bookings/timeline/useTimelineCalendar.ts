@@ -4,6 +4,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { addDays, subDays, startOfDay, differenceInDays } from "date-fns";
 import { Booking, Vehicle, Client } from "@/lib/types";
+import { canBeBooked } from "@/lib/bookings/onTime";
 
 interface UseTimelineCalendarProps {
   bookings: Booking[];
@@ -71,7 +72,7 @@ export function useTimelineCalendar({
 
   const isVehicleUnavailable = (vehicleId: number): boolean => {
     const vehicle = normalizedVehicles.find((v) => v.id === vehicleId);
-    return !vehicle || vehicle.status !== "available";
+    return !vehicle || !canBeBooked(vehicle);
   };
 
   const resetSchedulingState = () => {

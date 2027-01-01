@@ -14,6 +14,7 @@ import { useAuth } from "@/context/auth-context";
 import { useSessionDraft } from "@/hooks/useSessionDraft";
 import type { Client, Vehicle, ServiceType, PricingResult, ServiceDefinition, DriverListItem } from "@/lib/types";
 import { phoneMatches } from "@/lib/phone";
+import { canBeBooked } from "@/lib/bookings/onTime";
 
 /** Opened from a car's or client's page: that car/client is already chosen. */
 export interface NewBookingPrefill {
@@ -112,7 +113,7 @@ export function useNewBooking(prefill?: NewBookingPrefill) {
   // ─── Vehicle filtering ──────────────────────────────────────────────────
   const filteredVehicles = useMemo(() => {
     const bookable = vehicles.filter((vehicle) => {
-      if (!formData.is_past_booking) return vehicle.status === "available" && !vehicle.is_archived;
+      if (!formData.is_past_booking) return canBeBooked(vehicle);
       if (formData.historical_is_returned) return true;
       return !vehicle.is_archived && (vehicle.status === "available" || vehicle.status === "rented");
     });

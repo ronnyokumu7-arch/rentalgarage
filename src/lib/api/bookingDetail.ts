@@ -220,6 +220,8 @@ export interface CheckInInput {
   charges: ChargeInput[];
   note?: string;
   early_end_reason?: EarlyEndReason;
+  /** A late car: when it really came back. Left out: now. */
+  returned_at?: string;
 }
 
 export interface BookingOverview {
@@ -261,6 +263,8 @@ export const bookingDetailApi = {
   /** Start the trip. `pickupMileage` left out: the car's last reading is used. */
   start: (id: number, bypassHandover = false, pickupMileage?: number) =>
     post(`/bookings/${id}/activate`, { bypass_handover: bypassHandover, pickup_mileage: pickupMileage }),
+  /** The trip was started by mistake: back to confirmed, car available again. */
+  undoStart: (id: number) => post(`/bookings/${id}/undo-start`),
   complete: (id: number) => post(`/bookings/${id}/complete`),
   /** Cancel and settle the money. `fee` left out: the agency's rule decides.
    * `refund`: how much of any overpayment goes back (required when the client overpaid). */
@@ -282,7 +286,7 @@ export const bookingDetailApi = {
   applyEdit: (id: number, change: BookingUpdate) =>
     apiClient.patch<Booking>(`/bookings/${id}`, change, quiet).then((r) => r.data),
   /** What checking the car in would do. Nothing is saved. */
-  checkInQuote: (id: number, input: Omit<CheckInInput, "note" | "early_end_reason">) =>
+  checkInQuote: (id: number, input: Omit<CheckInInput, "note" | "early_end_reason" | "returned_at">) =>
     apiClient.post<CheckInQuote>(`/bookings/${id}/check-in/quote`, input, quiet).then((r) => r.data),
   /** Return the car (if still out) and check it in: mileage, extra charges, deposit. */
   checkIn: (id: number, input: CheckInInput) =>

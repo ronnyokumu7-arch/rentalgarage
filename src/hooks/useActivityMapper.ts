@@ -174,6 +174,8 @@ export function useActivityMapper() {
         "restore_booking",
         "trip_ending_today",
         "trip_overdue",
+        "pickup_not_started",
+        "trip_start_undone",
       ].includes(type)
     ) {
       return {

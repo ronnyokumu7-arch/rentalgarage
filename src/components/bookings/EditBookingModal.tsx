@@ -20,6 +20,7 @@ import { vehiclesApi } from "@/lib/api/vehicles";
 import toast from "@/lib/notifications";
 import type { Booking, BookingUpdate, Client, DriverListItem, Vehicle } from "@/lib/types";
 import LocationInput from "@/components/ui/LocationInput";
+import { canBeBooked } from "@/lib/bookings/onTime";
 
 interface EditBookingModalProps {
   booking: Booking;
@@ -98,9 +99,7 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
   const selectableVehicles = useMemo(() => {
     const current = vehicles.find((vehicle) => vehicle.id === booking.vehicle_id);
     return vehicles
-      .filter(
-        (vehicle) => vehicle.id === booking.vehicle_id || (!vehicle.is_archived && vehicle.status === "available")
-      )
+      .filter((vehicle) => vehicle.id === booking.vehicle_id || canBeBooked(vehicle))
       .concat(current && !vehicles.some((vehicle) => vehicle.id === current.id) ? [current] : []);
   }, [booking.vehicle_id, vehicles]);
 

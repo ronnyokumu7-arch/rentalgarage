@@ -2,6 +2,7 @@
 // The one thing to do next on a booking, shown as the main button.
 import type { BookingOverview } from "@/lib/api/bookingDetail";
 import { endsEarly } from "@/lib/bookings/earlyEnd";
+import { isLate, pickupMissed } from "@/lib/bookings/onTime";
 import { dateTime, returnAt } from "@/lib/booking-detail/format";
 import { formatMoney } from "@/lib/fleet/constants";
 import type { BookingMoney } from "@/lib/booking-detail/money";
@@ -84,7 +85,7 @@ export function nextStep(
         return { key: "open_client", label: "Open client", why: "The client's account isn't active." };
       }
       if (blockers.includes("vehicle")) {
-        return { key: "open_car", label: "Open car", why: "The car isn't available for this trip." };
+        return { key: "open_car", label: "Open car", why: "The car is still out on another trip, or in the garage." };
       }
       return blockers.includes("handover")
         ? {
@@ -95,15 +96,19 @@ export function nextStep(
         : {
             key: "start",
             label: "Start trip",
-            why: "Everything is ready. Start the trip when the client collects the car.",
+            why: pickupMissed(booking)
+              ? "The pickup time has passed. Start the trip if the client has the car, or cancel it as a no-show."
+              : "Everything is ready. Start the trip when the client collects the car.",
           };
     case "active":
       return {
         key: "check_in",
         label: "Return the car",
-        why: endsEarly(booking)
-          ? `Due back ${dateTime(returnAt(booking))}. If it comes back sooner, return it and choose a reason.`
-          : "When the car is back, record its mileage, any extra charges and the deposit.",
+        why: isLate(booking)
+          ? `The car was due back ${dateTime(returnAt(booking))}. Return it, or use Change dates if the client is keeping it longer.`
+          : endsEarly(booking)
+            ? `Due back ${dateTime(returnAt(booking))}. If it comes back sooner, return it and choose a reason.`
+            : "When the car is back, record its mileage, any extra charges and the deposit.",
       };
     case "completed":
       return money.state === "owes"

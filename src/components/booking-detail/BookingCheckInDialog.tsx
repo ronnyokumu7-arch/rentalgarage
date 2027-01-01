@@ -17,8 +17,9 @@ import type { BookingActions, FormFailure } from "@/hooks/booking-detail/useBook
 import { getApiErrorMessage } from "@/lib/api-error";
 import { bookingDetailApi, type ChargeInput, type ChargeKind, type CheckInQuote } from "@/lib/api/bookingDetail";
 import { CHARGE_OPTIONS } from "@/lib/booking-detail/charges";
-import { clientName } from "@/lib/booking-detail/format";
+import { clientName, dateTime, returnAt, toLocalInput } from "@/lib/booking-detail/format";
 import { EARLY_END_OPTIONS } from "@/lib/bookings/earlyEnd";
+import { isLate } from "@/lib/bookings/onTime";
 import { formatMoney } from "@/lib/fleet/constants";
 import type { Booking, EarlyEndReason } from "@/lib/types";
 import { km } from "@/lib/km";
@@ -176,6 +177,8 @@ export default function BookingCheckInDialog({ booking, actions }: { booking: Bo
   const [nextKey, setNextKey] = useState(1);
   const [reason, setReason] = useState<EarlyEndReason | "">("");
   const [note, setNote] = useState("");
+  /** A late car: when it came back, in the device's time. */
+  const [returnedAt, setReturnedAt] = useState("");
   const [quote, setQuote] = useState<CheckInQuote | null>(null);
   const [quoting, setQuoting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -187,6 +190,7 @@ export default function BookingCheckInDialog({ booking, actions }: { booking: Bo
     setRows([]);
     setReason("");
     setNote("");
+    setReturnedAt(toLocalInput(new Date().toISOString()));
     setQuote(null);
     setProblem(null);
     setFailure(null);
@@ -229,11 +233,16 @@ export default function BookingCheckInDialog({ booking, actions }: { booking: Bo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, key, booking.id]);
 
+  const late = isLate(booking);
+  const agreed = toLocalInput(returnAt(booking));
+  // Local date-times compare as text. The server checks the time again.
+  const returnedAtValid = !late || (returnedAt >= agreed && returnedAt <= toLocalInput(new Date().toISOString()));
   const needsReason = Boolean(quote?.needs_early_reason);
   const noteRequired = needsReason && reason === "other";
   const chosenReason = EARLY_END_OPTIONS.find((o) => o.value === reason);
   const ready =
     readingValid &&
+    returnedAtValid &&
     rowsValid &&
     Boolean(quote) &&
     !quoting &&
@@ -262,6 +271,7 @@ export default function BookingCheckInDialog({ booking, actions }: { booking: Bo
       charges,
       note: note.trim() || undefined,
       early_end_reason: needsReason && reason ? reason : undefined,
+      returned_at: late ? new Date(returnedAt).toISOString() : undefined,
     });
     if (result) setFailure(result);
   };
@@ -292,6 +302,23 @@ export default function BookingCheckInDialog({ booking, actions }: { booking: Bo
           error={readingError}
           hint={pickup !== null ? `It went out at ${km(pickup)}.` : "As shown on the dashboard."}
         />
+
+        {late && (
+          <TextField
+            label="When did it come back?"
+            required
+            type="datetime-local"
+            min={agreed}
+            max={toLocalInput(new Date().toISOString())}
+            value={returnedAt}
+            onChange={(e) => setReturnedAt(e.target.value)}
+            error={
+              failure?.fieldErrors?.returned_at ??
+              (returnedAtValid ? undefined : "Choose a time from the agreed return until now.")
+            }
+            hint={`It was due back ${dateTime(returnAt(booking))}. Change this if it came back earlier than now.`}
+          />
+        )}
 
         {needsReason && (
           <SelectField

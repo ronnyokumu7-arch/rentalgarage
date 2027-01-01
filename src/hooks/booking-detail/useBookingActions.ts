@@ -143,6 +143,21 @@ export function useBookingActions(
         "We couldn't start this trip."
       ),
 
+    /** The client never took the car: back to confirmed. */
+    undoStart: async () => {
+      const sure = await confirmAction(
+        "Undo the start of this trip? Use this when the client never took the car. The booking goes back to confirmed and the car is available again. You can then start it later or cancel it as a no-show.",
+        { confirmLabel: "Undo start" }
+      );
+      if (!sure) return false;
+      return run(
+        "undo_start",
+        () => bookingDetailApi.undoStart(id),
+        "Start undone. The booking is confirmed again.",
+        "We couldn't undo the start."
+      );
+    },
+
     /** Return the car (if still out) and check it in. Returns why it failed, for the form. */
     checkIn: (input: CheckInInput): Promise<FormFailure | null> =>
       submitForm(

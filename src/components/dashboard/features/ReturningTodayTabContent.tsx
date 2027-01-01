@@ -214,10 +214,13 @@ export default function ReturningTodayTabContent({
                     View Trip
                   </button>
                   <button
-                    onClick={() => handleComplete(booking.id)}
+                    onClick={() =>
+                      // A late car: its page asks when it really came back.
+                      overdue ? router.push(`/dashboard/bookings/${booking.id}`) : handleComplete(booking.id)
+                    }
                     className="px-2.5 py-1 rounded-ui text-2xs font-bold text-success-text hover:bg-success-bg transition-colors"
                   >
-                    Mark Returned
+                    {overdue ? "Return the car" : "Mark Returned"}
                   </button>
                   <button
                     onClick={() => handleCancel(booking.id)}
@@ -280,10 +283,11 @@ function ReturningRentalMenu({ bookingId, isOverdue, onAction, onView }: Returni
     },
     {
       kind: "action",
-      label: "Mark as Returned",
+      label: isOverdue ? "Return the car" : "Mark as Returned",
       icon: CheckCircle2,
       tone: "success",
-      onClick: handleComplete,
+      // A late car: its page asks when it really came back.
+      onClick: isOverdue ? onView : handleComplete,
     },
     {
       kind: "action",

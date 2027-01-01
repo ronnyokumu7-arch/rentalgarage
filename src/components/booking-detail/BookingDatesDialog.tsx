@@ -19,16 +19,9 @@ import Spinner from "@/components/ui/Spinner";
 import type { BookingActions, FormFailure } from "@/hooks/booking-detail/useBookingActions";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { bookingDetailApi, type ChangeQuote, type DateChange, type OverviewContract } from "@/lib/api/bookingDetail";
-import { dateTime, dayCount, pickupAt, returnAt } from "@/lib/booking-detail/format";
+import { dateTime, dayCount, pickupAt, returnAt, toLocalInput } from "@/lib/booking-detail/format";
 import { formatMoney } from "@/lib/fleet/constants";
 import type { Booking } from "@/lib/types";
-
-/** "2027-07-15T10:00" in the device's time, for date/time inputs. */
-function toLocalInput(iso: string): string {
-  const d = new Date(iso);
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0, 16);
-}
 
 const toIso = (local: string) => new Date(local).toISOString();
 

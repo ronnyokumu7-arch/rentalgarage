@@ -18,7 +18,7 @@ import { useRememberedList } from "@/hooks/useRememberedList";
 import { recallPage } from "@/lib/page-memory";
 import { phoneMatches } from "@/lib/phone";
 import { copyText } from "@/lib/utils/clipboard";
-import { lateReturns } from "@/lib/attention/rules";
+import { lateReturns, missedPickups } from "@/lib/attention/rules";
 import { useOwedRefunds } from "@/hooks/dashboard/useOwedRefunds";
 
 export type ViewMode = "active" | "vault";
@@ -115,17 +115,19 @@ export function useBookingsList() {
     [bookings]
   );
 
-  // Needs Attention groups (same rules as the Dashboard): "late" and "refund_owed".
+  // Needs Attention groups (same rules as the Dashboard): "late", "not_started" and "refund_owed".
   const { refunds } = useOwedRefunds();
   const lateIds = useMemo(() => new Set(lateReturns(bookings).map((b) => b.id)), [bookings]);
+  const pickupIds = useMemo(() => new Set(missedPickups(bookings).map((b) => b.id)), [bookings]);
   const refundIds = useMemo(() => new Set(refunds.map((r) => r.booking_id)), [refunds]);
   const attentionOptions = useMemo(
     () =>
       [
         { label: "Late return", value: "late", count: lateIds.size },
+        { label: "Not started", value: "not_started", count: pickupIds.size },
         { label: "Refund owed", value: "refund_owed", count: refundIds.size },
       ].filter((o) => o.count > 0 || statusFilter === o.value),
-    [lateIds, refundIds, statusFilter]
+    [lateIds, pickupIds, refundIds, statusFilter]
   );
 
   const filteredBookings = useMemo(() => {
@@ -137,6 +139,8 @@ export function useBookingsList() {
     }
     if (statusFilter === "late") {
       result = result.filter((b) => lateIds.has(b.id));
+    } else if (statusFilter === "not_started") {
+      result = result.filter((b) => pickupIds.has(b.id));
     } else if (statusFilter === "refund_owed") {
       result = result.filter((b) => refundIds.has(b.id));
     } else if (statusFilter) {
@@ -169,7 +173,7 @@ export function useBookingsList() {
       });
     }
     return sortBookingsForList(result);
-  }, [bookings, view, statusFilter, search, lateIds, refundIds]);
+  }, [bookings, view, statusFilter, search, lateIds, pickupIds, refundIds]);
 
   const paginatedBookings = useMemo(() => {
     const start = (currentPage - 1) * pageSize;

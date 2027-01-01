@@ -16,10 +16,12 @@ import {
   insuranceAlerts,
   lateReturns,
   licenceAlerts,
+  missedPickups,
   serviceDue as serviceDueRule,
   type InsuranceAlert,
   type LateReturn,
   type LicenceAlert,
+  type MissedPickup,
   type ServiceDue,
 } from "@/lib/attention/rules";
 import { useOwedRefunds } from "@/hooks/dashboard/useOwedRefunds";
@@ -35,6 +37,8 @@ export interface NeedsAttentionData {
   refundsOwed: OwedRefund[];
   serviceDue: ServiceDue[];
   lateReturns: LateReturn[];
+  /** Pickups that passed without the trip starting. */
+  pickups: MissedPickup[];
   licences: LicenceAlert[];
   insurance: InsuranceAlert[];
   totalCount: number;
@@ -124,15 +128,18 @@ export function useNeedsAttention(): NeedsAttentionData {
 
   const serviceDue = useMemo(() => serviceDueRule(vehicles), [vehicles]);
   const late = useMemo(() => lateReturns(bookings), [bookings]);
+  const pickups = useMemo(() => missedPickups(bookings), [bookings]);
   const licences = useMemo(() => licenceAlerts(clients, bookings), [clients, bookings]);
   const insurance = useMemo(() => insuranceAlerts(vehicles), [vehicles]);
 
-  const totalCount = refundsOwed.length + serviceDue.length + late.length + licences.length + insurance.length;
+  const totalCount =
+    refundsOwed.length + serviceDue.length + late.length + pickups.length + licences.length + insurance.length;
 
   return {
     refundsOwed,
     serviceDue,
     lateReturns: late,
+    pickups,
     licences,
     insurance,
     totalCount,

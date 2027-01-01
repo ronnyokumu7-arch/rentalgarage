@@ -19,7 +19,7 @@ import {
   tripDays,
 } from "@/lib/booking-detail/format";
 import { formatPlate } from "@/lib/fleet/constants";
-import { BOOKING_STATUS, statusOf } from "@/lib/status";
+import { bookingStatus } from "@/lib/bookings/onTime";
 import type { Booking } from "@/lib/types";
 
 function BrandCover() {
@@ -78,7 +78,7 @@ export default function BookingHero({ booking, cover, stepButton, menu }: Props)
           </p>
           <div className="flex flex-wrap justify-end gap-2">
             <span className="rounded-full bg-surface p-0.5 shadow-card">
-              <StatusBadge {...statusOf(BOOKING_STATUS, booking.status)} size="md" />
+              <StatusBadge {...bookingStatus(booking)} size="md" />
             </span>
             {booking.is_archived && (
               <span className="rounded-full bg-surface p-0.5 shadow-card">

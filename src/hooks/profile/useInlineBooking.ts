@@ -1,5 +1,6 @@
 import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { confirmAction } from "@/lib/utils/confirmAction";
+import { canBeBooked } from "@/lib/bookings/onTime";
 // src/hooks/profile/useInlineBooking.ts
 import { useState, useEffect } from "react";
 import { bookingsApi } from "@/lib/api/bookings";
@@ -72,7 +73,7 @@ export function useInlineBooking(booking: Booking) {
         .list({ include_archived: false })
         .then((data) => {
           const current = data.find((v) => v.id === booking.vehicle_id);
-          const others = data.filter((v) => v.status === "available" && v.id !== booking.vehicle_id);
+          const others = data.filter((v) => canBeBooked(v) && v.id !== booking.vehicle_id);
           setAvailableVehicles([current, ...others].filter(Boolean) as Vehicle[]);
         })
         .catch(console.error);
