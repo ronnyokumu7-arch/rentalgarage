@@ -14,9 +14,10 @@ interface ViewerControlsProps {
   visible: boolean;
   onBack: () => void;
   onPick: (index: number) => void;
+  sign?: (src: string) => Promise<string | null>;
 }
 
-export default function ViewerControls({ photos, index, title, visible, onBack, onPick }: ViewerControlsProps) {
+export default function ViewerControls({ photos, index, title, visible, onBack, onPick, sign }: ViewerControlsProps) {
   const many = photos.length > 1;
   const fade = `transition-opacity duration-200 ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`;
 
@@ -59,7 +60,7 @@ export default function ViewerControls({ photos, index, title, visible, onBack, 
                   i === index ? "opacity-100 ring-2 ring-white" : "opacity-50 hover:opacity-80"
                 }`}
               >
-                <SecureImage src={p.url} alt="" className="h-full w-full object-cover" />
+                <SecureImage sign={sign} src={p.url} alt="" className="h-full w-full object-cover" />
               </button>
             ))}
           </div>

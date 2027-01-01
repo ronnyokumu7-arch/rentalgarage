@@ -6,9 +6,10 @@
 // while open).
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Warning } from "@phosphor-icons/react/ssr";
 import BottomSheet from "@/components/ui/BottomSheet";
+import ShareCarSheet from "@/components/fleet/share/ShareCarSheet";
 import { useVehicleDetail } from "@/hooks/fleet/useVehicleDetail";
 import { useVehiclePhotos } from "@/hooks/vehicle-profile/useVehiclePhotos";
 import { hasFeature } from "@/lib/plans/features";
@@ -34,15 +35,20 @@ function SheetBody({ listed, handlers }: { listed: Vehicle; handlers: SheetActio
   const currentTrip = useMemo(() => tripNumbers(detail.bookings).currentTrip, [detail.bookings]);
   const notes = attentionNotes(vehicle);
   const { photos } = useVehiclePhotos(listed.id);
+  const [sharing, setSharing] = useState(false);
+  // Active cars only, the same rule the server checks (insurance is checked there too).
+  const shareable = !vehicle.is_archived && ["available", "rented", "maintenance"].includes(vehicle.status);
+  const onShare = shareable && hasFeature("car_share_link") ? () => setSharing(true) : undefined;
 
   return (
     <>
       {photos && photos.length > 0 ? (
-        <SheetPhotoHeader vehicle={vehicle} photos={photos} gallery={hasFeature("car_gallery")} />
+        <SheetPhotoHeader vehicle={vehicle} photos={photos} gallery={hasFeature("car_gallery")} onShare={onShare} />
       ) : (
         <SheetHeader
           vehicle={vehicle}
           onAddPhotos={photos && !vehicle.is_archived ? () => handlers.onProfile("photos") : undefined}
+          onShare={onShare}
         />
       )}
       {currentTrip && <SheetTripCard booking={currentTrip} />}
@@ -58,6 +64,7 @@ function SheetBody({ listed, handlers }: { listed: Vehicle; handlers: SheetActio
       )}
       <SheetFacts vehicle={vehicle} />
       <SheetActions vehicle={vehicle} currentTrip={currentTrip} handlers={handlers} />
+      <ShareCarSheet vehicle={sharing ? vehicle : null} coverUrl={photos?.[0]?.url} onClose={() => setSharing(false)} />
     </>
   );
 }

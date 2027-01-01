@@ -32,6 +32,8 @@ interface PhotoViewerProps {
   originRect?: DOMRect | null;
   /** Called as the photo changes, so the page can follow along behind. */
   onIndexChange?: (index: number) => void;
+  /** How to get a viewable link (see SecureImage). Public pages pass plain addresses through. */
+  sign?: (src: string) => Promise<string | null>;
   onClose: () => void;
 }
 
@@ -46,6 +48,7 @@ function ViewerBody({
   title,
   originRect,
   onIndexChange,
+  sign,
   onClose,
 }: PhotoViewerProps & { startIndex: number }) {
   const [index, setIndex] = useState(startIndex);
@@ -122,6 +125,7 @@ function ViewerBody({
                   style={i === index ? { transform: stage, opacity: open || phase === "closing" ? 1 : 0.6 } : undefined}
                 >
                   <SecureImage
+                    sign={sign}
                     src={p.url}
                     alt={`${title}, photo ${i + 1} of ${photos.length}`}
                     className="max-h-full max-w-full object-contain"
@@ -142,6 +146,7 @@ function ViewerBody({
           visible={controls && open && dragY === 0}
           onBack={requestClose}
           onPick={goTo}
+          sign={sign}
         />
       </div>
     </OverlayPortal>

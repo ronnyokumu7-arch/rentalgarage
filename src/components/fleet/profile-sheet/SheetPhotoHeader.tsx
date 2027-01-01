@@ -8,6 +8,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { ShareNetwork } from "@phosphor-icons/react/ssr";
 import SecureImage from "@/components/ui/SecureImage";
 import PhotoViewer from "@/components/ui/photo-viewer/PhotoViewer";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -22,9 +23,11 @@ interface SheetPhotoHeaderProps {
   photos: VehiclePhoto[];
   /** All photos, swiping and full screen; otherwise the cover only. */
   gallery: boolean;
+  /** Opens "Share this car" (a paid feature); no button when not given. */
+  onShare?: () => void;
 }
 
-export default function SheetPhotoHeader({ vehicle, photos, gallery }: SheetPhotoHeaderProps) {
+export default function SheetPhotoHeader({ vehicle, photos, gallery, onShare }: SheetPhotoHeaderProps) {
   const shown = gallery ? photos : photos.slice(0, 1);
   const [index, setIndex] = useState(0);
   const [viewing, setViewing] = useState<number | null>(null);
@@ -88,11 +91,23 @@ export default function SheetPhotoHeader({ vehicle, photos, gallery }: SheetPhot
         size="sm"
         className="pointer-events-none absolute left-3 top-3 bg-surface/90 backdrop-blur"
       />
-      {shown.length > 1 && (
-        <span className="pointer-events-none absolute right-3 top-3 rounded-ui bg-black/45 px-2 py-0.5 text-2xs font-semibold tabular-nums text-white backdrop-blur">
-          {index + 1} / {shown.length}
-        </span>
-      )}
+      <div className="absolute right-3 top-3 flex items-center gap-2">
+        {shown.length > 1 && (
+          <span className="pointer-events-none rounded-ui bg-black/45 px-2 py-0.5 text-2xs font-semibold tabular-nums text-white backdrop-blur">
+            {index + 1} / {shown.length}
+          </span>
+        )}
+        {onShare && (
+          <button
+            type="button"
+            onClick={onShare}
+            aria-label="Share this car"
+            className="rounded-full bg-black/45 p-2 text-white backdrop-blur transition-colors hover:bg-black/60 active:scale-95"
+          >
+            <ShareNetwork size={16} weight="bold" aria-hidden="true" />
+          </button>
+        )}
+      </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 px-3.5 pb-3">
         {/* A <p>, not a heading: headings are locked to the page's text colour. */}

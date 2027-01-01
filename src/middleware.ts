@@ -15,6 +15,7 @@ const PUBLIC_ROUTES = [
   "/invoice/",
   "/commission/pay",
   "/portal/", // ✅ Public quotation portal (token links)
+  "/car/", // Shared car pages (anyone with the link)
   "/client/login", // ✅ Client portal login
   "/client/setup", // ✅ Client portal first-time setup
 ];
