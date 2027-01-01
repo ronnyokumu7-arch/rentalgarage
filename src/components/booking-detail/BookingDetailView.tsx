@@ -3,12 +3,14 @@
 // action in one place. Pieces live in this folder; logic in hooks/booking-detail.
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ListChecks } from "@phosphor-icons/react";
 import { useBookingButtons } from "@/components/booking-detail/BookingActionsBar";
 import BookingContractCard from "@/components/booking-detail/BookingContractCard";
 import BookingDialogs from "@/components/booking-detail/BookingDialogs";
+import BookingGiveBackDialog from "@/components/booking-detail/BookingGiveBackDialog";
 import BookingHero from "@/components/booking-detail/BookingHero";
 import BookingHistoryCard from "@/components/booking-detail/BookingHistoryCard";
 import BookingKeyNumbers from "@/components/booking-detail/BookingKeyNumbers";
@@ -20,22 +22,40 @@ import BookingTripCard from "@/components/booking-detail/BookingTripCard";
 import ChecklistCard from "@/components/my-profile/ChecklistCard";
 import { useBookingActions, type BookingDialog } from "@/hooks/booking-detail/useBookingActions";
 import { useBookingDetail } from "@/hooks/booking-detail/useBookingDetail";
+import { useGiveBack } from "@/hooks/booking-detail/useGiveBack";
 import { bookingMoney } from "@/lib/booking-detail/money";
 import { nextStep } from "@/lib/booking-detail/nextStep";
 import { handoverReadiness, showsHandoverChecklist } from "@/lib/booking-detail/readiness";
 import { bookingStages } from "@/lib/booking-detail/stage";
+import toast from "@/lib/notifications";
 
 export default function BookingDetailView({ bookingId }: { bookingId: number }) {
   // Live updates pause while a window is open, so nothing changes under the person typing.
   const dialogState = useState<BookingDialog | null>(null);
+  const giveBackState = useState(false);
   const { booking, setBooking, overview, overviewFailed, missing, cover, reload } = useBookingDetail(
     bookingId,
-    Boolean(dialogState[0])
+    Boolean(dialogState[0]) || giveBackState[0]
   );
   const money = booking ? bookingMoney(booking, overview) : null;
   const actions = useBookingActions(booking, overview, money, reload, dialogState);
   const readiness = booking && money ? handoverReadiness(booking, overview, money) : null;
   const step = booking && money ? nextStep(booking, overview, money, actions.canRefund) : null;
+  const giveBack = useGiveBack(bookingId, money?.currency ?? "KES", reload, giveBackState);
+  useRefundFromLink(booking !== null && money !== null && (overview !== null || overviewFailed), () => {
+    if (!actions.canRefund) return toast("Only the agency owner or an admin can record a refund.");
+    if (overviewFailed)
+      return toast.error("We couldn't load this booking's money, so the refund can't open. Please try again.");
+    if (money && money.refundOwed > 0) return actions.open("record_refund");
+    // Paid in full: money can still go back, with the price lowered to match.
+    if (money && money.clientOwes <= 0 && booking?.status !== "cancelled") return giveBack.show();
+    toast(
+      "The client still owes money on this booking, so there is nothing to refund. Lower the price on its invoice instead.",
+      {
+        duration: 8000,
+      }
+    );
+  });
   const buttons = useBookingButtons(
     booking && money && readiness
       ? { booking, overview, money, step, onlyHandoverMissing: readiness.onlyHandoverMissing, actions }
@@ -91,6 +111,7 @@ export default function BookingDetailView({ bookingId }: { bookingId: number }) 
             money={money}
             failed={overviewFailed}
             actions={actions}
+            onGiveBack={giveBack.show}
           />
           <BookingHistoryCard overview={overview} failed={overviewFailed} />
         </div>
@@ -118,6 +139,22 @@ export default function BookingDetailView({ bookingId }: { bookingId: number }) 
         onSaved={setBooking}
         reload={reload}
       />
+      <BookingGiveBackDialog booking={booking} money={money} giveBack={giveBack} />
     </div>
   );
+}
+
+/** A link with ?refund=1 (from a payment's Issue Refund) opens the refund window once the booking's money has loaded. */
+function useRefundFromLink(ready: boolean, openRefund: () => void) {
+  const wanted = useSearchParams().get("refund") === "1";
+  const router = useRouter();
+  const pathname = usePathname();
+  const done = useRef(false);
+  useEffect(() => {
+    if (!wanted || !ready || done.current) return;
+    done.current = true;
+    // Drop the flag, so a reload or Back doesn't open it again.
+    router.replace(pathname, { scroll: false });
+    openRefund();
+  }, [wanted, ready, openRefund, router, pathname]);
 }

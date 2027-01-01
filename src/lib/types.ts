@@ -954,6 +954,15 @@ export interface PublicDepositLine {
   token: string | null;
 }
 
+/** Money that went back to the client (a refund), as the client sees it. */
+export interface PaidBackLine {
+  amount: number | string;
+  paid_at: string;
+  method: string | null;
+  reference: string | null;
+  reason: string | null;
+}
+
 export interface PublicInvoiceView {
   id: number;
   invoice_number: string;
@@ -975,6 +984,8 @@ export interface PublicInvoiceView {
   remaining_balance?: number | string | null;
   /** Rent invoice only: the booking's security deposit, paid through its own link. */
   deposit?: PublicDepositLine | null;
+  /** Money paid back to the client from this invoice. amount_paid is already net of it. */
+  paid_back?: PaidBackLine[];
 
   // ✅ NEW: The exact amount of the pending payment awaiting confirmation.
   // Backend always returns this (defaults to Decimal("0")), so it's required here.
@@ -1028,6 +1039,8 @@ export interface Payment {
   created_at: string;
 
   booking_id?: number | null;
+  /** The booking's own number (B202701001), for showing. */
+  booking_number?: string | null;
   invoice_number?: string | null;
   client_id?: number | null;
   client_name?: string | null;

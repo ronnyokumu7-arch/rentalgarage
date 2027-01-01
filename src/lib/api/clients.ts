@@ -2,7 +2,7 @@ import apiClient from "@/lib/api-client";
 import { fetchAllPages } from "@/lib/api/fetchAllPages";
 import { normalizePersonName } from "@/lib/client-name";
 import type { AxiosRequestConfig } from "axios";
-import type { Client, ClientCreate, ClientUpdate, Booking, PaginatedResponse } from "@/lib/types";
+import type { Client, ClientCreate, ClientUpdate, Booking, PaginatedResponse, PaidBackLine } from "@/lib/types";
 
 // ─── Portal-safe client shape (GET/PATCH /clients/me) ────────────────────────
 // Mirrors the backend PortalClientOut: no risk flags, no review notes, no
@@ -90,6 +90,8 @@ export interface PortalVerificationLink {
 // Mirrors the backend PortalBookingOut: no driver ID/licence numbers, no
 // tenant_id, no internal pricing fields. Money arrives as strings from the API.
 export interface PortalBooking {
+  /** Money that went back to the client on this booking (the booking page only). */
+  paid_back?: PaidBackLine[];
   id: number;
   booking_number: string | null;
   client_id: number;

@@ -73,6 +73,8 @@ interface Props {
   money: BookingMoney;
   failed: boolean;
   actions: BookingActions;
+  /** Give money back on a booking that is paid in full (see BookingGiveBackDialog). */
+  onGiveBack?: () => void;
 }
 
 function Headline({
@@ -192,7 +194,7 @@ function Headline({
   );
 }
 
-export default function BookingMoneyCard({ booking, overview, money, failed, actions }: Props) {
+export default function BookingMoneyCard({ booking, overview, money, failed, actions, onGiveBack }: Props) {
   const closed = booking.status === "cancelled" || booking.is_archived;
   const invoices = overview ? countedInvoices(overview) : [];
   const payments = overview?.payments ?? [];
@@ -257,6 +259,28 @@ export default function BookingMoneyCard({ booking, overview, money, failed, act
                   <HandCoins size={16} weight="bold" aria-hidden="true" /> Record payment
                 </button>
               </div>
+            </div>
+          ) : !failed &&
+            overview &&
+            !closed &&
+            onGiveBack &&
+            actions.canRefund &&
+            money.refundOwed <= 0 &&
+            money.clientOwes <= 0 &&
+            money.rent > 0 &&
+            money.received - money.refunded > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-ink-muted">
+                Paid in full. Giving the client some money back, for a late car or a complaint?
+              </p>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={onGiveBack}
+                className="inline-flex items-center gap-2 rounded-ui border border-surface-border bg-surface px-3 py-2 text-sm font-semibold text-ink-primary transition-colors hover:bg-surface-hover disabled:opacity-60"
+              >
+                <ArrowUUpLeft size={16} weight="bold" aria-hidden="true" /> Give money back
+              </button>
             </div>
           ) : undefined
         }

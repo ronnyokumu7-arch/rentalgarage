@@ -10,7 +10,6 @@ import {
   Bank,
   PaypalLogo,
   Money as Banknote,
-  Upload,
   ArrowCounterClockwise as RotateCcw,
   Download,
   CalendarDots as CalendarDays,
@@ -24,14 +23,15 @@ import type { Icon } from "@phosphor-icons/react";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import CardGrid from "@/components/ui/CardGrid";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { statusOf, PAYMENT_STATUS, AVATAR_TONE } from "@/lib/status";
-import type { Payment, PaymentMethod } from "@/lib/types";
+import { statusOf, AVATAR_TONE } from "@/lib/status";
+import type { PaymentMethod } from "@/lib/types";
+import { isPaidBack, PAYMENT_ROW_STATUS, type PaymentRow } from "@/lib/payments/rows";
 import TableLink from "@/components/ui/TableLink";
 import { COL, flexCol } from "@/components/ui/tableColumns";
 
 interface PaymentsTableProps {
-  data: Payment[];
-  onExportCsv?: (id: number) => void;
+  /** Payments, and refunds paid back (isPaidBack): see lib/payments/rows.ts. */
+  data: PaymentRow[];
   onDownloadPdf?: (id: number) => void;
   onIssueRefund?: (id: number) => void;
   onConfirmPayment?: (id: number) => void;
@@ -104,7 +104,6 @@ const formatDate = (date: Date | string | null | undefined) => {
 
 export default function PaymentsTable({
   data,
-  onExportCsv,
   onDownloadPdf,
   onIssueRefund,
   onConfirmPayment,
@@ -117,8 +116,8 @@ export default function PaymentsTable({
     el?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, []);
 
-  const getPaymentActions = (payment: Payment): RowAction<Payment>[] => {
-    const actions: RowAction<Payment>[] = [];
+  const getPaymentActions = (payment: PaymentRow): RowAction<PaymentRow>[] => {
+    const actions: RowAction<PaymentRow>[] = [];
 
     if (payment.booking_id) {
       actions.push({
@@ -146,15 +145,6 @@ export default function PaymentsTable({
       });
     }
 
-    if (onExportCsv) {
-      actions.push({
-        label: "Export CSV",
-        icon: Upload,
-        variant: "default",
-        onClick: () => onExportCsv(payment.id),
-      });
-    }
-
     // Only money that arrived has a receipt.
     if (onDownloadPdf && payment.status === "completed") {
       actions.push({
@@ -165,7 +155,8 @@ export default function PaymentsTable({
       });
     }
 
-    if (onIssueRefund) {
+    // Money goes back from the booking it paid for, so only a received payment on a booking can be refunded.
+    if (onIssueRefund && payment.status === "completed" && payment.booking_id) {
       actions.push({
         label: "Issue Refund",
         icon: RotateCcw,
@@ -184,14 +175,15 @@ export default function PaymentsTable({
       <div className="block md:hidden pb-4">
         <div className="bg-[var(--color-surface)] first:rounded-t-ui last:rounded-b-ui">
           {data.map((item, index) => {
-            const invoiceRef =
-              (item as any).invoice?.invoice_number ||
+            const invoiceRef = isPaidBack(item)
+              ? `Refund · Booking #${item.booking_number || item.booking_id || "N/A"}`
+              : (item as any).invoice?.invoice_number ||
               (item as any).invoice_number ||
               `Invoice #${item.invoice_id || "N/A"}`;
             const clientName = (item as any).client?.full_name || (item as any).client_name || "Unknown Client";
             const date = item.paid_at ? new Date(item.paid_at) : new Date(item.created_at);
             // The avatar takes the payment status colour, the same as its Status pill.
-            const status = statusOf(PAYMENT_STATUS, item.status);
+            const status = statusOf(PAYMENT_ROW_STATUS, item.status);
             const highlighted = highlightId != null && String(item.id) === String(highlightId);
 
             return (
@@ -248,10 +240,10 @@ export default function PaymentsTable({
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="min-w-0">
                     <p className="text-3xs font-semibold text-[var(--color-ink-subtle)] uppercase tracking-wider mb-0.5">
-                      {item.status === "pending" ? "Amount Reported" : "Amount Received"}
+                      {isPaidBack(item) ? "Amount Paid Back" : item.status === "pending" ? "Amount Reported" : "Amount Received"}
                     </p>
                     <p className="text-lg font-extrabold text-[var(--color-ink)] leading-none tabular-nums tracking-tight">
-                      {item.currency_code || "KES"} {Number(item.amount).toLocaleString()}
+                      {isPaidBack(item) ? "− " : ""}{item.currency_code || "KES"} {Number(item.amount).toLocaleString()}
                     </p>
                   </div>
 
@@ -271,7 +263,7 @@ export default function PaymentsTable({
                     <span className="text-2xs font-medium text-[var(--color-ink-muted)]">{formatDateShort(date)}</span>
                   </div>
 
-                  <StatusBadge {...statusOf(PAYMENT_STATUS, item.status)} />
+                  <StatusBadge {...statusOf(PAYMENT_ROW_STATUS, item.status)} />
                 </div>
               </div>
             );
@@ -311,7 +303,7 @@ export default function PaymentsTable({
               meta: { width: 270 } as ColumnMeta,
               cell: ({ row }) => {
                 const payment = row.original;
-                const status = statusOf(PAYMENT_STATUS, payment.status);
+                const status = statusOf(PAYMENT_ROW_STATUS, payment.status);
                 const MethodIcon = methodIcons[payment.method] || Receipt;
                 return (
                   <div className="flex items-center gap-3 min-w-0">
@@ -323,7 +315,7 @@ export default function PaymentsTable({
                     </div>
                     <div className="flex min-w-0 flex-col">
                       <span className="truncate text-sm font-bold text-ink-primary tabular-nums">
-                        {payment.currency_code || "KES"} {Number(payment.amount).toLocaleString()}
+                        {isPaidBack(payment) ? "− " : ""}{payment.currency_code || "KES"} {Number(payment.amount).toLocaleString()}
                       </span>
                       <span className="flex min-w-0 items-center gap-1.5 text-xs">
                         <span className={`shrink-0 font-semibold ${(methodStyles[payment.method] || methodStyles.manual).text}`}>
@@ -343,7 +335,7 @@ export default function PaymentsTable({
               header: "Status",
               accessorKey: "status",
               meta: COL.status,
-              cell: ({ row }) => <StatusBadge {...statusOf(PAYMENT_STATUS, row.original.status)} />,
+              cell: ({ row }) => <StatusBadge {...statusOf(PAYMENT_ROW_STATUS, row.original.status)} />,
             },
             /* 3. Client — stretches: name, invoice and booking underneath */
             {
@@ -355,8 +347,9 @@ export default function PaymentsTable({
                 const clientName =
                   (payment as any).client?.full_name || (payment as any).client_name || "Unknown Client";
                 const clientId = (payment as any).client?.id || (payment as any).client_id;
-                const invoiceRef =
-                  (payment as any).invoice?.invoice_number ||
+                const invoiceRef = isPaidBack(payment)
+                  ? "Refund"
+                  : (payment as any).invoice?.invoice_number ||
                   payment.invoice_number ||
                   `Invoice #${payment.invoice_id || "N/A"}`;
                 const bookingId = payment.booking_id || (payment as any).invoice?.booking_id;
@@ -386,7 +379,7 @@ export default function PaymentsTable({
             },
             /* 4. Received */
             {
-              header: "Received",
+              header: "Date",
               accessorKey: "paid_at",
               meta: COL.date,
               cell: ({ row }) => {

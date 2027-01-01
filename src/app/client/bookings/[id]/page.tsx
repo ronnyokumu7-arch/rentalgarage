@@ -13,6 +13,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { BOOKING_STATUS, statusOf } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import PersonName from "@/components/ui/PersonName";
+import PaidBackList from "@/components/public-docs/PaidBackList";
 
 type LoadError = "not_found" | "failed" | null;
 
@@ -284,6 +285,11 @@ export default function ClientBookingDetailsPage() {
                   </p>
                 </div>
               </div>
+              {booking.paid_back?.length ? (
+                <div className="pt-3 mt-3 border-t border-surface-border">
+                  <PaidBackList lines={booking.paid_back} currency={booking.currency_code} />
+                </div>
+              ) : null}
             </div>
           </SectionCard>
         </div>

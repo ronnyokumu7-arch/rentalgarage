@@ -2,7 +2,9 @@ import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import toast from "@/lib/notifications";
 import { paymentsApi } from "@/lib/api/payments";
-import type { Payment, PaymentMethod, PaymentStatus } from "@/lib/types";
+import { refundsApi } from "@/lib/api/refunds";
+import { byNewest, refundRow, REFUND_ROW_STATUSES, type PaymentRow, type PaymentRowStatus } from "@/lib/payments/rows";
+import type { PaymentMethod, PaymentStatus } from "@/lib/types";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { useLoadOnChange } from "@/hooks/useLoadOnChange";
 import { useStatusCounts } from "@/hooks/useStatusCounts";
@@ -18,16 +20,18 @@ type DateRange =
   | "last_6_months"
   | "last_year";
 
-const paymentStatusOf = (payment: Payment) => payment.status as string;
+const paymentStatusOf = (payment: PaymentRow) => payment.status as string;
+const isRefundStatus = (s: PaymentRowStatus | "all"): s is (typeof REFUND_ROW_STATUSES)[number] =>
+  (REFUND_ROW_STATUSES as readonly string[]).includes(s);
 
 export function usePayments() {
-  const [payments, setPayments] = useState<Payment[]>([]);
+  const [payments, setPayments] = useState<PaymentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [methodFilter, setMethodFilter] = useState<PaymentMethod | "all">("all");
-  const [statusFilter, setStatusFilter] = useState<PaymentStatus | "all">("all");
+  const [statusFilter, setStatusFilter] = useState<PaymentRowStatus | "all">("all");
   // Which status the rows were fetched for, so the toolbar counts know a full list.
-  const [fetchedFor, setFetchedFor] = useState<PaymentStatus | "all">("all");
+  const [fetchedFor, setFetchedFor] = useState<PaymentRowStatus | "all">("all");
   const [dateFilter, setDateFilter] = useState<DateRange>("all");
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -40,12 +44,18 @@ export function usePayments() {
       try {
         const params = {
           page_size: 200,
-          ...(statusFilter !== "all" && { status: statusFilter }),
+          ...(statusFilter !== "all" && !isRefundStatus(statusFilter) && { status: statusFilter as PaymentStatus }),
           ...(methodFilter !== "all" && { method: methodFilter }),
         };
 
-        const data = await paymentsApi.list(params);
-        setPayments(data || []);
+        // Money in and money paid back, in one list. A refund filter needs no payments.
+        const [data, refunds] = await Promise.all([
+          isRefundStatus(statusFilter) ? Promise.resolve([]) : paymentsApi.list(params),
+          statusFilter === "all" || isRefundStatus(statusFilter)
+            ? refundsApi.list().catch(() => [])
+            : Promise.resolve([]),
+        ]);
+        setPayments([...(data || []), ...refunds.map(refundRow)].sort(byNewest));
         setFetchedFor(statusFilter);
       } catch (error) {
         console.error("Failed to load payments", error);
@@ -124,7 +134,7 @@ export function usePayments() {
 
   // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
   const matchesOtherFilters = useCallback(
-    (p: Payment) => {
+    (p: PaymentRow) => {
       if (methodFilter !== "all" && p.method !== methodFilter) return false;
       if (search) {
         const q = search.toLowerCase();
@@ -134,7 +144,8 @@ export function usePayments() {
               .toLowerCase()
               .includes(q)) ||
           (p.reference && p.reference.toLowerCase().includes(q)) ||
-          p.invoice_id.toString().includes(q) ||
+          (p.booking_number && p.booking_number.toLowerCase().includes(q)) ||
+          (p.invoice_id > 0 && p.invoice_id.toString().includes(q)) ||
           ((p as any).invoice_number &&
             String((p as any).invoice_number)
               .toLowerCase()
@@ -177,7 +188,8 @@ export function usePayments() {
               .toLowerCase()
               .includes(q)) ||
           (p.reference && p.reference.toLowerCase().includes(q)) ||
-          p.invoice_id.toString().includes(q) ||
+          (p.booking_number && p.booking_number.toLowerCase().includes(q)) ||
+          (p.invoice_id > 0 && p.invoice_id.toString().includes(q)) ||
           ((p as any).invoice_number &&
             String((p as any).invoice_number)
               .toLowerCase()

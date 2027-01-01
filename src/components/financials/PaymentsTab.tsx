@@ -2,6 +2,8 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { format } from "date-fns";
 import { Upload, Calendar, Funnel, CreditCard } from "@phosphor-icons/react/ssr";
 import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
 import EmptyState from "@/components/ui/EmptyState";
@@ -13,11 +15,12 @@ import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import { usePayments } from "@/hooks/financials/usePayments";
 import { useFocusFromUrl } from "@/hooks/useFocusFromUrl";
 import PaymentsTable from "./payments/PaymentsTable";
-import type { PaymentStatus } from "@/lib/types";
+import { isPaidBack, PAYMENT_ROW_STATUS, type PaymentRowStatus } from "@/lib/payments/rows";
 import { paymentsApi } from "@/lib/api/payments";
 import { saveBlob } from "@/lib/download-blob";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import Pagination from "@/components/ui/Pagination";
+import { useAuth } from "@/context/auth-context";
 
 type DateRange =
   | "all"
@@ -73,6 +76,16 @@ export default function PaymentsTab() {
 
   const [confirmingPaymentId, setConfirmingPaymentId] = useState<number | null>(null);
 
+  // Money going back is for the owner and admins, as on the booking page.
+  const router = useRouter();
+  const { user } = useAuth();
+  const canRefund = user?.role === "tenant_admin" || Boolean(user?.is_tenant_owner);
+  /** A refund is recorded on the booking, where what is owed back is worked out: open its refund window. */
+  const handleIssueRefund = (id: number) => {
+    const payment = filteredPayments.find((item) => item.id === id);
+    if (payment?.booking_id) router.push(`/dashboard/bookings/${payment.booking_id}?refund=1`);
+  };
+
   const hasActiveFilter = statusFilter !== "all" || dateFilter !== "all" || methodFilter !== "all";
 
   const statusOptions = [
@@ -90,6 +103,12 @@ export default function PaymentsTab() {
       label: "Failed",
       value: "failed",
       count: statusCounts.failed ?? 0,
+    },
+    // Money that went back to clients (refunds), listed with the payments.
+    {
+      label: "Paid back",
+      value: "paid_back",
+      count: statusCounts.paid_back ?? 0,
     },
   ];
 
@@ -148,19 +167,22 @@ export default function PaymentsTab() {
   const handleExportAllCsv = () => {
     if (filteredPayments.length === 0) return;
 
-    const headers = ["ID", "Invoice ID", "Amount", "Currency", "Method", "Reference", "Status", "Date"];
+    const headers = ["Date", "Invoice or booking", "Client", "Amount", "Currency", "Method", "Reference", "Status"];
     const rows = filteredPayments.map((p) => [
-      p.id,
-      p.invoice_id,
-      p.amount,
+      format(new Date(p.paid_at || p.created_at), "dd/MM/yyyy"),
+      isPaidBack(p) ? `Refund, booking ${p.booking_number ?? p.booking_id ?? ""}` : (p.invoice_number ?? ""),
+      p.client_name ?? "",
+      // Money paid back is written as money out.
+      isPaidBack(p) ? -Number(p.amount) : p.amount,
       p.currency_code,
       p.method,
-      p.reference || "N/A",
-      p.status,
-      new Date(p.paid_at || p.created_at).toLocaleDateString(),
+      p.reference ?? "",
+      PAYMENT_ROW_STATUS[p.status]?.label ?? p.status,
     ]);
 
-    const csvContent = [headers.join(","), ...rows.map((row) => row.map((cell) => `"${cell}"`).join(","))].join("\n");
+    // Quotes inside a cell are doubled, so a name or reference with a comma or quote stays in its column.
+    const cell = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const csvContent = [headers, ...rows].map((row) => row.map(cell).join(",")).join("\n");
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = window.URL.createObjectURL(blob);
@@ -212,7 +234,7 @@ export default function PaymentsTab() {
               label: "Status",
               options: statusOptions,
               value: statusFilter === "all" ? null : statusFilter,
-              onChange: (value) => setStatusFilter((value || "all") as PaymentStatus | "all"),
+              onChange: (value) => setStatusFilter((value || "all") as PaymentRowStatus | "all"),
               icon: Funnel,
             },
             {
@@ -247,9 +269,8 @@ export default function PaymentsTab() {
           ) : (
             <PaymentsTable
               data={filteredPayments}
-              onExportCsv={() => {}}
               onDownloadPdf={handleDownloadReceipt}
-              onIssueRefund={() => {}}
+              onIssueRefund={canRefund ? handleIssueRefund : undefined}
               onConfirmPayment={handleConfirmPayment}
               confirmingPaymentId={confirmingPaymentId}
               highlightId={focusId}
@@ -276,7 +297,7 @@ export default function PaymentsTab() {
           filterId="payment-status"
           filterLabel="Status"
           filterValue={statusFilter === "all" ? null : statusFilter}
-          onFilterChange={(value) => setStatusFilter((value || "all") as PaymentStatus | "all")}
+          onFilterChange={(value) => setStatusFilter((value || "all") as PaymentRowStatus | "all")}
           filterOptions={statusOptions}
           extraActions={
             <FilterDropdown
@@ -311,9 +332,8 @@ export default function PaymentsTab() {
           <>
             <PaymentsTable
               data={paginatedPayments}
-              onExportCsv={() => {}}
               onDownloadPdf={handleDownloadReceipt}
-              onIssueRefund={() => {}}
+              onIssueRefund={canRefund ? handleIssueRefund : undefined}
               onConfirmPayment={handleConfirmPayment}
               confirmingPaymentId={confirmingPaymentId}
               highlightId={focusId}

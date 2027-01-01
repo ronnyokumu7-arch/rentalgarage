@@ -169,6 +169,12 @@ export default function PublicInvoiceDetails({ invoice }: PublicInvoiceDetailsPr
                   ? "After discount"
                   : "Total invoice value"}
             </p>
+            {invoice.paid_back?.map((line, i) => (
+              <p key={`${line.paid_at}-${i}`} className="text-xs font-semibold" style={subTextStyle}>
+                Paid back to you {formatDay(line.paid_at)}: − {formatMoney(Number(line.amount))}
+                {line.reference ? ` (${line.reference})` : ""}
+              </p>
+            ))}
           </div>
         </div>
       </div>
