@@ -94,7 +94,8 @@ export function showsDriverCard(booking: Booking): boolean {
   );
 }
 
-export function BookingDriverCard({ booking }: { booking: Booking }) {
+/** `onAddDriver`: opens Edit booking at the driver box (left out when the booking can't take one). */
+export function BookingDriverCard({ booking, onAddDriver }: { booking: Booking; onAddDriver?: () => void }) {
   const driver = booking.driver;
   const own = booking as Booking & {
     client_provided_driver?: boolean;
@@ -133,10 +134,17 @@ export function BookingDriverCard({ booking }: { booking: Booking }) {
     );
   } else {
     body = (
-      <p className="flex items-start gap-2 text-sm text-warning-text">
-        <WarningCircle size={18} weight="fill" aria-hidden="true" className="mt-0.5 shrink-0" />
-        No driver assigned yet. Add one with Edit booking.
-      </p>
+      <>
+        <p className="flex items-start gap-2 text-sm text-warning-text">
+          <WarningCircle size={18} weight="fill" aria-hidden="true" className="mt-0.5 shrink-0" />
+          {onAddDriver ? "No driver assigned yet." : "No driver was assigned."}
+        </p>
+        {onAddDriver && (
+          <button type="button" onClick={onAddDriver} className={openLink}>
+            Add a driver <ArrowRight size={14} weight="bold" aria-hidden="true" />
+          </button>
+        )}
+      </>
     );
   }
   return (

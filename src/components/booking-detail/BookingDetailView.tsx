@@ -39,6 +39,8 @@ export default function BookingDetailView({ bookingId }: { bookingId: number }) 
   );
   const money = booking ? bookingMoney(booking, overview) : null;
   const actions = useBookingActions(booking, overview, money, reload, dialogState);
+  // Same rule as the "Edit booking" menu item.
+  const canEdit = Boolean(booking && !booking.is_archived && booking.status !== "cancelled");
   const readiness = booking && money ? handoverReadiness(booking, overview, money) : null;
   const step = booking && money ? nextStep(booking, overview, money, actions.canRefund) : null;
   const giveBack = useGiveBack(bookingId, money?.currency ?? "KES", reload, giveBackState);
@@ -103,7 +105,7 @@ export default function BookingDetailView({ bookingId }: { bookingId: number }) 
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
         <div className="min-w-0 space-y-6 xl:col-span-2">
-          <BookingTripCard booking={booking} />
+          <BookingTripCard booking={booking} onEdit={canEdit ? actions.openEdit : undefined} />
           <BookingContractCard booking={booking} overview={overview} failed={overviewFailed} actions={actions} />
           <BookingMoneyCard
             booking={booking}
@@ -126,7 +128,16 @@ export default function BookingDetailView({ bookingId }: { bookingId: number }) 
             />
           )}
           <BookingCarCard booking={booking} />
-          {showsDriverCard(booking) && <BookingDriverCard booking={booking} />}
+          {showsDriverCard(booking) && (
+            <BookingDriverCard
+              booking={booking}
+              onAddDriver={
+                canEdit && booking.status !== "completed" && booking.service_type !== "selfdrive"
+                  ? () => actions.openEdit("driver")
+                  : undefined
+              }
+            />
+          )}
         </div>
       </div>
 

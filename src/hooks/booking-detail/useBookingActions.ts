@@ -49,6 +49,9 @@ export type BookingDialog =
   | "keep_refund"
   | "void_refund";
 
+/** Where Edit booking opens: a card's own "Add" or "Fix" goes straight to its boxes. */
+export type EditFocus = "places" | "driver" | "fees" | "notes" | "mileage";
+
 export interface FormFailure {
   message: string;
   fieldErrors?: Record<string, string>;
@@ -70,6 +73,7 @@ export function useBookingActions(
   /** Money going out is for the agency owner and admins (the server checks too). */
   const canRefund = user?.role === "tenant_admin" || Boolean(user?.is_tenant_owner);
   const [busy, setBusy] = useState<string | null>(null);
+  const [editFocus, setEditFocus] = useState<EditFocus | null>(null);
   /** The refund being undone. */
   const [undoing, setUndoing] = useState<OverviewRefund | null>(null);
   /** The reported payment being turned down. */
@@ -129,6 +133,11 @@ export function useBookingActions(
     dialog,
     canRefund,
     open: (d: BookingDialog) => setDialog(d),
+    editFocus,
+    openEdit: (focus?: EditFocus) => {
+      setEditFocus(focus ?? null);
+      setDialog("edit");
+    },
     close: () => setDialog(null),
 
     confirm: () =>

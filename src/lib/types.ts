@@ -616,6 +616,8 @@ export interface Booking {
   computed_total?: number | string | null;
   manually_adjusted?: boolean;
   price_note?: string | null;
+  /** Staff notes ("client calls on landing"). Never shown to the client. */
+  notes?: string | null;
 
   // ✅ LIFECYCLE: cancellation metadata (replaces removed no_show status)
   cancellation_reason?: CancellationReason | null;
@@ -709,6 +711,12 @@ export interface BookingUpdate {
   parking_fees?: number;
   delivery_fee?: number; // ✅ NEW
   service_details?: Record<string, any>;
+
+  /** Staff notes; an empty string clears them. */
+  notes?: string | null;
+  /** A mistyped reading fixed (km). */
+  pickup_mileage?: number;
+  return_mileage?: number;
 
   /** Another car or driver: true takes its rate. Left out: the agreed price stays. */
   use_new_rate?: boolean;

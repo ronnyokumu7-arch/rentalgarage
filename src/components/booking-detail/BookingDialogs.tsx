@@ -96,6 +96,7 @@ export default function BookingDialogs({ booking, overview, money, actions, onSa
       <EditBookingModal
         booking={booking}
         open={actions.dialog === "edit"}
+        focus={actions.editFocus}
         onClose={actions.close}
         onSaved={(b) => {
           onSaved(b);

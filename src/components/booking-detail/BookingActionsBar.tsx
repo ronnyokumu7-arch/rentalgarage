@@ -93,7 +93,7 @@ export function useBookingButtons(props: Props | null): { stepButton: ReactNode;
 
   const items: ProfileMenuItem[] = [];
   if (!archived && status !== "cancelled") {
-    items.push({ icon: PencilSimple, label: "Edit booking", onClick: () => actions.open("edit") });
+    items.push({ icon: PencilSimple, label: "Edit booking", onClick: () => actions.openEdit() });
   }
   if (!archived && (notStarted || status === "active")) {
     items.push({ icon: CalendarDots, label: "Change dates", onClick: () => actions.open("dates") });

@@ -7,6 +7,9 @@ import {
   CalendarDots as CalendarDays,
   Car,
   MapPin,
+  Money,
+  NotePencil,
+  Gauge,
 } from "@phosphor-icons/react/ssr";
 import Modal from "@/components/ui/Modal";
 import Spinner from "@/components/ui/Spinner";
@@ -21,12 +24,15 @@ import toast from "@/lib/notifications";
 import type { Booking, BookingUpdate, Client, DriverListItem, Vehicle } from "@/lib/types";
 import LocationInput from "@/components/ui/LocationInput";
 import { canBeBooked } from "@/lib/bookings/onTime";
+import type { EditFocus } from "@/hooks/booking-detail/useBookingActions";
 
 interface EditBookingModalProps {
   booking: Booking;
   open: boolean;
   onClose: () => void;
   onSaved: (booking: Booking) => void;
+  /** Open at these boxes (a card's own "Add" or "Fix" link). */
+  focus?: EditFocus | null;
 }
 
 const inputClass =
@@ -45,7 +51,11 @@ const toIso = (value: string) => {
   return Number.isNaN(date.getTime()) ? "" : date.toISOString();
 };
 
-export default function EditBookingModal({ booking, open, onClose, onSaved }: EditBookingModalProps) {
+const whole = (value: unknown) => String(Math.round(Number(value || 0)));
+/** A typed amount or reading: whole numbers only, empty = 0. */
+const typed = (value: string) => (/^\d*$/.test(value.trim()) ? Number(value.trim() || 0) : NaN);
+
+export default function EditBookingModal({ booking, open, onClose, onSaved, focus }: EditBookingModalProps) {
   const [vehicleId, setVehicleId] = useState(String(booking.vehicle_id));
   const [clientId, setClientId] = useState(String(booking.client_id));
   const [driverId, setDriverId] = useState(booking.driver_id ? String(booking.driver_id) : "");
@@ -55,6 +65,12 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
   const [pickupLocation, setPickupLocation] = useState(booking.pickup_location || "");
   const [returnLocation, setReturnLocation] = useState(booking.return_location || "");
   const [destination, setDestination] = useState(booking.destination || "");
+  const [deliveryFee, setDeliveryFee] = useState(whole(booking.delivery_fee));
+  const [tollFees, setTollFees] = useState(whole(booking.toll_fees));
+  const [parkingFees, setParkingFees] = useState(whole(booking.parking_fees));
+  const [notes, setNotes] = useState(booking.notes || "");
+  const [mileageOut, setMileageOut] = useState(booking.pickup_mileage != null ? String(booking.pickup_mileage) : "");
+  const [mileageBack, setMileageBack] = useState(booking.return_mileage != null ? String(booking.return_mileage) : "");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [drivers, setDrivers] = useState<DriverListItem[]>([]);
@@ -78,7 +94,24 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
     setPickupLocation(booking.pickup_location || "");
     setReturnLocation(booking.return_location || "");
     setDestination(booking.destination || "");
+    setDeliveryFee(whole(booking.delivery_fee));
+    setTollFees(whole(booking.toll_fees));
+    setParkingFees(whole(booking.parking_fees));
+    setNotes(booking.notes || "");
+    setMileageOut(booking.pickup_mileage != null ? String(booking.pickup_mileage) : "");
+    setMileageBack(booking.return_mileage != null ? String(booking.return_mileage) : "");
   }, [booking, open]);
+
+  // A card's "Add" or "Fix" link: straight to its boxes.
+  useEffect(() => {
+    if (!open || !focus) return;
+    const timer = setTimeout(() => {
+      const section = document.getElementById(`edit-booking-${focus}`);
+      section?.scrollIntoView({ block: "center", behavior: "smooth" });
+      section?.querySelector<HTMLElement>("input:not(:disabled), select:not(:disabled), textarea")?.focus();
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [open, focus]);
 
   useEffect(() => {
     if (!open) return;
@@ -104,7 +137,13 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
   }, [booking.vehicle_id, vehicles]);
 
   const started = booking.status === "active";
+  // Once the trip is over only the places, notes and mileage change (the server says the same).
+  const finished = booking.status === "completed";
   const oldService = booking.service_type || "selfdrive";
+  // Tolls and parking on the way (expressway, JKIA parking): self-drive and airport keep them here.
+  const tollsHere = serviceType === "airport_transfer" || serviceType === "selfdrive";
+  const hasMileageOut = typeof booking.pickup_mileage === "number" && (started || finished);
+  const hasMileageBack = typeof booking.return_mileage === "number";
 
   // Only what really changed is sent, so nothing else on the booking moves.
   const terms: BookingUpdate = {};
@@ -115,20 +154,35 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
     terms.pickup_at = toIso(pickupAt);
   if (returnAt && returnAt !== toLocalDateTime(booking.scheduled_return_at || booking.end_date))
     terms.scheduled_return_at = toIso(returnAt);
-  if (serviceType === "pro_driver") {
-    if (driverId && Number(driverId) !== booking.driver_id) terms.driver_id = Number(driverId);
+  if (serviceType !== "selfdrive") {
+    const want = driverId ? Number(driverId) : null;
+    if (want !== (booking.driver_id ?? null)) terms.driver_id = want;
   } else if (oldService === "pro_driver" && booking.driver_id) {
     terms.driver_id = null;
   }
+  const delivery = typed(deliveryFee);
+  const tolls = typed(tollFees);
+  const parking = typed(parkingFees);
+  if (!finished) {
+    if (delivery !== Number(booking.delivery_fee || 0)) terms.delivery_fee = delivery;
+    if (tollsHere && tolls !== Number(booking.toll_fees || 0)) terms.toll_fees = tolls;
+    if (tollsHere && parking !== Number(booking.parking_fees || 0)) terms.parking_fees = parking;
+  }
 
+  // Places, notes and mileage never touch the price.
   const places: BookingUpdate = {};
   if (pickupLocation.trim() !== (booking.pickup_location || "").trim())
     places.pickup_location = pickupLocation.trim() || null;
   if (returnLocation.trim() !== (booking.return_location || "").trim())
     places.return_location = returnLocation.trim() || null;
   if (destination.trim() !== (booking.destination || "").trim()) places.destination = destination.trim() || null;
+  if (notes.trim() !== (booking.notes || "").trim()) places.notes = notes.trim() || null;
+  const out = hasMileageOut ? typed(mileageOut) : NaN;
+  const back = hasMileageBack ? typed(mileageBack) : NaN;
+  if (hasMileageOut && mileageOut.trim() && out !== booking.pickup_mileage) places.pickup_mileage = out;
+  if (hasMileageBack && mileageBack.trim() && back !== booking.return_mileage) places.return_mileage = back;
 
-  // Places don't touch the price, so only the terms are worked out by the server.
+  // Only the terms are worked out by the server.
   const termsKey = Object.keys(terms).length ? JSON.stringify(terms) : "";
   const placesChanged = Object.keys(places).length > 0;
   const missing =
@@ -136,9 +190,16 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
       ? "Choose a pickup time and a return time."
       : new Date(returnAt) <= new Date(pickupAt)
         ? "The return time must be after the pickup time."
-        : serviceType === "pro_driver" && !driverId
+        : !finished && serviceType === "pro_driver" && !driverId
           ? "Choose a driver."
-          : null;
+          : [delivery, tollsHere ? tolls : 0, tollsHere ? parking : 0].some(Number.isNaN)
+            ? "Type fees in whole shillings, with no commas or cents."
+            : (hasMileageOut && (!mileageOut.trim() || Number.isNaN(out))) ||
+                (hasMileageBack && (!mileageBack.trim() || Number.isNaN(back)))
+              ? "Type the mileage as a whole number of km, with no commas."
+              : hasMileageOut && hasMileageBack && back < out
+                ? `The car went out at ${out} km, so it can't come back with less.`
+                : null;
   const askKey = open && !missing && termsKey ? `${termsKey}|${useNewRate}` : "";
 
   // Another car or driver: back to the agreed price until the agency picks.
@@ -214,7 +275,9 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
       open={open}
       onClose={onClose}
       title="Edit booking"
-      subtitle="Change the vehicle, times, and trip locations."
+      subtitle={
+        finished ? "Change the places, notes, and mileage." : "Change the vehicle, times, fees, places, and notes."
+      }
       size="lg"
       closeDisabled={saving}
       footer={
@@ -245,107 +308,155 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
     >
       <form id="edit-booking-form" onSubmit={handleSubmit} className="space-y-5">
         <p className="rounded-ui bg-[var(--color-surface-hover)] px-3.5 py-3 text-xs text-[var(--color-ink-muted)]">
-          You can change the customer and trip details below. Important changes are saved in the booking history.
+          {finished
+            ? "This trip is over, so only its places, notes, and mileage can change. To change what the client pays, change the invoice."
+            : "You can change the customer and trip details below. Important changes are saved in the booking history."}
         </p>
 
-        <section className="space-y-4">
-          <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-ink)]">
-            <Car size={17} className="text-[var(--color-primary)]" aria-hidden="true" /> Customer, vehicle, and service
-          </div>
-          <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
-            Customer
-            <select
-              value={clientId}
-              onChange={(event) => setClientId(event.target.value)}
-              className={`${inputClass} mt-1.5`}
-              disabled={loadingOptions}
-            >
-              {clients.map((client) => (
-                <option key={client.id} value={client.id}>
-                  {client.full_name} · {client.phone}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
-            Vehicle
-            <select
-              value={vehicleId}
-              onChange={(event) => setVehicleId(event.target.value)}
-              className={`${inputClass} mt-1.5`}
-              disabled={loadingOptions || started}
-            >
-              {selectableVehicles.map((vehicle) => (
-                <option key={vehicle.id} value={vehicle.id}>
-                  {vehicle.make} {vehicle.model} · {vehicle.plate_number}{" "}
-                  {vehicle.id === booking.vehicle_id ? "(current)" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
-            Booking type
-            <select
-              value={serviceType}
-              onChange={(event) => setServiceType(event.target.value as typeof serviceType)}
-              className={`${inputClass} mt-1.5`}
-            >
-              <option value="selfdrive">Self-drive</option>
-              <option value="pro_driver">With a driver</option>
-              <option value="airport_transfer">Airport transfer</option>
-              <option value="wedding">Wedding service</option>
-            </select>
-          </label>
-          {serviceType === "pro_driver" && (
+        {!finished && (
+          <section className="space-y-4">
+            <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-ink)]">
+              <Car size={17} className="text-[var(--color-primary)]" aria-hidden="true" /> Customer, vehicle, and
+              service
+            </div>
             <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
-              Driver
+              Customer
               <select
-                value={driverId}
-                onChange={(event) => setDriverId(event.target.value)}
+                value={clientId}
+                onChange={(event) => setClientId(event.target.value)}
                 className={`${inputClass} mt-1.5`}
+                disabled={loadingOptions}
               >
-                <option value="">Choose a driver</option>
-                {drivers.map((driver) => (
-                  <option key={driver.id} value={driver.id}>
-                    {driver.full_name} · {driver.status === "available" ? "Available" : "On trip"}
+                {clients.map((client) => (
+                  <option key={client.id} value={client.id}>
+                    {client.full_name} · {client.phone}
                   </option>
                 ))}
               </select>
             </label>
-          )}
-        </section>
-
-        <section className="space-y-4 border-t border-[var(--color-surface-border)] pt-5">
-          <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-ink)]">
-            <CalendarDays size={17} className="text-[var(--color-success-text)]" aria-hidden="true" /> Pickup and return
-            times
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
-              Pickup date and time
-              <input
-                type="datetime-local"
-                value={pickupAt}
-                onChange={(event) => setPickupAt(event.target.value)}
+              Vehicle
+              <select
+                value={vehicleId}
+                onChange={(event) => setVehicleId(event.target.value)}
                 className={`${inputClass} mt-1.5`}
-                disabled={started}
-                required
-              />
+                disabled={loadingOptions || started}
+              >
+                {selectableVehicles.map((vehicle) => (
+                  <option key={vehicle.id} value={vehicle.id}>
+                    {vehicle.make} {vehicle.model} · {vehicle.plate_number}{" "}
+                    {vehicle.id === booking.vehicle_id ? "(current)" : ""}
+                  </option>
+                ))}
+              </select>
             </label>
             <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
-              Return date and time
-              <input
-                type="datetime-local"
-                value={returnAt}
-                onChange={(event) => setReturnAt(event.target.value)}
+              Booking type
+              <select
+                value={serviceType}
+                onChange={(event) => setServiceType(event.target.value as typeof serviceType)}
                 className={`${inputClass} mt-1.5`}
-                required
-              />
+              >
+                <option value="selfdrive">Self-drive</option>
+                <option value="pro_driver">With a driver</option>
+                <option value="airport_transfer">Airport transfer</option>
+                <option value="wedding">Wedding service</option>
+              </select>
             </label>
-          </div>
-        </section>
+            {serviceType !== "selfdrive" && (
+              <label id="edit-booking-driver" className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+                Driver {serviceType !== "pro_driver" && <span className="font-normal">(optional)</span>}
+                <select
+                  value={driverId}
+                  onChange={(event) => setDriverId(event.target.value)}
+                  className={`${inputClass} mt-1.5`}
+                >
+                  <option value="">{serviceType === "pro_driver" ? "Choose a driver" : "No driver yet"}</option>
+                  {drivers.map((driver) => (
+                    <option key={driver.id} value={driver.id}>
+                      {driver.full_name} · {driver.status === "available" ? "Available" : "On trip"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </section>
+        )}
 
-        <section className="space-y-4 border-t border-[var(--color-surface-border)] pt-5">
+        {!finished && (
+          <section className="space-y-4 border-t border-[var(--color-surface-border)] pt-5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-ink)]">
+              <CalendarDays size={17} className="text-[var(--color-success-text)]" aria-hidden="true" /> Pickup and
+              return times
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+                Pickup date and time
+                <input
+                  type="datetime-local"
+                  value={pickupAt}
+                  onChange={(event) => setPickupAt(event.target.value)}
+                  className={`${inputClass} mt-1.5`}
+                  disabled={started}
+                  required
+                />
+              </label>
+              <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+                Return date and time
+                <input
+                  type="datetime-local"
+                  value={returnAt}
+                  onChange={(event) => setReturnAt(event.target.value)}
+                  className={`${inputClass} mt-1.5`}
+                  required
+                />
+              </label>
+            </div>
+          </section>
+        )}
+
+        {!finished && (
+          <section id="edit-booking-fees" className="space-y-4 border-t border-[var(--color-surface-border)] pt-5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-ink)]">
+              <Money size={17} className="text-[var(--color-warning-text)]" aria-hidden="true" /> Fees in the price
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+                Delivery fee ({booking.currency_code || "KES"})
+                <input
+                  inputMode="numeric"
+                  value={deliveryFee}
+                  onChange={(event) => setDeliveryFee(event.target.value)}
+                  className={`${inputClass} mt-1.5`}
+                />
+              </label>
+              {tollsHere && (
+                <>
+                  <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+                    Tolls ({booking.currency_code || "KES"})
+                    <input
+                      inputMode="numeric"
+                      value={tollFees}
+                      onChange={(event) => setTollFees(event.target.value)}
+                      className={`${inputClass} mt-1.5`}
+                    />
+                  </label>
+                  <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+                    Parking ({booking.currency_code || "KES"})
+                    <input
+                      inputMode="numeric"
+                      value={parkingFees}
+                      onChange={(event) => setParkingFees(event.target.value)}
+                      className={`${inputClass} mt-1.5`}
+                    />
+                  </label>
+                </>
+              )}
+            </div>
+          </section>
+        )}
+
+        <section id="edit-booking-places" className="space-y-4 border-t border-[var(--color-surface-border)] pt-5">
           <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-ink)]">
             <MapPin size={17} className="text-primary-text" aria-hidden="true" /> Trip locations
           </div>
@@ -379,6 +490,56 @@ export default function EditBookingModal({ booking, open, onClose, onSaved }: Ed
             />
           </label>
         </section>
+
+        <section id="edit-booking-notes" className="space-y-4 border-t border-[var(--color-surface-border)] pt-5">
+          <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-ink)]">
+            <NotePencil size={17} className="text-primary-text" aria-hidden="true" /> Notes
+          </div>
+          <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+            For your team only. The client never sees them.
+            <textarea
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              maxLength={2000}
+              rows={3}
+              placeholder="For example: the client calls on landing, needs a child seat."
+              className={`${inputClass} mt-1.5 resize-y`}
+            />
+          </label>
+        </section>
+
+        {(hasMileageOut || hasMileageBack) && (
+          <section id="edit-booking-mileage" className="space-y-4 border-t border-[var(--color-surface-border)] pt-5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-ink)]">
+              <Gauge size={17} className="text-primary-text" aria-hidden="true" /> Mileage
+            </div>
+            <p className="text-xs text-[var(--color-ink-muted)]">Fix a reading that was typed wrong.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {hasMileageOut && (
+                <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+                  Mileage out (km)
+                  <input
+                    inputMode="numeric"
+                    value={mileageOut}
+                    onChange={(event) => setMileageOut(event.target.value)}
+                    className={`${inputClass} mt-1.5`}
+                  />
+                </label>
+              )}
+              {hasMileageBack && (
+                <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+                  Mileage back (km)
+                  <input
+                    inputMode="numeric"
+                    value={mileageBack}
+                    onChange={(event) => setMileageBack(event.target.value)}
+                    className={`${inputClass} mt-1.5`}
+                  />
+                </label>
+              )}
+            </div>
+          </section>
+        )}
 
         {started && (
           <p className="text-sm text-ink-muted">The trip has started, so its car and pickup time can&apos;t change.</p>

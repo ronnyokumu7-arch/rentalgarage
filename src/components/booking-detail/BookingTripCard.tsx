@@ -1,6 +1,8 @@
 // src/components/booking-detail/BookingTripCard.tsx
 // When and where: pickup, return, how far along the trip is, and any change of dates.
-import { MapPin, NavigationArrow } from "@phosphor-icons/react";
+import { ArrowRight, MapPin, NavigationArrow, NotePencil } from "@phosphor-icons/react";
+import EditDetailsButton from "@/components/my-profile/EditDetailsButton";
+import type { EditFocus } from "@/hooks/booking-detail/useBookingActions";
 import ProfileFact from "@/components/my-profile/ProfileFact";
 import PortalCard from "@/components/partner/shared/PortalCard";
 import { dateTime, dayCount, pickupAt, returnAt, serviceLabel, tripDays } from "@/lib/booking-detail/format";
@@ -23,14 +25,34 @@ const CANCEL_REASON: Record<string, string> = {
   expired_unpaid: "Never paid",
 };
 
-export default function BookingTripCard({ booking }: { booking: Booking }) {
+const addLink = "inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline";
+
+/** `onEdit`: opens Edit booking at the given boxes (left out when the booking can't be edited). */
+export default function BookingTripCard({
+  booking,
+  onEdit,
+}: {
+  booking: Booking;
+  onEdit?: (focus?: EditFocus) => void;
+}) {
   const pct = progress(booking);
+  const hasMileage = typeof booking.pickup_mileage === "number" || typeof booking.return_mileage === "number";
+  const links: { label: string; focus: EditFocus }[] = [];
+  if (onEdit && !booking.pickup_location && !booking.return_location)
+    links.push({ label: "Add pickup and return places", focus: "places" });
+  if (onEdit && !booking.destination) links.push({ label: "Add where the client is going", focus: "places" });
+  if (onEdit && hasMileage) links.push({ label: "Fix a mileage reading", focus: "mileage" });
   const extended =
     booking.original_end_date && booking.original_end_date !== booking.end_date ? booking.original_end_date : null;
 
   return (
     <div id="booking-trip" className="scroll-mt-24">
-      <PortalCard icon={NavigationArrow} title="Trip" description="When and where the car goes out and comes back.">
+      <PortalCard
+        icon={NavigationArrow}
+        title="Trip"
+        description="When and where the car goes out and comes back."
+        action={onEdit ? <EditDetailsButton label="Edit trip details" onClick={() => onEdit()} /> : undefined}
+      >
         {pct !== null && (
           <div className="mb-5">
             <div className="flex justify-between text-xs font-semibold text-ink-muted">
@@ -92,10 +114,34 @@ export default function BookingTripCard({ booking }: { booking: Booking }) {
             />
           )}
         </dl>
-        {!booking.pickup_location && !booking.return_location && (
+        {!onEdit && !booking.pickup_location && !booking.return_location && (
           <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-muted">
-            <MapPin size={14} aria-hidden="true" /> No pickup or return place added. Add them with Edit booking.
+            <MapPin size={14} aria-hidden="true" /> No pickup or return place was added.
           </p>
+        )}
+        <div className="mt-5 border-t border-surface-border pt-4">
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
+            <NotePencil size={14} aria-hidden="true" /> Notes for your team
+          </p>
+          {booking.notes ? (
+            <p className="mt-1.5 whitespace-pre-line break-words text-sm text-ink-primary">{booking.notes}</p>
+          ) : (
+            <p className="mt-1.5 text-sm text-ink-muted">No notes yet.</p>
+          )}
+          {onEdit && (
+            <button type="button" onClick={() => onEdit("notes")} className={`${addLink} mt-2`}>
+              {booking.notes ? "Change notes" : "Add a note"} <ArrowRight size={14} weight="bold" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        {links.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+            {links.map((link) => (
+              <button key={link.label} type="button" onClick={() => onEdit?.(link.focus)} className={addLink}>
+                {link.label} <ArrowRight size={14} weight="bold" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
         )}
       </PortalCard>
     </div>
