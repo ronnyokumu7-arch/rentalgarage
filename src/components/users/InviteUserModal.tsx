@@ -1,18 +1,10 @@
 // src/components/users/InviteUserModal.tsx
 import { useState, useEffect } from "react";
-import {
-  LinkSimple as Link2,
-  CircleNotch as Loader2,
-  Check,
-  Copy,
-  Chat as MessageSquare,
-  Phone,
-  Shield,
-  Briefcase,
-} from "@phosphor-icons/react/ssr";
+import { LinkSimple as Link2, CircleNotch as Loader2, Check, Shield, Briefcase } from "@phosphor-icons/react/ssr";
 import Modal from "@/components/ui/Modal";
 import RoleChoiceSummary, { type TeamRoleChoice } from "@/components/users/RoleChoiceSummary";
-import { copyText } from "@/lib/utils/clipboard";
+import ShareLinkButtons from "@/components/ui/ShareLinkButtons";
+import { TEAM_INVITE_NOTE, TEAM_INVITE_TEXT } from "@/lib/team/invite-share";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 
 const ADMIN_TITLES = ["Director", "Manager", "HR"];
@@ -54,7 +46,6 @@ export default function InviteUserModal({
   const [roleLocked, setRoleLocked] = useState(false);
   const [department, setDepartment] = useState("");
   const [jobTitle, setJobTitle] = useState("");
-  const [copied, setCopied] = useState(false);
 
   // Start from the role picked in the menu, if any.
   useEffect(() => {
@@ -72,7 +63,6 @@ export default function InviteUserModal({
       setRoleType(null);
       setDepartment("");
       setJobTitle("");
-      setCopied(false);
     }
   }, [isOpen]);
 
@@ -91,23 +81,6 @@ export default function InviteUserModal({
   };
 
   const isFormValid = !!formData.full_name.trim() && !!roleType && !!jobTitle && (roleType === "admin" || !!department);
-
-  const handleCopy = () => {
-    if (!inviteLink) return;
-    copyText(inviteLink);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const shareMessage = `You've been invited to join the team! Complete your account setup here: ${inviteLink}`;
-
-  const handleWhatsApp = () => {
-    window.open(`https://wa.me/?text=${encodeURIComponent(shareMessage)}`, "_blank");
-  };
-
-  const handleSMS = () => {
-    window.open(`sms:${formData.phone_number}?body=${encodeURIComponent(shareMessage)}`, "_blank");
-  };
 
   return (
     <Modal
@@ -297,34 +270,12 @@ export default function InviteUserModal({
             link expires in 48 hours.
           </p>
 
-          <div className="flex items-center gap-2 p-3 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]">
-            <code className="flex-1 text-xs text-[var(--color-ink)] truncate text-left">{inviteLink}</code>
-            <button
-              onClick={handleCopy}
-              className="p-2 rounded-ui bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] transition-all active:scale-95"
-              title="Copy to clipboard"
-            >
-              {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-            </button>
-          </div>
-
-          {/* Unified Share Buttons */}
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={handleWhatsApp}
-              className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-ui text-xs font-bold text-[var(--color-ink)] bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-hover)]/80 transition-all"
-            >
-              <MessageSquare size={14} aria-hidden="true" />
-              WhatsApp
-            </button>
-            <button
-              onClick={handleSMS}
-              className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-ui text-xs font-bold text-[var(--color-ink)] bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-hover)]/80 transition-all"
-            >
-              <Phone size={14} aria-hidden="true" />
-              SMS
-            </button>
-          </div>
+          <ShareLinkButtons
+            url={inviteLink}
+            text={TEAM_INVITE_TEXT}
+            note={TEAM_INVITE_NOTE}
+            sms={formData.phone_number || true}
+          />
 
           <button
             onClick={onClose}

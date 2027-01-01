@@ -4,10 +4,7 @@
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useEffect, useState } from "react";
 import {
-  Copy,
-  Check,
   Trash as Trash2,
-  ArrowSquareOut as ExternalLink,
   LinkSimple as Link2,
   CircleNotch as Loader2,
   WarningCircle as AlertCircle,
@@ -18,7 +15,8 @@ import { clientInvitesApi, ClientInvite } from "@/lib/api/clientInvites";
 import { getApiErrorMessage } from "@/lib/api-error";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Modal from "@/components/ui/Modal";
-import { copyText } from "@/lib/utils/clipboard";
+import ShareLinkButtons from "@/components/ui/ShareLinkButtons";
+import { inviteShare } from "@/lib/clients/invite-share";
 
 interface InviteLinksModalProps {
   isOpen: boolean;
@@ -29,7 +27,6 @@ export default function InviteLinksModal({ isOpen, onClose }: InviteLinksModalPr
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [invites, setInvites] = useState<ClientInvite[]>([]);
-  const [copiedId, setCopiedId] = useState<number | null>(null);
   const [revokingId, setRevokingId] = useState<number | null>(null);
   const [inviteToRevoke, setInviteToRevoke] = useState<ClientInvite | null>(null);
 
@@ -67,19 +64,6 @@ export default function InviteLinksModal({ isOpen, onClose }: InviteLinksModalPr
       cancelled = true;
     };
   }, [isOpen]);
-
-  const linkFor = (inv: ClientInvite) => `${window.location.origin}/invite/${inv.token}`;
-
-  const handleCopy = async (invite: ClientInvite) => {
-    try {
-      await copyText(linkFor(invite));
-      setCopiedId(invite.id);
-      toast.success(APP_MESSAGES.toastLinkCopied);
-      setTimeout(() => setCopiedId(null), 2000);
-    } catch {
-      toast.error(APP_MESSAGES.toastFailedToCopyLink2);
-    }
-  };
 
   const handleRevoke = async (invite: ClientInvite) => {
     setRevokingId(invite.id);
@@ -159,9 +143,7 @@ export default function InviteLinksModal({ isOpen, onClose }: InviteLinksModalPr
         ) : (
           <div className="space-y-2">
             {invites.map((invite) => {
-              const isCopied = copiedId === invite.id;
               const isRevoking = revokingId === invite.id;
-              const url = linkFor(invite);
 
               return (
                 <div
@@ -179,52 +161,32 @@ export default function InviteLinksModal({ isOpen, onClose }: InviteLinksModalPr
                         </p>
                       )}
                     </div>
-                    <span className="flex items-center gap-1 text-2xs font-semibold text-amber-600 dark:text-amber-400 flex-shrink-0">
+                    <span className="flex items-center gap-1 text-2xs font-semibold text-warning-text flex-shrink-0">
                       <Clock size={10} aria-hidden="true" />
                       {formatExpiry(invite.expires_at)}
                     </span>
                   </div>
 
-                  <code className="block text-2xs text-[var(--color-ink-muted)] font-mono bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-ui px-2 py-1.5 truncate mb-2">
-                    {url}
-                  </code>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => handleCopy(invite)}
-                      className={`flex-1 flex items-center justify-center gap-1.5 h-8 rounded-ui text-xs font-bold transition-colors ${
-                        isCopied
-                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                          : "bg-[var(--color-primary)]/10 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20"
-                      }`}
-                    >
-                      {isCopied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
-                      {isCopied ? "Copied" : "Copy link"}
-                    </button>
-
-                    <a
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-8 h-8 rounded-ui flex items-center justify-center text-[var(--color-ink-muted)] bg-[var(--color-surface)] border border-[var(--color-surface-border)] hover:bg-[var(--color-surface-hover)] transition-colors"
-                      aria-label="Open link"
-                    >
-                      <ExternalLink size={12} aria-hidden="true" />
-                    </a>
-
-                    <button
-                      onClick={() => setInviteToRevoke(invite)}
-                      disabled={isRevoking}
-                      className="w-8 h-8 rounded-ui flex items-center justify-center text-[var(--color-danger)] bg-[var(--color-danger-bg)] hover:bg-[var(--color-danger)]/15 transition-colors disabled:opacity-50"
-                      aria-label="Revoke invite"
-                    >
-                      {isRevoking ? (
-                        <Loader2 size={12} className="animate-spin" aria-hidden="true" />
-                      ) : (
-                        <Trash2 size={12} aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
+                  <ShareLinkButtons
+                    size="sm"
+                    {...inviteShare(invite)}
+                    preview
+                    trailing={
+                      <button
+                        type="button"
+                        onClick={() => setInviteToRevoke(invite)}
+                        disabled={isRevoking}
+                        className="w-8 h-8 shrink-0 rounded-ui flex items-center justify-center text-[var(--color-danger)] bg-[var(--color-danger-bg)] hover:bg-[var(--color-danger)]/15 transition-colors disabled:opacity-50"
+                        aria-label="Revoke invite"
+                      >
+                        {isRevoking ? (
+                          <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Trash2 size={15} aria-hidden="true" />
+                        )}
+                      </button>
+                    }
+                  />
                 </div>
               );
             })}

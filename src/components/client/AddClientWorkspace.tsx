@@ -3,18 +3,7 @@
 
 import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
 import { useState, useEffect, useRef } from "react";
-import {
-  LinkSimple as Link2,
-  CircleNotch as Loader2,
-  Check,
-  Copy,
-  ChatCircle as MessageCircle,
-  Chat as MessageSquare,
-  Envelope as Mail,
-  Clock,
-  QrCode,
-  User,
-} from "@phosphor-icons/react/ssr";
+import { LinkSimple as Link2, CircleNotch as Loader2, Check, Clock, QrCode, User } from "@phosphor-icons/react/ssr";
 import { QRCodeSVG } from "qrcode.react";
 import { clientInvitesApi, ClientInvite } from "@/lib/api/clientInvites";
 import { clientsApi } from "@/lib/api/clients";
@@ -24,7 +13,9 @@ import { useSessionDraft } from "@/hooks/useSessionDraft";
 import NewClientForm from "@/components/client/NewClientForm";
 import InviteLinksModal from "@/components/client/InviteLinksModal";
 import toast from "@/lib/notifications";
-import { copyText } from "@/lib/utils/clipboard";
+import ShareLinkButtons from "@/components/ui/ShareLinkButtons";
+import { inviteLink, inviteShare } from "@/lib/clients/invite-share";
+import { formatDay } from "@/lib/format-date";
 import { errorToastShown } from "@/lib/api-client";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import { tidyTaxPin } from "@/lib/tax-pin";
@@ -77,7 +68,6 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
   const [expectedPhone, setExpectedPhone] = useState("");
   const [inviteLoading, setInviteLoading] = useState(false);
   const [invite, setInvite] = useState<ClientInvite | null>(null);
-  const [copied, setCopied] = useState(false);
   const [liveCount, setLiveCount] = useState<number | null>(null);
   const [invitesModalOpen, setInvitesModalOpen] = useState(false);
 
@@ -131,8 +121,6 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
     refreshLiveCount();
   }, []);
 
-  const linkFor = (inv: ClientInvite) => `${window.location.origin}/invite/${inv.token}`;
-
   const handleInviteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setInviteLoading(true);
@@ -148,39 +136,6 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
     } finally {
       setInviteLoading(false);
     }
-  };
-
-  const handleCopy = async () => {
-    if (!invite) return;
-    await copyText(linkFor(invite));
-    setCopied(true);
-    toast.success(APP_MESSAGES.linkCopiedShort);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const shareWhatsApp = () => {
-    if (!invite) return;
-    const text = encodeURIComponent(
-      `Hi! Complete your rental onboarding here:\n${linkFor(invite)}\n(Link expires ${new Date(invite.expires_at).toLocaleDateString()})`
-    );
-    window.open(`https://wa.me/?text=${text}`, "_blank");
-  };
-
-  const shareSms = () => {
-    if (!invite) return;
-    const text = encodeURIComponent(
-      `Complete your rental onboarding here: ${linkFor(invite)} (expires ${new Date(invite.expires_at).toLocaleDateString()})`
-    );
-    window.location.href = `sms:?body=${text}`;
-  };
-
-  const shareEmail = () => {
-    if (!invite) return;
-    const subject = encodeURIComponent("Your rental onboarding invitation");
-    const body = encodeURIComponent(
-      `Hi,\n\nComplete your onboarding here: ${linkFor(invite)}\n\nThis link is single-use and expires on ${new Date(invite.expires_at).toLocaleDateString()}.`
-    );
-    window.location.href = `mailto:?subject=${subject}&body=${body}`;
   };
 
   const updateField = (field: string, value: string) => {
@@ -510,55 +465,17 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
               </div>
 
               <div className="flex flex-col items-center gap-2 p-4 rounded-ui bg-white border border-[var(--color-surface-border)]">
-                <QRCodeSVG value={linkFor(invite)} size={140} bgColor="#ffffff" fgColor="#0f172a" level="M" />
+                <QRCodeSVG value={inviteLink(invite)} size={140} bgColor="#ffffff" fgColor="#0f172a" level="M" />
                 <p className="text-2xs font-semibold text-slate-600 flex items-center gap-1.5">
                   <QrCode size={12} aria-hidden="true" /> Walk-in client? Let them scan to onboard.
                 </p>
               </div>
 
-              <div className="p-3 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]">
-                <code className="block text-xs text-[var(--color-ink)] break-all text-center font-mono bg-[var(--color-surface)] p-3 rounded-ui border border-[var(--color-surface-border)]">
-                  {linkFor(invite)}
-                </code>
+              <div>
+                <ShareLinkButtons {...inviteShare(invite)} sms={invite.expected_phone || true} />
                 <p className="text-2xs text-[var(--color-ink-subtle)] mt-2 flex items-center justify-center gap-1.5">
-                  <Clock size={10} aria-hidden="true" /> Single-use · expires{" "}
-                  {new Date(invite.expires_at).toLocaleDateString()}
+                  <Clock size={10} aria-hidden="true" /> Works once · expires {formatDay(invite.expires_at)}
                 </p>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <button
-                  onClick={handleCopy}
-                  className="flex flex-col items-center gap-1.5 p-3 rounded-ui border border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/50 hover:bg-[var(--color-primary)]/5 transition-all active:scale-95"
-                >
-                  {copied ? (
-                    <Check size={18} className="text-emerald-500" aria-hidden="true" />
-                  ) : (
-                    <Copy size={18} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
-                  )}
-                  <span className="text-2xs font-bold text-[var(--color-ink)]">Copy</span>
-                </button>
-                <button
-                  onClick={shareWhatsApp}
-                  className="flex flex-col items-center gap-1.5 p-3 rounded-ui border border-[var(--color-surface-border)] hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all active:scale-95"
-                >
-                  <MessageCircle size={18} className="text-emerald-500" aria-hidden="true" />
-                  <span className="text-2xs font-bold text-[var(--color-ink)]">WhatsApp</span>
-                </button>
-                <button
-                  onClick={shareSms}
-                  className="flex flex-col items-center gap-1.5 p-3 rounded-ui border border-[var(--color-surface-border)] hover:border-amber-500/50 hover:bg-amber-500/5 transition-all active:scale-95"
-                >
-                  <MessageSquare size={18} className="text-amber-500" aria-hidden="true" />
-                  <span className="text-2xs font-bold text-[var(--color-ink)]">SMS</span>
-                </button>
-                <button
-                  onClick={shareEmail}
-                  className="flex flex-col items-center gap-1.5 p-3 rounded-ui border border-[var(--color-surface-border)] hover:border-blue-500/50 hover:bg-blue-500/5 transition-all active:scale-95"
-                >
-                  <Mail size={18} className="text-blue-500" aria-hidden="true" />
-                  <span className="text-2xs font-bold text-[var(--color-ink)]">Email</span>
-                </button>
               </div>
 
               <button

@@ -8,7 +8,6 @@ import {
   LinkSimple as Link2,
   Copy,
   Check,
-  Envelope as Mail,
   X,
   CircleNotch as Loader2,
   Clock,
@@ -25,6 +24,9 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import type { StatusInfo } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import { copyText } from "@/lib/utils/clipboard";
+import ShareLinkButtons from "@/components/ui/ShareLinkButtons";
+import { inviteShare } from "@/lib/clients/invite-share";
+import { formatDay } from "@/lib/format-date";
 import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import { displayPhone } from "@/lib/phone";
 
@@ -88,21 +90,6 @@ export default function ClientInvitesPanel() {
     setCopied(true);
     toast.success(APP_MESSAGES.linkCopiedShort);
     setTimeout(() => setCopied(false), 2000);
-  };
-
-  const shareWhatsApp = (inv: ClientInvite) => {
-    const text = encodeURIComponent(
-      `Hi! Complete your rental onboarding here:\n${linkFor(inv)}\n(The link is single-use and expires ${new Date(inv.expires_at).toLocaleDateString()}.)`
-    );
-    window.open(`https://wa.me/?text=${text}`, "_blank");
-  };
-
-  const shareEmail = (inv: ClientInvite) => {
-    const subject = encodeURIComponent("Your rental onboarding invitation");
-    const body = encodeURIComponent(
-      `Hi,\n\nComplete your onboarding here: ${linkFor(inv)}\n\nThis link is single-use and expires on ${new Date(inv.expires_at).toLocaleDateString()}.`
-    );
-    window.location.href = `mailto:?subject=${subject}&body=${body}`;
   };
 
   const handleRevoke = async (id: number) => {
@@ -243,8 +230,7 @@ export default function ClientInvitesPanel() {
 
                   <p className="text-3xs text-[var(--color-ink-subtle)] mt-1 flex items-center gap-1">
                     <Clock size={9} aria-hidden="true" />
-                    Expires {new Date(inv.expires_at).toLocaleDateString()} · Created{" "}
-                    {new Date(inv.created_at).toLocaleDateString()}
+                    Expires {formatDay(inv.expires_at)} · Created {formatDay(inv.created_at)}
                   </p>
                 </div>
 
@@ -318,43 +304,10 @@ export default function ClientInvitesPanel() {
                 </button>
               </div>
 
-              <div className="p-2.5 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] mb-4">
-                <p className="text-2xs font-mono text-[var(--color-ink-muted)] break-all">{linkFor(shareInvite)}</p>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 mb-3">
-                <button
-                  type="button"
-                  onClick={() => handleCopy(shareInvite)}
-                  className="flex flex-col items-center gap-1.5 p-3 rounded-ui border border-[var(--color-surface-border)] hover:border-[var(--color-primary)]/50 hover:bg-[var(--color-primary)]/5 transition-all"
-                >
-                  {copied ? (
-                    <Check size={16} className="text-emerald-500" aria-hidden="true" />
-                  ) : (
-                    <Copy size={16} className="text-[var(--color-ink-muted)]" aria-hidden="true" />
-                  )}
-                  <span className="text-2xs font-bold text-[var(--color-ink)]">Copy</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => shareWhatsApp(shareInvite)}
-                  className="flex flex-col items-center gap-1.5 p-3 rounded-ui border border-[var(--color-surface-border)] hover:border-emerald-500/50 hover:bg-emerald-500/5 transition-all"
-                >
-                  <MessageCircle size={16} className="text-emerald-500" aria-hidden="true" />
-                  <span className="text-2xs font-bold text-[var(--color-ink)]">WhatsApp</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => shareEmail(shareInvite)}
-                  className="flex flex-col items-center gap-1.5 p-3 rounded-ui border border-[var(--color-surface-border)] hover:border-blue-500/50 hover:bg-blue-500/5 transition-all"
-                >
-                  <Mail size={16} className="text-blue-500" aria-hidden="true" />
-                  <span className="text-2xs font-bold text-[var(--color-ink)]">Email</span>
-                </button>
-              </div>
+              <ShareLinkButtons className="mb-3" {...inviteShare(shareInvite)} />
 
               <p className="text-3xs text-[var(--color-ink-subtle)] text-center">
-                Single-use link · expires {new Date(shareInvite.expires_at).toLocaleDateString()}
+                Works once · expires {formatDay(shareInvite.expires_at)}
               </p>
             </div>
           </div>

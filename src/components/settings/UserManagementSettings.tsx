@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import {
   Plus,
   Envelope as Mail,
-  Copy,
   Check,
   CircleNotch as Loader2,
   DotsThreeVertical as MoreVertical,
@@ -21,7 +20,8 @@ import TeamMembersTable, { memberStatus, type TeamMember } from "@/components/se
 import { AVATAR_TONE } from "@/lib/status";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
-import { copyText } from "@/lib/utils/clipboard";
+import ShareLinkButtons from "@/components/ui/ShareLinkButtons";
+import { TEAM_INVITE_NOTE, TEAM_INVITE_TEXT } from "@/lib/team/invite-share";
 import { memberEmail, NO_EMAIL_YET } from "@/lib/team/memberEmail";
 import PersonName from "@/components/ui/PersonName";
 
@@ -40,7 +40,6 @@ export default function UserManagementSettings() {
   const [loading, setLoading] = useState(true);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [inviteLink, setInviteLink] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const [formData, setFormData] = useState<UserCreatePayload>({
     full_name: "",
@@ -81,15 +80,6 @@ export default function UserManagementSettings() {
       toast.success(APP_MESSAGES.toastInviteCreatedSuccessfully);
     } catch (error: any) {
       toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToCreateUser);
-    }
-  };
-
-  const copyToClipboard = () => {
-    if (inviteLink) {
-      copyText(inviteLink);
-      setCopied(true);
-      toast.success(APP_MESSAGES.toastLinkCopiedReadyToShareViaSmsOrWhatsapp);
-      setTimeout(() => setCopied(false), 2000);
     }
   };
 
@@ -331,19 +321,10 @@ export default function UserManagementSettings() {
                   </div>
                   <h3 className="text-base sm:text-lg font-bold text-[var(--color-ink)]">Invite Ready!</h3>
                   <p className="text-xs sm:text-sm text-[var(--color-ink-muted)]">
-                    Copy the link below and share via SMS or WhatsApp. Expires in 48 hours.
+                    Send the link by WhatsApp or SMS, or copy it. It expires in 48 hours.
                   </p>
 
-                  <div className="flex items-center gap-2 p-2.5 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]">
-                    <code className="flex-1 text-xs text-[var(--color-ink)] truncate text-left px-1">{inviteLink}</code>
-                    <button
-                      onClick={copyToClipboard}
-                      className="p-2 rounded-ui bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] transition-all active:scale-95 shrink-0"
-                      title="Copy to clipboard"
-                    >
-                      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-                    </button>
-                  </div>
+                  <ShareLinkButtons url={inviteLink} text={TEAM_INVITE_TEXT} note={TEAM_INVITE_NOTE} sms />
 
                   <button
                     onClick={() => {

@@ -36,7 +36,6 @@ export default function NewClientPage() {
                 </p>
               </div>
             </div>
-            and a clean, spacious layout.
           </div>
         </div>
       </div>
