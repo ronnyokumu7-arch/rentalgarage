@@ -16,13 +16,9 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import Label from "@/components/ui/Label";
 
 const formatPlate = (plate: string) => plate.toUpperCase();
-const formatPrice = (amount: number | string) => {
-  const num = Number(amount);
-  return num.toLocaleString("en-KE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-};
+// Prices are whole shillings: "7,500", never "7,500.00".
+const formatPrice = (amount: number | string) =>
+  Math.round(Number(amount)).toLocaleString("en-KE", { maximumFractionDigits: 0 });
 const formatMileage = (km: number) => km.toString();
 
 interface FleetVehicleRowProps {
