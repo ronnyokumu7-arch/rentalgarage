@@ -2,7 +2,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { ShieldWarning as ShieldAlert, UserCheck } from "@phosphor-icons/react/ssr";
+import { ShieldWarning as ShieldAlert, Trash, UserCheck } from "@phosphor-icons/react/ssr";
 import DataTable, { type ColumnMeta, type RowAction } from "@/components/ui/DataTable";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { AVATAR_TONE, type StatusInfo } from "@/lib/status";
@@ -28,6 +28,8 @@ interface TeamMembersTableProps {
   getInitials: (name: string) => string;
   onSuspend: (id: number) => void;
   onReactivate: (id: number) => void;
+  /** Delete for good: offered only while the member hasn't accepted their invite. */
+  onDelete?: (member: TeamMember) => void;
 }
 
 const STATUS: Record<"suspended" | "active" | "inactive", StatusInfo> = {
@@ -40,7 +42,13 @@ export const memberStatus = (u: TeamMember) =>
   u.is_suspended ? STATUS.suspended : u.is_active ? STATUS.active : STATUS.inactive;
 
 /** Desktop list of team members in Settings → User management. */
-export default function TeamMembersTable({ users, getInitials, onSuspend, onReactivate }: TeamMembersTableProps) {
+export default function TeamMembersTable({
+  users,
+  getInitials,
+  onSuspend,
+  onReactivate,
+  onDelete,
+}: TeamMembersTableProps) {
   const columns: ColumnDef<TeamMember, any>[] = [
     {
       id: "user",
@@ -66,7 +74,9 @@ export default function TeamMembersTable({ users, getInitials, onSuspend, onReac
                 </TableLink>
                 {!u.is_onboarded && <StatusBadge label="Pending" tone="warning" size="sm" />}
               </div>
-              <div className="text-xs text-[var(--color-ink-muted)] truncate">{memberEmail(u.email) ?? NO_EMAIL_YET}</div>
+              <div className="text-xs text-[var(--color-ink-muted)] truncate">
+                {memberEmail(u.email) ?? NO_EMAIL_YET}
+              </div>
             </div>
           </div>
         );
@@ -97,10 +107,14 @@ export default function TeamMembersTable({ users, getInitials, onSuspend, onReac
     },
   ];
 
-  const rowActions = (u: TeamMember): RowAction<TeamMember>[] =>
+  const rowActions = (u: TeamMember): RowAction<TeamMember>[] => [
     u.is_suspended
-      ? [{ label: "Reactivate", icon: UserCheck, variant: "primary", onClick: () => onReactivate(u.id) }]
-      : [{ label: "Suspend", icon: ShieldAlert, variant: "danger", onClick: () => onSuspend(u.id) }];
+      ? { label: "Reactivate", icon: UserCheck, variant: "primary", onClick: () => onReactivate(u.id) }
+      : { label: "Suspend", icon: ShieldAlert, variant: "danger", onClick: () => onSuspend(u.id) },
+    ...(onDelete && !u.is_onboarded
+      ? [{ label: "Delete", icon: Trash, variant: "danger" as const, separator: true, onClick: () => onDelete(u) }]
+      : []),
+  ];
 
   return <DataTable data={users} columns={columns} rowActions={rowActions} getRowId={(u) => u.id} />;
 }

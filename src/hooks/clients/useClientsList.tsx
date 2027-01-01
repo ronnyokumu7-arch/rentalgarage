@@ -42,7 +42,9 @@ export function useClientsList() {
       const loud = !silent && !isRemembered();
       if (loud) setLoading(true);
       try {
-        const data = view === "active" ? await clientsApi.list() : await clientsApi.listArchived();
+        // The Clients page also lists Invited clients (link sent, not filled in).
+        const data =
+          view === "active" ? await clientsApi.list({ include_invited: true }) : await clientsApi.listArchived();
         setClients(data);
       } catch {
         // Only show error toasts on manual fetches, not silent background polls
@@ -102,13 +104,15 @@ export function useClientsList() {
   // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
   const filteredClients = useMemo(() => {
     let result = clients;
-    if (view === "active" && statusFilter === "licence_problem") {
+    if (view === "active" && statusFilter === "invited") {
+      result = result.filter((c) => c.is_invited);
+    } else if (view === "active" && statusFilter === "licence_problem") {
       result = result.filter((c) => licenceIds.has(c.id));
     } else if (view === "active" && statusFilter === "has_booking") {
       result = result.filter((c) => bookedIds.has(c.id));
     } else if (view === "active" && statusFilter) {
       // The shown status: Active clients with an expired licence count as Inactive.
-      result = result.filter((c) => shownClientStatus(c) === statusFilter);
+      result = result.filter((c) => !c.is_invited && shownClientStatus(c) === statusFilter);
     }
     if (search) {
       const q = search.toLowerCase();
@@ -141,7 +145,9 @@ export function useClientsList() {
   const activeClients = clients.filter((c) => shownClientStatus(c) === "active").length;
   const inactiveClients = clients.filter((c) => shownClientStatus(c) === "inactive").length;
   const suspendedClients = clients.filter((c) => c.status === "suspended").length;
-  const pendingClients = clients.filter((c) => c.status === "pending").length;
+  // Invited rows are "pending" on file but counted on their own.
+  const pendingClients = clients.filter((c) => c.status === "pending" && !c.is_invited).length;
+  const invitedClients = clients.filter((c) => c.is_invited).length;
   const bookedClients = clients.filter((c) => bookedIds.has(c.id)).length;
 
   const handleVerify = async (clientId: number) => {
@@ -184,7 +190,11 @@ export function useClientsList() {
 
   // `confirmed`: the caller already asked (e.g. once for a whole selection).
   const handleSuspend = async (clientId: number, confirmed = false) => {
-    if (!confirmed && !(await confirmAction("Suspend this client? They won't be able to book until you reactivate them."))) return;
+    if (
+      !confirmed &&
+      !(await confirmAction("Suspend this client? They won't be able to book until you reactivate them."))
+    )
+      return;
     setActionLoadingId(clientId);
     try {
       await clientsApi.suspend(clientId);
@@ -221,7 +231,11 @@ export function useClientsList() {
   };
 
   const handleArchive = async (clientId: number, confirmed = false) => {
-    if (!confirmed && !(await confirmAction("Are you sure you want to archive this client? This will move them to the Vault."))) return;
+    if (
+      !confirmed &&
+      !(await confirmAction("Are you sure you want to archive this client? This will move them to the Vault."))
+    )
+      return;
     setActionLoadingId(clientId);
     try {
       await clientsApi.archive(clientId);
@@ -255,6 +269,7 @@ export function useClientsList() {
     inactiveClients,
     suspendedClients,
     pendingClients,
+    invitedClients,
     bookedClients,
     licenceProblemClients: licenceIds.size,
     actionLoadingId,

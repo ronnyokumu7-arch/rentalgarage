@@ -2,15 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import {
-  Buildings as Building2,
-  User as UserIcon,
-  LinkSimple as Link2,
-  User as UserRound,
-  Building,
-  UserPlus,
-} from "@phosphor-icons/react/ssr";
-import ClientInvitesPanel from "@/components/client/ClientInvitesPanel";
+import { Buildings as Building2, User as UserIcon, User as UserRound, Building } from "@phosphor-icons/react/ssr";
 import PremiumTabSwitcher from "@/components/ui/PremiumTabSwitcher";
 import MobileClientsList from "@/components/client/MobileClientsList";
 import DesktopClientsList from "@/components/client/DesktopClientsList";
@@ -27,15 +19,14 @@ import Button from "@/components/ui/Button";
 import { useStatusFromUrl } from "@/hooks/useStatusFromUrl";
 import { useIsPhone } from "@/hooks/useIsPhone";
 
-type ClientSegment = "individual" | "corporate" | "invites";
+type ClientSegment = "individual" | "corporate";
 
 const TABS = [
   { id: "individual" as const, label: "Individual", icon: UserIcon },
   { id: "corporate" as const, label: "Corporate", icon: Building2 },
-  { id: "invites" as const, label: "Invites", icon: Link2, hiddenOnMobile: true },
 ];
 
-const VALID_TABS = new Set<ClientSegment>(["individual", "corporate", "invites"]);
+const VALID_TABS = new Set<ClientSegment>(["individual", "corporate"]);
 
 export default function ClientsPage() {
   const router = useRouter();
@@ -110,6 +101,8 @@ export default function ClientsPage() {
     () => [
       { label: "Active", value: "active", count: clients.activeClients },
       { label: "Pending", value: "pending", count: clients.pendingClients },
+      // Link sent, not filled in yet (Add Client → Invite).
+      { label: "Invited", value: "invited", count: clients.invitedClients },
       { label: "Suspended", value: "suspended", count: clients.suspendedClients },
       { label: "Inactive", value: "inactive", count: clients.inactiveClients },
       { label: "With Booking", value: "has_booking", count: clients.bookedClients },
@@ -121,6 +114,7 @@ export default function ClientsPage() {
     [
       clients.activeClients,
       clients.pendingClients,
+      clients.invitedClients,
       clients.suspendedClients,
       clients.inactiveClients,
       clients.bookedClients,
@@ -128,7 +122,7 @@ export default function ClientsPage() {
       clients.statusFilter,
     ]
   );
-  useStatusFromUrl(clients.setStatusFilter, ["licence_problem"]);
+  useStatusFromUrl(clients.setStatusFilter, ["licence_problem", "invited"]);
 
   const currentTabInfo = useMemo(() => {
     if (activeTab === "individual") {
@@ -139,19 +133,11 @@ export default function ClientsPage() {
         icon: <UserRound size={28} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />,
       };
     }
-    if (activeTab === "corporate") {
-      return {
-        title: "Corporate Clients",
-        mobileTitle: "Corporate",
-        description: "Oversee commercial agency relationships, corporate profiles, and company contracts.",
-        icon: <Building size={28} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />,
-      };
-    }
     return {
-      title: "Client Invites",
-      mobileTitle: "Invites",
-      description: "Generate single-use onboarding links and manage pending invitations.",
-      icon: <UserPlus size={28} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />,
+      title: "Corporate Clients",
+      mobileTitle: "Corporate",
+      description: "Oversee commercial agency relationships, corporate profiles, and company contracts.",
+      icon: <Building size={28} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />,
     };
   }, [activeTab]);
 
@@ -168,12 +154,6 @@ export default function ClientsPage() {
       >
         <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
       </PageHeader>
-
-      {activeTab === "invites" && (
-        <div className="animate-in fade-in animate-duration-300">
-          <ClientInvitesPanel />
-        </div>
-      )}
 
       {/* Corporate accounts aren't built yet: one placeholder on phone and desktop (never the individual list). */}
       {activeTab === "corporate" && (

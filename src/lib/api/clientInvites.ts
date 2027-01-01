@@ -7,26 +7,31 @@ export interface ClientInvite {
   token: string;
   status: "pending" | "accepted" | "revoked";
   expires_at: string;
-  expected_name: string | null; // ✅ who we're expecting (optional)
-  expected_phone: string | null; // ✅ who we're expecting (optional)
+  expected_name: string | null; // the Invited client's name when the link was made
+  expected_phone: string | null;
   accepted_client_id: number | null;
+  client_id: number | null; // the Invited client row this link fills in
   created_at: string;
   is_expired: boolean;
   is_live: boolean;
 }
 
+/** Who is invited: all three are required; the person can correct them. */
+export interface ClientInviteBody {
+  first_name: string;
+  last_name: string;
+  phone: string;
+  ttl_days?: number;
+}
+
 export const clientInvitesApi = {
-  /** Generate a single-use onboarding link */
-  create: (ttlDays: number = 7, expectedName?: string, expectedPhone?: string) =>
-    apiClient.post<ClientInvite>("/clients/invites", {
-      ttl_days: ttlDays,
-      expected_name: expectedName || null,
-      expected_phone: expectedPhone || null,
-    }),
+  /** Invite a client: makes an Invited client row and its single-use link. */
+  create: (body: ClientInviteBody) => apiClient.post<ClientInvite>("/clients/invites", body),
 
-  /** List this Tenant&apos;s invites (newest first) */
-  list: (limit: number = 50) => apiClient.get<ClientInvite[]>("/clients/invites", { params: { limit } }),
+  /** The current link of an Invited client (it may have expired). */
+  forClient: (clientId: number) => apiClient.get<ClientInvite>(`/clients/${clientId}/invite`),
 
-  /** Kill a live link */
-  revoke: (inviteId: number) => apiClient.delete(`/clients/invites/${inviteId}`),
+  /** A new link for an Invited client, with the name and phone as typed now. */
+  renew: (clientId: number, body: ClientInviteBody) =>
+    apiClient.post<ClientInvite>(`/clients/${clientId}/invite`, body),
 };

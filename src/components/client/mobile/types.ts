@@ -25,6 +25,9 @@ export interface ClientListItem {
   verification_status?: string | null;
   driving_arrangement?: DrivingArrangement | null;
   dl_expiry?: string | null;
+  /** Invited: link sent, not filled in yet (lib/clients/invited.ts). */
+  is_invited?: boolean;
+  invite_expires_at?: string | null;
   /** Derived: "none" | "booked" | "on_trip" */
   booking_state?: ClientBookingState;
 }

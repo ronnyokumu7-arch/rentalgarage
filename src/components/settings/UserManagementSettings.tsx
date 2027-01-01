@@ -5,27 +5,31 @@ import { APP_MESSAGES } from "@/lib/app-messages";
 import { useEffect, useState } from "react";
 import {
   Plus,
-  Envelope as Mail,
-  Check,
   CircleNotch as Loader2,
-  DotsThreeVertical as MoreVertical,
+  Trash,
   ShieldWarning as ShieldAlert,
   UserCheck,
   Users as UsersIcon,
 } from "@phosphor-icons/react/ssr";
 import toast from "@/lib/notifications";
-import { usersApi, type UserCreatePayload } from "@/lib/api/users";
-import OverlayPortal from "@/components/ui/OverlayPortal";
+import { confirmAction } from "@/lib/utils/confirmAction";
+import { usersApi } from "@/lib/api/users";
+import InviteUserModal from "@/components/users/InviteUserModal";
 import TeamMembersTable, { memberStatus, type TeamMember } from "@/components/settings/TeamMembersTable";
 import { AVATAR_TONE } from "@/lib/status";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
-import ShareLinkButtons from "@/components/ui/ShareLinkButtons";
-import { TEAM_INVITE_NOTE, TEAM_INVITE_TEXT } from "@/lib/team/invite-share";
 import { memberEmail, NO_EMAIL_YET } from "@/lib/team/memberEmail";
 import PersonName from "@/components/ui/PersonName";
 
 type User = TeamMember;
+type InviteData = Parameters<React.ComponentProps<typeof InviteUserModal>["onSubmit"]>[0];
+
+const inviteError = (error: unknown) => {
+  const detail = (error as { response?: { data?: { detail?: unknown } } }).response?.data?.detail;
+  if (Array.isArray(detail)) return detail.map((e: { msg?: string }) => e.msg).join(", ");
+  return typeof detail === "string" ? detail : APP_MESSAGES.inviteGenerationFailed;
+};
 
 const getInitials = (name: string) =>
   name
@@ -41,14 +45,7 @@ export default function UserManagementSettings() {
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [inviteLink, setInviteLink] = useState<string | null>(null);
 
-  const [formData, setFormData] = useState<UserCreatePayload>({
-    full_name: "",
-    email: "",
-    role: "tenant_staff",
-    department: "",
-    job_title: "",
-    is_active: true,
-  });
+  const [inviteLoading, setInviteLoading] = useState(false);
 
   const fetchUsers = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -68,19 +65,31 @@ export default function UserManagementSettings() {
 
   useLiveRefresh(fetchUsers, true, ["users"]);
 
-  const handleInvite = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Same as the Team page: name + phone + role; the person adds their own
+  // email and password when they open the link.
+  const handleInvite = async (data: InviteData) => {
+    setInviteLoading(true);
     try {
-      const newUser = await usersApi.create({ ...formData, password: undefined });
-      setUsers([newUser, ...users]);
-      setShowInviteModal(false);
-
-      const link = `${window.location.origin}/invite?token=${newUser.invite_token}`;
-      setInviteLink(link);
-      toast.success(APP_MESSAGES.toastInviteCreatedSuccessfully);
-    } catch (error: any) {
-      toast.error(error.response?.data?.detail || APP_MESSAGES.toastFailedToCreateUser);
+      const result = await usersApi.createInvite({
+        full_name: data.full_name.trim(),
+        phone_number: data.phone_number?.trim() || undefined,
+        role: data.role,
+        department: data.department,
+        job_title: data.job_title,
+      });
+      setInviteLink(result.invite_link);
+      window.dispatchEvent(new CustomEvent("user:created"));
+      fetchUsers(true);
+    } catch (error: unknown) {
+      toast.error(inviteError(error));
+    } finally {
+      setInviteLoading(false);
     }
+  };
+
+  const handleCloseInvite = () => {
+    setShowInviteModal(false);
+    setInviteLink(null);
   };
 
   const handleSuspend = async (userId: number) => {
@@ -90,6 +99,19 @@ export default function UserManagementSettings() {
       fetchUsers();
     } catch {
       toast.error(APP_MESSAGES.toastFailedToSuspendUser);
+    }
+  };
+
+  // Only for members who haven't accepted their invite: nothing to keep.
+  const handleDelete = async (member: TeamMember) => {
+    if (!(await confirmAction(`Delete ${member.full_name}? Their invite link stops working. This can't be undone.`)))
+      return;
+    try {
+      await usersApi.delete(member.id);
+      toast.success(APP_MESSAGES.toastUserDeletedSuccessfully);
+      fetchUsers(true);
+    } catch {
+      toast.error(APP_MESSAGES.toastFailedToDeleteUser);
     }
   };
 
@@ -207,9 +229,16 @@ export default function UserManagementSettings() {
                           <ShieldAlert size={15} aria-hidden="true" />
                         </button>
                       )}
-                      <button className="p-2 rounded-ui hover:bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] transition-colors">
-                        <MoreVertical size={15} aria-hidden="true" />
-                      </button>
+                      {isPending && (
+                        <button
+                          onClick={() => handleDelete(user)}
+                          className="p-2 rounded-ui hover:bg-danger-bg text-danger-text transition-colors"
+                          title="Delete"
+                          aria-label={`Delete ${user.full_name}`}
+                        >
+                          <Trash size={15} aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -224,131 +253,20 @@ export default function UserManagementSettings() {
               getInitials={getInitials}
               onSuspend={handleSuspend}
               onReactivate={handleReactivate}
+              onDelete={handleDelete}
             />
           </div>
         </>
       )}
 
-      {/* ─── Invite Modal ───────────────────────────────────────── */}
-      {showInviteModal && (
-        <OverlayPortal onClose={() => setShowInviteModal(false)}>
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm lg:backdrop-blur-none p-0 sm:p-4">
-            <div className="bg-[var(--color-surface)] border border-[var(--color-surface-border)] rounded-t-ui sm:rounded-ui shadow-2xl w-full max-w-md overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 sm:slide-in-from-bottom-0 animate-duration-200">
-              {!inviteLink ? (
-                <form onSubmit={handleInvite} className="p-5 sm:p-6 space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-ui bg-[var(--color-primary)]/10 flex items-center justify-center text-[var(--color-primary)]">
-                      <Mail size={18} aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-base sm:text-lg font-bold text-[var(--color-ink)]">Invite Team Member</h3>
-                      <p className="text-xs text-[var(--color-ink-muted)]">Send a secure onboarding link.</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div>
-                      <label className="block text-xs font-bold text-[var(--color-ink-muted)] mb-1.5">Full Name</label>
-                      <input
-                        required
-                        className="w-full px-3 h-11 sm:h-10 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-sm text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20"
-                        value={formData.full_name}
-                        onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[var(--color-ink-muted)] mb-1.5">
-                        Email Address
-                      </label>
-                      <input
-                        required
-                        type="email"
-                        className="w-full px-3 h-11 sm:h-10 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-sm text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-bold text-[var(--color-ink-muted)] mb-1.5">
-                          Department
-                        </label>
-                        <select
-                          className="w-full px-3 h-11 sm:h-10 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-sm text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20"
-                          value={formData.department ?? ""}
-                          onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                        >
-                          <option value="">Select...</option>
-                          <option value="Fleet & Operations">Fleet & Operations</option>
-                          <option value="Finance">Finance</option>
-                          <option value="Sales & Contracts">Sales & Contracts</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold text-[var(--color-ink-muted)] mb-1.5">
-                          Job Title
-                        </label>
-                        <input
-                          className="w-full px-3 h-11 sm:h-10 rounded-ui bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)] text-sm text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20"
-                          value={formData.job_title ?? ""}
-                          onChange={(e) => setFormData({ ...formData, job_title: e.target.value })}
-                          placeholder="e.g. Dispatcher"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowInviteModal(false)}
-                      className="flex-1 h-11 sm:h-10 rounded-ui text-sm font-bold text-[var(--color-ink)] bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-active)] transition-all"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      className="flex-1 h-11 sm:h-10 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all"
-                    >
-                      Generate Invite
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <div className="p-6 space-y-4 text-center">
-                  <div className="w-14 h-14 rounded-ui bg-success-bg flex items-center justify-center mx-auto text-success-text">
-                    <Check size={26} aria-hidden="true" />
-                  </div>
-                  <h3 className="text-base sm:text-lg font-bold text-[var(--color-ink)]">Invite Ready!</h3>
-                  <p className="text-xs sm:text-sm text-[var(--color-ink-muted)]">
-                    Send the link by WhatsApp or SMS, or copy it. It expires in 48 hours.
-                  </p>
-
-                  <ShareLinkButtons url={inviteLink} text={TEAM_INVITE_TEXT} note={TEAM_INVITE_NOTE} sms />
-
-                  <button
-                    onClick={() => {
-                      setShowInviteModal(false);
-                      setInviteLink(null);
-                      setFormData({
-                        full_name: "",
-                        email: "",
-                        role: "tenant_staff",
-                        department: "",
-                        job_title: "",
-                        is_active: true,
-                      });
-                    }}
-                    className="w-full h-11 sm:h-10 rounded-ui text-sm font-bold text-[var(--color-ink)] bg-[var(--color-surface-hover)] hover:bg-[var(--color-surface-active)] transition-all"
-                  >
-                    Done
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </OverlayPortal>
-      )}
+      {/* ─── Invite Modal (the same one as the Team page) ─────────── */}
+      <InviteUserModal
+        isOpen={showInviteModal}
+        onClose={handleCloseInvite}
+        onSubmit={handleInvite}
+        loading={inviteLoading}
+        inviteLink={inviteLink}
+      />
     </div>
   );
 }

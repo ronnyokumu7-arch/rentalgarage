@@ -148,6 +148,10 @@ export interface Client {
   is_portal_user: boolean;
   last_login_at: string | null;
 
+  // Invited: made by "Invite client", link not filled in yet (lib/clients/invited.ts)
+  is_invited?: boolean;
+  invite_expires_at?: string | null;
+
   // ✅ DRIVER LINKING
   // Legacy block (backend currently returns this via computed field)
   driver?: ClientDriverBlock | null;

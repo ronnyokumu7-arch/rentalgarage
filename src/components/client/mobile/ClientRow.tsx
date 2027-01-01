@@ -14,6 +14,7 @@ import { getClientDisplayName } from "@/lib/client-name";
 import type { ClientListItem } from "./types";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { clientAvatarStatus } from "@/lib/clients/avatar";
+import { invitedStatusInfo } from "@/lib/clients/invited";
 import { DRIVING_ARRANGEMENT } from "@/components/client/DrivingArrangementPill";
 import { displayPhone } from "@/lib/phone";
 
@@ -93,7 +94,11 @@ export default function ClientRow({
         </div>
 
         <div className="flex items-center gap-3 mt-1 flex-wrap">
-          <StatusBadge look="label" size="sm" {...verificationStatus(client)} />
+          <StatusBadge
+            look="label"
+            size="sm"
+            {...(client.is_invited ? invitedStatusInfo(client) : verificationStatus(client))}
+          />
           {isVerified && renderDL()}
         </div>
 

@@ -29,8 +29,9 @@ import { getWhatsAppNumber } from "./mobile/helpers";
 import type { ClientListItem, ClientBookingState } from "./mobile/types";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { clientStatusInfo } from "@/lib/clients/shownStatus";
+import { useInvitedClientWindows } from "@/components/client/invite/useInvitedClientWindows";
 
-export type ClientSegment = "individual" | "corporate" | "invites";
+export type ClientSegment = "individual" | "corporate";
 
 interface MobileClientsListProps {
   search: string;
@@ -87,6 +88,9 @@ export default function MobileClientsList({
   const selectedIds = useMemo(() => new Set(selected.map((c) => c.id)), [selected]);
 
   const [searchFocused, setSearchFocused] = useState(false);
+
+  // Invited rows (link sent, not filled in): share, new link or delete only.
+  const invited = useInvitedClientWindows(refetch);
 
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressFired = useRef(false);
@@ -156,13 +160,14 @@ export default function MobileClientsList({
 
   // ─── Batch actions ───────────────────────────────────────────────
   const handleBatchVerify = () => {
-    if (selected.length === 0) return;
-    selected.forEach((c) => handleVerify(c.id));
+    const targets = selected.filter((c) => !c.is_invited);
+    if (targets.length === 0) return;
+    targets.forEach((c) => handleVerify(c.id));
     clearSelection();
   };
 
   const handleBatchSuspend = async () => {
-    const targets = selected.filter((c) => c.status === "active");
+    const targets = selected.filter((c) => c.status === "active" && !c.is_invited);
     if (targets.length === 0) return;
     const n = targets.length;
     if (
@@ -174,85 +179,89 @@ export default function MobileClientsList({
   };
 
   const handleBatchArchive = async () => {
-    if (selected.length === 0) return;
-    const n = selected.length;
+    // Invited rows can't be archived (delete them instead).
+    const targets = selected.filter((c) => !c.is_invited);
+    if (targets.length === 0) return;
+    const n = targets.length;
     if (!(await confirmAction(`Archive ${n} client${n === 1 ? "" : "s"}? They move to the Vault.`))) return;
-    selected.forEach((c) => handleArchive(c.id, true));
+    targets.forEach((c) => handleArchive(c.id, true));
     clearSelection();
   };
 
   // ─── Row actions ─────────────────────────────────────────────────
   const getClientActions = (client: any): RowAction<any>[] =>
-    [
-      {
-        label: "View Full Profile",
-        icon: UserIcon,
-        onClick: () => router.push(`/dashboard/clients/${client.id}`),
-      },
-      {
-        label: "Call Client",
-        icon: Phone,
-        onClick: () => {
-          const phone = client.phone || "";
-          if (phone) window.location.href = `tel:${phone.replace(/\s/g, "")}`;
-        },
-        disabled: !client.phone,
-      },
-      {
-        label: "WhatsApp Chat",
-        icon: MessageCircle,
-        onClick: () => {
-          const wa = getWhatsAppNumber(client.phone);
-          if (wa) window.open(`https://wa.me/${wa}`, "_blank", "noopener,noreferrer");
-        },
-        disabled: !getWhatsAppNumber(client.phone),
-      },
-      {
-        label:
-          client.verification_status === "under_review"
-            ? "Review Verification"
-            : client.verification_status === "rejected" || client.status === "pending"
-              ? "Start Verification"
-              : "Suspend Client",
-        icon: client.verification_status === "under_review" ? Clock : SealCheck,
-        variant:
-          client.verification_status === "under_review" ||
-          client.verification_status === "rejected" ||
-          client.status === "pending"
-            ? "primary"
-            : "default",
-        separator: true,
-        onClick: () => {
-          if (client.verification_status === "under_review") {
-            setReviewClientId(client.id);
-            setReviewModalOpen(true);
-          } else if (client.verification_status === "rejected" || client.status === "pending") {
-            handleVerify(client.id);
-          } else {
-            handleSuspend(client.id);
-          }
-        },
-        disabled:
-          client.status !== "pending" &&
-          client.status !== "active" &&
-          client.verification_status !== "rejected" &&
-          client.verification_status !== "under_review",
-      },
-      {
-        label: client.status === "suspended" ? "Reactivate Client" : undefined,
-        icon: ArrowCounterClockwise,
-        variant: "primary",
-        onClick: () => handleReactivate(client.id),
-        disabled: client.status !== "suspended",
-      },
-      {
-        label: "Archive Client",
-        icon: Archive,
-        variant: "danger",
-        separator: true,
-        onClick: () => handleArchive(client.id),
-      },
-    ].filter((action) => !!action.label) as RowAction<any>[];
+    client.is_invited
+      ? invited.actionsFor(client)
+      : ([
+          {
+            label: "View Full Profile",
+            icon: UserIcon,
+            onClick: () => router.push(`/dashboard/clients/${client.id}`),
+          },
+          {
+            label: "Call Client",
+            icon: Phone,
+            onClick: () => {
+              const phone = client.phone || "";
+              if (phone) window.location.href = `tel:${phone.replace(/\s/g, "")}`;
+            },
+            disabled: !client.phone,
+          },
+          {
+            label: "WhatsApp Chat",
+            icon: MessageCircle,
+            onClick: () => {
+              const wa = getWhatsAppNumber(client.phone);
+              if (wa) window.open(`https://wa.me/${wa}`, "_blank", "noopener,noreferrer");
+            },
+            disabled: !getWhatsAppNumber(client.phone),
+          },
+          {
+            label:
+              client.verification_status === "under_review"
+                ? "Review Verification"
+                : client.verification_status === "rejected" || client.status === "pending"
+                  ? "Start Verification"
+                  : "Suspend Client",
+            icon: client.verification_status === "under_review" ? Clock : SealCheck,
+            variant:
+              client.verification_status === "under_review" ||
+              client.verification_status === "rejected" ||
+              client.status === "pending"
+                ? "primary"
+                : "default",
+            separator: true,
+            onClick: () => {
+              if (client.verification_status === "under_review") {
+                setReviewClientId(client.id);
+                setReviewModalOpen(true);
+              } else if (client.verification_status === "rejected" || client.status === "pending") {
+                handleVerify(client.id);
+              } else {
+                handleSuspend(client.id);
+              }
+            },
+            disabled:
+              client.status !== "pending" &&
+              client.status !== "active" &&
+              client.verification_status !== "rejected" &&
+              client.verification_status !== "under_review",
+          },
+          {
+            label: client.status === "suspended" ? "Reactivate Client" : undefined,
+            icon: ArrowCounterClockwise,
+            variant: "primary",
+            onClick: () => handleReactivate(client.id),
+            disabled: client.status !== "suspended",
+          },
+          {
+            label: "Archive Client",
+            icon: Archive,
+            variant: "danger",
+            separator: true,
+            onClick: () => handleArchive(client.id),
+          },
+        ].filter((action) => !!action.label) as RowAction<any>[]);
 
   // Status filter: the statuses (pending and archived are listed separately), then two extra views.
   const filterOptions = [
@@ -369,6 +378,8 @@ export default function MobileClientsList({
             </div>
           )}
         </div>
+
+        {invited.windows}
 
         {/* Hidden CardGrid to render action sheets */}
         <div className="hidden">

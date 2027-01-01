@@ -155,10 +155,12 @@ const normalizeClientNames = (data: ClientCreate | ClientUpdate) => ({
 export const clientsApi = {
   // ── Core CRUD ──────────────────────────────────────────────────────────────
   /** Every client of the agency (all pages). Pass `page` for a single page. */
-  list: (params?: { page?: number; page_size?: number }) =>
+  // Invited clients (link sent, not filled in) come only with include_invited:
+  // the Clients page asks for them; bookings, search and the dashboard don't.
+  list: (params?: { page?: number; page_size?: number; include_invited?: boolean }) =>
     params?.page
       ? apiClient.get<PaginatedResponse<Client>>("/clients/", { params }).then((r) => r.data.items)
-      : fetchAllPages<Client>("/clients/"),
+      : fetchAllPages<Client>("/clients/", params?.include_invited ? { include_invited: true } : {}),
 
   /** Every archived client (all pages). Pass `page` for a single page. */
   listArchived: (params?: { page?: number; page_size?: number }) =>

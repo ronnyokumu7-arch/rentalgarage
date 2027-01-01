@@ -86,6 +86,13 @@ export default function PublicInvitePage() {
           phone: data.tenant_phone,
           email: data.tenant_email,
         });
+        // Start with the name and phone the agency typed (anything already typed here wins).
+        setFormData((prev) => ({
+          ...prev,
+          first_name: prev.first_name || data.first_name || "",
+          last_name: prev.last_name || data.last_name || "",
+          phone: prev.phone || data.phone || "",
+        }));
         setStatus("ready");
       } catch (err) {
         console.error("Failed to fetch invite preview:", err);

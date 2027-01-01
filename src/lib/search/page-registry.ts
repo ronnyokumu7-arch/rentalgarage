@@ -194,9 +194,9 @@ export const PAGE_REGISTRY: PageEntry[] = [
   },
   {
     id: "clients-invites",
-    label: "Client Invites",
-    description: "Onboarding links and pending invitations",
-    href: "/dashboard/clients?tab=invites",
+    label: "Invited Clients",
+    description: "Clients sent a link who haven't filled it in yet",
+    href: "/dashboard/clients?status=invited",
     icon: Users,
     section: "clients",
     roles: ["tenant_admin"],

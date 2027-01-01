@@ -34,6 +34,7 @@ import { getClientDisplayName } from "@/lib/client-name";
 import { useState } from "react";
 import TableLink from "@/components/ui/TableLink";
 import { copyText } from "@/lib/utils/clipboard";
+import { useInvitedClientWindows } from "@/components/client/invite/useInvitedClientWindows";
 
 /* ──────────────────────────────────────────────────────────────────────
    Shared config
@@ -128,6 +129,9 @@ export default function DesktopClientsList({
   const [isInviting, setIsInviting] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
 
+  // Invited rows (link sent, not filled in): share, new link or delete only.
+  const invited = useInvitedClientWindows(refetch);
+
   const metrics: ToolbarMetric[] = [
     { label: "Active", value: clientMetrics.active, tone: "success", filter: "active" },
     { label: "Inactive", value: clientMetrics.inactive, tone: "danger", filter: "inactive" },
@@ -161,92 +165,94 @@ export default function DesktopClientsList({
   };
 
   const getClientActions = (client: any): RowAction<any>[] =>
-    [
-      {
-        label: "View Full Profile",
-        icon: User,
-        onClick: () => router.push(`/dashboard/clients/${client.id}`),
-      },
-      {
-        label: "Call Client",
-        icon: PhoneCall,
-        onClick: () => {
-          const phone = client.phone || "";
-          if (phone) window.location.href = `tel:${phone.replace(/\s/g, "")}`;
-        },
-        disabled: !client.phone,
-      },
-      {
-        label: "Send Email",
-        icon: Mail,
-        onClick: () => {
-          if (client.email) window.location.href = `mailto:${client.email}`;
-        },
-        disabled: !client.email,
-      },
-      {
-        label: "WhatsApp Chat",
-        icon: MessageCircle,
-        onClick: () => {
-          const wa = getWhatsAppNumber(client.phone);
-          if (wa) window.open(`https://wa.me/${wa}`, "_blank", "noopener,noreferrer");
-        },
-        disabled: !getWhatsAppNumber(client.phone),
-      },
-      // ✅ NEW: Invite to Portal Action
-      {
-        label: client.is_portal_user ? "Portal Activated" : "Invite to Portal",
-        icon: client.is_portal_user ? CheckCircle : UserPlus,
-        variant: client.is_portal_user ? "default" : "primary",
-        onClick: () => !client.is_portal_user && handleInvitePortal(client.id),
-        disabled: client.is_portal_user,
-      },
-      {
-        label:
-          client.verification_status === "under_review"
-            ? "Review Verification"
-            : client.verification_status === "rejected" || client.status === "pending"
-              ? "Start Verification"
-              : "Suspend Client",
-        icon: client.verification_status === "under_review" ? Clock : SealCheck,
-        variant:
-          client.verification_status === "under_review" ||
-          client.verification_status === "rejected" ||
-          client.status === "pending"
-            ? "primary"
-            : "default",
-        separator: true,
-        onClick: () => {
-          if (client.verification_status === "under_review") {
-            setReviewClientId(client.id);
-            setReviewModalOpen(true);
-          } else if (client.verification_status === "rejected" || client.status === "pending") {
-            handleVerify(client.id);
-          } else {
-            handleSuspend(client.id);
-          }
-        },
-        disabled:
-          client.status !== "pending" &&
-          client.status !== "active" &&
-          client.verification_status !== "rejected" &&
-          client.verification_status !== "under_review",
-      },
-      {
-        label: client.status === "suspended" ? "Reactivate Client" : undefined,
-        icon: ArrowCounterClockwise,
-        variant: "primary",
-        onClick: () => handleReactivate(client.id),
-        disabled: client.status !== "suspended",
-      },
-      {
-        label: "Archive Client",
-        icon: Archive,
-        variant: "danger",
-        separator: true,
-        onClick: () => handleArchive(client.id),
-      },
-    ].filter((action) => !!action.label) as RowAction<any>[];
+    client.is_invited
+      ? invited.actionsFor(client)
+      : ([
+          {
+            label: "View Full Profile",
+            icon: User,
+            onClick: () => router.push(`/dashboard/clients/${client.id}`),
+          },
+          {
+            label: "Call Client",
+            icon: PhoneCall,
+            onClick: () => {
+              const phone = client.phone || "";
+              if (phone) window.location.href = `tel:${phone.replace(/\s/g, "")}`;
+            },
+            disabled: !client.phone,
+          },
+          {
+            label: "Send Email",
+            icon: Mail,
+            onClick: () => {
+              if (client.email) window.location.href = `mailto:${client.email}`;
+            },
+            disabled: !client.email,
+          },
+          {
+            label: "WhatsApp Chat",
+            icon: MessageCircle,
+            onClick: () => {
+              const wa = getWhatsAppNumber(client.phone);
+              if (wa) window.open(`https://wa.me/${wa}`, "_blank", "noopener,noreferrer");
+            },
+            disabled: !getWhatsAppNumber(client.phone),
+          },
+          // ✅ NEW: Invite to Portal Action
+          {
+            label: client.is_portal_user ? "Portal Activated" : "Invite to Portal",
+            icon: client.is_portal_user ? CheckCircle : UserPlus,
+            variant: client.is_portal_user ? "default" : "primary",
+            onClick: () => !client.is_portal_user && handleInvitePortal(client.id),
+            disabled: client.is_portal_user,
+          },
+          {
+            label:
+              client.verification_status === "under_review"
+                ? "Review Verification"
+                : client.verification_status === "rejected" || client.status === "pending"
+                  ? "Start Verification"
+                  : "Suspend Client",
+            icon: client.verification_status === "under_review" ? Clock : SealCheck,
+            variant:
+              client.verification_status === "under_review" ||
+              client.verification_status === "rejected" ||
+              client.status === "pending"
+                ? "primary"
+                : "default",
+            separator: true,
+            onClick: () => {
+              if (client.verification_status === "under_review") {
+                setReviewClientId(client.id);
+                setReviewModalOpen(true);
+              } else if (client.verification_status === "rejected" || client.status === "pending") {
+                handleVerify(client.id);
+              } else {
+                handleSuspend(client.id);
+              }
+            },
+            disabled:
+              client.status !== "pending" &&
+              client.status !== "active" &&
+              client.verification_status !== "rejected" &&
+              client.verification_status !== "under_review",
+          },
+          {
+            label: client.status === "suspended" ? "Reactivate Client" : undefined,
+            icon: ArrowCounterClockwise,
+            variant: "primary",
+            onClick: () => handleReactivate(client.id),
+            disabled: client.status !== "suspended",
+          },
+          {
+            label: "Archive Client",
+            icon: Archive,
+            variant: "danger",
+            separator: true,
+            onClick: () => handleArchive(client.id),
+          },
+        ].filter((action) => !!action.label) as RowAction<any>[]);
 
   return (
     <>
@@ -304,9 +310,15 @@ export default function DesktopClientsList({
                           <User size={16} weight="regular" aria-hidden="true" />
                         </div>
                         <div className="min-w-0 flex flex-col">
-                          <TableLink href={`/dashboard/clients/${client.id}`}>
-                            {getClientDisplayName(client.full_name)}
-                          </TableLink>
+                          {client.is_invited ? (
+                            <TableLink onClick={() => invited.open(client)}>
+                              {getClientDisplayName(client.full_name)}
+                            </TableLink>
+                          ) : (
+                            <TableLink href={`/dashboard/clients/${client.id}`}>
+                              {getClientDisplayName(client.full_name)}
+                            </TableLink>
+                          )}
                         </div>
                       </div>
                     );
@@ -361,7 +373,8 @@ export default function DesktopClientsList({
                 {
                   header: "Status",
                   accessorKey: "status",
-                  meta: COL.status,
+                  // Wide enough for an expired invite's countdown ("Expired · deletes in 5 days").
+                  meta: { width: 210 } as ColumnMeta,
                   cell: ({ row }) => {
                     const client = row.original as any;
                     // Active with an expired licence shows as Inactive; the reason is in the tooltip.
@@ -393,6 +406,8 @@ export default function DesktopClientsList({
           </div>
         )}
       </div>
+
+      {invited.windows}
 
       <ReviewVerificationModal
         isOpen={reviewModalOpen}

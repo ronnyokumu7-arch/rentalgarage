@@ -7,9 +7,12 @@
 import { format } from "date-fns";
 import { CLIENT_STATUS, statusOf, type StatusInfo } from "@/lib/status";
 import type { Client, ClientStatus } from "@/lib/types";
+import { invitedStatusInfo } from "@/lib/clients/invited";
 
 type LicenceFields = Pick<Client, "status" | "driving_arrangement" | "dl_expiry"> & {
   driver?: { dl_expiry?: string | null } | null;
+  is_invited?: boolean;
+  invite_expires_at?: string | null;
 };
 
 /** Start of today, so a licence that expires today is still good today. */
@@ -43,6 +46,7 @@ export function shownClientStatus(c: LicenceFields): ClientStatus {
 
 /** The pill for a client: Inactive with the licence reason when that applies. */
 export function clientStatusInfo(c: LicenceFields): StatusInfo {
+  if (c.is_invited) return invitedStatusInfo(c);
   const lapse = c.status === "active" ? expiredLicence(c) : null;
   if (!lapse) return statusOf(CLIENT_STATUS, c.status);
   const whose = lapse.whose === "client" ? "Driving licence" : "Their driver's licence";

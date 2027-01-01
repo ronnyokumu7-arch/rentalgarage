@@ -2,7 +2,7 @@
 "use client";
 
 import { APP_MESSAGES, APP_MESSAGE_TEMPLATES } from "@/lib/app-messages";
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { LinkSimple as Link2, CircleNotch as Loader2, Check, Clock, QrCode, User } from "@phosphor-icons/react/ssr";
 import { QRCodeSVG } from "qrcode.react";
 import { clientInvitesApi, ClientInvite } from "@/lib/api/clientInvites";
@@ -11,13 +11,16 @@ import { normalizePersonName } from "@/lib/client-name";
 import { useAuth } from "@/context/auth-context";
 import { useSessionDraft } from "@/hooks/useSessionDraft";
 import NewClientForm from "@/components/client/NewClientForm";
-import InviteLinksModal from "@/components/client/InviteLinksModal";
+import ClientInviteFields, {
+  EMPTY_INVITE,
+  inviteReady,
+  type InviteFormValue,
+} from "@/components/client/invite/ClientInviteFields";
 import toast from "@/lib/notifications";
 import ShareLinkButtons from "@/components/ui/ShareLinkButtons";
 import { inviteLink, inviteShare } from "@/lib/clients/invite-share";
 import { formatDay } from "@/lib/format-date";
 import { errorToastShown } from "@/lib/api-client";
-import PhoneNumberInput from "@/components/forms/PhoneNumberInput";
 import { tidyTaxPin } from "@/lib/tax-pin";
 
 type Tab = "invite" | "manual";
@@ -46,13 +49,6 @@ const EMPTY_CLIENT_FORM: Record<string, string> = {
   driver_dl_issued_date: "",
 };
 
-const TTL_OPTIONS: { value: number; label: string }[] = [
-  { value: 1, label: "1 day" },
-  { value: 7, label: "7 days" },
-  { value: 14, label: "14 days" },
-  { value: 30, label: "30 days" },
-];
-
 interface AddClientWorkspaceProps {
   onSuccess?: () => void;
   onCancel?: () => void;
@@ -63,13 +59,9 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
   const [activeTab, setActiveTab] = useState<Tab>("invite");
 
   // ── Invite State ──
-  const [ttl, setTtl] = useState(7);
-  const [expectedName, setExpectedName] = useState("");
-  const [expectedPhone, setExpectedPhone] = useState("");
+  const [inviteForm, setInviteForm] = useState<InviteFormValue>(EMPTY_INVITE);
   const [inviteLoading, setInviteLoading] = useState(false);
   const [invite, setInvite] = useState<ClientInvite | null>(null);
-  const [liveCount, setLiveCount] = useState<number | null>(null);
-  const [invitesModalOpen, setInvitesModalOpen] = useState(false);
 
   // ── Manual State ──
   const [formData, setFormData] = useState<Record<string, string>>({ ...EMPTY_CLIENT_FORM });
@@ -88,9 +80,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
   const clientDraftKey = user?.id && user.tenant_id ? `rg:draft:client:${user.tenant_id}:${user.id}` : null;
   const clientDraftData = {
     activeTab,
-    ttl,
-    expectedName,
-    expectedPhone,
+    inviteForm,
     invite,
     formData,
     pendingClientId,
@@ -99,9 +89,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
   };
   const clientDraft = useSessionDraft(clientDraftKey, clientDraftData, (saved) => {
     setActiveTab(saved.activeTab);
-    setTtl(saved.ttl);
-    setExpectedName(saved.expectedName);
-    setExpectedPhone(saved.expectedPhone);
+    setInviteForm(saved.inviteForm ?? EMPTY_INVITE);
     setInvite(saved.invite);
     setFormData(saved.formData);
     setPendingClientId(saved.pendingClientId);
@@ -109,27 +97,21 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
     setUploadedManualSlots(saved.uploadedManualSlots || []);
   });
 
-  // ── Live count fetch ──
-  const refreshLiveCount = () => {
-    clientInvitesApi
-      .list(100)
-      .then((res) => setLiveCount(res.data.filter((i: any) => i.is_live).length))
-      .catch(() => setLiveCount(null));
-  };
-
-  useEffect(() => {
-    refreshLiveCount();
-  }, []);
-
   const handleInviteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setInviteLoading(true);
     try {
-      const res = await clientInvitesApi.create(ttl, normalizePersonName(expectedName), expectedPhone);
+      // Makes the client's row (Invited) at once; their link fills it in.
+      const res = await clientInvitesApi.create({
+        first_name: normalizePersonName(inviteForm.first_name),
+        last_name: normalizePersonName(inviteForm.last_name),
+        phone: inviteForm.phone,
+        ttl_days: inviteForm.ttl_days,
+      });
       setInvite(res.data);
+      setInviteForm(EMPTY_INVITE);
       toast.success(APP_MESSAGES.inviteGenerated);
       window.dispatchEvent(new CustomEvent("client:invite:created"));
-      refreshLiveCount();
     } catch (error: any) {
       // Don't repeat a message the API client already showed.
       if (!errorToastShown(error)) toast.error(APP_MESSAGES.inviteGenerationFailed);
@@ -263,8 +245,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
       setUploadedManualSlots([]);
       clientDraft.clear();
       setFormData({ ...EMPTY_CLIENT_FORM });
-      setExpectedName("");
-      setExpectedPhone("");
+      setInviteForm(EMPTY_INVITE);
       setInvite(null);
       setAvatarFile(null);
       setIdFrontFile(null);
@@ -352,79 +333,12 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
                 <div>
                   <h3 className="text-base font-bold text-[var(--color-ink)]">Generate Onboarding Link</h3>
                   <p className="text-xs text-[var(--color-ink-muted)] mt-0.5">
-                    The client will submit their details for review.
+                    They show on your Clients list as Invited until they fill in the rest.
                   </p>
                 </div>
               </div>
 
-              {liveCount !== null && liveCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setInvitesModalOpen(true)}
-                  className="w-full p-3 rounded-ui bg-blue-500/10 border border-blue-500/20 flex items-center gap-2 text-left hover:bg-blue-500/15 transition-colors active:scale-[0.99]"
-                >
-                  <Clock size={14} className="text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
-                  <p className="flex-1 text-xs font-medium text-blue-700 dark:text-blue-300">
-                    You have {liveCount} live invite {liveCount === 1 ? "link" : "links"}.
-                  </p>
-                  <span className="text-2xs font-bold uppercase tracking-wider text-blue-700/70 dark:text-blue-300/70 shrink-0">
-                    View →
-                  </span>
-                </button>
-              )}
-
-              {/* Optional — who is being invited — no outer box */}
-              <div className="space-y-2">
-                <p className="text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                  Who are you inviting? <span className="text-3xs font-normal normal-case">(optional)</span>
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="relative">
-                    <User
-                      size={14}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-subtle)] pointer-events-none"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="text"
-                      value={expectedName}
-                      onChange={(e) => setExpectedName(e.target.value)}
-                      placeholder="Client name"
-                      maxLength={255}
-                      className="w-full pl-9 pr-3 py-2.5 rounded-ui bg-[var(--color-surface)] border border-[var(--color-surface-border)] text-sm text-[var(--color-ink)] placeholder-[var(--color-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] transition-all"
-                    />
-                  </div>
-                  <PhoneNumberInput
-                    value={expectedPhone}
-                    onChange={setExpectedPhone}
-                    placeholder="Phone number"
-                    aria-label="Phone number"
-                  />
-                </div>
-              </div>
-
-              {/* Link validity — pills */}
-              <div className="space-y-2">
-                <p className="text-2xs font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                  Link Validity
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {TTL_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => setTtl(opt.value)}
-                      className={`px-3 py-1.5 rounded-ui text-xs font-bold transition-all border ${
-                        ttl === opt.value
-                          ? "bg-[var(--color-primary)]/10 text-[var(--color-primary)] border-[var(--color-primary)]/30"
-                          : "text-[var(--color-ink-muted)] border-[var(--color-surface-border)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-hover)]"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <ClientInviteFields value={inviteForm} onChange={setInviteForm} />
 
               {/* Footer — right-aligned pair */}
               <div className="flex items-center justify-end gap-2 pt-2">
@@ -437,7 +351,7 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
                 </button>
                 <button
                   type="submit"
-                  disabled={inviteLoading}
+                  disabled={inviteLoading || !inviteReady(inviteForm)}
                   className="px-5 py-2 rounded-ui text-sm font-bold text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   {inviteLoading ? (
@@ -533,15 +447,6 @@ export default function AddClientWorkspace({ onSuccess, onCancel }: AddClientWor
           </>
         )}
       </div>
-
-      {/* ✅ Live Invite Links modal */}
-      <InviteLinksModal
-        isOpen={invitesModalOpen}
-        onClose={() => {
-          setInvitesModalOpen(false);
-          refreshLiveCount();
-        }}
-      />
     </div>
   );
 }
