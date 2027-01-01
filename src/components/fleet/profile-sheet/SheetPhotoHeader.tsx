@@ -3,12 +3,13 @@
 // plate, body and status over a soft dark fade.
 // Everyone gets the cover photo. With the gallery feature (a paid feature, free
 // for all during the launch promotion) you can swipe through all the photos, see
-// where you are (dots and "2 / 4"), and tap one to see it full screen.
+// where you are (dots and "2 / 4"), and tap one to open the full-screen viewer
+// (black, edge to edge, swipe down to close), like a phone's own photos.
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import SecureImage from "@/components/ui/SecureImage";
-import SecureLightbox from "@/components/ui/SecureLightbox";
+import PhotoViewer from "@/components/ui/photo-viewer/PhotoViewer";
 import StatusBadge from "@/components/ui/StatusBadge";
 import type { VehiclePhoto } from "@/lib/api/vehicleProfile";
 import { bodyAndSeats } from "@/lib/fleet/body-types";
@@ -26,7 +27,9 @@ interface SheetPhotoHeaderProps {
 export default function SheetPhotoHeader({ vehicle, photos, gallery }: SheetPhotoHeaderProps) {
   const shown = gallery ? photos : photos.slice(0, 1);
   const [index, setIndex] = useState(0);
-  const [viewing, setViewing] = useState<VehiclePhoto | null>(null);
+  const [viewing, setViewing] = useState<number | null>(null);
+  const [origin, setOrigin] = useState<DOMRect | null>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const status = vehicleStatus(vehicle.status, vehicle.is_archived);
   const body = bodyAndSeats(vehicle.body_type, vehicle.seats);
@@ -37,8 +40,22 @@ export default function SheetPhotoHeader({ vehicle, photos, gallery }: SheetPhot
     if (el && el.clientWidth > 0) setIndex(Math.round(el.scrollLeft / el.clientWidth));
   };
 
+  const openViewer = (i: number) => {
+    setOrigin(frame.current?.getBoundingClientRect() ?? null);
+    setViewing(i);
+  };
+
+  // Keep the strip behind the viewer on the same photo, so closing lands on it.
+  const follow = useCallback((i: number) => {
+    const el = track.current;
+    if (el) el.scrollTo({ left: i * el.clientWidth });
+  }, []);
+
   return (
-    <div className="relative mt-3 overflow-hidden rounded-ui border border-surface-border bg-surface-sunken">
+    <div
+      ref={frame}
+      className="relative mt-3 overflow-hidden rounded-ui border border-surface-border bg-surface-sunken"
+    >
       <div
         ref={track}
         onScroll={shown.length > 1 ? onScroll : undefined}
@@ -49,7 +66,7 @@ export default function SheetPhotoHeader({ vehicle, photos, gallery }: SheetPhot
             key={p.id}
             type="button"
             disabled={!gallery}
-            onClick={() => setViewing(p)}
+            onClick={() => openViewer(i)}
             aria-label={gallery ? `See photo ${i + 1} of ${shown.length} full screen` : undefined}
             className="relative h-52 w-full shrink-0 snap-center disabled:cursor-default"
           >
@@ -102,9 +119,12 @@ export default function SheetPhotoHeader({ vehicle, photos, gallery }: SheetPhot
       </div>
 
       {gallery && (
-        <SecureLightbox
-          url={viewing?.url ?? null}
-          title={viewing ? `${name}, photo ${viewing.position + 1}` : undefined}
+        <PhotoViewer
+          photos={shown}
+          startIndex={viewing}
+          title={name}
+          originRect={origin}
+          onIndexChange={follow}
           onClose={() => setViewing(null)}
         />
       )}
