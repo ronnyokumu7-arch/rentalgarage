@@ -14,6 +14,7 @@ import { BOOKING_STATUS, statusOf } from "@/lib/status";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import PersonName from "@/components/ui/PersonName";
 import PaidBackList from "@/components/public-docs/PaidBackList";
+import { clientRental } from "@/lib/invoice-price";
 
 type LoadError = "not_found" | "failed" | null;
 
@@ -110,6 +111,8 @@ export default function ClientBookingDetailsPage() {
   const endDate = formatDate(booking.end_date);
   const pickupTime = formatTime(booking.pickup_at || booking.start_date);
   const returnTime = formatTime(booking.scheduled_return_at || booking.end_date);
+  const days = booking.billable_days || 1;
+  const rental = clientRental(Number(booking.daily_rate || 0), days, Number(booking.price_change || 0));
 
   return (
     <div className="space-y-6 pb-6 max-w-5xl mx-auto">
@@ -238,11 +241,13 @@ export default function ClientBookingDetailsPage() {
         <div className="space-y-6">
           <SectionCard title="Pricing" icon={<Money size={20} className="text-primary" weight="bold" />}>
             <div className="space-y-3">
-              <PriceRow label="Daily Rate" value={booking.daily_rate} currency={booking.currency_code} />
-              {booking.billable_days && booking.billable_days > 1 && (
+              {rental.perDay != null && (
+                <PriceRow label="Daily Rate" value={rental.perDay} currency={booking.currency_code} />
+              )}
+              {(days > 1 || rental.perDay == null) && (
                 <PriceRow
-                  label={`${booking.billable_days} Days`}
-                  value={Number(booking.daily_rate || 0) * booking.billable_days}
+                  label={`${days} ${days === 1 ? "Day" : "Days"}`}
+                  value={rental.amount}
                   currency={booking.currency_code}
                   muted
                 />
@@ -257,13 +262,14 @@ export default function ClientBookingDetailsPage() {
                 <PriceRow label="Delivery Fee" value={booking.delivery_fee} currency={booking.currency_code} />
               )}
 
-              {Number(booking.price_change || 0) !== 0 && (
+              {/* A higher price is already in the rental above; only a lower one shows. */}
+              {Number(booking.price_change || 0) < 0 && (
                 <PriceRow
                   label="Price adjustment"
                   value={Math.abs(Number(booking.price_change))}
                   currency={booking.currency_code}
                   muted
-                  minus={Number(booking.price_change) < 0}
+                  minus
                 />
               )}
 

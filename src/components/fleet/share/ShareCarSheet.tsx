@@ -1,20 +1,20 @@
 // src/components/fleet/share/ShareCarSheet.tsx
 // "Share this car": the car's public link, like a WhatsApp catalogue item.
-// Send it on WhatsApp or through the phone's share menu, copy it, choose
+// Send it on WhatsApp or through the device's share menu, copy it, choose
 // whether the page shows prices, or make a new link (the old one stops working).
+// A bottom sheet on a phone, a centred window on a computer (`desktop`).
 // The page never shows the plate, the owner or past clients.
 "use client";
 
 import { useState } from "react";
-import { Copy, ShareNetwork, WhatsappLogo } from "@phosphor-icons/react/ssr";
-import BottomSheet from "@/components/ui/BottomSheet";
 import Button from "@/components/ui/Button";
+import ShareLinkButtons from "@/components/ui/ShareLinkButtons";
 import SecureImage from "@/components/ui/SecureImage";
 import ToggleSwitch from "@/components/forms/ToggleSwitch";
 import { useCarShareLink } from "@/hooks/fleet/useCarShareLink";
 import { shareUrl } from "@/lib/api/carShare";
 import { isSet, shillings } from "@/lib/fleet/profile-sheet";
-import toast from "@/lib/notifications";
+import SharePanel from "./SharePanel";
 import type { Vehicle } from "@/lib/types";
 
 interface ShareCarSheetProps {
@@ -23,48 +23,33 @@ interface ShareCarSheetProps {
   /** The cover photo's stored address, for the preview. */
   coverUrl?: string | null;
   onClose: () => void;
+  /** A centred window (computer) rather than a bottom sheet (phone). */
+  desktop?: boolean;
 }
 
-export default function ShareCarSheet({ vehicle, coverUrl, onClose }: ShareCarSheetProps) {
+export default function ShareCarSheet({ vehicle, coverUrl, onClose, desktop }: ShareCarSheetProps) {
   return (
-    <BottomSheet open={vehicle !== null} onClose={onClose} label="Share this car">
+    <SharePanel
+      open={vehicle !== null}
+      onClose={onClose}
+      desktop={desktop}
+      title="Share this car"
+      intro="Anyone with the link sees the photos, the car and its price. Never the plate or the owner."
+    >
       {vehicle && <ShareBody key={vehicle.id} vehicle={vehicle} coverUrl={coverUrl} />}
-    </BottomSheet>
+    </SharePanel>
   );
 }
 
 function ShareBody({ vehicle, coverUrl }: { vehicle: Vehicle; coverUrl?: string | null }) {
-  const { link, blocked, loading, busy, setHidePrice, renew } = useCarShareLink(vehicle.id);
+  const { link, blocked, busy, setHidePrice, renew } = useCarShareLink(vehicle.id);
   const [confirmNew, setConfirmNew] = useState(false);
   const name = `${vehicle.make} ${vehicle.model}`;
   const url = link ? shareUrl(link.code) : "";
   const text = `${name} ${vehicle.year}${!link?.hide_price && isSet(vehicle.daily_rate) ? ` · KES ${shillings(vehicle.daily_rate)} a day` : ""}`;
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      toast.success("Link copied");
-    } catch {
-      toast.error("Couldn't copy. Press and hold the link to copy it.");
-    }
-  };
-
-  const shareMenu = async () => {
-    if (!navigator.share) return copy();
-    try {
-      await navigator.share({ title: text, text, url });
-    } catch {
-      // Closing the share menu is not an error.
-    }
-  };
-
   return (
-    <div className="pb-2">
-      <p className="font-display text-lg font-bold text-ink-primary">Share this car</p>
-      <p className="text-sm text-ink-muted">
-        Anyone with the link sees the photos, the car and its price. Never the plate or the owner.
-      </p>
-
+    <div>
       <div className="mt-4 flex gap-3 rounded-ui border border-surface-border bg-surface-sunken p-2.5">
         <div className="h-16 w-24 shrink-0 overflow-hidden rounded-ui bg-surface-hover">
           {coverUrl && <SecureImage src={coverUrl} alt="" className="h-full w-full object-cover" />}
@@ -87,36 +72,7 @@ function ShareBody({ vehicle, coverUrl }: { vehicle: Vehicle; coverUrl?: string 
         </p>
       ) : (
         <>
-          <div className="mt-4 flex items-center gap-2 rounded-ui border border-surface-border bg-surface px-3 py-2">
-            <p className="min-w-0 flex-1 truncate font-mono text-xs text-ink-secondary">
-              {loading ? "Making the link…" : url}
-            </p>
-            <button
-              type="button"
-              onClick={copy}
-              disabled={!link}
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary disabled:opacity-40"
-            >
-              <Copy size={14} aria-hidden="true" />
-              Copy
-            </button>
-          </div>
-
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <a
-              href={link ? `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}` : undefined}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-disabled={!link}
-              className={`btn-neutral inline-flex h-11 items-center justify-center gap-2 rounded-ui text-sm font-semibold ${link ? "" : "pointer-events-none opacity-50"}`}
-            >
-              <WhatsappLogo size={20} weight="fill" className="text-whatsapp" aria-hidden="true" />
-              WhatsApp
-            </a>
-            <Button className="h-11" icon={ShareNetwork} disabled={!link} onClick={shareMenu}>
-              Share…
-            </Button>
-          </div>
+          <ShareLinkButtons className="mt-4" url={url} text={text} preview />
 
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-surface-border pt-4">
             <div>

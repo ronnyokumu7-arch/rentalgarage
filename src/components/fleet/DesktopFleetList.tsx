@@ -3,7 +3,7 @@
 
 import type { FleetFilter } from "@/hooks/fleet/useFleetList";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Car,
   Archive,
@@ -12,6 +12,7 @@ import {
   Prohibit as Ban,
   Wrench,
   CarProfile as CarFront,
+  ShareNetwork,
 } from "@phosphor-icons/react/ssr";
 import DataTable, { RowAction, ColumnMeta } from "@/components/ui/DataTable";
 import { COL } from "@/components/ui/tableColumns";
@@ -23,6 +24,12 @@ import { bodyAndSeats } from "@/lib/fleet/body-types";
 import type { Vehicle, VehicleStatus, Booking } from "@/lib/types";
 import TableLink from "@/components/ui/TableLink";
 import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
+import Button from "@/components/ui/Button";
+import ShareCarSheet from "@/components/fleet/share/ShareCarSheet";
+import ShareCatalogueSheet from "@/components/fleet/share/ShareCatalogueSheet";
+import { useVehiclePhotos } from "@/hooks/vehicle-profile/useVehiclePhotos";
+import { hasFeature } from "@/lib/plans/features";
+import { isShareable } from "@/lib/car-share/format";
 
 /* ──────────────────────────────────────────────────────────────────────
    Static config
@@ -135,6 +142,11 @@ export default function DesktopFleetList({
     ...attentionOptions,
   ];
 
+  const [sharingCar, setSharingCar] = useState<Vehicle | null>(null);
+  const [sharingCatalogue, setSharingCatalogue] = useState(false);
+  const canShareCars = hasFeature("car_share_link");
+  const canShareCatalogue = hasFeature("car_catalogue");
+
   const getVehicleActions = (vehicle: Vehicle): RowAction<Vehicle>[] => {
     const actions: RowAction<Vehicle>[] = [
       {
@@ -143,6 +155,10 @@ export default function DesktopFleetList({
         onClick: () => router.push(`/dashboard/fleet/${vehicle.id}`),
       },
     ];
+
+    if (canShareCars && isShareable(vehicle)) {
+      actions.push({ label: "Share", icon: ShareNetwork, onClick: () => setSharingCar(vehicle) });
+    }
 
     if (vehicle.is_archived) {
       actions.push({
@@ -243,9 +259,16 @@ export default function DesktopFleetList({
         filterOptions={filterOptions}
         filterIcon={Filter}
         action={
-          <PrimaryActionButton icon={CarFront} onClick={onAddVehicle}>
-            Add Vehicle
-          </PrimaryActionButton>
+          <div className="flex items-center gap-2">
+            {canShareCatalogue && (
+              <Button variant="secondary" icon={ShareNetwork} onClick={() => setSharingCatalogue(true)}>
+                Share catalogue
+              </Button>
+            )}
+            <PrimaryActionButton icon={CarFront} onClick={onAddVehicle}>
+              Add Vehicle
+            </PrimaryActionButton>
+          </div>
         }
       />
 
@@ -365,6 +388,15 @@ export default function DesktopFleetList({
           viewMode="desktop"
         />
       )}
+
+      {sharingCar && <ShareCarWindow key={sharingCar.id} vehicle={sharingCar} onClose={() => setSharingCar(null)} />}
+      <ShareCatalogueSheet desktop open={sharingCatalogue} onClose={() => setSharingCatalogue(false)} />
     </div>
   );
+}
+
+/** "Share this car" as a window, with the car's cover photo loaded for the preview. */
+function ShareCarWindow({ vehicle, onClose }: { vehicle: Vehicle; onClose: () => void }) {
+  const { photos } = useVehiclePhotos(vehicle.id);
+  return <ShareCarSheet desktop vehicle={vehicle} coverUrl={photos?.[0]?.url} onClose={onClose} />;
 }

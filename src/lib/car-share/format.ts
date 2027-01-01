@@ -3,6 +3,7 @@
 import type { SharedCar, SharedCatalogue } from "@/lib/api/carShare";
 import { getWhatsAppNumber } from "@/components/client/mobile/helpers";
 import { bodyTypeLabel } from "@/lib/fleet/body-types";
+import type { Vehicle } from "@/lib/types";
 
 /** Whole shillings, no cents: "KES 14,500". */
 export function kes(amount: number | null | undefined): string | null {
@@ -52,4 +53,10 @@ export function catalogueSummary(view: SharedCatalogue): { title: string; line: 
     title: `${view.agency.name} · ${count} for hire`,
     line: from ? `${count}, from ${from} a day` : count,
   };
+}
+
+/** Cars the app offers to share: active ones, even while out or in the garage.
+ *  The server has the last word (it also needs valid insurance). */
+export function isShareable(vehicle: Pick<Vehicle, "is_archived" | "status">): boolean {
+  return !vehicle.is_archived && ["available", "rented", "maintenance"].includes(vehicle.status);
 }

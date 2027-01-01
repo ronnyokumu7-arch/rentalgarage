@@ -13,6 +13,7 @@ import ShareCarSheet from "@/components/fleet/share/ShareCarSheet";
 import { useVehicleDetail } from "@/hooks/fleet/useVehicleDetail";
 import { useVehiclePhotos } from "@/hooks/vehicle-profile/useVehiclePhotos";
 import { hasFeature } from "@/lib/plans/features";
+import { isShareable } from "@/lib/car-share/format";
 import { attentionNotes } from "@/lib/fleet/profile-sheet";
 import { tripNumbers } from "@/lib/vehicle-profile/trips";
 import type { Vehicle } from "@/lib/types";
@@ -37,8 +38,7 @@ function SheetBody({ listed, handlers }: { listed: Vehicle; handlers: SheetActio
   const { photos } = useVehiclePhotos(listed.id);
   const [sharing, setSharing] = useState(false);
   // Active cars only, the same rule the server checks (insurance is checked there too).
-  const shareable = !vehicle.is_archived && ["available", "rented", "maintenance"].includes(vehicle.status);
-  const onShare = shareable && hasFeature("car_share_link") ? () => setSharing(true) : undefined;
+  const onShare = isShareable(vehicle) && hasFeature("car_share_link") ? () => setSharing(true) : undefined;
 
   return (
     <>
