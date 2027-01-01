@@ -76,6 +76,9 @@ const base = (code: string) => `${env.NEXT_PUBLIC_API_URL}/share/cars/${encodeUR
 /** Photo `n` (1 = the cover). A plain address: no sign-in needed. */
 export const sharedPhotoUrl = (code: string, n: number) => `${base(code)}/photos/${n}`;
 
+/** The link-preview picture: the cover at 1200×630, a small JPEG chat apps accept. */
+export const sharedCarPreviewUrl = (code: string) => `${base(code)}/preview.jpg`;
+
 export class SharedCarError extends Error {
   constructor(
     message: string,
@@ -125,6 +128,10 @@ export const carCatalogueApi = {
 export function catalogueUrl(code: string, origin = typeof window === "undefined" ? "" : window.location.origin) {
   return `${origin}/catalogue/${code}`;
 }
+
+/** The catalogue's link-preview picture: up to three covers side by side, 1200×630 JPEG. */
+export const cataloguePreviewUrl = (code: string) =>
+  `${env.NEXT_PUBLIC_API_URL}/share/catalogue/${encodeURIComponent(code)}/preview.jpg`;
 
 export interface CatalogueCard {
   /** The car's own share code: /car/{code}. */
