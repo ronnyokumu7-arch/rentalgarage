@@ -23,6 +23,7 @@ import {
   Coins,
   HourglassMedium,
   Receipt,
+  Scroll,
 } from "@phosphor-icons/react/ssr";
 import type { NeedsAttentionData } from "@/hooks/dashboard/useNeedsAttention";
 import { ATTENTION_FILTER, type AttentionKind } from "@/lib/attention/rules";
@@ -125,6 +126,25 @@ function buildCategories(alerts: NeedsAttentionData): Category[] {
         headline: formatMoney(Number(p.amount), p.currency_code),
         detail: join(p.reference, p.booking_number && `Booking ${p.booking_number}`),
         person: { name: p.client_name },
+      })),
+    },
+    {
+      id: "quotes",
+      label: "Quotes",
+      icon: Scroll,
+      page: "Invoices",
+      href: "/dashboard/financials?tab=invoices",
+      rows: alerts.quotes.map((q) => ({
+        key: `quote-${q.id}`,
+        href: "/dashboard/financials?tab=invoices",
+        tone: "info",
+        icon: Scroll,
+        title: "Quote accepted",
+        urgency: `pickup ${day(q.pickup_at)}`,
+        headline: q.client_name,
+        detail: join(q.quotation_number, formatMoney(Number(q.amount_due), q.currency_code), "create the booking"),
+        person: { phone: q.client_phone },
+        callPhone: q.client_phone,
       })),
     },
     {

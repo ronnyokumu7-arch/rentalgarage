@@ -5,6 +5,8 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import toast from "@/lib/notifications";
 import { bookingsApi } from "@/lib/api/bookings";
+import { quotationsApi } from "@/lib/api/invoices";
+import { toLocalInput } from "@/lib/booking-detail/format";
 import { clientsApi } from "@/lib/api/clients";
 import { vehiclesApi } from "@/lib/api/vehicles";
 import { servicesApi } from "@/lib/api/services";
@@ -20,6 +22,15 @@ import { canBeBooked } from "@/lib/bookings/onTime";
 export interface NewBookingPrefill {
   vehicleId?: number;
   clientId?: number;
+  /** Booking an accepted quotation: its trip fills the form, and the new booking is linked back to it. */
+  quotation?: {
+    id: number;
+    pickupAt: string;
+    returnAt: string;
+    pickupLocation?: string | null;
+    returnLocation?: string | null;
+    destination?: string | null;
+  };
 }
 
 export function useNewBooking(prefill?: NewBookingPrefill) {
@@ -37,6 +48,15 @@ export function useNewBooking(prefill?: NewBookingPrefill) {
   const prefilled = {
     ...(prefill?.clientId ? { client_id: String(prefill.clientId) } : {}),
     ...(prefill?.vehicleId ? { vehicle_id: String(prefill.vehicleId) } : {}),
+    ...(prefill?.quotation
+      ? {
+          pickup_at: toLocalInput(prefill.quotation.pickupAt),
+          scheduled_return_at: toLocalInput(prefill.quotation.returnAt),
+          pickup_location: prefill.quotation.pickupLocation ?? "",
+          return_location: prefill.quotation.returnLocation ?? "",
+          destination: prefill.quotation.destination ?? "",
+        }
+      : {}),
   };
   const blankForm = () => ({
     client_id: "",
@@ -60,7 +80,7 @@ export function useNewBooking(prefill?: NewBookingPrefill) {
   const [formData, setFormData] = useState(blankForm);
   // A form opened from a car's or client's page starts fresh and isn't saved as the
   // general draft (otherwise that car/client would reappear in the next New Booking).
-  const usesDraft = !prefill?.vehicleId && !prefill?.clientId;
+  const usesDraft = !prefill?.vehicleId && !prefill?.clientId && !prefill?.quotation;
   const bookingDraftKey =
     usesDraft && user?.id && user.tenant_id ? `rg:draft:booking:${user.tenant_id}:${user.id}` : null;
   const bookingDraft = useSessionDraft(bookingDraftKey, formData, (saved) => {
@@ -299,7 +319,17 @@ export function useNewBooking(prefill?: NewBookingPrefill) {
         payload.driver_id = Number(formData.driver_id);
       }
 
-      await bookingsApi.create(payload);
+      const booking = await bookingsApi.create(payload);
+      if (prefill?.quotation) {
+        // Takes the quote off the Invoices page's Quotations panel. The booking
+        // is made either way, so a failed link only leaves the quote to delete.
+        try {
+          await quotationsApi.markBooked(prefill.quotation.id, booking.id);
+          window.dispatchEvent(new CustomEvent("quotation:created"));
+        } catch {
+          toast.error("Booking made, but the quote is still listed. Delete it from the Quotations panel.");
+        }
+      }
       bookingDraft.clear();
       setFormData(blankForm());
       toast.success(APP_MESSAGES.toastBookingCreatedSuccessfully);

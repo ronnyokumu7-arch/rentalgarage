@@ -18,14 +18,12 @@ import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import "@/app/public.css";
 import { formatDay, formatDayTime } from "@/lib/format-date";
 
-
 export default function ClientPortalPage() {
   const params = useParams();
   const token = params.token as string;
   const [quotation, setQuotation] = useState<PublicQuotation | null>(null);
   const [loading, setLoading] = useState(true);
   const [accepting, setAccepting] = useState(false);
-  const [continuing, setContinuing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // `silent` re-reads keep the page as it is if they fail.
@@ -52,7 +50,7 @@ export default function ClientPortalPage() {
 
   // Keep this shared page current when staff verify the client or change the
   // booking. Not while the client is acting, so nothing moves under them.
-  useLiveRefresh(refresh, !accepting && !continuing, ["quotations", "clients", "bookings"]);
+  useLiveRefresh(refresh, !accepting, ["quotations", "clients", "bookings"]);
 
   const accept = async () => {
     if (accepting) return;
@@ -66,21 +64,6 @@ export default function ClientPortalPage() {
       await refresh(true);
     } finally {
       setAccepting(false);
-    }
-  };
-
-  const continueBooking = async () => {
-    if (continuing) return;
-    setContinuing(true);
-    try {
-      setQuotation(await quotationsApi.continuePublic(token));
-      toast.success(APP_MESSAGES.toastYourBookingDocumentsAreReady);
-    } catch (err: unknown) {
-      const apiError = err as { response?: { data?: { detail?: string } } };
-      toast.error(apiError.response?.data?.detail || APP_MESSAGES.toastCouldNotPrepareYourBookingDocuments);
-      await refresh(true);
-    } finally {
-      setContinuing(false);
     }
   };
 
@@ -150,8 +133,9 @@ export default function ClientPortalPage() {
                   <Car size={17} aria-hidden="true" /> Vehicle
                 </div>
                 <p className="text-sm text-stone-700">
-                  {quotation.vehicle_name} · {quotation.vehicle_plate}
+                  {quotation.vehicle_name} <span className="text-stone-500">or similar</span>
                 </p>
+                <p className="mt-1 text-xs text-stone-500">A similar car costs the same.</p>
               </div>
               <div className="rounded-ui border border-stone-200 p-4">
                 <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-stone-800">
@@ -208,7 +192,7 @@ export default function ClientPortalPage() {
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-stone-600">
                   {accepted
-                    ? "Your offer is accepted. The next available step is client intake and verification."
+                    ? "Your offer is accepted. The agency will contact you to book your car."
                     : "Accepting confirms that you agree with this offer. You can return to this same portal link at any time."}
                 </p>
                 {!accepted && (
@@ -228,8 +212,7 @@ export default function ClientPortalPage() {
                 <div className="rounded-ui border border-amber-200 bg-amber-50 p-4">
                   <h3 className="text-sm font-bold text-stone-900">Client details and verification</h3>
                   <p className="mt-1 text-xs leading-relaxed text-stone-600">
-                    Complete the secure client intake form. The agency will review and verify the submitted details
-                    before preparing the booking documents.
+                    Send your details through the secure form so the agency can get your booking ready.
                   </p>
                   <a
                     href={`/invite/${token}?from=portal`}
@@ -271,20 +254,10 @@ export default function ClientPortalPage() {
 
               {verified && !quotation.booking_id && (
                 <div className="rounded-ui border border-green-200 bg-green-50 p-4">
-                  <h3 className="text-sm font-bold text-stone-900">Identity verified</h3>
+                  <h3 className="text-sm font-bold text-stone-900">Details approved</h3>
                   <p className="mt-1 text-xs text-stone-600">
-                    Your details are verified. Continue to confirm vehicle availability and prepare your contract and
-                    payment details.
+                    The agency will contact you to book your car. Your contract and payment details then show here.
                   </p>
-                  <button
-                    type="button"
-                    onClick={continueBooking}
-                    disabled={continuing}
-                    className="mt-3 w-full rounded-ui px-4 py-3 text-sm font-bold text-white disabled:opacity-50 sm:w-auto"
-                    style={{ background: brand.colors.primary }}
-                  >
-                    {continuing ? "Preparing…" : "Continue to booking documents"}
-                  </button>
                 </div>
               )}
               {verified && quotation.booking_id && (

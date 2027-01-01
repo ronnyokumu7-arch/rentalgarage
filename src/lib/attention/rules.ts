@@ -5,11 +5,12 @@
 // the widget and the filtered list always agree.
 import { isUnconfirmed, pickupMissed } from "@/lib/bookings/onTime";
 import type { ClientOwing } from "@/lib/api/clients";
+import type { Quotation } from "@/lib/api/invoices";
 import type { Booking, Client, Vehicle } from "@/lib/types";
 
 /** The categories, most urgent first (the widget opens on the first with items). */
 export type AttentionKind =
-  "late" | "pickups" | "reports" | "unconfirmed" | "insurance" | "licences" | "owed" | "refunds" | "service";
+  "late" | "pickups" | "reports" | "quotes" | "unconfirmed" | "insurance" | "licences" | "owed" | "refunds" | "service";
 
 /** Status-filter values the list pages accept for these categories. */
 export const ATTENTION_FILTER = {
@@ -138,6 +139,16 @@ export function unconfirmedBookings(bookings: Booking[], now = Date.now()): Miss
       };
     })
     .sort((a, b) => a.late_minutes - b.late_minutes);
+}
+
+/* ── Accepted quotes ────────────────────────────────────────────────── */
+
+/** Quotes a client accepted that nobody has booked yet (a quote never books
+ *  itself: staff call the client and create the booking). Soonest pickup first. */
+export function acceptedQuotes(quotes: Quotation[]): Quotation[] {
+  return quotes
+    .filter((q) => q.status === "accepted" && !q.booking_id)
+    .sort((a, b) => new Date(a.pickup_at).getTime() - new Date(b.pickup_at).getTime());
 }
 
 /* ── Money owed by clients ──────────────────────────────────────────── */

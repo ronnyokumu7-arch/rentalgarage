@@ -17,6 +17,7 @@ export interface Quotation {
   tenant_id: number;
   vehicle_id: number;
   booking_id: number | null;
+  client_id: number | null;
   quotation_number: string;
   status: "draft" | "sent" | "accepted" | "declined" | "expired" | "cancelled";
   client_name: string;
@@ -32,6 +33,10 @@ export interface Quotation {
   notes: string | null;
   share_token: string;
   share_token_expires_at: string;
+  accepted_at: string | null;
+  pickup_location?: string | null;
+  return_location?: string | null;
+  destination?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -58,8 +63,8 @@ export interface PublicQuotation {
   tenant_logo_url?: string | null;
   tenant_phone?: string | null;
   tenant_email?: string | null;
+  /** Make and model only, shown "or similar": no particular car is promised. */
   vehicle_name: string;
-  vehicle_plate: string;
   pickup_at: string;
   scheduled_return_at: string;
   pickup_location?: string | null;
@@ -93,8 +98,11 @@ export const quotationsApi = {
   publicView: (token: string) => apiClient.get<PublicQuotation>(`/quotations/public/${token}`).then((r) => r.data),
   acceptPublic: (token: string) =>
     apiClient.post<PublicQuotation>(`/quotations/public/${token}/accept`).then((r) => r.data),
-  continuePublic: (token: string) =>
-    apiClient.post<PublicQuotation>(`/quotations/public/${token}/continue`).then((r) => r.data),
+  /** Staff booked an accepted quote the usual way: link the booking so the quote leaves the panel. */
+  markBooked: (id: number, bookingId: number) =>
+    apiClient.post<Quotation>(`/quotations/${id}/booked`, { booking_id: bookingId }).then((r) => r.data),
+  /** Deletes a quote that never became a booking (and its Invited client, if they never signed up). */
+  delete: (id: number) => apiClient.delete(`/quotations/${id}`),
 };
 
 export interface RecordPaymentPayload {

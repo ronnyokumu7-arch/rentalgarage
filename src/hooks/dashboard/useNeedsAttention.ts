@@ -5,6 +5,7 @@ import { useMemo, useEffect, useCallback, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { clientsApi } from "@/lib/api/clients";
 import { paymentsApi } from "@/lib/api/payments";
+import { quotationsApi, type Quotation } from "@/lib/api/invoices";
 import type { Payment } from "@/lib/types";
 import type { OwedRefund } from "@/lib/api/bookingDetail";
 import { useAuth } from "@/context/auth-context";
@@ -16,6 +17,7 @@ import {
 } from "@/hooks/dashboard/dashboardQueries";
 
 import {
+  acceptedQuotes,
   clientsOverdue,
   insuranceAlerts,
   lateReturns,
@@ -47,6 +49,8 @@ export interface NeedsAttentionData {
   pickups: MissedPickup[];
   /** Payments clients reported that nobody has confirmed or rejected yet. */
   reports: Payment[];
+  /** Quotes a client accepted that nobody has booked yet. */
+  quotes: Quotation[];
   /** Unconfirmed bookings whose pickup passed (the car is free for others). */
   unconfirmed: MissedPickup[];
   /** Clients with money past its due date. */
@@ -87,6 +91,12 @@ export function useNeedsAttention(): NeedsAttentionData {
   const owingQuery = useQuery({
     queryKey: ["clients-owing", identity.tenantId, "invoices"],
     queryFn: () => clientsApi.owing(),
+    enabled: Boolean(identity.tenantId),
+  });
+  // "quotations" in the key: live changes (a client accepting) re-read it.
+  const quotesQuery = useQuery({
+    queryKey: ["dashboard-data", identity.userId ?? null, identity.tenantId ?? null, "quotations"],
+    queryFn: () => quotationsApi.list(),
     enabled: Boolean(identity.tenantId),
   });
   const lastFetchAt = useRef<number>(0);
@@ -155,6 +165,7 @@ export function useNeedsAttention(): NeedsAttentionData {
   const pickups = useMemo(() => missedPickups(bookings), [bookings]);
   const unconfirmed = useMemo(() => unconfirmedBookings(bookings), [bookings]);
   const reports = useMemo(() => reportsQuery.data ?? [], [reportsQuery.data]);
+  const quotes = useMemo(() => acceptedQuotes(quotesQuery.data ?? []), [quotesQuery.data]);
   const owed = useMemo(() => clientsOverdue(owingQuery.data ?? [], clients), [owingQuery.data, clients]);
   const licences = useMemo(() => licenceAlerts(clients, bookings), [clients, bookings]);
   const insurance = useMemo(() => insuranceAlerts(vehicles), [vehicles]);
@@ -165,6 +176,7 @@ export function useNeedsAttention(): NeedsAttentionData {
     late.length +
     pickups.length +
     reports.length +
+    quotes.length +
     unconfirmed.length +
     owed.length +
     licences.length +
@@ -176,6 +188,7 @@ export function useNeedsAttention(): NeedsAttentionData {
     lateReturns: late,
     pickups,
     reports,
+    quotes,
     unconfirmed,
     owed,
     licences,

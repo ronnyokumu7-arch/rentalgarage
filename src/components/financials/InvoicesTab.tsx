@@ -2,7 +2,7 @@
 
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { useState, useEffect, useCallback } from "react";
-import { FilePlus, Copy, Funnel, Receipt, Scroll } from "@phosphor-icons/react/ssr";
+import { FilePlus, Copy, Funnel, Receipt, Scroll, FileText, PaperPlaneTilt } from "@phosphor-icons/react/ssr";
 import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
 import EmptyState from "@/components/ui/EmptyState";
 import SectionCard from "@/components/ui/SectionCard";
@@ -15,6 +15,9 @@ import { useStatusFromUrl } from "@/hooks/useStatusFromUrl";
 import InvoicesTable from "./invoices/InvoicesTable";
 import RecordPaymentModal from "./invoices/RecordPaymentModal";
 import CreateInvoiceModal from "./invoices/CreateInvoiceModal";
+import CreateQuotationModal from "./invoices/CreateQuotationModal";
+import QuotationsPanel, { hasPanelQuotes } from "./invoices/QuotationsPanel";
+import type { PrimaryActionOption } from "@/components/ui/PrimaryActionButton";
 import { quotationsApi, type Quotation } from "@/lib/api/invoices";
 import type { Invoice } from "@/lib/types";
 import toast from "@/lib/notifications";
@@ -51,6 +54,7 @@ export default function InvoicesTab() {
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quotations, setQuotations] = useState<Quotation[]>([]);
 
   // Quiet re-reads (live changes, returning to the tab) never show an error toast.
@@ -93,6 +97,27 @@ export default function InvoicesTab() {
     { label: "Paid", value: paidCount, tone: "success", filter: "paid" },
   ];
 
+  // Generate Invoice offers both documents, like Add Booking and Add Client.
+  const createMenu: PrimaryActionOption[] = [
+    {
+      id: "invoice",
+      label: "Generate invoice",
+      description: "Bill a booking",
+      icon: FileText,
+      onSelect: () => setCreateModalOpen(true),
+    },
+    {
+      id: "quote",
+      label: "Send a quote",
+      description: "Price a trip for a client to accept",
+      icon: PaperPlaneTilt,
+      onSelect: () => setQuoteModalOpen(true),
+    },
+  ];
+
+  // Desktop: open quotes sit in a column beside the table; none left, full width.
+  const showPanel = hasPanelQuotes(quotations);
+
   const openPaymentModal = (invoice: Invoice) => {
     setSelectedInvoice(invoice);
     setPaymentModalOpen(true);
@@ -124,93 +149,103 @@ export default function InvoicesTab() {
           },
         ]}
         primaryAction={
-          <PrimaryActionButton onClick={() => setCreateModalOpen(true)} icon={FilePlus} fullWidth>
+          <PrimaryActionButton menu={createMenu} icon={FilePlus} fullWidth>
             Generate Invoice
           </PrimaryActionButton>
         }
       />
-      <div className="mt-3 md:mt-0 bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
-        <div className="hidden md:block">
-          <ListToolbar
-            metrics={metrics}
-            attention={{
-              label: "Overdue",
-              value: overdueCount,
-              filter: "overdue",
-              tone: "danger",
-            }}
-            search={search}
-            onSearchChange={setSearch}
-            searchPlaceholder="Search invoice..."
-            filterId="invoice-status"
-            filterLabel="Status"
-            filterValue={statusFilter === "all" ? null : statusFilter}
-            onFilterChange={(value) => setStatusFilter((value || "all") as InvoiceFilter)}
-            filterOptions={[
-              { label: "Owed", value: "owed", count: owedCount },
-              { label: "Draft", value: "draft", count: draftCount },
-              { label: "Sent", value: "sent", count: sentCount },
-              { label: "Partially Paid", value: "partially_paid", count: statusCounts.partially_paid ?? 0 },
-              { label: "Paid", value: "paid", count: paidCount },
-              { label: "Overdue", value: "overdue", count: overdueCount },
-              { label: "Void", value: "void" },
-            ]}
-            action={
-              <PrimaryActionButton onClick={() => setCreateModalOpen(true)} icon={FilePlus}>
-                Generate Invoice
-              </PrimaryActionButton>
-            }
-          />
-        </div>
-
-        {loading ? (
-          <div className="p-12 text-center text-[var(--color-ink-muted)] flex items-center justify-center gap-2">
-            <div className="w-5 h-5 rounded-full border-2 border-[var(--color-primary)] border-t-transparent animate-spin" />
-            Loading invoices...
-          </div>
-        ) : filteredInvoices.length === 0 ? (
-          <EmptyState
-            icon={Receipt}
-            title={search || statusFilter !== "all" ? "No invoices match" : "No invoices yet"}
-            description={
-              search || statusFilter !== "all"
-                ? "Try a different search or status filter."
-                : "Create a quotation to start a client booking, or generate an invoice directly."
-            }
-          />
-        ) : (
-          <>
-            <InvoicesTable
-              data={paginatedInvoices}
-              allData={filteredInvoices}
-              onDownload={handleDownload}
-              onCopyLink={handleCopyLink}
-              onVoid={voidAndRefetch}
-              onRecordPayment={openPaymentModal}
-              onCreate={() => setCreateModalOpen(true)}
+      <div className={showPanel ? "xl:flex xl:items-start xl:gap-6" : undefined}>
+        <div className="mt-3 md:mt-0 min-w-0 flex-1 bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] shadow-[var(--shadow-card)] overflow-hidden">
+          <div className="hidden md:block">
+            <ListToolbar
+              metrics={metrics}
+              attention={{
+                label: "Overdue",
+                value: overdueCount,
+                filter: "overdue",
+                tone: "danger",
+              }}
+              search={search}
+              onSearchChange={setSearch}
+              searchPlaceholder="Search invoice..."
+              filterId="invoice-status"
+              filterLabel="Status"
+              filterValue={statusFilter === "all" ? null : statusFilter}
+              onFilterChange={(value) => setStatusFilter((value || "all") as InvoiceFilter)}
+              filterOptions={[
+                { label: "Owed", value: "owed", count: owedCount },
+                { label: "Draft", value: "draft", count: draftCount },
+                { label: "Sent", value: "sent", count: sentCount },
+                { label: "Partially Paid", value: "partially_paid", count: statusCounts.partially_paid ?? 0 },
+                { label: "Paid", value: "paid", count: paidCount },
+                { label: "Overdue", value: "overdue", count: overdueCount },
+                { label: "Void", value: "void" },
+              ]}
+              action={
+                <PrimaryActionButton menu={createMenu} icon={FilePlus}>
+                  Generate Invoice
+                </PrimaryActionButton>
+              }
             />
+          </div>
 
-            {totalItems > 10 && (
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={totalItems}
-                pageSize={10}
-                onPageChange={setCurrentPage}
-                viewMode="desktop"
+          {loading ? (
+            <div className="p-12 text-center text-[var(--color-ink-muted)] flex items-center justify-center gap-2">
+              <div className="w-5 h-5 rounded-full border-2 border-[var(--color-primary)] border-t-transparent animate-spin" />
+              Loading invoices...
+            </div>
+          ) : filteredInvoices.length === 0 ? (
+            <EmptyState
+              icon={Receipt}
+              title={search || statusFilter !== "all" ? "No invoices match" : "No invoices yet"}
+              description={
+                search || statusFilter !== "all"
+                  ? "Try a different search or status filter."
+                  : "Create a quotation to start a client booking, or generate an invoice directly."
+              }
+            />
+          ) : (
+            <>
+              <InvoicesTable
+                data={paginatedInvoices}
+                allData={filteredInvoices}
+                onDownload={handleDownload}
+                onCopyLink={handleCopyLink}
+                onVoid={voidAndRefetch}
+                onRecordPayment={openPaymentModal}
+                onCreate={() => setCreateModalOpen(true)}
               />
-            )}
-          </>
+
+              {totalItems > 10 && (
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  totalItems={totalItems}
+                  pageSize={10}
+                  onPageChange={setCurrentPage}
+                  viewMode="desktop"
+                />
+              )}
+            </>
+          )}
+        </div>
+        {showPanel && (
+          <QuotationsPanel
+            quotations={quotations}
+            onChanged={() => void refetchQuotations(true)}
+            className="hidden xl:block w-[340px] shrink-0"
+          />
         )}
       </div>
 
+      {/* Phones and narrow screens keep the list under the table for now. */}
       {quotations.length > 0 && (
         <SectionCard
           title="Quotations"
           subtitle="Share one client portal link for each quotation."
           icon={Scroll}
           padding={false}
-          className="mt-6"
+          className="mt-6 xl:hidden"
         >
           <div className="divide-y divide-surface-border">
             {quotations.map((quotation) => {
@@ -260,6 +295,11 @@ export default function InvoicesTab() {
       )}
 
       <CreateInvoiceModal open={createModalOpen} onClose={() => setCreateModalOpen(false)} onCreated={refetch} />
+      <CreateQuotationModal
+        open={quoteModalOpen}
+        onClose={() => setQuoteModalOpen(false)}
+        onCreated={() => refetchQuotations(true)}
+      />
 
       <RecordPaymentModal
         invoice={selectedInvoice}
