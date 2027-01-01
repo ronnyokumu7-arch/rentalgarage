@@ -23,7 +23,7 @@ const EXACT = new Set([
 ]);
 
 /** Pages under these are opened from a link (/invoice/<token> and so on). */
-const UNDER = ["/invite/", "/invoice/", "/contracts/view/", "/portal/", "/vetting/", "/car/"];
+const UNDER = ["/invite/", "/invoice/", "/contracts/view/", "/portal/", "/vetting/", "/car/", "/catalogue/"];
 
 export function isAlwaysLight(pathname: string | null | undefined): boolean {
   if (!pathname) return false;

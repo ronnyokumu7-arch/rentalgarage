@@ -105,3 +105,48 @@ export async function sendSharedCarRequest(code: string, body: SharedCarRequest)
   });
   if (!res.ok) throw await readError(res);
 }
+
+// ─── The catalogue: every car the agency may share ───────────────────────────
+
+export interface CatalogueLink {
+  code: string;
+  created_at: string;
+  /** How many cars the catalogue shows right now. */
+  cars: number;
+}
+
+export const carCatalogueApi = {
+  /** The agency's catalogue link, made the first time. */
+  getOrMake: () => apiClient.post<CatalogueLink>("/car-catalogue/link").then((r) => r.data),
+  /** A new link; the old one stops working at once. */
+  renew: () => apiClient.post<CatalogueLink>("/car-catalogue/link/renew").then((r) => r.data),
+};
+
+export function catalogueUrl(code: string, origin = typeof window === "undefined" ? "" : window.location.origin) {
+  return `${origin}/catalogue/${code}`;
+}
+
+export interface CatalogueCard {
+  /** The car's own share code: /car/{code}. */
+  code: string;
+  make: string;
+  model: string;
+  year: number;
+  body_type: string | null;
+  seats: number | null;
+  transmission: string | null;
+  ask_for_price: boolean;
+  daily_rate: number | null;
+  photo_count: number;
+}
+
+export interface SharedCatalogue {
+  agency: SharedCar["agency"];
+  cars: CatalogueCard[];
+}
+
+export async function fetchSharedCatalogue(code: string, init?: RequestInit & { next?: { revalidate: number } }) {
+  const res = await fetch(`${env.NEXT_PUBLIC_API_URL}/share/catalogue/${encodeURIComponent(code)}`, init);
+  if (!res.ok) throw await readError(res);
+  return (await res.json()) as SharedCatalogue;
+}

@@ -1,6 +1,6 @@
 // src/lib/car-share/format.ts
 // Wording for the public shared-car page: prices, the car's facts, WhatsApp.
-import type { SharedCar } from "@/lib/api/carShare";
+import type { SharedCar, SharedCatalogue } from "@/lib/api/carShare";
 import { getWhatsAppNumber } from "@/components/client/mobile/helpers";
 import { bodyTypeLabel } from "@/lib/fleet/body-types";
 
@@ -40,4 +40,16 @@ export function previewTitle(view: SharedCar): string {
   const name = `${carName(view.car)} ${view.car.year}`;
   const daily = kes(view.prices?.daily_rate);
   return daily ? `${name} · ${daily} a day` : name;
+}
+
+/** "MAWINGU CAR HIRE · 8 cars for hire" and "8 cars, from KES 3,500 a day". */
+export function catalogueSummary(view: SharedCatalogue): { title: string; line: string } {
+  const n = view.cars.length;
+  const count = `${n} ${n === 1 ? "car" : "cars"}`;
+  const prices = view.cars.map((c) => c.daily_rate).filter((p): p is number => p != null);
+  const from = prices.length ? kes(Math.min(...prices)) : null;
+  return {
+    title: `${view.agency.name} · ${count} for hire`,
+    line: from ? `${count}, from ${from} a day` : count,
+  };
 }

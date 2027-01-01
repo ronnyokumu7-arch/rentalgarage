@@ -5,7 +5,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChatCircleText, CircleNotch, WhatsappLogo } from "@phosphor-icons/react/ssr";
+import Link from "next/link";
+import { CaretLeft, ChatCircleText, CircleNotch, WhatsappLogo } from "@phosphor-icons/react/ssr";
 import Button from "@/components/ui/Button";
 import SharedCarDetails from "@/components/car-share/SharedCarDetails";
 import SharedCarGallery from "@/components/car-share/SharedCarGallery";
@@ -14,7 +15,7 @@ import SharedCarRequestSheet from "@/components/car-share/SharedCarRequestSheet"
 import { fetchSharedCar, SharedCarError, type SharedCar } from "@/lib/api/carShare";
 import { carName, whatsAppLink } from "@/lib/car-share/format";
 
-export default function SharedCarPage({ code }: { code: string }) {
+export default function SharedCarPage({ code, catalogueCode }: { code: string; catalogueCode?: string }) {
   const [view, setView] = useState<SharedCar | null>(null);
   const [failed, setFailed] = useState<{ message: string; gone: boolean } | null>(null);
   const [asking, setAsking] = useState(false);
@@ -46,6 +47,15 @@ export default function SharedCarPage({ code }: { code: string }) {
   return (
     <main className="min-h-svh bg-surface-sunken">
       <div className="mx-auto max-w-lg px-4 pb-32 pt-4">
+        {catalogueCode && (
+          <Link
+            href={`/catalogue/${catalogueCode}`}
+            className="-ml-1 mb-3 inline-flex items-center gap-1 text-sm font-semibold text-primary"
+          >
+            <CaretLeft size={16} weight="bold" aria-hidden="true" />
+            All cars
+          </Link>
+        )}
         <header className="mb-4 flex items-center gap-3">
           {view.agency.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element -- served by the API for this link, not by Next

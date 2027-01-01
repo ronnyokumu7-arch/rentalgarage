@@ -16,10 +16,12 @@ import {
   Funnel,
   CarProfile as CarFront,
 } from "@phosphor-icons/react/ssr";
-import { Plus } from "@phosphor-icons/react/ssr";
+import { Plus, ShareNetwork } from "@phosphor-icons/react/ssr";
 import { FloatingButton, FloatingDock } from "@/components/ui/FloatingDock";
 import CollectionsModal from "@/components/fleet/CollectionsModal";
 import FleetProfileSheet from "@/components/fleet/profile-sheet/FleetProfileSheet";
+import ShareCatalogueSheet from "@/components/fleet/share/ShareCatalogueSheet";
+import { hasFeature } from "@/lib/plans/features";
 import type { SheetActionHandlers } from "@/components/fleet/profile-sheet/SheetActions";
 import { useNewBookingChoices } from "@/components/bookings/NewBookingButton";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
@@ -223,6 +225,7 @@ export default function MobileFleetList({
   // Tapping a car opens its profile sheet. The booking windows live here, not in
   // the sheet, so "Book this car" can close the sheet and still open with the car picked.
   const [sheetCar, setSheetCar] = useState<Vehicle | null>(null);
+  const [sharingCatalogue, setSharingCatalogue] = useState(false);
   const [bookingCarId, setBookingCarId] = useState<number | null>(null);
   const booking = useNewBookingChoices(bookingCarId ? { vehicleId: bookingCarId } : undefined);
   const openSheet = (car: Vehicle) => {
@@ -436,9 +439,18 @@ export default function MobileFleetList({
               onClick={() => handleTabChange("fleet")}
             />
           )}
+          {activeTab === "fleet" && hasFeature("car_catalogue") && (
+            <FloatingButton
+              variant="secondary"
+              icon={ShareNetwork}
+              label="Share catalogue"
+              onClick={() => setSharingCatalogue(true)}
+            />
+          )}
           <FloatingButton icon={Plus} label="Add Vehicle" onClick={onAddVehicle} />
         </FloatingDock>
       )}
+      <ShareCatalogueSheet open={sharingCatalogue} onClose={() => setSharingCatalogue(false)} />
 
       {/* Collections modal */}
       <CollectionsModal
