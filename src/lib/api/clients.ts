@@ -152,6 +152,13 @@ const normalizeClientNames = (data: ClientCreate | ClientUpdate) => ({
   ...(data.driver ? { driver: { ...data.driver, full_name: normalizePersonName(data.driver.full_name) } } : {}),
 });
 
+/** What a client still owes: all open invoices, and the part already past its due date. */
+export interface ClientOwing {
+  client_id: number;
+  owed: number;
+  overdue: number;
+}
+
 export const clientsApi = {
   // ── Core CRUD ──────────────────────────────────────────────────────────────
   /** Every client of the agency (all pages). Pass `page` for a single page. */
@@ -169,6 +176,10 @@ export const clientsApi = {
       : fetchAllPages<Client>("/clients/archived"),
 
   get: (id: number, config?: AxiosRequestConfig) => apiClient.get<Client>(`/clients/${id}`, config).then((r) => r.data),
+
+  /** Every client who still owes money on open invoices, and how much (Owes money filter). */
+  owing: () =>
+    apiClient.get<ClientOwing[]>("/clients/money/owing", { skipToast: true } as AxiosRequestConfig).then((r) => r.data),
 
   create: (data: ClientCreate) => apiClient.post<Client>("/clients/", normalizeClientNames(data)).then((r) => r.data),
 

@@ -14,6 +14,7 @@ import FilterDropdown from "@/components/ui/FilterDropdown";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import { usePayments } from "@/hooks/financials/usePayments";
 import { useFocusFromUrl } from "@/hooks/useFocusFromUrl";
+import { useStatusFromUrl } from "@/hooks/useStatusFromUrl";
 import PaymentsTable from "./payments/PaymentsTable";
 import { isPaidBack, PAYMENT_ROW_STATUS, type PaymentRowStatus } from "@/lib/payments/rows";
 import { paymentsApi } from "@/lib/api/payments";
@@ -65,6 +66,9 @@ export default function PaymentsTab() {
   } = usePayments();
 
   // A payment a Recent Activity card points at (?payment=ID): highlighted below.
+  // Needs Attention's "Payments" opens this tab with ?status=pending (reports to check).
+  useStatusFromUrl((v) => setStatusFilter(v as PaymentRowStatus), ["pending"]);
+
   const focusId = useFocusFromUrl({
     param: "payment",
     items: filteredPayments,

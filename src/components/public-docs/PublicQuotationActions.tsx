@@ -27,6 +27,8 @@ export default function PublicQuotationActions({
   onCancel,
 }: PublicQuotationActionsProps) {
   const isVoid = invoice.status === "void";
+  // A chauffeur, airport or wedding booking has its own price: the agency changes its dates.
+  const canReschedule = (invoice.service_type ?? "selfdrive") === "selfdrive";
 
   return (
     <div
@@ -96,30 +98,32 @@ export default function PublicQuotationActions({
             )}
           </button>
 
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={onOpenReschedule}
-              disabled={isAccepting || isCancelling}
-              className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-ui text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{
-                background: "#FFFFFF",
-                border: "1px solid rgba(28, 25, 23, 0.10)",
-                color: "#44403C",
-                cursor: isAccepting || isCancelling ? "not-allowed" : "pointer",
-                opacity: isAccepting || isCancelling ? 0.5 : 1,
-              }}
-              onMouseEnter={(e) => {
-                if (!isAccepting && !isCancelling) {
-                  e.currentTarget.style.background = "#F5F3F0";
-                }
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "#FFFFFF";
-              }}
-            >
-              <RotateCw size={14} aria-hidden="true" /> Reschedule
-            </button>
+          <div className={`grid gap-2 ${canReschedule ? "grid-cols-2" : "grid-cols-1"}`}>
+            {canReschedule && (
+              <button
+                type="button"
+                onClick={onOpenReschedule}
+                disabled={isAccepting || isCancelling}
+                className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-ui text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{
+                  background: "#FFFFFF",
+                  border: "1px solid rgba(28, 25, 23, 0.10)",
+                  color: "#44403C",
+                  cursor: isAccepting || isCancelling ? "not-allowed" : "pointer",
+                  opacity: isAccepting || isCancelling ? 0.5 : 1,
+                }}
+                onMouseEnter={(e) => {
+                  if (!isAccepting && !isCancelling) {
+                    e.currentTarget.style.background = "#F5F3F0";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "#FFFFFF";
+                }}
+              >
+                <RotateCw size={14} aria-hidden="true" /> Reschedule
+              </button>
+            )}
             <button
               type="button"
               onClick={onCancel}

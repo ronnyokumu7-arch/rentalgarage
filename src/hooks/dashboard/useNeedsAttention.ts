@@ -2,7 +2,10 @@
 "use client";
 
 import { useMemo, useEffect, useCallback, useRef } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { clientsApi } from "@/lib/api/clients";
+import { paymentsApi } from "@/lib/api/payments";
+import type { Payment } from "@/lib/types";
 import type { OwedRefund } from "@/lib/api/bookingDetail";
 import { useAuth } from "@/context/auth-context";
 import {
@@ -13,11 +16,14 @@ import {
 } from "@/hooks/dashboard/dashboardQueries";
 
 import {
+  clientsOverdue,
   insuranceAlerts,
   lateReturns,
   licenceAlerts,
   missedPickups,
   serviceDue as serviceDueRule,
+  unconfirmedBookings,
+  type ClientOwed,
   type InsuranceAlert,
   type LateReturn,
   type LicenceAlert,
@@ -26,7 +32,7 @@ import {
 } from "@/lib/attention/rules";
 import { useOwedRefunds } from "@/hooks/dashboard/useOwedRefunds";
 
-export type { InsuranceAlert, LateReturn, LicenceAlert, ServiceDue };
+export type { ClientOwed, InsuranceAlert, LateReturn, LicenceAlert, ServiceDue };
 
 /* ──────────────────────────────────────────────────────────────────────
    Public shape (the rules live in lib/attention/rules.ts)
@@ -39,6 +45,12 @@ export interface NeedsAttentionData {
   lateReturns: LateReturn[];
   /** Pickups that passed without the trip starting. */
   pickups: MissedPickup[];
+  /** Payments clients reported that nobody has confirmed or rejected yet. */
+  reports: Payment[];
+  /** Unconfirmed bookings whose pickup passed (the car is free for others). */
+  unconfirmed: MissedPickup[];
+  /** Clients with money past its due date. */
+  owed: ClientOwed[];
   licences: LicenceAlert[];
   insurance: InsuranceAlert[];
   totalCount: number;
@@ -65,6 +77,18 @@ export function useNeedsAttention(): NeedsAttentionData {
   const bookings = useMemo(() => bookingsQuery.data ?? [], [bookingsQuery.data]);
   const clients = useMemo(() => clientsQuery.data ?? [], [clientsQuery.data]);
   const { refunds: refundsOwed } = useOwedRefunds();
+  // Keys name what changes them ("payments", "invoices"), so live updates re-read them.
+  const reportsQuery = useQuery({
+    queryKey: ["dashboard-data", identity.userId ?? null, identity.tenantId ?? null, "payment-reports", "payments"],
+    queryFn: () => paymentsApi.list({ status: "pending", page_size: 200 }),
+    enabled: Boolean(identity.tenantId),
+  });
+  // Same key as the Clients page's Owes money filter: one cached request.
+  const owingQuery = useQuery({
+    queryKey: ["clients-owing", identity.tenantId, "invoices"],
+    queryFn: () => clientsApi.owing(),
+    enabled: Boolean(identity.tenantId),
+  });
   const lastFetchAt = useRef<number>(0);
   const inFlight = useRef<boolean>(false);
 
@@ -129,17 +153,31 @@ export function useNeedsAttention(): NeedsAttentionData {
   const serviceDue = useMemo(() => serviceDueRule(vehicles), [vehicles]);
   const late = useMemo(() => lateReturns(bookings), [bookings]);
   const pickups = useMemo(() => missedPickups(bookings), [bookings]);
+  const unconfirmed = useMemo(() => unconfirmedBookings(bookings), [bookings]);
+  const reports = useMemo(() => reportsQuery.data ?? [], [reportsQuery.data]);
+  const owed = useMemo(() => clientsOverdue(owingQuery.data ?? [], clients), [owingQuery.data, clients]);
   const licences = useMemo(() => licenceAlerts(clients, bookings), [clients, bookings]);
   const insurance = useMemo(() => insuranceAlerts(vehicles), [vehicles]);
 
   const totalCount =
-    refundsOwed.length + serviceDue.length + late.length + pickups.length + licences.length + insurance.length;
+    refundsOwed.length +
+    serviceDue.length +
+    late.length +
+    pickups.length +
+    reports.length +
+    unconfirmed.length +
+    owed.length +
+    licences.length +
+    insurance.length;
 
   return {
     refundsOwed,
     serviceDue,
     lateReturns: late,
     pickups,
+    reports,
+    unconfirmed,
+    owed,
     licences,
     insurance,
     totalCount,

@@ -10,12 +10,13 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { QUOTATION_STATUS, statusOf } from "@/lib/status";
 import MobilePageToolbar from "@/components/ui/MobilePageToolbar";
 import ListToolbar, { ToolbarMetric } from "@/components/ui/ListToolbar";
-import { useInvoices } from "@/hooks/financials/useInvoices";
+import { useInvoices, type InvoiceFilter } from "@/hooks/financials/useInvoices";
+import { useStatusFromUrl } from "@/hooks/useStatusFromUrl";
 import InvoicesTable from "./invoices/InvoicesTable";
 import RecordPaymentModal from "./invoices/RecordPaymentModal";
 import CreateInvoiceModal from "./invoices/CreateInvoiceModal";
 import { quotationsApi, type Quotation } from "@/lib/api/invoices";
-import type { Invoice, InvoiceStatus } from "@/lib/types";
+import type { Invoice } from "@/lib/types";
 import toast from "@/lib/notifications";
 import Pagination from "@/components/ui/Pagination";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
@@ -27,6 +28,7 @@ export default function InvoicesTab() {
   const {
     filteredInvoices,
     statusCounts,
+    owedCount,
     paginatedInvoices,
     loading,
     search,
@@ -42,6 +44,9 @@ export default function InvoicesTab() {
     handleVoid,
     refetch,
   } = useInvoices();
+
+  // The Dashboard's "Waiting to be paid" opens this tab with ?status=owed.
+  useStatusFromUrl((v) => setStatusFilter(v as InvoiceFilter), ["owed", "overdue", "partially_paid", "sent"]);
 
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
@@ -105,6 +110,7 @@ export default function InvoicesTab() {
             id: "invoice-status-mobile",
             label: "Status",
             options: [
+              { label: "Owed", value: "owed", count: owedCount },
               { label: "Draft", value: "draft", count: draftCount },
               { label: "Sent", value: "sent", count: sentCount },
               { label: "Partially Paid", value: "partially_paid", count: statusCounts.partially_paid ?? 0 },
@@ -113,7 +119,7 @@ export default function InvoicesTab() {
               { label: "Void", value: "void" },
             ],
             value: statusFilter === "all" ? null : statusFilter,
-            onChange: (value) => setStatusFilter((value || "all") as InvoiceStatus | "all"),
+            onChange: (value) => setStatusFilter((value || "all") as InvoiceFilter),
             icon: Funnel,
           },
         ]}
@@ -139,8 +145,9 @@ export default function InvoicesTab() {
             filterId="invoice-status"
             filterLabel="Status"
             filterValue={statusFilter === "all" ? null : statusFilter}
-            onFilterChange={(value) => setStatusFilter((value || "all") as InvoiceStatus | "all")}
+            onFilterChange={(value) => setStatusFilter((value || "all") as InvoiceFilter)}
             filterOptions={[
+              { label: "Owed", value: "owed", count: owedCount },
               { label: "Draft", value: "draft", count: draftCount },
               { label: "Sent", value: "sent", count: sentCount },
               { label: "Partially Paid", value: "partially_paid", count: statusCounts.partially_paid ?? 0 },

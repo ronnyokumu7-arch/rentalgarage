@@ -29,11 +29,25 @@ const matchesSearch = (invoice: Invoice, search: string) => {
 
 const invoiceStatusOf = (invoice: Invoice) => invoice.status;
 
+/** Open invoices with money still to come in. Mirrors the server's "waiting to be paid"
+ *  (services/earnings.py: sent, overdue or partly paid, less what came in). A quotation
+ *  the client hasn't accepted isn't owed yet. */
+const OPEN: InvoiceStatus[] = ["sent", "overdue", "partially_paid"];
+export const isOwed = (invoice: Invoice) =>
+  invoice.doc_type !== "quotation" &&
+  OPEN.includes(invoice.status) &&
+  Number(invoice.amount_due) - Number(invoice.amount_paid ?? 0) > 0;
+
+/** The Status filter: a status, or "owed" (worked out here, from the full list). */
+export type InvoiceFilter = InvoiceStatus | "all" | "owed";
+
 export function useInvoices() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<InvoiceStatus | "all">("all");
+  const [statusFilter, setStatusFilter] = useState<InvoiceFilter>("all");
+  // "owed" spans several statuses, so it reads the full list.
+  const serverStatus: InvoiceStatus | "all" = statusFilter === "owed" ? "all" : statusFilter;
   // Which status the rows were fetched for, so the toolbar counts know a full list.
   const [fetchedFor, setFetchedFor] = useState<InvoiceStatus | "all">("all");
   const [currentPage, setCurrentPage] = useState(1);
@@ -47,12 +61,12 @@ export function useInvoices() {
       try {
         const params = {
           page_size: 200,
-          ...(statusFilter !== "all" && { status: statusFilter }),
+          ...(serverStatus !== "all" && { status: serverStatus }),
         };
 
         const data = await invoicesApi.list(params);
         setInvoices(data || []);
-        setFetchedFor(statusFilter);
+        setFetchedFor(serverStatus);
       } catch (error) {
         console.error("Failed to load invoices", error);
         // Only show error toasts on manual fetches, not silent background polls
@@ -63,7 +77,7 @@ export function useInvoices() {
         if (!silent) setLoading(false);
       }
     },
-    [statusFilter]
+    [serverStatus]
   );
 
   // First load shows loading; filter/search/tab changes reload quietly.
@@ -76,15 +90,22 @@ export function useInvoices() {
   const { counts: statusCounts, rowsForAll } = useStatusCounts({
     rows: invoices,
     rowsUnfiltered: fetchedFor === "all",
-    statusFilter,
+    statusFilter: serverStatus,
     statusOf: invoiceStatusOf,
     matches: matchesOtherFilters,
   });
 
+  const owedCount = useMemo(
+    () => (fetchedFor === "all" ? rowsForAll.filter((i) => isOwed(i) && matchesSearch(i, search)).length : undefined),
+    [fetchedFor, rowsForAll, search]
+  );
+
   const filteredInvoices = useMemo(() => {
     let result = rowsForAll;
 
-    if (statusFilter !== "all") {
+    if (statusFilter === "owed") {
+      result = result.filter(isOwed);
+    } else if (statusFilter !== "all") {
       result = result.filter((i) => i.status === statusFilter);
     }
 
@@ -157,6 +178,7 @@ export function useInvoices() {
   return {
     filteredInvoices,
     statusCounts,
+    owedCount,
     paginatedInvoices,
     loading,
     search,

@@ -3,16 +3,21 @@
 // and the Bookings, Clients and Fleet pages filter by the same rules when opened
 // from its "View all" links (?status=late, licence, service_due, insurance…), so
 // the widget and the filtered list always agree.
-import { pickupMissed } from "@/lib/bookings/onTime";
+import { isUnconfirmed, pickupMissed } from "@/lib/bookings/onTime";
+import type { ClientOwing } from "@/lib/api/clients";
 import type { Booking, Client, Vehicle } from "@/lib/types";
 
 /** The categories, most urgent first (the widget opens on the first with items). */
-export type AttentionKind = "late" | "pickups" | "insurance" | "licences" | "refunds" | "service";
+export type AttentionKind =
+  "late" | "pickups" | "reports" | "unconfirmed" | "insurance" | "licences" | "owed" | "refunds" | "service";
 
 /** Status-filter values the list pages accept for these categories. */
 export const ATTENTION_FILTER = {
   late: "late",
   pickups: "not_started",
+  reports: "pending",
+  unconfirmed: "unconfirmed",
+  owed: "owes_money",
   refunds: "refund_owed",
   licences: "licence_problem",
   service: "service_due",
@@ -112,6 +117,56 @@ export function missedPickups(bookings: Booking[], now = Date.now()): MissedPick
       };
     })
     .sort((a, b) => a.late_minutes - b.late_minutes);
+}
+
+/** Bookings still unconfirmed after their pickup passed (the car is free for others),
+ *  newest first. They cancel themselves after their end date. */
+export function unconfirmedBookings(bookings: Booking[], now = Date.now()): MissedPickup[] {
+  return bookings
+    .filter((b) => isUnconfirmed(b, now))
+    .map((b) => {
+      const at = new Date(b.pickup_at ?? b.start_date);
+      return {
+        id: b.id,
+        booking_number: b.booking_number ?? null,
+        client_name: b.client_name ?? b.client?.full_name ?? null,
+        client_phone: b.client_phone ?? b.client?.phone ?? null,
+        vehicle_name: b.vehicle_name ?? (b.vehicle ? `${b.vehicle.make} ${b.vehicle.model}` : null),
+        vehicle_plate: b.vehicle_plate ?? b.vehicle?.plate_number ?? null,
+        pickup_at: at.toISOString(),
+        late_minutes: Math.floor((now - at.getTime()) / 60_000),
+      };
+    })
+    .sort((a, b) => a.late_minutes - b.late_minutes);
+}
+
+/* ── Money owed by clients ──────────────────────────────────────────── */
+
+export interface ClientOwed {
+  client_id: number;
+  client_name: string | null;
+  client_phone: string | null;
+  owed: number;
+  overdue: number;
+}
+
+/** Clients with money past its due date, most first. The Clients page's
+ *  "Owes money" filter lists everyone who owes, due or not. */
+export function clientsOverdue(owing: ClientOwing[], clients: Client[]): ClientOwed[] {
+  const byId = new Map(clients.map((c) => [c.id, c]));
+  return owing
+    .filter((o) => o.overdue > 0)
+    .map((o) => {
+      const c = byId.get(o.client_id);
+      return {
+        client_id: o.client_id,
+        client_name: c?.full_name ?? null,
+        client_phone: c?.phone ?? null,
+        owed: o.owed,
+        overdue: o.overdue,
+      };
+    })
+    .sort((a, b) => b.overdue - a.overdue);
 }
 
 /* ── Service ────────────────────────────────────────────────────────── */

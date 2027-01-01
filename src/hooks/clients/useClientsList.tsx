@@ -3,6 +3,7 @@
 import { APP_MESSAGES } from "@/lib/app-messages";
 import { confirmAction } from "@/lib/utils/confirmAction";
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { clientsApi } from "@/lib/api/clients";
 import { buildCurrentOriginUrl } from "@/lib/public-links";
@@ -101,6 +102,15 @@ export function useClientsList() {
     [bookingsQuery.data]
   );
 
+  // "Owes money": open invoices with something left to pay (the server adds them up).
+  // The "invoices" tag re-reads it when invoices or payments change (lib/live/tags.ts).
+  const owingQuery = useQuery({
+    queryKey: ["clients-owing", user?.tenant_id, "invoices"],
+    queryFn: () => clientsApi.owing(),
+    enabled: view === "active",
+  });
+  const owingIds = useMemo(() => new Set((owingQuery.data ?? []).map((o) => o.client_id)), [owingQuery.data]);
+
   // ✅ SINGLE SOURCE OF TRUTH: All filtering happens here, exactly once.
   const filteredClients = useMemo(() => {
     let result = clients;
@@ -108,6 +118,8 @@ export function useClientsList() {
       result = result.filter((c) => c.is_invited);
     } else if (view === "active" && statusFilter === "licence_problem") {
       result = result.filter((c) => licenceIds.has(c.id));
+    } else if (view === "active" && statusFilter === "owes_money") {
+      result = result.filter((c) => !c.is_invited && owingIds.has(c.id));
     } else if (view === "active" && statusFilter === "has_booking") {
       result = result.filter((c) => bookedIds.has(c.id));
     } else if (view === "active" && statusFilter) {
@@ -128,7 +140,7 @@ export function useClientsList() {
       );
     }
     return result;
-  }, [clients, view, statusFilter, search, licenceIds, bookedIds]);
+  }, [clients, view, statusFilter, search, licenceIds, bookedIds, owingIds]);
 
   // ✅ Desktop pagination slicing
   const totalPages = Math.max(1, Math.ceil(filteredClients.length / pageSize));
@@ -149,6 +161,7 @@ export function useClientsList() {
   const pendingClients = clients.filter((c) => c.status === "pending" && !c.is_invited).length;
   const invitedClients = clients.filter((c) => c.is_invited).length;
   const bookedClients = clients.filter((c) => bookedIds.has(c.id)).length;
+  const owingClients = clients.filter((c) => !c.is_invited && owingIds.has(c.id)).length;
 
   const handleVerify = async (clientId: number) => {
     setActionLoadingId(clientId);
@@ -271,6 +284,7 @@ export function useClientsList() {
     pendingClients,
     invitedClients,
     bookedClients,
+    owingClients,
     licenceProblemClients: licenceIds.size,
     actionLoadingId,
     openDropdownId,

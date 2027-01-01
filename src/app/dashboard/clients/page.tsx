@@ -106,6 +106,7 @@ export default function ClientsPage() {
       { label: "Suspended", value: "suspended", count: clients.suspendedClients },
       { label: "Inactive", value: "inactive", count: clients.inactiveClients },
       { label: "With Booking", value: "has_booking", count: clients.bookedClients },
+      { label: "Owes money", value: "owes_money", count: clients.owingClients },
       // Needs Attention group (Dashboard "See all" opens it via ?status=).
       ...(clients.licenceProblemClients > 0 || clients.statusFilter === "licence_problem"
         ? [{ label: "Licence problem", value: "licence_problem", count: clients.licenceProblemClients }]
@@ -118,11 +119,12 @@ export default function ClientsPage() {
       clients.suspendedClients,
       clients.inactiveClients,
       clients.bookedClients,
+      clients.owingClients,
       clients.licenceProblemClients,
       clients.statusFilter,
     ]
   );
-  useStatusFromUrl(clients.setStatusFilter, ["licence_problem", "invited"]);
+  useStatusFromUrl(clients.setStatusFilter, ["licence_problem", "invited", "owes_money"]);
 
   const currentTabInfo = useMemo(() => {
     if (activeTab === "individual") {

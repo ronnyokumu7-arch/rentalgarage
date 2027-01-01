@@ -129,7 +129,7 @@ export default function BookingsPage() {
       ...bookingsData.attentionOptions,
     ];
   }, [bookingsData.filteredBookings, bookingsData.attentionOptions]);
-  useStatusFromUrl(bookingsData.setStatusFilter, ["late", "not_started", "refund_owed"]);
+  useStatusFromUrl(bookingsData.setStatusFilter, ["late", "not_started", "unconfirmed", "refund_owed"]);
 
   return (
     <div className="space-y-4 sm:space-y-6">

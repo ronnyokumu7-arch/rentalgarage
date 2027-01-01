@@ -247,7 +247,7 @@ export default function DashboardPage() {
                   icon={Receipt}
                   tone={pendingPayments > 0 ? "warning" : "brand"}
                   note={pendingPayments > 0 ? "Unpaid invoices" : "Nothing owed"}
-                  href="/dashboard/financials?tab=invoices"
+                  href="/dashboard/financials?tab=invoices&status=owed"
                   linkLabel="Invoices"
                 />
                 {showPlatformFee && (

@@ -1017,6 +1017,8 @@ export interface PublicInvoiceView {
   // Booking reference
   booking_number?: string | null;
   booking_status?: BookingStatus | null;
+  /** Only a self-drive can be rescheduled from the link. Missing from an older server. */
+  service_type?: string | null;
   booking_start_date?: string | null;
   booking_end_date?: string | null;
   contract_token?: string | null;

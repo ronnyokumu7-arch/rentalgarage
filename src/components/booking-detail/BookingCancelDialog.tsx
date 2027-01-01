@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUUpLeft, Car, FileText, Receipt } from "@phosphor-icons/react";
+import { ArrowUUpLeft, Car, FileText, Receipt, WarningCircle } from "@phosphor-icons/react";
 import ChoiceCard from "@/components/booking-detail/ChoiceCard";
 import EffectList, { Effect } from "@/components/booking-detail/EffectList";
 import RefundChoice, {
@@ -148,6 +148,8 @@ export default function BookingCancelDialog({ booking, actions }: { booking: Boo
   const overpaid = preview && valid ? overpaidOf(preview, value) : 0;
   const refund = overpaid > 0 ? refundAmount(pick, overpaid) : null;
   const needsRefund = overpaid > 0 && refund === null;
+  // A payment the client reported must be confirmed or rejected first (the server refuses too).
+  const waiting = preview?.waiting_reports ?? 0;
 
   const submit = async () => {
     if (!reason || !valid || needsRefund) return;
@@ -173,7 +175,7 @@ export default function BookingCancelDialog({ booking, actions }: { booking: Boo
       submitting={actions.busy === "cancel"}
       tone="danger"
       error={failure && !failure.fieldErrors ? failure.message : query.isError ? "We couldn't work out the fee." : null}
-      submitDisabled={!preview || !reason || !valid || needsRefund}
+      submitDisabled={!preview || waiting > 0 || !reason || !valid || needsRefund}
       onSubmit={() => void submit()}
     >
       {!preview ? (
@@ -185,6 +187,21 @@ export default function BookingCancelDialog({ booking, actions }: { booking: Boo
           ) : (
             <Spinner size="md" label="Working out the fee" />
           )}
+        </div>
+      ) : waiting > 0 ? (
+        <div
+          className="flex items-start gap-3 rounded-ui border border-warning-border bg-warning-bg p-4"
+          data-cancel-waiting
+        >
+          <WarningCircle size={20} weight="fill" aria-hidden="true" className="mt-0.5 shrink-0 text-warning-text" />
+          <div className="text-sm text-warning-text">
+            <p className="font-semibold">Check the payment first</p>
+            <p className="mt-0.5">
+              The client reported {waiting === 1 ? "a payment" : `${waiting} payments`} of{" "}
+              {formatMoney(preview.waiting_amount ?? 0, currency)} that {waiting === 1 ? "hasn't" : "haven't"} been
+              checked. Confirm or reject {waiting === 1 ? "it" : "them"} on the Money card, then cancel.
+            </p>
+          </div>
         </div>
       ) : (
         <div className="space-y-5">

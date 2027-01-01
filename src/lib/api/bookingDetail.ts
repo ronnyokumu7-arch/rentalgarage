@@ -451,6 +451,10 @@ export interface CancelPreview {
   booking_received?: number;
   deposit_received?: number;
   settled_back?: number;
+  /** Payments the client reported that nobody has checked yet. While any wait, the
+   *  booking can't be cancelled. Missing from an older server. */
+  waiting_reports?: number;
+  waiting_amount?: number;
 }
 
 export const cancellationRulesApi = {

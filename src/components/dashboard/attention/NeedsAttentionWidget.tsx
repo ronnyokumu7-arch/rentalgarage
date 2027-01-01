@@ -20,6 +20,9 @@ import {
   CheckCircle,
   CaretRight,
   CircleNotch,
+  Coins,
+  HourglassMedium,
+  Receipt,
 } from "@phosphor-icons/react/ssr";
 import type { NeedsAttentionData } from "@/hooks/dashboard/useNeedsAttention";
 import { ATTENTION_FILTER, type AttentionKind } from "@/lib/attention/rules";
@@ -36,6 +39,14 @@ function lateBy(minutes: number) {
   if (hours >= 24) return `${Math.floor(hours / 24)}d ${hours % 24}h late`;
   if (hours > 0) return `${hours}h ${minutes % 60}m late`;
   return `${minutes}m late`;
+}
+
+/** "5m ago", "3h ago", "2d ago". */
+function ago(iso: string) {
+  const minutes = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60_000));
+  if (minutes >= 1440) return `${Math.floor(minutes / 1440)}d ago`;
+  if (minutes >= 60) return `${Math.floor(minutes / 60)}h ago`;
+  return `${minutes}m ago`;
 }
 
 /** "3d ago", "Today", "in 5d". */
@@ -99,6 +110,43 @@ function buildCategories(alerts: NeedsAttentionData): Category[] {
       })),
     },
     {
+      id: "reports",
+      label: "Payments",
+      icon: Receipt,
+      page: "Payments",
+      href: `/dashboard/financials?tab=payments&status=${ATTENTION_FILTER.reports}`,
+      rows: alerts.reports.map((p) => ({
+        key: `pay-${p.id}`,
+        href: p.booking_id ? `/dashboard/bookings/${p.booking_id}` : "/dashboard/financials?tab=payments",
+        tone: "warning",
+        icon: Receipt,
+        title: "Payment to check",
+        urgency: ago(p.created_at),
+        headline: formatMoney(Number(p.amount), p.currency_code),
+        detail: join(p.reference, p.booking_number && `Booking ${p.booking_number}`),
+        person: { name: p.client_name },
+      })),
+    },
+    {
+      id: "unconfirmed",
+      label: "Unconfirmed",
+      icon: HourglassMedium,
+      page: "Bookings",
+      href: `/dashboard/bookings?status=${ATTENTION_FILTER.unconfirmed}`,
+      rows: alerts.unconfirmed.map((b) => ({
+        key: `unc-${b.id}`,
+        href: `/dashboard/bookings/${b.id}`,
+        tone: "warning",
+        icon: HourglassMedium,
+        title: "Never confirmed",
+        urgency: `pickup ${day(b.pickup_at)}`,
+        headline: b.client_name ?? "Client",
+        detail: join(b.vehicle_name, b.vehicle_plate, "car free for others"),
+        person: { phone: b.client_phone },
+        callPhone: b.client_phone,
+      })),
+    },
+    {
       id: "insurance",
       label: "Insurance",
       icon: ShieldWarning,
@@ -141,6 +189,25 @@ function buildCategories(alerts: NeedsAttentionData): Category[] {
           person: { phone: c.client_phone },
         };
       }),
+    },
+    {
+      id: "owed",
+      label: "Owed",
+      icon: Coins,
+      page: "Clients",
+      href: `/dashboard/clients?status=${ATTENTION_FILTER.owed}`,
+      rows: alerts.owed.map((c) => ({
+        key: `owed-${c.client_id}`,
+        href: `/dashboard/clients/${c.client_id}`,
+        tone: "danger",
+        icon: Coins,
+        title: "Payment overdue",
+        urgency: "Past due",
+        headline: formatMoney(c.overdue, "KES"),
+        detail: c.owed > c.overdue ? `${formatMoney(c.owed, "KES")} owed in all` : null,
+        person: { name: c.client_name, phone: c.client_phone },
+        callPhone: c.client_phone,
+      })),
     },
     {
       id: "refunds",
@@ -229,7 +296,8 @@ export default function NeedsAttentionWidget({ alerts }: { alerts: NeedsAttentio
           </span>
           <p className="text-sm font-bold text-ink-primary">Nothing needs you right now.</p>
           <p className="mt-1 text-xs text-ink-muted">
-            Late returns, missed pickups, refunds, licences, insurance and service show here.
+            Late returns, missed pickups, payments to check, money owed, refunds, licences, insurance and service show
+            here.
           </p>
         </div>
       ) : (

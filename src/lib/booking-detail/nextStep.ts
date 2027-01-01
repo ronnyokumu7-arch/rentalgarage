@@ -2,7 +2,7 @@
 // The one thing to do next on a booking, shown as the main button.
 import type { BookingOverview } from "@/lib/api/bookingDetail";
 import { endsEarly } from "@/lib/bookings/earlyEnd";
-import { isLate, pickupMissed } from "@/lib/bookings/onTime";
+import { isLate, isUnconfirmed, pickupMissed } from "@/lib/bookings/onTime";
 import { dateTime, returnAt } from "@/lib/booking-detail/format";
 import { formatMoney } from "@/lib/fleet/constants";
 import type { BookingMoney } from "@/lib/booking-detail/money";
@@ -61,7 +61,13 @@ export function nextStep(
 
   switch (booking.status) {
     case "pending":
-      return { key: "confirm", label: "Confirm booking", why: "Confirm it once the car and dates are agreed." };
+      return {
+        key: "confirm",
+        label: "Confirm booking",
+        why: isUnconfirmed(booking)
+          ? "The pickup passed before this was confirmed, so the car is free for other bookings. Give it new dates or another car with Edit booking, then confirm it, or cancel it. It cancels itself after its end date."
+          : "Confirm it once the car and dates are agreed.",
+      };
     case "confirmed":
       if (blockers.includes("contract")) {
         return overview.contract
