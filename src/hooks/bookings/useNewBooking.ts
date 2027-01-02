@@ -278,6 +278,7 @@ export function useNewBooking(prefill?: NewBookingPrefill) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return; // a second tap while the first is saving
     if (!formData.client_id || !formData.vehicle_id) {
       toast.error(APP_MESSAGES.toastPleaseSelectAClientAndAVehicle);
       return;

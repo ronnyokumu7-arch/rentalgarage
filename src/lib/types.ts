@@ -766,6 +766,15 @@ export interface PricingResult {
   lines: PricingLine[];
   total: number | string;
   currency_code: string;
+  /** Chauffeur bookings priced per day: the agreed rates (a lower car rate is a discount). */
+  rates?: ChauffeurRates | null;
+}
+
+/** Kept in a chauffeur booking's service_details. */
+export interface ChauffeurRates {
+  car_rate: number | string;
+  car_rate_file: number | string;
+  driver_rate: number | string;
 }
 
 // ─── Dashboard List Enrichments ─────────────────────────────────────────────

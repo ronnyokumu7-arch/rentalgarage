@@ -14,6 +14,7 @@ import {
 import Modal from "@/components/ui/Modal";
 import Spinner from "@/components/ui/Spinner";
 import EditBookingOutcome from "@/components/bookings/EditBookingOutcome";
+import ChauffeurRateFields, { isWholeAmount } from "@/components/bookings/ChauffeurRateFields";
 import { NO_REFUND_PICK, refundAmount, type RefundPick } from "@/components/booking-detail/RefundChoice";
 import { getApiErrorMessage, getApiFieldErrors } from "@/lib/api-error";
 import { bookingDetailApi, type EditQuote } from "@/lib/api/bookingDetail";
@@ -52,6 +53,11 @@ const toIso = (value: string) => {
 };
 
 const whole = (value: unknown) => String(Math.round(Number(value || 0)));
+/** A chauffeur booking's agreed rate, or "" (older bookings have none). */
+const rateOf = (booking: Booking, key: "car_rate" | "driver_rate") => {
+  const value = booking.service_details?.[key];
+  return value === null || value === undefined || value === "" ? "" : whole(value);
+};
 /** A typed amount or reading: whole numbers only, empty = 0. */
 const typed = (value: string) => (/^\d*$/.test(value.trim()) ? Number(value.trim() || 0) : NaN);
 
@@ -69,6 +75,8 @@ export default function EditBookingModal({ booking, open, onClose, onSaved, focu
   const [tollFees, setTollFees] = useState(whole(booking.toll_fees));
   const [parkingFees, setParkingFees] = useState(whole(booking.parking_fees));
   const [notes, setNotes] = useState(booking.notes || "");
+  const [carRate, setCarRate] = useState(rateOf(booking, "car_rate"));
+  const [driverRate, setDriverRate] = useState(rateOf(booking, "driver_rate"));
   const [mileageOut, setMileageOut] = useState(booking.pickup_mileage != null ? String(booking.pickup_mileage) : "");
   const [mileageBack, setMileageBack] = useState(booking.return_mileage != null ? String(booking.return_mileage) : "");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -98,6 +106,8 @@ export default function EditBookingModal({ booking, open, onClose, onSaved, focu
     setTollFees(whole(booking.toll_fees));
     setParkingFees(whole(booking.parking_fees));
     setNotes(booking.notes || "");
+    setCarRate(rateOf(booking, "car_rate"));
+    setDriverRate(rateOf(booking, "driver_rate"));
     setMileageOut(booking.pickup_mileage != null ? String(booking.pickup_mileage) : "");
     setMileageBack(booking.return_mileage != null ? String(booking.return_mileage) : "");
   }, [booking, open]);
@@ -160,6 +170,21 @@ export default function EditBookingModal({ booking, open, onClose, onSaved, focu
   } else if (oldService === "pro_driver" && booking.driver_id) {
     terms.driver_id = null;
   }
+  // Chauffeur: the car rate and the driver fee per day (services/chauffeur.py on the server).
+  const chauffeur = serviceType === "pro_driver";
+  const pickedVehicle = vehicles.find((vehicle) => String(vehicle.id) === vehicleId);
+  const pickedDriver = drivers.find((driver) => String(driver.id) === driverId);
+  const carFile = pickedVehicle?.daily_rate != null ? Number(pickedVehicle.daily_rate) : null;
+  const driverFile = pickedDriver ? Number(pickedDriver.daily_fee || 0) : null;
+  const ownDriver = pickedDriver?.employment_type === "client";
+  const ratesOk = !chauffeur || (isWholeAmount(carRate) && (ownDriver || isWholeAmount(driverRate)));
+  if (chauffeur && !finished && ratesOk) {
+    const sent: Record<string, number> = {};
+    if (carRate.trim() && carRate !== rateOf(booking, "car_rate")) sent.car_rate = Number(carRate);
+    if (!ownDriver && driverRate.trim() && driverRate !== rateOf(booking, "driver_rate"))
+      sent.driver_rate = Number(driverRate);
+    if (Object.keys(sent).length) terms.service_details = { ...(booking.service_details || {}), ...sent };
+  }
   const delivery = typed(deliveryFee);
   const tolls = typed(tollFees);
   const parking = typed(parkingFees);
@@ -192,7 +217,7 @@ export default function EditBookingModal({ booking, open, onClose, onSaved, focu
         ? "The return time must be after the pickup time."
         : !finished && serviceType === "pro_driver" && !driverId
           ? "Choose a driver."
-          : [delivery, tollsHere ? tolls : 0, tollsHere ? parking : 0].some(Number.isNaN)
+          : !ratesOk || [delivery, tollsHere ? tolls : 0, tollsHere ? parking : 0].some(Number.isNaN)
             ? "Type fees in whole shillings, with no commas or cents."
             : (hasMileageOut && (!mileageOut.trim() || Number.isNaN(out))) ||
                 (hasMileageBack && (!mileageBack.trim() || Number.isNaN(back)))
@@ -204,6 +229,13 @@ export default function EditBookingModal({ booking, open, onClose, onSaved, focu
 
   // Another car or driver: back to the agreed price until the agency picks.
   useEffect(() => setUseNewRate(false), [vehicleId, driverId, serviceType, open]);
+  // Another driver: their own fee, until one is typed (the car keeps the agreed rate).
+  useEffect(() => {
+    if (!open || !driverId || driverId === String(booking.driver_id ?? "")) return;
+    const picked = drivers.find((driver) => String(driver.id) === driverId);
+    if (picked) setDriverRate(picked.employment_type === "client" ? "0" : whole(picked.daily_fee));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [driverId, open]);
   // New amounts: the refund is chosen again.
   useEffect(() => {
     setPick(NO_REFUND_PICK);
@@ -412,6 +444,25 @@ export default function EditBookingModal({ booking, open, onClose, onSaved, focu
                 />
               </label>
             </div>
+          </section>
+        )}
+
+        {!finished && chauffeur && (
+          <section id="edit-booking-rates" className="space-y-4 border-t border-[var(--color-surface-border)] pt-5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[var(--color-ink)]">
+              <Money size={17} className="text-[var(--color-warning-text)]" aria-hidden="true" /> Price per day
+            </div>
+            <ChauffeurRateFields
+              carRate={carRate}
+              driverRate={driverRate}
+              carFile={carFile}
+              driverFile={driverFile}
+              ownDriver={ownDriver}
+              onCarRate={setCarRate}
+              onDriverRate={setDriverRate}
+              currency={booking.currency_code || "KES"}
+              inputClass={inputClass}
+            />
           </section>
         )}
 

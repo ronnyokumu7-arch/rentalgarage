@@ -113,6 +113,8 @@ export default function ClientBookingDetailsPage() {
   const returnTime = formatTime(booking.scheduled_return_at || booking.end_date);
   const days = booking.billable_days || 1;
   const rental = clientRental(Number(booking.daily_rate || 0), days, Number(booking.price_change || 0));
+  // Chauffeur: the car and the driver, each per day.
+  const driverFee = Number(booking.driver_fee_per_day || 0);
 
   return (
     <div className="space-y-6 pb-6 max-w-5xl mx-auto">
@@ -242,7 +244,11 @@ export default function ClientBookingDetailsPage() {
           <SectionCard title="Pricing" icon={<Money size={20} className="text-primary" weight="bold" />}>
             <div className="space-y-3">
               {rental.perDay != null && (
-                <PriceRow label="Daily Rate" value={rental.perDay} currency={booking.currency_code} />
+                <PriceRow
+                  label={driverFee > 0 ? "Car per day" : "Daily Rate"}
+                  value={rental.perDay}
+                  currency={booking.currency_code}
+                />
               )}
               {(days > 1 || rental.perDay == null) && (
                 <PriceRow
@@ -250,6 +256,13 @@ export default function ClientBookingDetailsPage() {
                   value={rental.amount}
                   currency={booking.currency_code}
                   muted
+                />
+              )}
+              {driverFee > 0 && (
+                <PriceRow
+                  label={`Driver · ${days} ${days === 1 ? "day" : "days"} × ${driverFee.toLocaleString()}`}
+                  value={driverFee * days}
+                  currency={booking.currency_code}
                 />
               )}
               {Number(booking.toll_fees) > 0 && (

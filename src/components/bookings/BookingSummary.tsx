@@ -211,15 +211,18 @@ export default function BookingSummary({
                 line.description.toLowerCase().includes("toll") ||
                 line.description.toLowerCase().includes("parking");
 
-              const quantityDisplay = isFlatFee ? "(Flat Rate)" : `· ${line.quantity}`;
+              const quantityDisplay = isFlatFee ? "(Flat Rate)" : line.quantity ? `· ${line.quantity}` : "";
+              const off = Number(line.amount) < 0;
 
               return (
                 <div key={i} className="flex justify-between gap-2 text-xs">
                   <span className="text-[var(--color-ink-muted)]">
                     {line.description} <span className="opacity-70">{quantityDisplay}</span>
                   </span>
-                  <span className="font-medium text-[var(--color-ink)] whitespace-nowrap">
-                    KES {fmtMoney(line.amount)}
+                  <span
+                    className={`font-medium whitespace-nowrap ${off ? "text-[var(--color-success-text)]" : "text-[var(--color-ink)]"}`}
+                  >
+                    {off ? "− " : ""}KES {fmtMoney(Math.abs(Number(line.amount)))}
                   </span>
                 </div>
               );
@@ -244,7 +247,7 @@ export default function BookingSummary({
           )}
         </div>
         <div className="text-2xl font-bold text-[var(--color-ink)]">KES {totalAmount.toLocaleString()}</div>
-        {quote && (
+        {quote && !quote.rates && (
           <div className="text-2xs text-[var(--color-ink-muted)] mt-1">
             {days} days × KES {fmtMoney(quote.daily_rate)}/day
           </div>

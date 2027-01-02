@@ -41,7 +41,7 @@ export default function ChauffeurBookingModal({ isOpen, onClose, prefill }: Chau
         </div>
       }
     >
-      <ChauffeurForm onClose={onClose} prefill={prefill} />
+      <ChauffeurForm formId="chauffeur-booking-form" onClose={onClose} prefill={prefill} />
     </Modal>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CalendarDots as CalendarDays,
   MapPin,
@@ -8,6 +8,7 @@ import {
   Users,
   CircleNotch as Loader2,
   CheckCircle,
+  Money,
 } from "@phosphor-icons/react/ssr";
 import { useNewBooking, type NewBookingPrefill } from "@/hooks/bookings/useNewBooking";
 import ClientSearch from "./ClientSearch";
@@ -16,6 +17,8 @@ import DriverSearch from "./DriverSearch";
 import BookingSummary from "./BookingSummary";
 import AddressAutocomplete from "@/components/ui/AddressAutocomplete";
 import PremiumDateAndTimePicker from "./booking_form/PremiumDateAndTimePicker";
+import ChauffeurRateFields, { isWholeAmount } from "./ChauffeurRateFields";
+import toast from "@/lib/notifications";
 
 const chauffeurTabs = [
   { id: "pro_driver", label: "Chauffeur", icon: Users },
@@ -24,6 +27,10 @@ const chauffeurTabs = [
 
 // ✅ Sections use the same container pattern as BookingForm / NewClientForm
 const sectionClass = "bg-[var(--color-surface)] rounded-ui border border-[var(--color-surface-border)] p-4 sm:p-5";
+const rateInputClass =
+  "w-full rounded-ui border border-[var(--color-surface-border)] bg-[var(--color-surface)] px-3 py-2.5 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20";
+const rateText = (value: unknown) =>
+  value === null || value === undefined || value === "" ? "" : String(Math.round(Number(value)));
 
 interface ChauffeurFormProps {
   formId?: string;
@@ -89,8 +96,45 @@ export default function ChauffeurForm({ formId, onClose, prefill }: ChauffeurFor
 
   const is24HBooking = !!(formData.service_details as Record<string, any>)?.accommodation_fee;
 
+  // ── Per-day rates (chauffeur only): prefilled from the car and the driver, editable.
+  const details = (formData.service_details as Record<string, any>) || {};
+  const carFile = selectedVehicle?.daily_rate != null ? Number(selectedVehicle.daily_rate) : null;
+  const ownDriver = selectedDriver?.employment_type === "client";
+  const driverFile = selectedDriver ? Number(selectedDriver.daily_fee || 0) : null;
+  const [carRate, setCarRate] = useState(rateText(details.car_rate));
+  const [driverRate, setDriverRate] = useState(rateText(details.driver_rate));
+  const seen = useRef({ vehicle: formData.vehicle_id, driver: formData.driver_id });
+
+  // Another car or driver: its own rate, until one is typed.
+  useEffect(() => {
+    const vehicleChanged = seen.current.vehicle !== formData.vehicle_id;
+    const driverChanged = seen.current.driver !== formData.driver_id;
+    seen.current = { vehicle: formData.vehicle_id, driver: formData.driver_id };
+    if (vehicleChanged || (!carRate && carFile != null)) setCarRate(rateText(carFile));
+    if (driverChanged || (!driverRate && driverFile != null)) setDriverRate(rateText(driverFile));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.vehicle_id, formData.driver_id, carFile, driverFile]);
+
+  // The typed rates go with the quote and the booking; a wedding has its own price.
+  useEffect(() => {
+    const { car_rate, driver_rate, ...rest } = details;
+    const next: Record<string, any> = { ...rest };
+    if (subService === "pro_driver") {
+      if (carRate.trim() && isWholeAmount(carRate)) next.car_rate = Number(carRate);
+      if (!ownDriver && driverRate.trim() && isWholeAmount(driverRate)) next.driver_rate = Number(driverRate);
+    }
+    if (next.car_rate !== car_rate || next.driver_rate !== driver_rate) updateField("service_details", next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [carRate, driverRate, ownDriver, subService]);
+
+  const ratesTyped = isWholeAmount(carRate) && (ownDriver || isWholeAmount(driverRate));
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (subService === "pro_driver" && !ratesTyped) {
+      toast.error("Type the rates in whole shillings, with no commas.");
+      return;
+    }
     await handleSubmit(e);
     if (!loading && onClose) onClose();
   };
@@ -187,6 +231,28 @@ export default function ChauffeurForm({ formId, onClose, prefill }: ChauffeurFor
           )}
         </div>
       </section>
+
+      {/* ── Price per day (Chauffeur only) ────────────────── */}
+      {subService === "pro_driver" && (
+        <section className={sectionClass}>
+          <div className="flex items-center gap-2.5 mb-4">
+            <div className="w-7 h-7 rounded-ui bg-[var(--color-warning-text)]/10 text-[var(--color-warning-text)] flex items-center justify-center">
+              <Money size={16} aria-hidden="true" />
+            </div>
+            <h3 className="text-sm font-bold text-[var(--color-ink)]">Price per day</h3>
+          </div>
+          <ChauffeurRateFields
+            carRate={carRate}
+            driverRate={driverRate}
+            carFile={carFile}
+            driverFile={driverFile}
+            ownDriver={ownDriver}
+            onCarRate={setCarRate}
+            onDriverRate={setDriverRate}
+            inputClass={rateInputClass}
+          />
+        </section>
+      )}
 
       {/* ── Section 2: Service Type & Schedule ────────────────── */}
       <section className={sectionClass}>

@@ -24,11 +24,14 @@ export default function BookingPriceBreakdown({ booking, money }: { booking: Boo
   const amount = (n: number) => formatMoney(n, money.currency);
   const signed = (n: number) => `${n < 0 ? "−" : "+"} ${amount(Math.abs(n))}`;
   const rate = Number(booking.daily_rate || 0);
+  // A chauffeur booking priced per day: the car's rate plus the driver's fee.
+  const driverRate = Number(booking.service_details?.driver_rate || 0);
   const days = booking.billable_days ?? 0;
-  const rental = rate * days;
+  const rental = (rate + driverRate) * days;
+  const perDay = driverRate > 0 ? `Car ${amount(rate)} + driver ${amount(driverRate)} a day` : `${amount(rate)} a day`;
   const hint =
     rental > 0 && rental <= originalPrice
-      ? `${amount(rate)} a day × ${days} ${days === 1 ? "day" : "days"}${rental < originalPrice ? ", plus fees" : ""}`
+      ? `${perDay} × ${days} ${days === 1 ? "day" : "days"}${rental < originalPrice ? ", plus fees" : ""}`
       : undefined;
 
   return (

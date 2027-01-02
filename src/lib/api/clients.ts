@@ -120,6 +120,8 @@ export interface PortalBooking {
   discount_amount?: number | string;
   /** What an agreed total added to (or took off) the original price. Missing from an older server. */
   price_change?: number | string;
+  /** A chauffeur booking priced per day: the driver's fee per day (daily_rate is the car's). */
+  driver_fee_per_day?: number | string | null;
   toll_fees: number | string;
   parking_fees: number | string;
   delivery_fee: number | string;

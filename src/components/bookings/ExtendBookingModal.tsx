@@ -28,6 +28,12 @@ const formatDateForInput = (dateString: string) => {
 export default function ExtendBookingModal({ open, onClose, booking, onExtend, isLoading }: ExtendBookingModalProps) {
   const [newEndDate, setNewEndDate] = useState("");
   const [reason, setReason] = useState("");
+  // A chauffeur booking priced per day: extra days keep the agreed car rate and driver fee.
+  const details = booking?.service_details;
+  const chauffeurRates =
+    booking?.service_type === "pro_driver" && details?.driver_rate != null
+      ? { car_rate: details.car_rate, driver_rate: details.driver_rate }
+      : null;
 
   useEffect(() => {
     if (open && booking) {
@@ -72,7 +78,9 @@ export default function ExtendBookingModal({ open, onClose, booking, onExtend, i
           <div className="flex justify-between text-sm">
             <span className="text-[var(--color-ink-muted)]">Daily Rate:</span>
             <span className="font-semibold text-[var(--color-ink)]">
-              {booking.currency_code} {Number(booking.daily_rate || 0).toLocaleString()}
+              {chauffeurRates
+                ? `${booking.currency_code} ${Number(chauffeurRates.car_rate).toLocaleString()} car + ${Number(chauffeurRates.driver_rate).toLocaleString()} driver`
+                : `${booking.currency_code} ${Number(booking.daily_rate || 0).toLocaleString()}`}
             </span>
           </div>
         </div>
