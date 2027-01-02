@@ -91,6 +91,7 @@ interface DesktopClientsListProps {
   handleArchive: (id: number) => void;
   refetch: () => void;
   onAddClient: () => void;
+  onAddCompany: () => void;
   /** Who is booked or out on a trip, for the avatar colour. */
   clientBookingStateMap?: Map<number, ClientBookingState>;
 }
@@ -116,6 +117,7 @@ export default function DesktopClientsList({
   handleArchive,
   refetch,
   onAddClient,
+  onAddCompany,
   clientBookingStateMap,
 }: DesktopClientsListProps) {
   const router = useRouter();
@@ -258,7 +260,7 @@ export default function DesktopClientsList({
           filterValue={statusFilter}
           onFilterChange={setStatusFilter}
           filterOptions={statusOptions}
-          action={<AddClientButton onClick={onAddClient} />}
+          action={<AddClientButton onClick={onAddClient} onAddCompany={onAddCompany} />}
         />
 
         {loading ? (

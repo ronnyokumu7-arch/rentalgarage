@@ -8,9 +8,11 @@ import PrimaryActionButton from "@/components/ui/PrimaryActionButton";
 interface AddClientButtonProps {
   /** Opens the add-client window (individual clients). */
   onClick: () => void;
+  /** Opens the add-company window (corporate clients). */
+  onAddCompany: () => void;
 }
 
-export default function AddClientButton({ onClick }: AddClientButtonProps) {
+export default function AddClientButton({ onClick, onAddCompany }: AddClientButtonProps) {
   return (
     <PrimaryActionButton
       icon={UserPlus}
@@ -26,11 +28,9 @@ export default function AddClientButton({ onClick }: AddClientButtonProps) {
         {
           id: "corporate",
           label: "Corporate Client",
-          description: "Company / fleet account",
+          description: "A company and its staff drivers",
           icon: Buildings,
-          disabled: true, // not built yet
-          disabledReason: "Coming soon",
-          onSelect: () => {},
+          onSelect: onAddCompany,
         },
       ]}
     >

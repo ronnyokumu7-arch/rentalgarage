@@ -14,8 +14,8 @@ import { bookingsApi } from "@/lib/api/bookings";
 import type { Booking } from "@/lib/types";
 import type { ClientBookingState } from "@/components/client/mobile/types";
 import PageHeader from "@/components/ui/PageHeader";
-import EmptyState from "@/components/ui/EmptyState";
-import Button from "@/components/ui/Button";
+import AddCompanyModal from "@/components/companies/AddCompanyModal";
+import CorporateClients from "@/components/companies/CorporateClients";
 import { useStatusFromUrl } from "@/hooks/useStatusFromUrl";
 import { useIsPhone } from "@/hooks/useIsPhone";
 
@@ -36,6 +36,7 @@ export default function ClientsPage() {
   const initialTab: ClientSegment = tabFromUrl && VALID_TABS.has(tabFromUrl) ? tabFromUrl : "individual";
   const [activeTab, setActiveTab] = useState<ClientSegment>(initialTab);
   const [addClientOpen, setAddClientOpen] = useState(false);
+  const [addCompanyOpen, setAddCompanyOpen] = useState(false);
 
   // ✅ Fetch active bookings so we can compute ring states
   const [activeBookings, setActiveBookings] = useState<Booking[]>([]);
@@ -138,7 +139,7 @@ export default function ClientsPage() {
     return {
       title: "Corporate Clients",
       mobileTitle: "Corporate",
-      description: "Oversee commercial agency relationships, corporate profiles, and company contracts.",
+      description: "Companies you rent to, their documents, and the staff who drive for them.",
       icon: <Building size={28} weight="light" className="text-[var(--color-primary)]" aria-hidden="true" />,
     };
   }, [activeTab]);
@@ -157,20 +158,12 @@ export default function ClientsPage() {
         <PremiumTabSwitcher tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
       </PageHeader>
 
-      {/* Corporate accounts aren't built yet: one placeholder on phone and desktop (never the individual list). */}
       {activeTab === "corporate" && (
-        <div className="rounded-ui border border-surface-border bg-surface shadow-[var(--shadow-card)]">
-          <EmptyState
-            icon={Building2}
-            title="Corporate clients are coming soon"
-            description="Company accounts with verified documents, an admin who approves staff trips, and company billing."
-            action={
-              <Button variant="secondary" onClick={() => handleTabChange("individual")} className="sm:hidden">
-                Back to individual clients
-              </Button>
-            }
-          />
-        </div>
+        <CorporateClients
+          onAddClient={() => setAddClientOpen(true)}
+          onAddCompany={() => setAddCompanyOpen(true)}
+          onShowIndividuals={() => handleTabChange("individual")}
+        />
       )}
 
       {activeTab === "individual" && (
@@ -220,6 +213,7 @@ export default function ClientsPage() {
               handleArchive={clients.handleArchive}
               refetch={clients.refetch}
               onAddClient={() => setAddClientOpen(true)}
+              onAddCompany={() => setAddCompanyOpen(true)}
             />
           )}
         </>
@@ -232,6 +226,7 @@ export default function ClientsPage() {
           clients.refetch();
         }}
       />
+      <AddCompanyModal open={addCompanyOpen} onClose={() => setAddCompanyOpen(false)} />
     </div>
   );
 }

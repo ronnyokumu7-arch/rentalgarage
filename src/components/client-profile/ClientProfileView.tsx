@@ -18,6 +18,7 @@ import ClientKeyNumbers from "@/components/client-profile/ClientKeyNumbers";
 import ClientNotices from "@/components/client-profile/ClientNotices";
 import ClientProfileHero from "@/components/client-profile/ClientProfileHero";
 import ClientTripsCard from "@/components/client-profile/ClientTripsCard";
+import DrivesFor from "@/components/companies/DrivesFor";
 import { useSetPageHeader } from "@/context/page-header-context";
 import { useClientActions } from "@/hooks/client-profile/useClientActions";
 import { useClientOverview } from "@/hooks/client-profile/useClientOverview";
@@ -68,6 +69,7 @@ export default function ClientProfileView({ clientId }: { clientId: number }) {
           <ArrowLeft size={16} weight="bold" aria-hidden="true" /> Clients
         </Link>
         <InvitedClientProfile client={c} onChanged={refresh} />
+        <DrivesFor clientId={clientId} />
       </div>
     );
   }
@@ -93,6 +95,8 @@ export default function ClientProfileView({ clientId }: { clientId: number }) {
       />
 
       <ClientNotices client={c} onReview={() => setReviewing(true)} onReactivate={() => void actions.reactivate()} />
+
+      <DrivesFor clientId={clientId} />
 
       <ClientKeyNumbers summary={overview.summary} failed={overview.summaryFailed} />
 
